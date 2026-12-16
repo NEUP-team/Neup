@@ -1,0 +1,10 @@
+[versions]
+kotlin = "2.5.0"
+composeMultiplatform = "1.13.0"
+koin = "4.2.2"
+navigationCompose = "2.10.0"
+coil = "3.7.0"
+kotlinxSerialization = "1.13.0"
+
+[plugins]
+kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
