@@ -15,10 +15,16 @@ data class NeupTypography(
     val headingMdExtraBold: TextStyle,
     val headingSmExtraBold: TextStyle,
     val bodyLgRegular: TextStyle,
+    val bodyLgBold: TextStyle,
+    val bodyMdRegular: TextStyle,
     val bodyMdBold: TextStyle,
     val bodyMdExtraBold: TextStyle,
     val bodySmRegular: TextStyle,
-    val captionMdBold: TextStyle
+    val captionLgRegular: TextStyle,
+    val captionLgExtraBold: TextStyle,
+    val captionMdRegular: TextStyle,
+    val captionMdBold: TextStyle,
+    val captionMdExtraBold: TextStyle
 )
 
 private object NeupTypographyDimens {
@@ -64,6 +70,16 @@ internal val DefaultNeupTypography = NeupTypography(
         fontWeight = FontWeight.Normal,
         lineHeight = NeupTypographyDimens.bodyLineHeight
     ),
+    bodyLgBold = TextStyle(
+        fontSize = 17.sp,
+        fontWeight = FontWeight.Bold,
+        lineHeight = NeupTypographyDimens.headingLineHeight
+    ),
+    bodyMdRegular = TextStyle(
+        fontSize = 15.sp,
+        fontWeight = FontWeight.Normal,
+        lineHeight = NeupTypographyDimens.bodyLineHeight
+    ),
     bodyMdBold = TextStyle(
         fontSize = 15.sp,
         fontWeight = FontWeight.Bold,
@@ -79,9 +95,29 @@ internal val DefaultNeupTypography = NeupTypography(
         fontWeight = FontWeight.Normal,
         lineHeight = NeupTypographyDimens.bodyLineHeight
     ),
+    captionLgRegular = TextStyle(
+        fontSize = 13.sp,
+        fontWeight = FontWeight.Normal,
+        lineHeight = NeupTypographyDimens.bodyLineHeight
+    ),
+    captionLgExtraBold = TextStyle(
+        fontSize = 13.sp,
+        fontWeight = FontWeight.ExtraBold,
+        lineHeight = NeupTypographyDimens.bodyLineHeight
+    ),
+    captionMdRegular = TextStyle(
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Normal,
+        lineHeight = NeupTypographyDimens.bodyLineHeight
+    ),
     captionMdBold = TextStyle(
         fontSize = 12.sp,
         fontWeight = FontWeight.Bold,
+        lineHeight = NeupTypographyDimens.bodyLineHeight
+    ),
+    captionMdExtraBold = TextStyle(
+        fontSize = 12.sp,
+        fontWeight = FontWeight.ExtraBold,
         lineHeight = NeupTypographyDimens.bodyLineHeight
     )
 )

@@ -1,0 +1,77 @@
+package com.neup.presentation.preview
+
+import com.neup.presentation.ui.feed.model.PostUiModel
+import com.neup.presentation.ui.model.PostCategory
+import com.neup.presentation.ui.model.PostHook
+
+object DummyData {
+    val dummyPosts: List<PostUiModel> = listOf(
+        PostUiModel(
+            id = 1L,
+            authorNickname = "모카",
+            subjectName = "뜨개질",
+            category = PostCategory.HOBBY,
+            reason = "실 한 타래가 목도리가 되는 걸 보면 멈출 수가 없어요. 손은 바쁜데 머리는 조용해지는 시간이 좋아서, 퇴근하고 한 단씩 뜨다 보니 겨울이 기다려지기 시작했어요.",
+            hooks = listOf(PostHook.HANDMADE_JOY, PostHook.COMFORT),
+            thanksCount = 12
+        ),
+        PostUiModel(
+            id = 2L,
+            authorNickname = "서리",
+            subjectName = "최애 캐릭터 카이",
+            category = PostCategory.CHARACTER,
+            reason = "늘 지기만 하던 아이가 끝내 이기는 순간을 보고 울었어요. 재능이 없다는 말을 듣고도 매일 같은 자리에 나오는 장면이 쌓이다가, 12화에서 한 번에 터집니다.",
+            hooks = listOf(PostHook.GROWTH_STORY, PostHook.TWIST_CHARM),
+            thanksCount = 31
+        ),
+        PostUiModel(
+            id = 3L,
+            authorNickname = "도토리",
+            subjectName = "최애 그룹 노바틴",
+            category = PostCategory.IDOL,
+            reason = "무대 위 실력과 무대 밖 허당의 차이에 빠졌어요. 직캠을 보고 들어왔다가 자체 콘텐츠에서 서로 놀리는 걸 보고 못 나가게 됐습니다.",
+            hooks = listOf(
+                PostHook.OVERWHELMING_SKILL,
+                PostHook.RELATIONSHIP,
+                PostHook.TWIST_CHARM
+            ),
+            thanksCount = 48
+        ),
+        PostUiModel(
+            id = 4L,
+            authorNickname = "모카",
+            subjectName = "인형 컬렉션",
+            category = PostCategory.GOODS,
+            reason = "책상 위에 하나 올려 두면 하루가 조금 덜 힘들어요.",
+            hooks = listOf(PostHook.CUTENESS, PostHook.COMFORT),
+            thanksCount = 7
+        ),
+        PostUiModel(
+            id = 5L,
+            authorNickname = "서리",
+            subjectName = "러닝",
+            category = PostCategory.HOBBY,
+            reason = "1분도 못 뛰던 사람이 30분을 뛰게 되는 과정이 기록으로 남아요. 어제의 나보다 조금 나아진 게 숫자로 보이는 게 좋습니다.",
+            hooks = listOf(PostHook.GROWTH_STORY, PostHook.COMFORT),
+            thanksCount = 19
+        ),
+        PostUiModel(
+            id = 6L,
+            authorNickname = "도토리",
+            subjectName = "최애 캐릭터 미루",
+            category = PostCategory.CHARACTER,
+            reason = "말은 한마디도 안 하는데 표정으로 다 말해요. 주인공 옆에 붙어 다니는 것만 봐도 웃음이 납니다.",
+            hooks = listOf(PostHook.CUTENESS, PostHook.RELATIONSHIP),
+            thanksCount = 9
+        ),
+        PostUiModel(
+            id = 7L,
+            authorNickname = "나",
+            subjectName = "필름 카메라",
+            category = PostCategory.HOBBY,
+            reason = "서른여섯 장밖에 못 찍으니까 한 장을 오래 보게 돼요. 현상을 기다리는 일주일까지가 사진이라는 걸 알았습니다.",
+            hooks = listOf(PostHook.HANDMADE_JOY, PostHook.COMFORT),
+            thanksCount = 5
+        )
+    )
+}

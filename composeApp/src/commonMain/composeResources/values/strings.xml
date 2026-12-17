@@ -14,6 +14,25 @@
     <!-- 구경하기 -->
     <string name="feed_title">다음에 빠질 것을 찾아서</string>
     <string name="feed_subtitle">누군가의 최애를 구경하다 보면, 다음 최애를 만나게 됩니다.</string>
+    <string name="feed_post_count">소개 글 %1$s개</string>
+    <string name="feed_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>
+
+    <!-- 소개 글 -->
+    <string name="post_title_eul">나의 %1$s을 소개합니다</string>
+    <string name="post_title_reul">나의 %1$s를 소개합니다</string>
+    <string name="post_thanks_count">덕분에 빠진 사람 %1$s명</string>
+    <string name="post_category_idol">아이돌</string>
+    <string name="post_category_character">캐릭터</string>
+    <string name="post_category_hobby">취미</string>
+    <string name="post_category_goods">굿즈</string>
+    <string name="post_hook_growth_story">성장 서사</string>
+    <string name="post_hook_twist_charm">반전 매력</string>
+    <string name="post_hook_overwhelming_skill">압도적 실력</string>
+    <string name="post_hook_relationship">관계성</string>
+    <string name="post_hook_cuteness">귀여움</string>
+    <string name="post_hook_handmade_joy">손으로 만드는 재미</string>
+    <string name="post_hook_worldview">세계관</string>
+    <string name="post_hook_comfort">위로</string>
 
     <!-- 소개하기 -->
     <string name="post_write_title">나의 최애를 소개합니다</string>
