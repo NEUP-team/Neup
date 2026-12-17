@@ -1,6 +1,7 @@
 package com.neup.presentation.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,7 +16,10 @@ import com.neup.presentation.ui.notfound.notFoundGraph
 import com.neup.presentation.ui.postwrite.postWriteGraph
 
 @Composable
-fun AppNavigation(modifier: Modifier = Modifier) {
+fun AppNavigation(
+    snackbarHostState: SnackbarHostState,
+    modifier: Modifier = Modifier
+) {
     val navController = rememberNavController()
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val browserNavigation = rememberBrowserNavigation()
@@ -29,6 +33,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     NeupMenuScaffold(
         selectedMenu = selectedMenu,
         onMenuClick = { item -> navController.navigateToMenu(item) },
+        snackbarHostState = snackbarHostState,
         onLogoClick = { navController.navigateToMenu(MenuItem.FEED) },
         modifier = modifier
     ) {
