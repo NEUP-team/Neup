@@ -1,3 +1,17 @@
 <resources>
     <string name="app_name">늪</string>
+
+    <!-- 메뉴 -->
+    <string name="menu_feed">구경하기</string>
+    <string name="menu_my_page">나의 최애들</string>
+    <string name="menu_post_write">내 최애 소개하기</string>
+    <string name="menu_post_write_short">소개하기</string>
+
+    <!-- 구경하기 -->
+    <string name="feed_title">다음에 빠질 것을 찾아서</string>
+    <string name="feed_subtitle">누군가의 최애를 구경하다 보면, 다음 최애를 만나게 됩니다.</string>
+
+    <!-- 소개하기 -->
+    <string name="post_write_title">나의 최애를 소개합니다</string>
+    <string name="post_write_subtitle">처음 보는 사람이 따라올 수 있게 써 주세요.</string>
 </resources>
