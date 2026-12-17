@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,9 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -51,8 +47,6 @@ private object NeupMenuScaffoldDimens {
     val topBarMenuSpacing = 4.dp
     val topBarItemMinHeight = 44.dp
     val topBarMenuHorizontalPadding = 14.dp
-    val postWriteButtonHorizontalPadding = 18.dp
-    val postWriteButtonRadius = 12.dp
     val bottomBarMinHeight = 64.dp
     val bottomBarIconSize = 24.dp
     val bottomBarIconLabelSpacing = 4.dp
@@ -112,11 +106,6 @@ private fun NeupMenuTopBar(
     val colors = NeupTheme.colors
     val typography = NeupTheme.typography
 
-    val postWriteButtonShape = RoundedCornerShape(NeupMenuScaffoldDimens.postWriteButtonRadius)
-    val postWriteButtonPadding = PaddingValues(
-        horizontal = NeupMenuScaffoldDimens.postWriteButtonHorizontalPadding
-    )
-
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -162,21 +151,10 @@ private fun NeupMenuTopBar(
                 )
             }
 
-            Button(
-                onClick = { onMenuClick(MenuItem.POST_WRITE) },
-                modifier = Modifier.heightIn(min = NeupMenuScaffoldDimens.topBarItemMinHeight),
-                shape = postWriteButtonShape,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.primaryDefault,
-                    contentColor = colors.textOnPrimary
-                ),
-                contentPadding = postWriteButtonPadding
-            ) {
-                Text(
-                    text = stringResource(MenuItem.POST_WRITE.topBarLabelRes()),
-                    style = typography.bodyMdExtraBold
-                )
-            }
+            NeupButton(
+                text = stringResource(MenuItem.POST_WRITE.topBarLabelRes()),
+                onClick = { onMenuClick(MenuItem.POST_WRITE) }
+            )
         }
 
         HorizontalDivider(
