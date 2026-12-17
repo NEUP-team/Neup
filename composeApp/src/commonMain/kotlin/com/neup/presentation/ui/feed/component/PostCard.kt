@@ -23,27 +23,15 @@ import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
+import com.neup.presentation.ui.model.labelRes
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.presentation.util.formatCount
 import com.neup.presentation.util.hasFinalConsonant
 import com.neup.resources.Res
-import com.neup.resources.post_category_character
-import com.neup.resources.post_category_goods
-import com.neup.resources.post_category_hobby
-import com.neup.resources.post_category_idol
-import com.neup.resources.post_hook_comfort
-import com.neup.resources.post_hook_cuteness
-import com.neup.resources.post_hook_growth_story
-import com.neup.resources.post_hook_handmade_joy
-import com.neup.resources.post_hook_overwhelming_skill
-import com.neup.resources.post_hook_relationship
-import com.neup.resources.post_hook_twist_charm
-import com.neup.resources.post_hook_worldview
 import com.neup.resources.post_thanks_count
 import com.neup.resources.post_title_eul
 import com.neup.resources.post_title_reul
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private object PostCardDimens {
@@ -237,14 +225,6 @@ private fun PostHookTag(
     )
 }
 
-private fun PostCategory.labelRes(): StringResource? = when (this) {
-    PostCategory.IDOL -> Res.string.post_category_idol
-    PostCategory.CHARACTER -> Res.string.post_category_character
-    PostCategory.HOBBY -> Res.string.post_category_hobby
-    PostCategory.GOODS -> Res.string.post_category_goods
-    PostCategory.UNKNOWN -> null
-}
-
 @Composable
 private fun PostCategory.surfaceColor(): Color = when (this) {
     PostCategory.IDOL -> NeupTheme.colors.categoryIdolSurface
@@ -261,18 +241,6 @@ private fun PostCategory.textColor(): Color = when (this) {
     PostCategory.HOBBY -> NeupTheme.colors.categoryHobbyText
     PostCategory.GOODS -> NeupTheme.colors.categoryGoodsText
     PostCategory.UNKNOWN -> NeupTheme.colors.textMuted
-}
-
-private fun PostHook.labelRes(): StringResource? = when (this) {
-    PostHook.GROWTH_STORY -> Res.string.post_hook_growth_story
-    PostHook.TWIST_CHARM -> Res.string.post_hook_twist_charm
-    PostHook.OVERWHELMING_SKILL -> Res.string.post_hook_overwhelming_skill
-    PostHook.RELATIONSHIP -> Res.string.post_hook_relationship
-    PostHook.CUTENESS -> Res.string.post_hook_cuteness
-    PostHook.HANDMADE_JOY -> Res.string.post_hook_handmade_joy
-    PostHook.WORLDVIEW -> Res.string.post_hook_worldview
-    PostHook.COMFORT -> Res.string.post_hook_comfort
-    PostHook.UNKNOWN -> null
 }
 
 @Preview(name = "웹사이트")

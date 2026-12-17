@@ -20,6 +20,8 @@ data class NeupTypography(
     val bodyMdBold: TextStyle,
     val bodyMdExtraBold: TextStyle,
     val bodySmRegular: TextStyle,
+    val bodySmMedium: TextStyle,
+    val bodySmBold: TextStyle,
     val captionLgRegular: TextStyle,
     val captionLgExtraBold: TextStyle,
     val captionMdRegular: TextStyle,
@@ -93,6 +95,16 @@ internal val DefaultNeupTypography = NeupTypography(
     bodySmRegular = TextStyle(
         fontSize = 14.sp,
         fontWeight = FontWeight.Normal,
+        lineHeight = NeupTypographyDimens.bodyLineHeight
+    ),
+    bodySmMedium = TextStyle(
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Medium,
+        lineHeight = NeupTypographyDimens.bodyLineHeight
+    ),
+    bodySmBold = TextStyle(
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Bold,
         lineHeight = NeupTypographyDimens.bodyLineHeight
     ),
     captionLgRegular = TextStyle(

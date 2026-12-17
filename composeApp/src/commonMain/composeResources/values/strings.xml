@@ -14,7 +14,12 @@
     <!-- 구경하기 -->
     <string name="feed_title">다음에 빠질 것을 찾아서</string>
     <string name="feed_subtitle">누군가의 최애를 구경하다 보면, 다음 최애를 만나게 됩니다.</string>
+    <string name="feed_filter_category">종류</string>
+    <string name="feed_filter_hook">빠지는 포인트</string>
+    <string name="feed_filter_all">전체</string>
     <string name="feed_post_count">소개 글 %1$s개</string>
+    <string name="feed_empty_message">이 조건에 맞는 소개 글이 아직 없어요.</string>
+    <string name="feed_clear_filters">조건 지우기</string>
     <string name="feed_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>
 
     <!-- 소개 글 -->
