@@ -1,0 +1,7 @@
+package com.neup.presentation.navigation
+
+enum class MenuItem(val route: AppRoute) {
+    FEED(AppRoute.Feed),
+    MY_PAGE(AppRoute.MyPage),
+    POST_WRITE(AppRoute.PostWrite)
+}
