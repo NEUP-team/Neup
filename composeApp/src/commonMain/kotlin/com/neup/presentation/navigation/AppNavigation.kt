@@ -2,6 +2,7 @@ package com.neup.presentation.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
@@ -16,8 +17,13 @@ import com.neup.presentation.ui.postwrite.postWriteGraph
 fun AppNavigation(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
+    val browserNavigation = rememberBrowserNavigation()
 
     val selectedMenu = currentBackStackEntry?.destination?.menuItem()
+
+    LaunchedEffect(navController, browserNavigation) {
+        browserNavigation.bind(navController)
+    }
 
     NeupMenuScaffold(
         selectedMenu = selectedMenu,
