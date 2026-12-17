@@ -16,8 +16,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -59,19 +62,17 @@ private val bottomBarMenus = listOf(MenuItem.FEED, MenuItem.POST_WRITE, MenuItem
 fun NeupMenuScaffold(
     selectedMenu: MenuItem?,
     onMenuClick: (MenuItem) -> Unit,
+    snackbarHostState: SnackbarHostState,
     onLogoClick: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    val layoutType = NeupTheme.layoutType
-    val colors = NeupTheme.colors
-
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.surfaceDefault)
+            .background(NeupTheme.colors.surfaceDefault)
     ) {
-        if (layoutType == NeupLayoutType.WEB) {
+        if (NeupTheme.layoutType == NeupLayoutType.WEB) {
             NeupMenuTopBar(
                 selectedMenu = selectedMenu,
                 onMenuClick = onMenuClick,
@@ -85,9 +86,16 @@ fun NeupMenuScaffold(
                 .fillMaxWidth()
         ) {
             content()
+
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            ) { snackbarData ->
+                NeupSnackbar(message = snackbarData.visuals.message)
+            }
         }
 
-        if (layoutType == NeupLayoutType.PHONE) {
+        if (NeupTheme.layoutType == NeupLayoutType.PHONE) {
             NeupMenuBottomBar(
                 selectedMenu = selectedMenu,
                 onMenuClick = onMenuClick
@@ -286,10 +294,13 @@ private fun MenuItem.bottomBarIconRes(): DrawableResource = when (this) {
 @Preview(name = "웹사이트")
 @Composable
 private fun NeupMenuScaffoldWebPreview() {
+    val snackbarHostState = remember { SnackbarHostState() }
+
     NeupTheme {
         NeupMenuScaffold(
             selectedMenu = MenuItem.FEED,
             onMenuClick = {},
+            snackbarHostState = snackbarHostState,
             onLogoClick = {}
         ) {
             Text(text = "본문")
@@ -300,10 +311,13 @@ private fun NeupMenuScaffoldWebPreview() {
 @Preview(name = "휴대폰")
 @Composable
 private fun NeupMenuScaffoldPhonePreview() {
+    val snackbarHostState = remember { SnackbarHostState() }
+
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         NeupMenuScaffold(
             selectedMenu = MenuItem.FEED,
             onMenuClick = {},
+            snackbarHostState = snackbarHostState,
             onLogoClick = {}
         ) {
             Text(text = "본문")

@@ -7,22 +7,48 @@ import androidx.compose.ui.graphics.Color
 @Immutable
 data class NeupColors(
     val surfaceDefault: Color,
+    val surfaceInverse: Color,
+    val surfaceSubtle: Color,
     val textDefault: Color,
     val textSubtle: Color,
     val textMuted: Color,
     val textOnPrimary: Color,
+    val textInverse: Color,
     val borderDefault: Color,
-    val primaryDefault: Color
+    val borderStrong: Color,
+    val borderTag: Color,
+    val primaryDefault: Color,
+    val categoryIdolSurface: Color,
+    val categoryIdolText: Color,
+    val categoryCharacterSurface: Color,
+    val categoryCharacterText: Color,
+    val categoryHobbySurface: Color,
+    val categoryHobbyText: Color,
+    val categoryGoodsSurface: Color,
+    val categoryGoodsText: Color
 )
 
 internal val LightNeupColors = NeupColors(
     surfaceDefault = Color(0xFFFFFFFF),
+    surfaceInverse = Color(0xFF1B1B1F),
+    surfaceSubtle = Color(0xFFF3F3F6),
     textDefault = Color(0xFF1B1B1F),
     textSubtle = Color(0xFF3F3F4A),
     textMuted = Color(0xFF5A5A66),
     textOnPrimary = Color(0xFFFFFFFF),
+    textInverse = Color(0xFFFFFFFF),
     borderDefault = Color(0xFFE4E4EA),
-    primaryDefault = Color(0xFFC2185B)
+    borderStrong = Color(0xFFC9C9D3),
+    borderTag = Color(0xFFD5D5DE),
+    primaryDefault = Color(0xFFC2185B),
+    categoryIdolSurface = Color(0xFFFFE3EC),
+    categoryIdolText = Color(0xFFA3154A),
+    categoryCharacterSurface = Color(0xFFE3ECFF),
+    categoryCharacterText = Color(0xFF1F3FA3),
+    categoryHobbySurface = Color(0xFFE5F5E9),
+    categoryHobbyText = Color(0xFF1E6B34),
+    categoryGoodsSurface = Color(0xFFFFF1D6),
+    categoryGoodsText = Color(0xFF8A5200)
 )
 
 internal val LocalNeupColors = staticCompositionLocalOf { LightNeupColors }

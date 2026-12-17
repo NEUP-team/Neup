@@ -1,5 +1,6 @@
 package com.neup.presentation.ui.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,6 +9,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.theme.NeupTheme
@@ -16,17 +18,21 @@ private object NeupButtonDimens {
     val minHeight = 44.dp
     val horizontalPadding = 18.dp
     val radius = 12.dp
+    val borderWidth = 1.dp
+}
+
+enum class NeupButtonColor {
+    PRIMARY,
+    SECONDARY
 }
 
 @Composable
 fun NeupButton(
     text: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    color: NeupButtonColor = NeupButtonColor.PRIMARY
 ) {
-    val colors = NeupTheme.colors
-    val typography = NeupTheme.typography
-
     val shape = RoundedCornerShape(NeupButtonDimens.radius)
     val contentPadding = PaddingValues(horizontal = NeupButtonDimens.horizontalPadding)
 
@@ -35,25 +41,61 @@ fun NeupButton(
         modifier = modifier.heightIn(min = NeupButtonDimens.minHeight),
         shape = shape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = colors.primaryDefault,
-            contentColor = colors.textOnPrimary
+            containerColor = color.containerColor(),
+            contentColor = color.contentColor()
         ),
+        border = color.border(),
         contentPadding = contentPadding
     ) {
         Text(
             text = text,
-            style = typography.bodyMdExtraBold
+            style = NeupTheme.typography.bodyMdExtraBold
         )
     }
 }
 
-@Preview
 @Composable
-private fun NeupButtonPreview() {
+private fun NeupButtonColor.containerColor(): Color = when (this) {
+    NeupButtonColor.PRIMARY -> NeupTheme.colors.primaryDefault
+    NeupButtonColor.SECONDARY -> NeupTheme.colors.surfaceDefault
+}
+
+@Composable
+private fun NeupButtonColor.contentColor(): Color = when (this) {
+    NeupButtonColor.PRIMARY -> NeupTheme.colors.textOnPrimary
+    NeupButtonColor.SECONDARY -> NeupTheme.colors.textDefault
+}
+
+@Composable
+private fun NeupButtonColor.border(): BorderStroke? = when (this) {
+    NeupButtonColor.PRIMARY -> null
+    NeupButtonColor.SECONDARY -> {
+        BorderStroke(
+            width = NeupButtonDimens.borderWidth,
+            color = NeupTheme.colors.borderStrong
+        )
+    }
+}
+
+@Preview(name = "기본")
+@Composable
+private fun NeupButtonPrimaryPreview() {
     NeupTheme {
         NeupButton(
             text = "내 최애 소개하기",
             onClick = {}
+        )
+    }
+}
+
+@Preview(name = "보조")
+@Composable
+private fun NeupButtonSecondaryPreview() {
+    NeupTheme {
+        NeupButton(
+            text = "조건 지우기",
+            onClick = {},
+            color = NeupButtonColor.SECONDARY
         )
     }
 }
