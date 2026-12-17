@@ -3,8 +3,11 @@ package com.neup.presentation.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.navigation.ExperimentalBrowserHistoryApi
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.bindToBrowserNavigation
+import androidx.navigation.navOptions
 import kotlinx.browser.window
 import kotlin.js.ExperimentalWasmJsInterop
 
@@ -22,18 +25,29 @@ private class WebBrowserNavigation : BrowserNavigation {
             navController.navigateToAddressRoute(addressRoute)
         }
 
-        navController.bindToBrowserNavigation { entry -> entry.destination.route ?: "" }
+        navController.bindToBrowserNavigation { entry -> entry.toAddressRoute(addressRoute) }
     }
 }
 
 private fun NavController.navigateToAddressRoute(route: String) {
-    try {
-        navigate(route) {
-            popUpTo(graph.id) {
-                inclusive = true
-            }
+    val clearStackOptions = navOptions {
+        popUpTo(graph.id) {
+            inclusive = true
         }
-    } catch (_: IllegalArgumentException) {
-        return
     }
+
+    try {
+        navigate(route, clearStackOptions)
+    } catch (_: IllegalArgumentException) {
+        navigate(AppRoute.NotFound, clearStackOptions)
+    }
+}
+
+private fun NavBackStackEntry.toAddressRoute(initialAddressRoute: String): String {
+    if (!destination.hasRoute(AppRoute.NotFound::class)) {
+        return destination.route ?: ""
+    }
+
+    val currentAddressRoute = window.location.pathname.removePrefix(APP_BASE_PATH)
+    return currentAddressRoute.ifEmpty { initialAddressRoute }
 }

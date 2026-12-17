@@ -11,6 +11,7 @@ import androidx.navigation.compose.rememberNavController
 import com.neup.presentation.ui.component.NeupMenuScaffold
 import com.neup.presentation.ui.feed.feedGraph
 import com.neup.presentation.ui.mypage.myPageGraph
+import com.neup.presentation.ui.notfound.notFoundGraph
 import com.neup.presentation.ui.postwrite.postWriteGraph
 
 @Composable
@@ -39,6 +40,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             feedGraph()
             myPageGraph()
             postWriteGraph()
+            notFoundGraph(onFeedClick = { navController.navigateToMenu(MenuItem.FEED) })
         }
     }
 }

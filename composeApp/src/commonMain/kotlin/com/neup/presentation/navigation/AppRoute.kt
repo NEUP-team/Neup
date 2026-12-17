@@ -15,4 +15,8 @@ sealed interface AppRoute {
     @Serializable
     @SerialName("post-write")
     data object PostWrite : AppRoute
+
+    @Serializable
+    @SerialName("not-found")
+    data object NotFound : AppRoute
 }

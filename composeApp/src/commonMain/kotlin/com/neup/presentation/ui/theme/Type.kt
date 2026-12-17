@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.sp
 
 @Immutable
 data class NeupTypography(
+    val displayXlExtraBold: TextStyle,
     val headingXlExtraBold: TextStyle,
     val headingLgExtraBold: TextStyle,
     val headingMdExtraBold: TextStyle,
@@ -28,6 +29,12 @@ private object NeupTypographyDimens {
 }
 
 internal val DefaultNeupTypography = NeupTypography(
+    displayXlExtraBold = TextStyle(
+        fontSize = 72.sp,
+        fontWeight = FontWeight.ExtraBold,
+        letterSpacing = NeupTypographyDimens.headingLargeLetterSpacing,
+        lineHeight = NeupTypographyDimens.headingLineHeight
+    ),
     headingXlExtraBold = TextStyle(
         fontSize = 40.sp,
         fontWeight = FontWeight.ExtraBold,
