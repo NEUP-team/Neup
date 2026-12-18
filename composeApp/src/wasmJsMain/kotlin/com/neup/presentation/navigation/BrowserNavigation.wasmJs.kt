@@ -8,6 +8,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.bindToBrowserNavigation
 import androidx.navigation.navOptions
+import androidx.savedstate.read
 import kotlinx.browser.window
 import kotlin.js.ExperimentalWasmJsInterop
 
@@ -45,9 +46,18 @@ private fun NavController.navigateToAddressRoute(route: String) {
 
 private fun NavBackStackEntry.toAddressRoute(initialAddressRoute: String): String {
     if (!destination.hasRoute(AppRoute.NotFound::class)) {
-        return destination.route ?: ""
+        return routeWithArguments()
     }
 
     val currentAddressRoute = window.location.pathname.removePrefix(APP_BASE_PATH)
     return currentAddressRoute.ifEmpty { initialAddressRoute }
+}
+
+private fun NavBackStackEntry.routeWithArguments(): String {
+    val route = destination.route ?: return ""
+    val argumentValues = arguments?.read { toMap() }.orEmpty()
+
+    return destination.arguments.keys.fold(route) { filledRoute, name ->
+        filledRoute.replace("{$name}", argumentValues[name].toString())
+    }
 }

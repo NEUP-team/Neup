@@ -15,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -50,9 +49,6 @@ private object PostCardDimens {
     val webFooterTopPadding = 16.dp
     val phoneFooterTopPadding = 12.dp
     val footerSpacing = 12.dp
-    val hookTagRadius = 13.dp
-    val webHookTagPadding = PaddingValues(horizontal = 11.dp, vertical = 4.dp)
-    val phoneHookTagPadding = PaddingValues(horizontal = 10.dp, vertical = 3.dp)
 }
 
 private const val REASON_MAX_LINES = 3
@@ -191,56 +187,6 @@ fun PostCard(
             }
         }
     }
-}
-
-@Composable
-private fun PostHookTag(
-    label: String,
-    modifier: Modifier = Modifier
-) {
-    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val shape = RoundedCornerShape(PostCardDimens.hookTagRadius)
-    val padding = if (isPhone) {
-        PostCardDimens.phoneHookTagPadding
-    } else {
-        PostCardDimens.webHookTagPadding
-    }
-    val style = if (isPhone) {
-        NeupTheme.typography.captionMdRegular
-    } else {
-        NeupTheme.typography.captionLgRegular
-    }
-
-    Text(
-        text = label,
-        modifier = modifier
-            .border(
-                width = PostCardDimens.borderWidth,
-                color = NeupTheme.colors.borderTag,
-                shape = shape
-            )
-            .padding(padding),
-        color = NeupTheme.colors.textSubtle,
-        style = style
-    )
-}
-
-@Composable
-private fun PostCategory.surfaceColor(): Color = when (this) {
-    PostCategory.IDOL -> NeupTheme.colors.categoryIdolSurface
-    PostCategory.CHARACTER -> NeupTheme.colors.categoryCharacterSurface
-    PostCategory.HOBBY -> NeupTheme.colors.categoryHobbySurface
-    PostCategory.GOODS -> NeupTheme.colors.categoryGoodsSurface
-    PostCategory.UNKNOWN -> NeupTheme.colors.surfaceSubtle
-}
-
-@Composable
-private fun PostCategory.textColor(): Color = when (this) {
-    PostCategory.IDOL -> NeupTheme.colors.categoryIdolText
-    PostCategory.CHARACTER -> NeupTheme.colors.categoryCharacterText
-    PostCategory.HOBBY -> NeupTheme.colors.categoryHobbyText
-    PostCategory.GOODS -> NeupTheme.colors.categoryGoodsText
-    PostCategory.UNKNOWN -> NeupTheme.colors.textMuted
 }
 
 @Preview(name = "웹사이트")

@@ -42,7 +42,19 @@ fun AppNavigation(
             startDestination = AppRoute.Feed,
             modifier = Modifier.fillMaxSize()
         ) {
-            feedGraph()
+            feedGraph(
+                onNavigateToPostDetail = { postId ->
+                    navController.navigate(AppRoute.PostDetail(postId))
+                },
+                onNavigateBack = {
+                    if (navController.previousBackStackEntry != null) {
+                        navController.popBackStack()
+                    } else {
+                        navController.navigateToMenu(MenuItem.FEED)
+                    }
+                },
+                onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
+            )
             myPageGraph()
             postWriteGraph()
             notFoundGraph(onFeedClick = { navController.navigateToMenu(MenuItem.FEED) })

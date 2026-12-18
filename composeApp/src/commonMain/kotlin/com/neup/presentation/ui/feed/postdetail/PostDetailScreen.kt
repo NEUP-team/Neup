@@ -1,0 +1,632 @@
+package com.neup.presentation.ui.feed.postdetail
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.neup.presentation.preview.DummyData
+import com.neup.presentation.ui.component.LocalNeupSnackbar
+import com.neup.presentation.ui.component.NeupButton
+import com.neup.presentation.ui.component.NeupButtonColor
+import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
+import com.neup.presentation.ui.component.NeupPageHeader
+import com.neup.presentation.ui.feed.component.PostHookTag
+import com.neup.presentation.ui.feed.component.textColor
+import com.neup.presentation.ui.feed.postdetail.component.PostDetailSkeleton
+import com.neup.presentation.ui.feed.postdetail.component.PostStarterRow
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiEvent
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
+import com.neup.presentation.ui.feed.postdetail.model.PostStarterUiModel
+import com.neup.presentation.ui.model.LoadState
+import com.neup.presentation.ui.model.PostCategory
+import com.neup.presentation.ui.model.PostHook
+import com.neup.presentation.ui.model.labelRes
+import com.neup.presentation.ui.theme.NeupLayoutType
+import com.neup.presentation.ui.theme.NeupTheme
+import com.neup.presentation.util.formatCount
+import com.neup.presentation.util.hasFinalConsonant
+import com.neup.resources.Res
+import com.neup.resources.not_found_feed_button
+import com.neup.resources.post_detail_action_failed
+import com.neup.resources.post_detail_author
+import com.neup.resources.post_detail_back
+import com.neup.resources.post_detail_load_failed
+import com.neup.resources.post_detail_next_step_empty
+import com.neup.resources.post_detail_next_step_title
+import com.neup.resources.post_detail_not_found_subtitle
+import com.neup.resources.post_detail_not_found_title
+import com.neup.resources.post_detail_reason_title
+import com.neup.resources.post_detail_starters_empty
+import com.neup.resources.post_detail_starters_title
+import com.neup.resources.post_detail_thanks_button
+import com.neup.resources.post_detail_thanks_cancel
+import com.neup.resources.post_detail_thanks_count
+import com.neup.resources.post_detail_thanks_sent
+import com.neup.resources.post_title_eul
+import com.neup.resources.post_title_reul
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+
+private object PostDetailScreenDimens {
+    val webContentPadding = PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 64.dp)
+    val phoneContentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 24.dp)
+    val webSectionSpacing = 32.dp
+    val phoneSectionSpacing = 24.dp
+    val webBodySpacing = 40.dp
+    val headerSpacing = 8.dp
+    val sectionTitleSpacing = 12.dp
+    val hookRowTopPadding = 16.dp
+    val hookSpacing = 6.dp
+    val starterSpacing = 12.dp
+    val asideWidth = 300.dp
+    val asideRadius = 16.dp
+    val asideBorderWidth = 1.dp
+    val asidePadding = 20.dp
+    val asideSpacing = 16.dp
+    val sentBoxRadius = 14.dp
+    val sentBoxPadding = 14.dp
+    val sentBoxSpacing = 10.dp
+    val notFoundSpacing = 24.dp
+}
+
+@Composable
+fun PostDetailScreen(
+    onNavigateBack: () -> Unit,
+    onNavigateToFeed: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: PostDetailViewModel = LocalUriHandler.current.let { uriHandler ->
+        koinViewModel(parameters = { parametersOf(uriHandler) })
+    }
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val snackbar = LocalNeupSnackbar.current
+
+    LaunchedEffect(viewModel) {
+        viewModel.uiEvent.collect { event ->
+            when (event) {
+                PostDetailUiEvent.NavigateBack -> onNavigateBack()
+
+                PostDetailUiEvent.NavigateToFeed -> onNavigateToFeed()
+
+                PostDetailUiEvent.ShowLoadFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_detail_load_failed))
+                }
+
+                PostDetailUiEvent.ShowActionFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_detail_action_failed))
+                }
+            }
+        }
+    }
+
+    PostDetailContent(
+        uiState = uiState,
+        onAction = viewModel::onAction,
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun PostDetailContent(
+    uiState: PostDetailUiState,
+    onAction: (PostDetailUiAction) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+    val contentPadding = if (isPhone) {
+        PostDetailScreenDimens.phoneContentPadding
+    } else {
+        PostDetailScreenDimens.webContentPadding
+    }
+    val sectionSpacing = postDetailSectionSpacing(isPhone)
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(contentPadding),
+        verticalArrangement = Arrangement.spacedBy(sectionSpacing)
+    ) {
+        NeupButton(
+            text = stringResource(Res.string.post_detail_back),
+            onClick = { onAction(PostDetailUiAction.BackClick) },
+            color = NeupButtonColor.SECONDARY
+        )
+
+        when (val loadState = uiState.loadState) {
+            LoadState.Loading -> PostDetailSkeleton()
+
+            is LoadState.Loaded -> {
+                PostDetailBody(
+                    post = loadState.value,
+                    isThanksRequestEnabled = uiState.isThanksRequestEnabled,
+                    onStarterLinkClick = { url ->
+                        onAction(PostDetailUiAction.StarterLinkClick(url))
+                    },
+                    onThanksClick = { onAction(PostDetailUiAction.ThanksClick) },
+                    onThanksCancelClick = { onAction(PostDetailUiAction.ThanksCancelClick) }
+                )
+            }
+
+            LoadState.NotFound -> {
+                PostNotFoundSection(onFeedClick = { onAction(PostDetailUiAction.FeedClick) })
+            }
+
+            LoadState.Failed -> NeupLoadFailedPlaceholder()
+        }
+    }
+}
+
+@Composable
+private fun PostDetailBody(
+    post: PostDetailUiModel,
+    isThanksRequestEnabled: Boolean,
+    onStarterLinkClick: (String) -> Unit,
+    onThanksClick: () -> Unit,
+    onThanksCancelClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+    val sectionSpacing = postDetailSectionSpacing(isPhone)
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(sectionSpacing)
+    ) {
+        PostHeaderSection(
+            category = post.category,
+            subjectName = post.subjectName,
+            authorNickname = post.authorNickname
+        )
+
+        if (isPhone) {
+            PostMainSection(
+                post = post,
+                onStarterLinkClick = onStarterLinkClick
+            )
+            PostThanksSection(
+                thanksCount = post.thanksCount,
+                isThanked = post.isThanked,
+                isMine = post.isMine,
+                isThanksRequestEnabled = isThanksRequestEnabled,
+                onThanksClick = onThanksClick,
+                onThanksCancelClick = onThanksCancelClick
+            )
+        } else {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.webBodySpacing)
+            ) {
+                PostMainSection(
+                    post = post,
+                    onStarterLinkClick = onStarterLinkClick,
+                    modifier = Modifier.weight(1f)
+                )
+                PostThanksSection(
+                    thanksCount = post.thanksCount,
+                    isThanked = post.isThanked,
+                    isMine = post.isMine,
+                    isThanksRequestEnabled = isThanksRequestEnabled,
+                    onThanksClick = onThanksClick,
+                    onThanksCancelClick = onThanksCancelClick,
+                    modifier = Modifier.width(PostDetailScreenDimens.asideWidth)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PostHeaderSection(
+    category: PostCategory,
+    subjectName: String,
+    authorNickname: String,
+    modifier: Modifier = Modifier
+) {
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+    val titleStyle = if (isPhone) {
+        NeupTheme.typography.headingMdExtraBold
+    } else {
+        NeupTheme.typography.headingLgExtraBold
+    }
+    val authorStyle = if (isPhone) {
+        NeupTheme.typography.bodySmRegular
+    } else {
+        NeupTheme.typography.bodyMdRegular
+    }
+    val categoryLabelRes = category.labelRes()
+    val titleRes = if (subjectName.hasFinalConsonant()) {
+        Res.string.post_title_eul
+    } else {
+        Res.string.post_title_reul
+    }
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.headerSpacing)
+    ) {
+        categoryLabelRes?.let {
+            Text(
+                text = stringResource(it),
+                color = category.textColor(),
+                style = NeupTheme.typography.bodySmBold
+            )
+        }
+        Text(
+            text = stringResource(titleRes, subjectName),
+            style = titleStyle
+        )
+        Text(
+            text = stringResource(Res.string.post_detail_author, authorNickname),
+            color = NeupTheme.colors.textMuted,
+            style = authorStyle
+        )
+    }
+}
+
+@Composable
+private fun PostMainSection(
+    post: PostDetailUiModel,
+    onStarterLinkClick: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+    val sectionSpacing = postDetailSectionSpacing(isPhone)
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(sectionSpacing)
+    ) {
+        PostReasonSection(
+            reason = post.reason,
+            hooks = post.hooks
+        )
+        PostStartersSection(
+            starters = post.starters,
+            onStarterLinkClick = onStarterLinkClick
+        )
+        PostNextStepSection(nextStep = post.nextStep)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PostReasonSection(
+    reason: String,
+    hooks: List<PostHook>,
+    modifier: Modifier = Modifier
+) {
+    val hookLabelResList = hooks.mapNotNull { it.labelRes() }
+
+    Column(modifier = modifier) {
+        PostSectionTitle(text = stringResource(Res.string.post_detail_reason_title))
+        Text(
+            text = reason,
+            style = postDetailBodyStyle()
+        )
+
+        if (hookLabelResList.isNotEmpty()) {
+            FlowRow(
+                modifier = Modifier.padding(top = PostDetailScreenDimens.hookRowTopPadding),
+                horizontalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.hookSpacing),
+                verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.hookSpacing)
+            ) {
+                hookLabelResList.forEach { labelRes ->
+                    PostHookTag(label = stringResource(labelRes))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PostStartersSection(
+    starters: List<PostStarterUiModel>,
+    onStarterLinkClick: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        PostSectionTitle(text = stringResource(Res.string.post_detail_starters_title))
+
+        if (starters.isEmpty()) {
+            PostEmptyText(text = stringResource(Res.string.post_detail_starters_empty))
+        } else {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.starterSpacing)
+            ) {
+                starters.forEach { starter ->
+                    PostStarterRow(
+                        starter = starter,
+                        onLinkClick = onStarterLinkClick
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PostNextStepSection(
+    nextStep: String?,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        PostSectionTitle(text = stringResource(Res.string.post_detail_next_step_title))
+
+        if (nextStep == null) {
+            PostEmptyText(text = stringResource(Res.string.post_detail_next_step_empty))
+        } else {
+            Text(
+                text = nextStep,
+                style = postDetailBodyStyle()
+            )
+        }
+    }
+}
+
+@Composable
+private fun PostThanksSection(
+    thanksCount: Int,
+    isThanked: Boolean,
+    isMine: Boolean,
+    isThanksRequestEnabled: Boolean,
+    onThanksClick: () -> Unit,
+    onThanksCancelClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = RoundedCornerShape(PostDetailScreenDimens.asideRadius)
+    val thanksCountText = formatCount(thanksCount)
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .border(
+                width = PostDetailScreenDimens.asideBorderWidth,
+                color = NeupTheme.colors.borderDefault,
+                shape = shape
+            )
+            .padding(PostDetailScreenDimens.asidePadding),
+        verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.asideSpacing)
+    ) {
+        Text(
+            text = stringResource(Res.string.post_detail_thanks_count, thanksCountText),
+            style = NeupTheme.typography.bodyMdBold
+        )
+
+        if (!isMine) {
+            if (isThanked) {
+                PostThanksSentBox(
+                    isCancelEnabled = isThanksRequestEnabled,
+                    onCancelClick = onThanksCancelClick
+                )
+            } else {
+                NeupButton(
+                    text = stringResource(Res.string.post_detail_thanks_button),
+                    onClick = onThanksClick,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = isThanksRequestEnabled
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PostThanksSentBox(
+    isCancelEnabled: Boolean,
+    onCancelClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(PostDetailScreenDimens.sentBoxRadius))
+            .background(NeupTheme.colors.primarySubtle)
+            .padding(PostDetailScreenDimens.sentBoxPadding),
+        verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.sentBoxSpacing)
+    ) {
+        Text(
+            text = stringResource(Res.string.post_detail_thanks_sent),
+            color = NeupTheme.colors.primaryStrong,
+            style = NeupTheme.typography.bodyMdExtraBold
+        )
+        NeupButton(
+            text = stringResource(Res.string.post_detail_thanks_cancel),
+            onClick = onCancelClick,
+            modifier = Modifier.fillMaxWidth(),
+            color = NeupButtonColor.SECONDARY,
+            enabled = isCancelEnabled
+        )
+    }
+}
+
+@Composable
+private fun PostNotFoundSection(
+    onFeedClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.notFoundSpacing),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        NeupPageHeader(
+            title = stringResource(Res.string.post_detail_not_found_title),
+            subtitle = stringResource(Res.string.post_detail_not_found_subtitle),
+            horizontalAlignment = Alignment.CenterHorizontally
+        )
+        NeupButton(
+            text = stringResource(Res.string.not_found_feed_button),
+            onClick = onFeedClick
+        )
+    }
+}
+
+@Composable
+private fun PostSectionTitle(
+    text: String,
+    modifier: Modifier = Modifier
+) {
+    Text(
+        text = text,
+        modifier = modifier.padding(bottom = PostDetailScreenDimens.sectionTitleSpacing),
+        color = NeupTheme.colors.textMuted,
+        style = NeupTheme.typography.bodySmBold
+    )
+}
+
+@Composable
+private fun PostEmptyText(
+    text: String,
+    modifier: Modifier = Modifier
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = NeupTheme.colors.textMuted,
+        style = NeupTheme.typography.bodyMdRegular
+    )
+}
+
+@Composable
+private fun postDetailBodyStyle() = if (NeupTheme.layoutType == NeupLayoutType.PHONE) {
+    NeupTheme.typography.bodyMdRegular
+} else {
+    NeupTheme.typography.bodyLgRegular
+}
+
+private fun postDetailSectionSpacing(isPhone: Boolean) = if (isPhone) {
+    PostDetailScreenDimens.phoneSectionSpacing
+} else {
+    PostDetailScreenDimens.webSectionSpacing
+}
+
+@Preview(name = "웹사이트")
+@Composable
+private fun PostDetailContentWebPreview() {
+    NeupTheme {
+        PostDetailContent(
+            uiState = PostDetailUiState(
+                loadState = LoadState.Loaded(DummyData.dummyPostDetail)
+            ),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "휴대폰")
+@Composable
+private fun PostDetailContentPhonePreview() {
+    NeupTheme(layoutType = NeupLayoutType.PHONE) {
+        PostDetailContent(
+            uiState = PostDetailUiState(
+                loadState = LoadState.Loaded(DummyData.dummyPostDetail)
+            ),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "덕분에 빠졌어요 보냄")
+@Composable
+private fun PostDetailContentThankedPreview() {
+    val post = DummyData.dummyPostDetail.copy(
+        thanksCount = 13,
+        isThanked = true
+    )
+
+    NeupTheme {
+        PostDetailContent(
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(post)),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "내 글")
+@Composable
+private fun PostDetailContentMinePreview() {
+    val post = DummyData.dummyPostDetail.copy(isMine = true)
+
+    NeupTheme {
+        PostDetailContent(
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(post)),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "입문 자료·다음 한 걸음 없음")
+@Composable
+private fun PostDetailContentEmptyPreview() {
+    val post = DummyData.dummyPostDetail.copy(
+        starters = emptyList(),
+        nextStep = null
+    )
+
+    NeupTheme {
+        PostDetailContent(
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(post)),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "불러오는 중")
+@Composable
+private fun PostDetailContentLoadingPreview() {
+    NeupTheme {
+        PostDetailContent(
+            uiState = PostDetailUiState(),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "없는 글")
+@Composable
+private fun PostDetailContentNotFoundPreview() {
+    NeupTheme {
+        PostDetailContent(
+            uiState = PostDetailUiState(loadState = LoadState.NotFound),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "불러오기 실패")
+@Composable
+private fun PostDetailContentFailedPreview() {
+    NeupTheme {
+        PostDetailContent(
+            uiState = PostDetailUiState(loadState = LoadState.Failed),
+            onAction = {}
+        )
+    }
+}

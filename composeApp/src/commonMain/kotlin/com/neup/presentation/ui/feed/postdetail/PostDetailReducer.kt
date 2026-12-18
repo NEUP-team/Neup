@@ -1,0 +1,58 @@
+package com.neup.presentation.ui.feed.postdetail
+
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
+import com.neup.presentation.ui.model.LoadState
+import com.neup.presentation.ui.model.mapLoaded
+
+internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostDetailUiState =
+    when (action) {
+        is PostDetailUiAction.SideEffectOnly -> state
+
+        PostDetailUiAction.ThanksClick -> {
+            if (state.isThanksRequestEnabled) state.copy(isRequesting = true) else state
+        }
+
+        PostDetailUiAction.ThanksCancelClick -> {
+            if (state.isThanksRequestEnabled) state.copy(isRequesting = true) else state
+        }
+    }
+
+internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): PostDetailUiState {
+    val reduced = when (mutation) {
+        PostDetailMutation.RequestFailed -> state
+
+        is PostDetailMutation.PostDetailLoaded -> {
+            state.copy(loadState = LoadState.Loaded(mutation.post))
+        }
+
+        PostDetailMutation.PostDetailNotFound -> {
+            state.copy(loadState = LoadState.NotFound)
+        }
+
+        PostDetailMutation.PostDetailLoadFailed -> {
+            state.copy(loadState = LoadState.Failed)
+        }
+
+        PostDetailMutation.ThanksSent -> {
+            val loadState = state.loadState.mapLoaded { post ->
+                post.copy(isThanked = true, thanksCount = post.thanksCount + 1)
+            }
+            state.copy(loadState = loadState)
+        }
+
+        PostDetailMutation.ThanksCanceled -> {
+            val loadState = state.loadState.mapLoaded { post ->
+                post.copy(isThanked = false, thanksCount = post.thanksCount - 1)
+            }
+            state.copy(loadState = loadState)
+        }
+    }
+
+    return if (mutation is PostDetailMutation.RequestFinished) {
+        reduced.copy(isRequesting = false)
+    } else {
+        reduced
+    }
+}

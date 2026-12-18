@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neup.presentation.preview.DummyData
@@ -34,6 +35,8 @@ import com.neup.presentation.ui.feed.component.PostCardSkeleton
 import com.neup.presentation.ui.feed.model.FeedUiAction
 import com.neup.presentation.ui.feed.model.FeedUiEvent
 import com.neup.presentation.ui.feed.model.FeedUiState
+import com.neup.presentation.ui.feed.model.PostUiModel
+import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.labelRes
@@ -77,6 +80,7 @@ private const val SKELETON_CARD_COUNT = 6
 
 @Composable
 fun FeedScreen(
+    onNavigateToPostDetail: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FeedViewModel = koinViewModel()
 ) {
@@ -87,7 +91,11 @@ fun FeedScreen(
     LaunchedEffect(viewModel) {
         viewModel.uiEvent.collect { event ->
             when (event) {
-                FeedUiEvent.ShowLoadFailedSnackbar -> snackbar.show(getString(Res.string.feed_load_failed))
+                is FeedUiEvent.NavigateToPostDetail -> onNavigateToPostDetail(event.postId)
+
+                FeedUiEvent.ShowLoadFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.feed_load_failed))
+                }
             }
         }
     }
@@ -106,48 +114,34 @@ private fun FeedContent(
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val contentPadding = if (isPhone) {
+    val headerPadding = if (isPhone) {
         PaddingValues(
             start = FeedScreenDimens.phoneHorizontalPadding,
             top = FeedScreenDimens.phoneTopPadding,
-            end = FeedScreenDimens.phoneHorizontalPadding,
-            bottom = FeedScreenDimens.phoneBottomPadding
+            end = FeedScreenDimens.phoneHorizontalPadding
         )
     } else {
         PaddingValues(
             start = FeedScreenDimens.webHorizontalPadding,
             top = FeedScreenDimens.webTopPadding,
-            end = FeedScreenDimens.webHorizontalPadding,
-            bottom = FeedScreenDimens.webBottomPadding
+            end = FeedScreenDimens.webHorizontalPadding
         )
     }
-    val columns = if (isPhone) {
-        GridCells.Fixed(PHONE_COLUMN_COUNT)
-    } else {
-        GridCells.Adaptive(minSize = FeedScreenDimens.webPostMinWidth)
-    }
-    val itemSpacing = if (isPhone) {
-        FeedScreenDimens.phoneItemSpacing
-    } else {
-        FeedScreenDimens.webItemSpacing
-    }
+    val itemSpacing = feedItemSpacing(isPhone)
 
-    LazyVerticalGrid(
-        columns = columns,
-        modifier = modifier.fillMaxSize(),
-        contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(itemSpacing),
-        horizontalArrangement = Arrangement.spacedBy(itemSpacing)
-    ) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
+    Column(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(headerPadding),
+            verticalArrangement = Arrangement.spacedBy(itemSpacing)
+        ) {
             NeupPageHeader(
                 title = stringResource(Res.string.feed_title),
                 subtitle = stringResource(Res.string.feed_subtitle),
                 size = NeupPageHeaderSize.LARGE
             )
-        }
 
-        item(span = { GridItemSpan(maxLineSpan) }) {
             FeedFilterSection(
                 selectedCategory = uiState.selectedCategory,
                 onCategoryClick = { category -> onAction(FeedUiAction.CategoryClick(category)) },
@@ -156,41 +150,21 @@ private fun FeedContent(
             )
         }
 
-        when {
-            uiState.isLoading || uiState.isListLoading -> {
-                items(count = SKELETON_CARD_COUNT) { PostCardSkeleton() }
+        when (val loadState = uiState.loadState) {
+            LoadState.Loading -> PostSkeletonSection(modifier = Modifier.weight(1f))
+
+            is LoadState.Loaded -> {
+                PostListSection(
+                    posts = loadState.value,
+                    onClearFiltersClick = { onAction(FeedUiAction.ClearFiltersClick) },
+                    onPostClick = { postId -> onAction(FeedUiAction.PostClick(postId)) },
+                    modifier = Modifier.weight(1f)
+                )
             }
 
-            uiState.posts != null -> {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    val postCountText = formatCount(uiState.posts.size)
-
-                    Text(
-                        text = stringResource(Res.string.feed_post_count, postCountText),
-                        color = NeupTheme.colors.textMuted,
-                        style = NeupTheme.typography.bodySmRegular
-                    )
-                }
-
-                if (uiState.posts.isEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        NeupEmptyPlaceholder(
-                            message = stringResource(Res.string.feed_empty_message),
-                            actionText = stringResource(Res.string.feed_clear_filters),
-                            onActionClick = { onAction(FeedUiAction.ClearFiltersClick) }
-                        )
-                    }
-                } else {
-                    items(items = uiState.posts, key = { post -> post.id }) { post ->
-                        PostCard(
-                            post = post,
-                            onClick = {}
-                        )
-                    }
-                }
+            LoadState.NotFound, LoadState.Failed -> {
+                NeupLoadFailedPlaceholder(modifier = Modifier.padding(feedListPadding(isPhone)))
             }
-
-            else -> item(span = { GridItemSpan(maxLineSpan) }) { NeupLoadFailedPlaceholder() }
         }
     }
 }
@@ -260,15 +234,101 @@ private fun FeedFilterSection(
     }
 }
 
+@Composable
+private fun PostListSection(
+    posts: List<PostUiModel>,
+    onClearFiltersClick: () -> Unit,
+    onPostClick: (Long) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+    val itemSpacing = feedItemSpacing(isPhone)
+    val postCountText = formatCount(posts.size)
+
+    LazyVerticalGrid(
+        columns = feedGridColumns(isPhone),
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = feedListPadding(isPhone),
+        verticalArrangement = Arrangement.spacedBy(itemSpacing),
+        horizontalArrangement = Arrangement.spacedBy(itemSpacing)
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Text(
+                text = stringResource(Res.string.feed_post_count, postCountText),
+                color = NeupTheme.colors.textMuted,
+                style = NeupTheme.typography.bodySmRegular
+            )
+        }
+
+        if (posts.isEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                NeupEmptyPlaceholder(
+                    message = stringResource(Res.string.feed_empty_message),
+                    actionText = stringResource(Res.string.feed_clear_filters),
+                    onActionClick = onClearFiltersClick
+                )
+            }
+        } else {
+            items(items = posts, key = { post -> post.id }) { post ->
+                PostCard(
+                    post = post,
+                    onClick = { onPostClick(post.id) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PostSkeletonSection(modifier: Modifier = Modifier) {
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+    val itemSpacing = feedItemSpacing(isPhone)
+
+    LazyVerticalGrid(
+        columns = feedGridColumns(isPhone),
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = feedListPadding(isPhone),
+        verticalArrangement = Arrangement.spacedBy(itemSpacing),
+        horizontalArrangement = Arrangement.spacedBy(itemSpacing),
+        userScrollEnabled = false
+    ) {
+        items(count = SKELETON_CARD_COUNT) { PostCardSkeleton() }
+    }
+}
+
+private fun feedItemSpacing(isPhone: Boolean): Dp =
+    if (isPhone) FeedScreenDimens.phoneItemSpacing else FeedScreenDimens.webItemSpacing
+
+private fun feedGridColumns(isPhone: Boolean): GridCells =
+    if (isPhone) {
+        GridCells.Fixed(PHONE_COLUMN_COUNT)
+    } else {
+        GridCells.Adaptive(minSize = FeedScreenDimens.webPostMinWidth)
+    }
+
+private fun feedListPadding(isPhone: Boolean): PaddingValues =
+    if (isPhone) {
+        PaddingValues(
+            start = FeedScreenDimens.phoneHorizontalPadding,
+            top = FeedScreenDimens.phoneItemSpacing,
+            end = FeedScreenDimens.phoneHorizontalPadding,
+            bottom = FeedScreenDimens.phoneBottomPadding
+        )
+    } else {
+        PaddingValues(
+            start = FeedScreenDimens.webHorizontalPadding,
+            top = FeedScreenDimens.webItemSpacing,
+            end = FeedScreenDimens.webHorizontalPadding,
+            bottom = FeedScreenDimens.webBottomPadding
+        )
+    }
+
 @Preview(name = "웹사이트")
 @Composable
 private fun FeedContentWebPreview() {
     NeupTheme {
         FeedContent(
-            uiState = FeedUiState(
-                isLoading = false,
-                posts = DummyData.dummyPosts
-            ),
+            uiState = FeedUiState(loadState = LoadState.Loaded(DummyData.dummyPosts)),
             onAction = {}
         )
     }
@@ -279,10 +339,7 @@ private fun FeedContentWebPreview() {
 private fun FeedContentPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         FeedContent(
-            uiState = FeedUiState(
-                isLoading = false,
-                posts = DummyData.dummyPosts
-            ),
+            uiState = FeedUiState(loadState = LoadState.Loaded(DummyData.dummyPosts)),
             onAction = {}
         )
     }
@@ -304,10 +361,7 @@ private fun FeedContentLoadingPreview() {
 private fun FeedContentLoadFailedPreview() {
     NeupTheme {
         FeedContent(
-            uiState = FeedUiState(
-                isLoading = false,
-                posts = null
-            ),
+            uiState = FeedUiState(loadState = LoadState.Failed),
             onAction = {}
         )
     }
@@ -319,9 +373,8 @@ private fun FeedContentEmptyPreview() {
     NeupTheme {
         FeedContent(
             uiState = FeedUiState(
-                isLoading = false,
-                selectedHook = PostHook.WORLDVIEW,
-                posts = emptyList()
+                loadState = LoadState.Loaded(emptyList()),
+                selectedHook = PostHook.WORLDVIEW
             ),
             onAction = {}
         )

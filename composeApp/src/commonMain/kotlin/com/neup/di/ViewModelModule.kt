@@ -1,9 +1,14 @@
 package com.neup.di
 
 import com.neup.presentation.ui.feed.FeedViewModel
+import com.neup.presentation.ui.feed.PostChangeBus
+import com.neup.presentation.ui.feed.postdetail.PostDetailViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val viewModelModule = module {
-    viewModel { FeedViewModel(get()) }
+    single { PostChangeBus() }
+
+    viewModel { FeedViewModel(get(), get()) }
+    viewModel { params -> PostDetailViewModel(get(), get(), get(), get(), get(), params.get()) }
 }

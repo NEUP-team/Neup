@@ -1,0 +1,12 @@
+package com.neup.presentation.ui.feed.postdetail.model
+
+sealed interface PostDetailUiEvent {
+
+    data object NavigateBack : PostDetailUiEvent
+
+    data object NavigateToFeed : PostDetailUiEvent
+
+    data object ShowLoadFailedSnackbar : PostDetailUiEvent
+
+    data object ShowActionFailedSnackbar : PostDetailUiEvent
+}

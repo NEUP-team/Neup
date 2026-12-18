@@ -1,0 +1,52 @@
+package com.neup.presentation.ui.feed.postdetail
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.viewinterop.HtmlElementView
+import kotlinx.browser.document
+import org.w3c.dom.HTMLIFrameElement
+import org.w3c.dom.HTMLImageElement
+
+private const val VIDEO_ALLOW =
+    "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+
+@Composable
+actual fun StarterVideoEmbed(
+    embedUrl: String,
+    modifier: Modifier
+) {
+    HtmlElementView(
+        factory = {
+            val iframe = document.createElement("iframe") as HTMLIFrameElement
+            iframe.src = embedUrl
+            iframe.setAttribute("allow", VIDEO_ALLOW)
+            iframe.setAttribute("allowfullscreen", "")
+            iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin")
+            iframe.style.setProperty("border", "0")
+            iframe.style.setProperty("width", "100%")
+            iframe.style.setProperty("height", "100%")
+            iframe
+        },
+        modifier = modifier
+    )
+}
+
+@Composable
+actual fun StarterPhotoEmbed(
+    url: String,
+    description: String,
+    modifier: Modifier
+) {
+    HtmlElementView(
+        factory = {
+            val image = document.createElement("img") as HTMLImageElement
+            image.src = url
+            image.alt = description
+            image.style.setProperty("width", "100%")
+            image.style.setProperty("height", "100%")
+            image.style.setProperty("object-fit", "contain")
+            image
+        },
+        modifier = modifier
+    )
+}

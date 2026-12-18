@@ -2,12 +2,15 @@ package com.neup.data.feature.post.fake
 
 import com.neup.domain.feature.post.model.PostAuthorBoard
 import com.neup.domain.feature.post.model.PostBoard
+import com.neup.domain.feature.post.model.PostStarterBoard
 
 internal object FakePostData {
     private val mocha = PostAuthorBoard(id = 1L, nickname = "모카")
     private val seori = PostAuthorBoard(id = 2L, nickname = "서리")
     private val dotori = PostAuthorBoard(id = 3L, nickname = "도토리")
     private val me = PostAuthorBoard(id = 4L, nickname = "나")
+
+    val myAuthorId: Long = me.id
 
     val posts: List<PostBoard> = listOf(
         PostBoard(
@@ -81,4 +84,164 @@ internal object FakePostData {
             createdAt = "2026-12-12T16:00:00+09:00"
         )
     )
+
+    val starters: Map<Long, List<PostStarterBoard>> = mapOf(
+        1L to listOf(
+            PostStarterBoard(
+                order = 1,
+                kind = "VIDEO",
+                title = "코 잡기부터 겉뜨기까지, 10분 입문",
+                url = "https://www.youtube.com/watch?v=xa0nTVffjYs"
+            ),
+            PostStarterBoard(
+                order = 2,
+                kind = "PHOTO",
+                title = "내 첫 작품, 삐뚤빼뚤한 목도리",
+                url = commonsPhotoUrl("Drop_stitch_scarf.jpg")
+            ),
+            PostStarterBoard(
+                order = 3,
+                kind = "LINK",
+                title = "처음 살 준비물 세 가지",
+                url = "https://ko.wikipedia.org/wiki/뜨개질"
+            )
+        ),
+        2L to listOf(
+            PostStarterBoard(
+                order = 1,
+                kind = "VIDEO",
+                title = "첫 등장 장면, 꼴찌로 들어오는 카이",
+                url = "https://www.youtube.com/watch?v=VmYmTR49mQM"
+            ),
+            PostStarterBoard(
+                order = 2,
+                kind = "LINK",
+                title = "핵심 에피소드, 12화 결승전",
+                url = "https://ko.wikipedia.org/wiki/웹툰"
+            ),
+            PostStarterBoard(
+                order = 3,
+                kind = "PHOTO",
+                title = "명대사 모음",
+                url = commonsPhotoUrl("Kodak_Portra_160_-_Mamiya_7ii_-_Flickr_-_minka6.jpg")
+            )
+        ),
+        3L to listOf(
+            PostStarterBoard(
+                order = 1,
+                kind = "VIDEO",
+                title = "데뷔 무대 직캠",
+                url = "https://youtube.com/watch?pp=0gcJCdgAo7VqN5tD&v=B2SM-jOoICA"
+            ),
+            PostStarterBoard(
+                order = 2,
+                kind = "VIDEO",
+                title = "자체 콘텐츠 3화, 요리 대결",
+                url = "https://www.youtube.com/watch?v=Q7UPTAdSPYs"
+            ),
+            PostStarterBoard(
+                order = 3,
+                kind = "PHOTO",
+                title = "여름 페스티벌 무대 사진",
+                url = commonsPhotoUrl("Seventeen_(세븐틴)_at_2015_Summer_K-POP_Festival.jpg")
+            )
+        ),
+        4L to listOf(
+            PostStarterBoard(
+                order = 1,
+                kind = "PHOTO",
+                title = "내 책상 위 수집품",
+                url = commonsPhotoUrl("Plushies_Mexico.jpg")
+            ),
+            PostStarterBoard(
+                order = 2,
+                kind = "LINK",
+                title = "입문하기 좋은 손바닥 크기 인형",
+                url = "https://ko.wikipedia.org/wiki/봉제인형"
+            ),
+            PostStarterBoard(
+                order = 3,
+                kind = "LINK",
+                title = "구하는 곳과 고르는 법",
+                url = "https://en.wikipedia.org/wiki/Stuffed_toy"
+            )
+        ),
+        5L to listOf(
+            PostStarterBoard(
+                order = 1,
+                kind = "LINK",
+                title = "걷기와 뛰기를 섞는 8주 계획",
+                url = "https://ko.wikipedia.org/wiki/달리기"
+            ),
+            PostStarterBoard(
+                order = 2,
+                kind = "VIDEO",
+                title = "무릎 안 아프게 뛰는 자세",
+                url = "https://www.youtube.com/watch?v=RHNOiSf_92A"
+            ),
+            PostStarterBoard(
+                order = 3,
+                kind = "PHOTO",
+                title = "내 첫 5km 기록",
+                url = commonsPhotoUrl("On_Cloud_Running_Shoes.jpg")
+            )
+        ),
+        6L to listOf(
+            PostStarterBoard(
+                order = 1,
+                kind = "PHOTO",
+                title = "표정 모음",
+                url = commonsPhotoUrl(
+                    "IVE_(아이브)_performing_at_the_2023_World_Scout_Jamboree_K-POP_Super_Live_Concert.jpg"
+                )
+            ),
+            PostStarterBoard(
+                order = 2,
+                kind = "VIDEO",
+                title = "주인공과 처음 만나는 장면",
+                url = "https://www.youtube.com/shorts/6KgahZqvbfA"
+            ),
+            PostStarterBoard(
+                order = 3,
+                kind = "LINK",
+                title = "미루가 주인공인 번외편",
+                url = "https://ko.wikipedia.org/wiki/만화"
+            )
+        ),
+        7L to listOf(
+            PostStarterBoard(
+                order = 1,
+                kind = "PHOTO",
+                title = "첫 롤에서 건진 세 장",
+                url = commonsPhotoUrl(
+                    "Krausnickstraße_und_Sophienkirche,_Berlin-Mitte,_161127,_ako.jpg"
+                )
+            ),
+            PostStarterBoard(
+                order = 2,
+                kind = "VIDEO",
+                title = "필름 넣는 법, 3분",
+                url = "https://www.youtube.com/watch?v=KTgSLWUnh8I"
+            ),
+            PostStarterBoard(
+                order = 3,
+                kind = "LINK",
+                title = "입문용 카메라 고르는 기준",
+                url = "https://ko.wikipedia.org/wiki/사진기"
+            )
+        )
+    )
+
+    val nextSteps: Map<Long, String> = mapOf(
+        1L to "겉뜨기가 손에 익으면 모자 뜨기로 넘어가 보세요.",
+        2L to "12화까지 봤다면 1화부터 정주행을 권해요.",
+        3L to "멤버가 구분되기 시작하면 자체 콘텐츠를 1화부터 보세요.",
+        4L to "하나를 들였다면 계절 옷 입히기를 해 보세요.",
+        5L to "30분을 쉬지 않고 뛰게 되면 동네 대회를 신청해 보세요.",
+        6L to "번외편이 좋았다면 본편 3화부터 보세요.",
+        7L to "첫 롤을 현상했다면 흑백 필름을 써 보세요."
+    )
+
+    private fun commonsPhotoUrl(fileName: String): String =
+        "https://commons.wikimedia.org/wiki/Special:FilePath/$fileName?width=1200"
 }
