@@ -6,13 +6,15 @@ import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.repository.PostRepository
 
 class PostRepositoryImpl : PostRepository {
+    private val thankedPostIds = mutableSetOf<Long>()
+
     override suspend fun getPosts(category: String?, hook: String?): Result<List<PostBoard>> {
         val posts = FakePostData.posts.filter { post ->
             val isCategoryMatched = category == null || post.category == category
             val isHookMatched = hook == null || hook in post.hooks
 
             isCategoryMatched && isHookMatched
-        }
+        }.map { post -> post.copy(thanksCount = post.thanksCount + post.myThanksCount()) }
 
         return Result.success(posts)
     }
@@ -29,12 +31,25 @@ class PostRepositoryImpl : PostRepository {
             hooks = post.hooks,
             starters = FakePostData.starters[post.id].orEmpty(),
             nextStep = FakePostData.nextSteps[post.id],
-            thanksCount = post.thanksCount,
-            isThanked = false,
+            thanksCount = post.thanksCount + post.myThanksCount(),
+            isThanked = post.id in thankedPostIds,
             isMine = post.author.id == FakePostData.myAuthorId,
             createdAt = post.createdAt
         )
 
         return Result.success(postDetail)
     }
+    override suspend fun sendThanks(postId: Long): Result<Unit> {
+        thankedPostIds.add(postId)
+
+        return Result.success(Unit)
+    }
+
+    override suspend fun cancelThanks(postId: Long): Result<Unit> {
+        thankedPostIds.remove(postId)
+
+        return Result.success(Unit)
+    }
+
+    private fun PostBoard.myThanksCount(): Int = if (id in thankedPostIds) 1 else 0
 }

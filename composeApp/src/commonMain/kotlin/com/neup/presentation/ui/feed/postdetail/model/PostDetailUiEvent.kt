@@ -7,4 +7,6 @@ sealed interface PostDetailUiEvent {
     data object NavigateToFeed : PostDetailUiEvent
 
     data object ShowLoadFailedSnackbar : PostDetailUiEvent
+
+    data object ShowActionFailedSnackbar : PostDetailUiEvent
 }

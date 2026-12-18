@@ -4,6 +4,7 @@ import com.neup.presentation.ui.feed.model.FeedMutation
 import com.neup.presentation.ui.feed.model.FeedUiAction
 import com.neup.presentation.ui.feed.model.FeedUiState
 import com.neup.presentation.ui.model.LoadState
+import com.neup.presentation.ui.model.mapLoaded
 
 internal fun reduce(state: FeedUiState, action: FeedUiAction): FeedUiState =
     when (action) {
@@ -37,5 +38,18 @@ internal fun reduce(state: FeedUiState, mutation: FeedMutation): FeedUiState =
 
         FeedMutation.PostsLoadFailed -> {
             state.copy(loadState = LoadState.Failed)
+        }
+
+        is FeedMutation.PostThanksChanged -> {
+            val loadState = state.loadState.mapLoaded { posts ->
+                posts.map { post ->
+                    if (post.id == mutation.postId) {
+                        post.copy(thanksCount = mutation.thanksCount)
+                    } else {
+                        post
+                    }
+                }
+            }
+            state.copy(loadState = loadState)
         }
     }

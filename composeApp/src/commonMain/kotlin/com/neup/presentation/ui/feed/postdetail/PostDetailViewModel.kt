@@ -4,25 +4,36 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.neup.domain.feature.post.usecase.CancelThanksUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
+import com.neup.domain.feature.post.usecase.SendThanksUseCase
 import com.neup.presentation.navigation.AppRoute
+import com.neup.presentation.ui.feed.PostChangeBus
+import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiEvent
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
 import com.neup.presentation.ui.feed.postdetail.model.toUiModel
+import com.neup.presentation.ui.model.loadedValue
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class PostDetailViewModel(
     savedStateHandle: SavedStateHandle,
-    private val getPostDetailUseCase: GetPostDetailUseCase
+    private val getPostDetailUseCase: GetPostDetailUseCase,
+    private val sendThanksUseCase: SendThanksUseCase,
+    private val cancelThanksUseCase: CancelThanksUseCase,
+    private val postChangeBus: PostChangeBus
 ) : ViewModel() {
     private val postId = savedStateHandle.toRoute<AppRoute.PostDetail>().postId
 
@@ -33,12 +44,27 @@ class PostDetailViewModel(
     val uiEvent: Flow<PostDetailUiEvent> = _uiEvent.receiveAsFlow()
 
     init {
+        observeThanksCount()
         fetchPostDetail()
     }
 
     fun onAction(action: PostDetailUiAction) {
+        val previousState = _uiState.value
+        _uiState.update { reduce(it, action) }
+        handleSideEffect(previousState, action)
+    }
+
+    private fun handleSideEffect(state: PostDetailUiState, action: PostDetailUiAction) {
         when (action) {
             PostDetailUiAction.BackClick -> sendEvent(PostDetailUiEvent.NavigateBack)
+
+            PostDetailUiAction.ThanksClick -> {
+                if (state.isThanksRequestEnabled) sendThanks()
+            }
+
+            PostDetailUiAction.ThanksCancelClick -> {
+                if (state.isThanksRequestEnabled) cancelThanks()
+            }
 
             PostDetailUiAction.FeedClick -> sendEvent(PostDetailUiEvent.NavigateToFeed)
         }
@@ -46,6 +72,21 @@ class PostDetailViewModel(
 
     private fun sendEvent(event: PostDetailUiEvent) {
         viewModelScope.launch { _uiEvent.send(event) }
+    }
+
+    private fun observeThanksCount() {
+        viewModelScope.launch {
+            _uiState
+                .mapNotNull { state -> state.loadState.loadedValue }
+                .map { post ->
+                    PostChange.ThanksChanged(
+                        postId = post.id,
+                        thanksCount = post.thanksCount
+                    )
+                }
+                .distinctUntilChanged()
+                .collect { change -> postChangeBus.send(change) }
+        }
     }
 
     private fun fetchPostDetail() {
@@ -62,6 +103,32 @@ class PostDetailViewModel(
                 .onFailure {
                     _uiState.update { reduce(it, PostDetailMutation.PostDetailLoadFailed) }
                     sendEvent(PostDetailUiEvent.ShowLoadFailedSnackbar)
+                }
+        }
+    }
+
+    private fun sendThanks() {
+        viewModelScope.launch {
+            sendThanksUseCase(postId)
+                .onSuccess {
+                    _uiState.update { reduce(it, PostDetailMutation.ThanksSent) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
+                    sendEvent(PostDetailUiEvent.ShowActionFailedSnackbar)
+                }
+        }
+    }
+
+    private fun cancelThanks() {
+        viewModelScope.launch {
+            cancelThanksUseCase(postId)
+                .onSuccess {
+                    _uiState.update { reduce(it, PostDetailMutation.ThanksCanceled) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
+                    sendEvent(PostDetailUiEvent.ShowActionFailedSnackbar)
                 }
         }
     }

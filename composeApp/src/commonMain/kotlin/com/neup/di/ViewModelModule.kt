@@ -9,6 +9,6 @@ import org.koin.dsl.module
 val viewModelModule = module {
     single { PostChangeBus() }
 
-    viewModel { FeedViewModel(get()) }
-    viewModel { PostDetailViewModel(get(), get()) }
+    viewModel { FeedViewModel(get(), get()) }
+    viewModel { PostDetailViewModel(get(), get(), get(), get(), get()) }
 }

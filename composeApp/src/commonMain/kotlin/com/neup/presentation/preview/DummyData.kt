@@ -107,6 +107,7 @@ object DummyData {
         ),
         nextStep = "겉뜨기가 손에 익으면 모자 뜨기로 넘어가 보세요.",
         thanksCount = 12,
+        isThanked = false,
         isMine = false
     )
 }

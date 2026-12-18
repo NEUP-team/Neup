@@ -16,6 +16,7 @@ data class PostDetailUiModel(
     val starters: List<PostStarterUiModel>,
     val nextStep: String?,
     val thanksCount: Int,
+    val isThanked: Boolean,
     val isMine: Boolean
 )
 
@@ -36,6 +37,7 @@ fun PostDetailBoard.toUiModel(): PostDetailUiModel = PostDetailUiModel(
     starters = starters.map { it.toUiModel() },
     nextStep = nextStep,
     thanksCount = thanksCount,
+    isThanked = isThanked,
     isMine = isMine
 )
 

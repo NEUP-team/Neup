@@ -1,5 +1,6 @@
 package com.neup.presentation.ui.feed.postdetail
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,6 +50,7 @@ import com.neup.presentation.util.formatCount
 import com.neup.presentation.util.hasFinalConsonant
 import com.neup.resources.Res
 import com.neup.resources.not_found_feed_button
+import com.neup.resources.post_detail_action_failed
 import com.neup.resources.post_detail_author
 import com.neup.resources.post_detail_back
 import com.neup.resources.post_detail_load_failed
@@ -58,7 +61,10 @@ import com.neup.resources.post_detail_not_found_title
 import com.neup.resources.post_detail_reason_title
 import com.neup.resources.post_detail_starters_empty
 import com.neup.resources.post_detail_starters_title
+import com.neup.resources.post_detail_thanks_button
+import com.neup.resources.post_detail_thanks_cancel
 import com.neup.resources.post_detail_thanks_count
+import com.neup.resources.post_detail_thanks_sent
 import com.neup.resources.post_title_eul
 import com.neup.resources.post_title_reul
 import org.jetbrains.compose.resources.getString
@@ -80,6 +86,10 @@ private object PostDetailScreenDimens {
     val asideRadius = 16.dp
     val asideBorderWidth = 1.dp
     val asidePadding = 20.dp
+    val asideSpacing = 16.dp
+    val sentBoxRadius = 14.dp
+    val sentBoxPadding = 14.dp
+    val sentBoxSpacing = 10.dp
     val notFoundSpacing = 24.dp
 }
 
@@ -103,6 +113,10 @@ fun PostDetailScreen(
 
                 PostDetailUiEvent.ShowLoadFailedSnackbar -> {
                     snackbar.show(getString(Res.string.post_detail_load_failed))
+                }
+
+                PostDetailUiEvent.ShowActionFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_detail_action_failed))
                 }
             }
         }
@@ -145,7 +159,14 @@ private fun PostDetailContent(
         when (val loadState = uiState.loadState) {
             LoadState.Loading -> PostDetailSkeleton()
 
-            is LoadState.Loaded -> PostDetailBody(post = loadState.value)
+            is LoadState.Loaded -> {
+                PostDetailBody(
+                    post = loadState.value,
+                    isThanksRequestEnabled = uiState.isThanksRequestEnabled,
+                    onThanksClick = { onAction(PostDetailUiAction.ThanksClick) },
+                    onThanksCancelClick = { onAction(PostDetailUiAction.ThanksCancelClick) }
+                )
+            }
 
             LoadState.NotFound -> {
                 PostNotFoundSection(onFeedClick = { onAction(PostDetailUiAction.FeedClick) })
@@ -159,6 +180,9 @@ private fun PostDetailContent(
 @Composable
 private fun PostDetailBody(
     post: PostDetailUiModel,
+    isThanksRequestEnabled: Boolean,
+    onThanksClick: () -> Unit,
+    onThanksCancelClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -176,7 +200,14 @@ private fun PostDetailBody(
 
         if (isPhone) {
             PostMainSection(post = post)
-            PostThanksSection(thanksCount = post.thanksCount)
+            PostThanksSection(
+                thanksCount = post.thanksCount,
+                isThanked = post.isThanked,
+                isMine = post.isMine,
+                isThanksRequestEnabled = isThanksRequestEnabled,
+                onThanksClick = onThanksClick,
+                onThanksCancelClick = onThanksCancelClick
+            )
         } else {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.webBodySpacing)
@@ -187,6 +218,11 @@ private fun PostDetailBody(
                 )
                 PostThanksSection(
                     thanksCount = post.thanksCount,
+                    isThanked = post.isThanked,
+                    isMine = post.isMine,
+                    isThanksRequestEnabled = isThanksRequestEnabled,
+                    onThanksClick = onThanksClick,
+                    onThanksCancelClick = onThanksCancelClick,
                     modifier = Modifier.width(PostDetailScreenDimens.asideWidth)
                 )
             }
@@ -337,6 +373,11 @@ private fun PostNextStepSection(
 @Composable
 private fun PostThanksSection(
     thanksCount: Int,
+    isThanked: Boolean,
+    isMine: Boolean,
+    isThanksRequestEnabled: Boolean,
+    onThanksClick: () -> Unit,
+    onThanksCancelClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(PostDetailScreenDimens.asideRadius)
@@ -350,11 +391,57 @@ private fun PostThanksSection(
                 color = NeupTheme.colors.borderDefault,
                 shape = shape
             )
-            .padding(PostDetailScreenDimens.asidePadding)
+            .padding(PostDetailScreenDimens.asidePadding),
+        verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.asideSpacing)
     ) {
         Text(
             text = stringResource(Res.string.post_detail_thanks_count, thanksCountText),
             style = NeupTheme.typography.bodyMdBold
+        )
+
+        if (!isMine) {
+            if (isThanked) {
+                PostThanksSentBox(
+                    isCancelEnabled = isThanksRequestEnabled,
+                    onCancelClick = onThanksCancelClick
+                )
+            } else {
+                NeupButton(
+                    text = stringResource(Res.string.post_detail_thanks_button),
+                    onClick = onThanksClick,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = isThanksRequestEnabled
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PostThanksSentBox(
+    isCancelEnabled: Boolean,
+    onCancelClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(PostDetailScreenDimens.sentBoxRadius))
+            .background(NeupTheme.colors.primarySubtle)
+            .padding(PostDetailScreenDimens.sentBoxPadding),
+        verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.sentBoxSpacing)
+    ) {
+        Text(
+            text = stringResource(Res.string.post_detail_thanks_sent),
+            color = NeupTheme.colors.primaryStrong,
+            style = NeupTheme.typography.bodyMdExtraBold
+        )
+        NeupButton(
+            text = stringResource(Res.string.post_detail_thanks_cancel),
+            onClick = onCancelClick,
+            modifier = Modifier.fillMaxWidth(),
+            color = NeupButtonColor.SECONDARY,
+            enabled = isCancelEnabled
         )
     }
 }
@@ -441,6 +528,35 @@ private fun PostDetailContentPhonePreview() {
             uiState = PostDetailUiState(
                 loadState = LoadState.Loaded(DummyData.dummyPostDetail)
             ),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "덕분에 빠졌어요 보냄")
+@Composable
+private fun PostDetailContentThankedPreview() {
+    val post = DummyData.dummyPostDetail.copy(
+        thanksCount = 13,
+        isThanked = true
+    )
+
+    NeupTheme {
+        PostDetailContent(
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(post)),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "내 글")
+@Composable
+private fun PostDetailContentMinePreview() {
+    val post = DummyData.dummyPostDetail.copy(isMine = true)
+
+    NeupTheme {
+        PostDetailContent(
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(post)),
             onAction = {}
         )
     }

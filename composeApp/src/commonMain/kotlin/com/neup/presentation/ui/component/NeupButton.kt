@@ -21,6 +21,8 @@ private object NeupButtonDimens {
     val borderWidth = 1.dp
 }
 
+private const val DISABLED_CONTENT_ALPHA = 0.5f
+
 enum class NeupButtonColor {
     PRIMARY,
     SECONDARY
@@ -31,7 +33,8 @@ fun NeupButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    color: NeupButtonColor = NeupButtonColor.PRIMARY
+    color: NeupButtonColor = NeupButtonColor.PRIMARY,
+    enabled: Boolean = true
 ) {
     val shape = RoundedCornerShape(NeupButtonDimens.radius)
     val contentPadding = PaddingValues(horizontal = NeupButtonDimens.horizontalPadding)
@@ -39,10 +42,13 @@ fun NeupButton(
     Button(
         onClick = onClick,
         modifier = modifier.heightIn(min = NeupButtonDimens.minHeight),
+        enabled = enabled,
         shape = shape,
         colors = ButtonDefaults.buttonColors(
             containerColor = color.containerColor(),
-            contentColor = color.contentColor()
+            contentColor = color.contentColor(),
+            disabledContainerColor = color.containerColor(),
+            disabledContentColor = color.contentColor().copy(alpha = DISABLED_CONTENT_ALPHA)
         ),
         border = color.border(),
         contentPadding = contentPadding
