@@ -13,6 +13,9 @@ import com.neup.resources.post_hook_overwhelming_skill
 import com.neup.resources.post_hook_relationship
 import com.neup.resources.post_hook_twist_charm
 import com.neup.resources.post_hook_worldview
+import com.neup.resources.post_starter_kind_link
+import com.neup.resources.post_starter_kind_photo
+import com.neup.resources.post_starter_kind_video
 import org.jetbrains.compose.resources.StringResource
 
 enum class PostCategory {
@@ -43,6 +46,17 @@ enum class PostHook {
     }
 }
 
+enum class PostStarterKind {
+    VIDEO,
+    PHOTO,
+    LINK,
+    UNKNOWN;
+
+    companion object {
+        fun from(value: String): PostStarterKind = entries.find { it.name == value } ?: UNKNOWN
+    }
+}
+
 fun PostCategory.labelRes(): StringResource? = when (this) {
     PostCategory.IDOL -> Res.string.post_category_idol
     PostCategory.CHARACTER -> Res.string.post_category_character
@@ -61,4 +75,11 @@ fun PostHook.labelRes(): StringResource? = when (this) {
     PostHook.WORLDVIEW -> Res.string.post_hook_worldview
     PostHook.COMFORT -> Res.string.post_hook_comfort
     PostHook.UNKNOWN -> null
+}
+
+fun PostStarterKind.labelRes(): StringResource? = when (this) {
+    PostStarterKind.VIDEO -> Res.string.post_starter_kind_video
+    PostStarterKind.PHOTO -> Res.string.post_starter_kind_photo
+    PostStarterKind.LINK -> Res.string.post_starter_kind_link
+    PostStarterKind.UNKNOWN -> null
 }

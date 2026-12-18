@@ -1,8 +1,11 @@
 package com.neup.presentation.preview
 
 import com.neup.presentation.ui.feed.model.PostUiModel
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
+import com.neup.presentation.ui.feed.postdetail.model.PostStarterUiModel
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
+import com.neup.presentation.ui.model.PostStarterKind
 
 object DummyData {
     val dummyPosts: List<PostUiModel> = listOf(
@@ -73,5 +76,37 @@ object DummyData {
             hooks = listOf(PostHook.HANDMADE_JOY, PostHook.COMFORT),
             thanksCount = 5
         )
+    )
+
+    val dummyPostDetail: PostDetailUiModel = PostDetailUiModel(
+        id = 1L,
+        authorNickname = "모카",
+        subjectName = "뜨개질",
+        category = PostCategory.HOBBY,
+        reason = "실 한 타래가 목도리가 되는 걸 보면 멈출 수가 없어요. 손은 바쁜데 머리는 조용해지는 시간이 좋아서, 퇴근하고 한 단씩 뜨다 보니 겨울이 기다려지기 시작했어요.",
+        hooks = listOf(PostHook.HANDMADE_JOY, PostHook.COMFORT),
+        starters = listOf(
+            PostStarterUiModel(
+                order = 1,
+                kind = PostStarterKind.VIDEO,
+                title = "코 잡기부터 겉뜨기까지, 10분 입문",
+                url = "https://example.com/starter/1-1"
+            ),
+            PostStarterUiModel(
+                order = 2,
+                kind = PostStarterKind.PHOTO,
+                title = "내 첫 작품, 삐뚤빼뚤한 목도리",
+                url = "https://example.com/starter/1-2"
+            ),
+            PostStarterUiModel(
+                order = 3,
+                kind = PostStarterKind.LINK,
+                title = "처음 살 준비물 세 가지",
+                url = "https://example.com/starter/1-3"
+            )
+        ),
+        nextStep = "겉뜨기가 손에 익으면 모자 뜨기로 넘어가 보세요.",
+        thanksCount = 12,
+        isMine = false
     )
 }

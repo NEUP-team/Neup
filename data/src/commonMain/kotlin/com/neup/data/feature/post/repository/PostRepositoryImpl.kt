@@ -2,6 +2,7 @@ package com.neup.data.feature.post.repository
 
 import com.neup.data.feature.post.fake.FakePostData
 import com.neup.domain.feature.post.model.PostBoard
+import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.repository.PostRepository
 
 class PostRepositoryImpl : PostRepository {
@@ -14,5 +15,26 @@ class PostRepositoryImpl : PostRepository {
         }
 
         return Result.success(posts)
+    }
+
+    override suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?> {
+        val post = FakePostData.posts.find { it.id == postId } ?: return Result.success(null)
+
+        val postDetail = PostDetailBoard(
+            id = post.id,
+            author = post.author,
+            subjectName = post.subjectName,
+            category = post.category,
+            reason = post.reason,
+            hooks = post.hooks,
+            starters = FakePostData.starters[post.id].orEmpty(),
+            nextStep = FakePostData.nextSteps[post.id],
+            thanksCount = post.thanksCount,
+            isThanked = false,
+            isMine = post.author.id == FakePostData.myAuthorId,
+            createdAt = post.createdAt
+        )
+
+        return Result.success(postDetail)
     }
 }

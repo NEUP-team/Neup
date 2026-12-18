@@ -12,5 +12,7 @@ fun NavController.navigateToMenu(item: MenuItem) {
     }
 }
 
-fun NavDestination.menuItem(): MenuItem? =
-    MenuItem.entries.firstOrNull { item -> hasRoute(item.route::class) }
+fun NavDestination.menuItem(): MenuItem? = when {
+    hasRoute(AppRoute.PostDetail::class) -> MenuItem.FEED
+    else -> MenuItem.entries.firstOrNull { item -> hasRoute(item.route::class) }
+}

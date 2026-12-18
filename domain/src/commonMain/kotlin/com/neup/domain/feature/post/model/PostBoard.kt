@@ -15,3 +15,25 @@ data class PostAuthorBoard(
     val id: Long,
     val nickname: String
 )
+
+data class PostDetailBoard(
+    val id: Long,
+    val author: PostAuthorBoard,
+    val subjectName: String,
+    val category: String,
+    val reason: String,
+    val hooks: List<String>,
+    val starters: List<PostStarterBoard>,
+    val nextStep: String?,
+    val thanksCount: Int,
+    val isThanked: Boolean,
+    val isMine: Boolean,
+    val createdAt: String
+)
+
+data class PostStarterBoard(
+    val order: Int,
+    val kind: String,
+    val title: String,
+    val url: String
+)
