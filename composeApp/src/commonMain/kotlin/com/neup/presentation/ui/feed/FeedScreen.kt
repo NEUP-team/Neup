@@ -31,6 +31,7 @@ import com.neup.presentation.ui.feed.component.FeedFilterChipType
 import com.neup.presentation.ui.feed.component.FeedFilterRow
 import com.neup.presentation.ui.feed.component.PostCard
 import com.neup.presentation.ui.feed.component.PostCardSkeleton
+import com.neup.presentation.ui.feed.model.FeedLoadState
 import com.neup.presentation.ui.feed.model.FeedUiAction
 import com.neup.presentation.ui.feed.model.FeedUiEvent
 import com.neup.presentation.ui.feed.model.FeedUiState
@@ -156,14 +157,14 @@ private fun FeedContent(
             )
         }
 
-        when {
-            uiState.isLoading || uiState.isListLoading -> {
-                items(count = SKELETON_CARD_COUNT) { PostCardSkeleton() }
-            }
+        when (val loadState = uiState.loadState) {
+            FeedLoadState.Loading -> items(count = SKELETON_CARD_COUNT) { PostCardSkeleton() }
 
-            uiState.posts != null -> {
+            is FeedLoadState.Loaded -> {
+                val posts = loadState.posts
+
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    val postCountText = formatCount(uiState.posts.size)
+                    val postCountText = formatCount(posts.size)
 
                     Text(
                         text = stringResource(Res.string.feed_post_count, postCountText),
@@ -172,7 +173,7 @@ private fun FeedContent(
                     )
                 }
 
-                if (uiState.posts.isEmpty()) {
+                if (posts.isEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         NeupEmptyPlaceholder(
                             message = stringResource(Res.string.feed_empty_message),
@@ -181,7 +182,7 @@ private fun FeedContent(
                         )
                     }
                 } else {
-                    items(items = uiState.posts, key = { post -> post.id }) { post ->
+                    items(items = posts, key = { post -> post.id }) { post ->
                         PostCard(
                             post = post,
                             onClick = {}
@@ -190,7 +191,9 @@ private fun FeedContent(
                 }
             }
 
-            else -> item(span = { GridItemSpan(maxLineSpan) }) { NeupLoadFailedPlaceholder() }
+            FeedLoadState.Failed -> {
+                item(span = { GridItemSpan(maxLineSpan) }) { NeupLoadFailedPlaceholder() }
+            }
         }
     }
 }
@@ -265,10 +268,7 @@ private fun FeedFilterSection(
 private fun FeedContentWebPreview() {
     NeupTheme {
         FeedContent(
-            uiState = FeedUiState(
-                isLoading = false,
-                posts = DummyData.dummyPosts
-            ),
+            uiState = FeedUiState(loadState = FeedLoadState.Loaded(DummyData.dummyPosts)),
             onAction = {}
         )
     }
@@ -279,10 +279,7 @@ private fun FeedContentWebPreview() {
 private fun FeedContentPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         FeedContent(
-            uiState = FeedUiState(
-                isLoading = false,
-                posts = DummyData.dummyPosts
-            ),
+            uiState = FeedUiState(loadState = FeedLoadState.Loaded(DummyData.dummyPosts)),
             onAction = {}
         )
     }
@@ -304,10 +301,7 @@ private fun FeedContentLoadingPreview() {
 private fun FeedContentLoadFailedPreview() {
     NeupTheme {
         FeedContent(
-            uiState = FeedUiState(
-                isLoading = false,
-                posts = null
-            ),
+            uiState = FeedUiState(loadState = FeedLoadState.Failed),
             onAction = {}
         )
     }
@@ -319,9 +313,8 @@ private fun FeedContentEmptyPreview() {
     NeupTheme {
         FeedContent(
             uiState = FeedUiState(
-                isLoading = false,
-                selectedHook = PostHook.WORLDVIEW,
-                posts = emptyList()
+                loadState = FeedLoadState.Loaded(emptyList()),
+                selectedHook = PostHook.WORLDVIEW
             ),
             onAction = {}
         )
