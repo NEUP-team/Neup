@@ -7,6 +7,8 @@ import com.neup.presentation.ui.feed.model.FeedUiState
 
 internal fun reduce(state: FeedUiState, action: FeedUiAction): FeedUiState =
     when (action) {
+        is FeedUiAction.SideEffectOnly -> state
+
         is FeedUiAction.CategoryClick -> {
             val selectedCategory =
                 if (action.category == state.selectedCategory) null else action.category

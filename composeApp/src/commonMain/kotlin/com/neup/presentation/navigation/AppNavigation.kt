@@ -43,6 +43,9 @@ fun AppNavigation(
             modifier = Modifier.fillMaxSize()
         ) {
             feedGraph(
+                onNavigateToPostDetail = { postId ->
+                    navController.navigate(AppRoute.PostDetail(postId))
+                },
                 onNavigateBack = {
                     if (navController.previousBackStackEntry != null) {
                         navController.popBackStack()

@@ -7,11 +7,12 @@ import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.postdetail.PostDetailScreen
 
 fun NavGraphBuilder.feedGraph(
+    onNavigateToPostDetail: (Long) -> Unit,
     onNavigateBack: () -> Unit,
     onNavigateToFeed: () -> Unit
 ) {
     composable<AppRoute.Feed> {
-        FeedScreen()
+        FeedScreen(onNavigateToPostDetail = onNavigateToPostDetail)
     }
 
     composable<AppRoute.PostDetail> {

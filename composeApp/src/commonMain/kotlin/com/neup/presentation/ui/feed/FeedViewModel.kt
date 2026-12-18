@@ -46,6 +46,8 @@ class FeedViewModel(
             is FeedUiAction.HookClick -> fetchPosts()
 
             FeedUiAction.ClearFiltersClick -> fetchPosts()
+
+            is FeedUiAction.PostClick -> sendEvent(FeedUiEvent.NavigateToPostDetail(action.postId))
         }
     }
 

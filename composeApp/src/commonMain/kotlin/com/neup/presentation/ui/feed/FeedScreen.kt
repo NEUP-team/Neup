@@ -80,6 +80,7 @@ private const val SKELETON_CARD_COUNT = 6
 
 @Composable
 fun FeedScreen(
+    onNavigateToPostDetail: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FeedViewModel = koinViewModel()
 ) {
@@ -90,7 +91,11 @@ fun FeedScreen(
     LaunchedEffect(viewModel) {
         viewModel.uiEvent.collect { event ->
             when (event) {
-                FeedUiEvent.ShowLoadFailedSnackbar -> snackbar.show(getString(Res.string.feed_load_failed))
+                is FeedUiEvent.NavigateToPostDetail -> onNavigateToPostDetail(event.postId)
+
+                FeedUiEvent.ShowLoadFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.feed_load_failed))
+                }
             }
         }
     }
@@ -152,6 +157,7 @@ private fun FeedContent(
                 PostListSection(
                     posts = loadState.posts,
                     onClearFiltersClick = { onAction(FeedUiAction.ClearFiltersClick) },
+                    onPostClick = { postId -> onAction(FeedUiAction.PostClick(postId)) },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -232,6 +238,7 @@ private fun FeedFilterSection(
 private fun PostListSection(
     posts: List<PostUiModel>,
     onClearFiltersClick: () -> Unit,
+    onPostClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -265,7 +272,7 @@ private fun PostListSection(
             items(items = posts, key = { post -> post.id }) { post ->
                 PostCard(
                     post = post,
-                    onClick = {}
+                    onClick = { onPostClick(post.id) }
                 )
             }
         }
