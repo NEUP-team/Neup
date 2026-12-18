@@ -6,6 +6,8 @@ sealed interface PostDetailUiAction {
 
     data object BackClick : SideEffectOnly
 
+    data class StarterLinkClick(val url: String) : SideEffectOnly
+
     data object ThanksClick : PostDetailUiAction
 
     data object ThanksCancelClick : PostDetailUiAction

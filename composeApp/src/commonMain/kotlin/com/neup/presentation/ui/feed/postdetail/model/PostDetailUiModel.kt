@@ -5,6 +5,7 @@ import com.neup.domain.feature.post.model.PostStarterBoard
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.PostStarterKind
+import com.neup.presentation.util.toYoutubeEmbedUrl
 
 data class PostDetailUiModel(
     val id: Long,
@@ -24,7 +25,7 @@ data class PostStarterUiModel(
     val order: Int,
     val kind: PostStarterKind,
     val title: String,
-    val url: String
+    val open: PostStarterOpen
 )
 
 fun PostDetailBoard.toUiModel(): PostDetailUiModel = PostDetailUiModel(
@@ -41,9 +42,31 @@ fun PostDetailBoard.toUiModel(): PostDetailUiModel = PostDetailUiModel(
     isMine = isMine
 )
 
-fun PostStarterBoard.toUiModel(): PostStarterUiModel = PostStarterUiModel(
-    order = order,
-    kind = PostStarterKind.from(kind),
-    title = title,
-    url = url
-)
+fun PostStarterBoard.toUiModel(): PostStarterUiModel {
+    val starterKind = PostStarterKind.from(kind)
+
+    return PostStarterUiModel(
+        order = order,
+        kind = starterKind,
+        title = title,
+        open = starterOpen(kind = starterKind, url = url.trim())
+    )
+}
+
+private fun starterOpen(kind: PostStarterKind, url: String): PostStarterOpen {
+    if (url.isBlank()) return PostStarterOpen.None
+
+    return when (kind) {
+        PostStarterKind.VIDEO -> {
+            url.toYoutubeEmbedUrl()
+                ?.let { embedUrl -> PostStarterOpen.Video(embedUrl = embedUrl, url = url) }
+                ?: PostStarterOpen.Link(url)
+        }
+
+        PostStarterKind.PHOTO -> PostStarterOpen.Photo(url)
+
+        PostStarterKind.LINK -> PostStarterOpen.Link(url)
+
+        PostStarterKind.UNKNOWN -> PostStarterOpen.None
+    }
+}

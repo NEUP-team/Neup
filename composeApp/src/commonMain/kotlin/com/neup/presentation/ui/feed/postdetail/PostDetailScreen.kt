@@ -21,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -70,6 +71,7 @@ import com.neup.resources.post_title_reul
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 private object PostDetailScreenDimens {
     val webContentPadding = PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 64.dp)
@@ -98,7 +100,9 @@ fun PostDetailScreen(
     onNavigateBack: () -> Unit,
     onNavigateToFeed: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: PostDetailViewModel = koinViewModel()
+    viewModel: PostDetailViewModel = LocalUriHandler.current.let { uriHandler ->
+        koinViewModel(parameters = { parametersOf(uriHandler) })
+    }
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -163,6 +167,9 @@ private fun PostDetailContent(
                 PostDetailBody(
                     post = loadState.value,
                     isThanksRequestEnabled = uiState.isThanksRequestEnabled,
+                    onStarterLinkClick = { url ->
+                        onAction(PostDetailUiAction.StarterLinkClick(url))
+                    },
                     onThanksClick = { onAction(PostDetailUiAction.ThanksClick) },
                     onThanksCancelClick = { onAction(PostDetailUiAction.ThanksCancelClick) }
                 )
@@ -181,6 +188,7 @@ private fun PostDetailContent(
 private fun PostDetailBody(
     post: PostDetailUiModel,
     isThanksRequestEnabled: Boolean,
+    onStarterLinkClick: (String) -> Unit,
     onThanksClick: () -> Unit,
     onThanksCancelClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -199,7 +207,10 @@ private fun PostDetailBody(
         )
 
         if (isPhone) {
-            PostMainSection(post = post)
+            PostMainSection(
+                post = post,
+                onStarterLinkClick = onStarterLinkClick
+            )
             PostThanksSection(
                 thanksCount = post.thanksCount,
                 isThanked = post.isThanked,
@@ -214,6 +225,7 @@ private fun PostDetailBody(
             ) {
                 PostMainSection(
                     post = post,
+                    onStarterLinkClick = onStarterLinkClick,
                     modifier = Modifier.weight(1f)
                 )
                 PostThanksSection(
@@ -281,6 +293,7 @@ private fun PostHeaderSection(
 @Composable
 private fun PostMainSection(
     post: PostDetailUiModel,
+    onStarterLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -294,7 +307,10 @@ private fun PostMainSection(
             reason = post.reason,
             hooks = post.hooks
         )
-        PostStartersSection(starters = post.starters)
+        PostStartersSection(
+            starters = post.starters,
+            onStarterLinkClick = onStarterLinkClick
+        )
         PostNextStepSection(nextStep = post.nextStep)
     }
 }
@@ -332,6 +348,7 @@ private fun PostReasonSection(
 @Composable
 private fun PostStartersSection(
     starters: List<PostStarterUiModel>,
+    onStarterLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
@@ -344,7 +361,10 @@ private fun PostStartersSection(
                 verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.starterSpacing)
             ) {
                 starters.forEach { starter ->
-                    PostStarterRow(starter = starter)
+                    PostStarterRow(
+                        starter = starter,
+                        onLinkClick = onStarterLinkClick
+                    )
                 }
             }
         }

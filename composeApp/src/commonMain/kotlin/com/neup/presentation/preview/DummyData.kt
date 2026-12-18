@@ -2,6 +2,7 @@ package com.neup.presentation.preview
 
 import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
+import com.neup.presentation.ui.feed.postdetail.model.PostStarterOpen
 import com.neup.presentation.ui.feed.postdetail.model.PostStarterUiModel
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
@@ -90,19 +91,24 @@ object DummyData {
                 order = 1,
                 kind = PostStarterKind.VIDEO,
                 title = "코 잡기부터 겉뜨기까지, 10분 입문",
-                url = "https://example.com/starter/1-1"
+                open = PostStarterOpen.Video(
+                    embedUrl = "https://www.youtube.com/embed/xa0nTVffjYs",
+                    url = "https://www.youtube.com/watch?v=xa0nTVffjYs"
+                )
             ),
             PostStarterUiModel(
                 order = 2,
                 kind = PostStarterKind.PHOTO,
                 title = "내 첫 작품, 삐뚤빼뚤한 목도리",
-                url = "https://example.com/starter/1-2"
+                open = PostStarterOpen.Photo(
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Drop_stitch_scarf.jpg"
+                )
             ),
             PostStarterUiModel(
                 order = 3,
                 kind = PostStarterKind.LINK,
                 title = "처음 살 준비물 세 가지",
-                url = "https://example.com/starter/1-3"
+                open = PostStarterOpen.Link("https://ko.wikipedia.org/wiki/뜨개질")
             )
         ),
         nextStep = "겉뜨기가 손에 익으면 모자 뜨기로 넘어가 보세요.",

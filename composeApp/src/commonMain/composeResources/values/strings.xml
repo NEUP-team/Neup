@@ -41,6 +41,10 @@
     <string name="post_starter_kind_video">영상</string>
     <string name="post_starter_kind_photo">사진</string>
     <string name="post_starter_kind_link">링크</string>
+    <string name="post_starter_action_open">펼치기</string>
+    <string name="post_starter_action_close">접기</string>
+    <string name="post_starter_action_new_tab">새 탭에서 열기</string>
+    <string name="post_starter_open_youtube">YouTube에서 보기</string>
 
     <!-- 글 상세 -->
     <string name="post_detail_back">뒤로</string>

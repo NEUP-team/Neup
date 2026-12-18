@@ -1,5 +1,6 @@
 package com.neup.presentation.ui.feed.postdetail
 
+import androidx.compose.ui.platform.UriHandler
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -33,7 +34,8 @@ class PostDetailViewModel(
     private val getPostDetailUseCase: GetPostDetailUseCase,
     private val sendThanksUseCase: SendThanksUseCase,
     private val cancelThanksUseCase: CancelThanksUseCase,
-    private val postChangeBus: PostChangeBus
+    private val postChangeBus: PostChangeBus,
+    private val uriHandler: UriHandler
 ) : ViewModel() {
     private val postId = savedStateHandle.toRoute<AppRoute.PostDetail>().postId
 
@@ -57,6 +59,8 @@ class PostDetailViewModel(
     private fun handleSideEffect(state: PostDetailUiState, action: PostDetailUiAction) {
         when (action) {
             PostDetailUiAction.BackClick -> sendEvent(PostDetailUiEvent.NavigateBack)
+
+            is PostDetailUiAction.StarterLinkClick -> uriHandler.openUri(action.url)
 
             PostDetailUiAction.ThanksClick -> {
                 if (state.isThanksRequestEnabled) sendThanks()
