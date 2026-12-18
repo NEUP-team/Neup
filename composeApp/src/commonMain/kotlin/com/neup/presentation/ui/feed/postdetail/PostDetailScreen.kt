@@ -33,12 +33,12 @@ import com.neup.presentation.ui.feed.component.PostHookTag
 import com.neup.presentation.ui.feed.component.textColor
 import com.neup.presentation.ui.feed.postdetail.component.PostDetailSkeleton
 import com.neup.presentation.ui.feed.postdetail.component.PostStarterRow
-import com.neup.presentation.ui.feed.postdetail.model.PostDetailLoadState
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiEvent
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
 import com.neup.presentation.ui.feed.postdetail.model.PostStarterUiModel
+import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.labelRes
@@ -143,15 +143,15 @@ private fun PostDetailContent(
         )
 
         when (val loadState = uiState.loadState) {
-            PostDetailLoadState.Loading -> PostDetailSkeleton()
+            LoadState.Loading -> PostDetailSkeleton()
 
-            is PostDetailLoadState.Loaded -> PostDetailBody(post = loadState.post)
+            is LoadState.Loaded -> PostDetailBody(post = loadState.value)
 
-            PostDetailLoadState.NotFound -> {
+            LoadState.NotFound -> {
                 PostNotFoundSection(onFeedClick = { onAction(PostDetailUiAction.FeedClick) })
             }
 
-            PostDetailLoadState.Failed -> NeupLoadFailedPlaceholder()
+            LoadState.Failed -> NeupLoadFailedPlaceholder()
         }
     }
 }
@@ -426,7 +426,7 @@ private fun PostDetailContentWebPreview() {
     NeupTheme {
         PostDetailContent(
             uiState = PostDetailUiState(
-                loadState = PostDetailLoadState.Loaded(DummyData.dummyPostDetail)
+                loadState = LoadState.Loaded(DummyData.dummyPostDetail)
             ),
             onAction = {}
         )
@@ -439,7 +439,7 @@ private fun PostDetailContentPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         PostDetailContent(
             uiState = PostDetailUiState(
-                loadState = PostDetailLoadState.Loaded(DummyData.dummyPostDetail)
+                loadState = LoadState.Loaded(DummyData.dummyPostDetail)
             ),
             onAction = {}
         )
@@ -456,7 +456,7 @@ private fun PostDetailContentEmptyPreview() {
 
     NeupTheme {
         PostDetailContent(
-            uiState = PostDetailUiState(loadState = PostDetailLoadState.Loaded(post)),
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(post)),
             onAction = {}
         )
     }
@@ -478,7 +478,7 @@ private fun PostDetailContentLoadingPreview() {
 private fun PostDetailContentNotFoundPreview() {
     NeupTheme {
         PostDetailContent(
-            uiState = PostDetailUiState(loadState = PostDetailLoadState.NotFound),
+            uiState = PostDetailUiState(loadState = LoadState.NotFound),
             onAction = {}
         )
     }
@@ -489,7 +489,7 @@ private fun PostDetailContentNotFoundPreview() {
 private fun PostDetailContentFailedPreview() {
     NeupTheme {
         PostDetailContent(
-            uiState = PostDetailUiState(loadState = PostDetailLoadState.Failed),
+            uiState = PostDetailUiState(loadState = LoadState.Failed),
             onAction = {}
         )
     }

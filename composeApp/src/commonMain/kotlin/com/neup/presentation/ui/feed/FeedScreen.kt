@@ -32,11 +32,11 @@ import com.neup.presentation.ui.feed.component.FeedFilterChipType
 import com.neup.presentation.ui.feed.component.FeedFilterRow
 import com.neup.presentation.ui.feed.component.PostCard
 import com.neup.presentation.ui.feed.component.PostCardSkeleton
-import com.neup.presentation.ui.feed.model.FeedLoadState
 import com.neup.presentation.ui.feed.model.FeedUiAction
 import com.neup.presentation.ui.feed.model.FeedUiEvent
 import com.neup.presentation.ui.feed.model.FeedUiState
 import com.neup.presentation.ui.feed.model.PostUiModel
+import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.labelRes
@@ -151,18 +151,18 @@ private fun FeedContent(
         }
 
         when (val loadState = uiState.loadState) {
-            FeedLoadState.Loading -> PostSkeletonSection(modifier = Modifier.weight(1f))
+            LoadState.Loading -> PostSkeletonSection(modifier = Modifier.weight(1f))
 
-            is FeedLoadState.Loaded -> {
+            is LoadState.Loaded -> {
                 PostListSection(
-                    posts = loadState.posts,
+                    posts = loadState.value,
                     onClearFiltersClick = { onAction(FeedUiAction.ClearFiltersClick) },
                     onPostClick = { postId -> onAction(FeedUiAction.PostClick(postId)) },
                     modifier = Modifier.weight(1f)
                 )
             }
 
-            FeedLoadState.Failed -> {
+            LoadState.NotFound, LoadState.Failed -> {
                 NeupLoadFailedPlaceholder(modifier = Modifier.padding(feedListPadding(isPhone)))
             }
         }
@@ -328,7 +328,7 @@ private fun feedListPadding(isPhone: Boolean): PaddingValues =
 private fun FeedContentWebPreview() {
     NeupTheme {
         FeedContent(
-            uiState = FeedUiState(loadState = FeedLoadState.Loaded(DummyData.dummyPosts)),
+            uiState = FeedUiState(loadState = LoadState.Loaded(DummyData.dummyPosts)),
             onAction = {}
         )
     }
@@ -339,7 +339,7 @@ private fun FeedContentWebPreview() {
 private fun FeedContentPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         FeedContent(
-            uiState = FeedUiState(loadState = FeedLoadState.Loaded(DummyData.dummyPosts)),
+            uiState = FeedUiState(loadState = LoadState.Loaded(DummyData.dummyPosts)),
             onAction = {}
         )
     }
@@ -361,7 +361,7 @@ private fun FeedContentLoadingPreview() {
 private fun FeedContentLoadFailedPreview() {
     NeupTheme {
         FeedContent(
-            uiState = FeedUiState(loadState = FeedLoadState.Failed),
+            uiState = FeedUiState(loadState = LoadState.Failed),
             onAction = {}
         )
     }
@@ -373,7 +373,7 @@ private fun FeedContentEmptyPreview() {
     NeupTheme {
         FeedContent(
             uiState = FeedUiState(
-                loadState = FeedLoadState.Loaded(emptyList()),
+                loadState = LoadState.Loaded(emptyList()),
                 selectedHook = PostHook.WORLDVIEW
             ),
             onAction = {}

@@ -1,9 +1,9 @@
 package com.neup.presentation.ui.feed
 
-import com.neup.presentation.ui.feed.model.FeedLoadState
 import com.neup.presentation.ui.feed.model.FeedMutation
 import com.neup.presentation.ui.feed.model.FeedUiAction
 import com.neup.presentation.ui.feed.model.FeedUiState
+import com.neup.presentation.ui.model.LoadState
 
 internal fun reduce(state: FeedUiState, action: FeedUiAction): FeedUiState =
     when (action) {
@@ -12,17 +12,17 @@ internal fun reduce(state: FeedUiState, action: FeedUiAction): FeedUiState =
         is FeedUiAction.CategoryClick -> {
             val selectedCategory =
                 if (action.category == state.selectedCategory) null else action.category
-            state.copy(loadState = FeedLoadState.Loading, selectedCategory = selectedCategory)
+            state.copy(loadState = LoadState.Loading, selectedCategory = selectedCategory)
         }
 
         is FeedUiAction.HookClick -> {
             val selectedHook = if (action.hook == state.selectedHook) null else action.hook
-            state.copy(loadState = FeedLoadState.Loading, selectedHook = selectedHook)
+            state.copy(loadState = LoadState.Loading, selectedHook = selectedHook)
         }
 
         FeedUiAction.ClearFiltersClick -> {
             state.copy(
-                loadState = FeedLoadState.Loading,
+                loadState = LoadState.Loading,
                 selectedCategory = null,
                 selectedHook = null
             )
@@ -32,10 +32,10 @@ internal fun reduce(state: FeedUiState, action: FeedUiAction): FeedUiState =
 internal fun reduce(state: FeedUiState, mutation: FeedMutation): FeedUiState =
     when (mutation) {
         is FeedMutation.PostsLoaded -> {
-            state.copy(loadState = FeedLoadState.Loaded(mutation.posts))
+            state.copy(loadState = LoadState.Loaded(mutation.posts))
         }
 
         FeedMutation.PostsLoadFailed -> {
-            state.copy(loadState = FeedLoadState.Failed)
+            state.copy(loadState = LoadState.Failed)
         }
     }
