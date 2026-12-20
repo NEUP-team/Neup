@@ -21,6 +21,10 @@ sealed interface AppRoute {
     data class PostDetail(val postId: Long) : AppRoute
 
     @Serializable
+    @SerialName("my-page/post")
+    data class MyPagePostDetail(val postId: Long) : AppRoute
+
+    @Serializable
     @SerialName("not-found")
     data object NotFound : AppRoute
 }
