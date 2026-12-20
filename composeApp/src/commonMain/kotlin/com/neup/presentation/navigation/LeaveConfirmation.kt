@@ -3,13 +3,18 @@ package com.neup.presentation.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 
 class LeaveConfirmation {
-    private var onLeaveRequest: (() -> Unit)? = null
+    private var onLeaveRequest by mutableStateOf<(() -> Unit)?>(null)
     private var pendingLeave: (() -> Unit)? = null
     private var pendingCancel: (() -> Unit)? = null
+
+    val isRequired: Boolean
+        get() = onLeaveRequest != null
 
     fun requestLeave(onCancel: () -> Unit = {}, leave: () -> Unit) {
         val request = onLeaveRequest ?: return leave()

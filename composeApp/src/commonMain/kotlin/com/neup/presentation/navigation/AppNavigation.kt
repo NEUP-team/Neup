@@ -29,8 +29,8 @@ fun AppNavigation(
 
     val selectedMenu = currentBackStackEntry?.destination?.menuItem()
 
-    LaunchedEffect(navController, browserNavigation) {
-        browserNavigation.bind(navController)
+    LaunchedEffect(navController, browserNavigation, leaveConfirmation) {
+        browserNavigation.bind(navController, leaveConfirmation)
     }
 
     CompositionLocalProvider(LocalLeaveConfirmation provides leaveConfirmation) {
