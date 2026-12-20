@@ -37,3 +37,12 @@ data class PostStarterBoard(
     val title: String,
     val url: String
 )
+
+data class PostCreateBoard(
+    val subjectName: String,
+    val category: String,
+    val reason: String,
+    val starters: List<PostStarterBoard>,
+    val nextStep: String?,
+    val hooks: List<String>
+)

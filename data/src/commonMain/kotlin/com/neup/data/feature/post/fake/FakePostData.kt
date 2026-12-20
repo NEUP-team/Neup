@@ -10,6 +10,7 @@ internal object FakePostData {
     private val dotori = PostAuthorBoard(id = 3L, nickname = "도토리")
     private val me = PostAuthorBoard(id = 4L, nickname = "나")
 
+    val myAuthor: PostAuthorBoard = me
     val myAuthorId: Long = me.id
 
     val posts: List<PostBoard> = listOf(

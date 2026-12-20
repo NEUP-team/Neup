@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.neup.presentation.ui.component.NeupFilterChip
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 
@@ -82,12 +83,12 @@ fun FeedFilterRow(
 private fun FeedFilterRowWebPreview() {
     NeupTheme {
         FeedFilterRow(label = "종류") {
-            FeedFilterChip(
+            NeupFilterChip(
                 label = "전체",
                 selected = true,
                 onClick = {}
             )
-            FeedFilterChip(
+            NeupFilterChip(
                 label = "아이돌",
                 selected = false,
                 onClick = {}
@@ -101,12 +102,12 @@ private fun FeedFilterRowWebPreview() {
 private fun FeedFilterRowPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         FeedFilterRow(label = "종류") {
-            FeedFilterChip(
+            NeupFilterChip(
                 label = "전체",
                 selected = true,
                 onClick = {}
             )
-            FeedFilterChip(
+            NeupFilterChip(
                 label = "아이돌",
                 selected = false,
                 onClick = {}

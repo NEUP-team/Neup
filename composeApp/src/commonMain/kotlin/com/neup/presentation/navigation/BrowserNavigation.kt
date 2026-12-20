@@ -4,7 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 
 interface BrowserNavigation {
-    suspend fun bind(navController: NavController)
+    suspend fun bind(
+        navController: NavController,
+        leaveConfirmation: LeaveConfirmation
+    )
+
+    fun replaceCurrentEntryOnNextNavigation()
 }
 
 @Composable

@@ -76,7 +76,7 @@ fun PostStarterRow(
     val titleStyle = if (isPhone) {
         NeupTheme.typography.bodyMdRegular
     } else {
-        NeupTheme.typography.bodyLgRegular
+        NeupTheme.typography.bodyXlRegular
     }
     val kindLabelRes = starter.kind.labelRes()
     val actionLabelRes = starter.open.actionLabelRes(isExpanded)

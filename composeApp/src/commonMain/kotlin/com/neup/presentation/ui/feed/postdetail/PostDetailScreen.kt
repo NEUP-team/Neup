@@ -518,7 +518,7 @@ private fun PostEmptyText(
 private fun postDetailBodyStyle() = if (NeupTheme.layoutType == NeupLayoutType.PHONE) {
     NeupTheme.typography.bodyMdRegular
 } else {
-    NeupTheme.typography.bodyLgRegular
+    NeupTheme.typography.bodyXlRegular
 }
 
 private fun postDetailSectionSpacing(isPhone: Boolean) = if (isPhone) {

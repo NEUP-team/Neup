@@ -14,14 +14,16 @@ data class NeupTypography(
     val headingLgExtraBold: TextStyle,
     val headingMdExtraBold: TextStyle,
     val headingSmExtraBold: TextStyle,
+    val bodyXlRegular: TextStyle,
+    val bodyXlBold: TextStyle,
     val bodyLgRegular: TextStyle,
-    val bodyLgBold: TextStyle,
     val bodyMdRegular: TextStyle,
     val bodyMdBold: TextStyle,
     val bodyMdExtraBold: TextStyle,
     val bodySmRegular: TextStyle,
     val bodySmMedium: TextStyle,
     val bodySmBold: TextStyle,
+    val bodySmExtraBold: TextStyle,
     val captionLgRegular: TextStyle,
     val captionLgExtraBold: TextStyle,
     val captionMdRegular: TextStyle,
@@ -67,15 +69,20 @@ internal val DefaultNeupTypography = NeupTypography(
         letterSpacing = NeupTypographyDimens.headingSmallLetterSpacing,
         lineHeight = NeupTypographyDimens.headingLineHeight
     ),
-    bodyLgRegular = TextStyle(
+    bodyXlRegular = TextStyle(
         fontSize = 17.sp,
         fontWeight = FontWeight.Normal,
         lineHeight = NeupTypographyDimens.bodyLineHeight
     ),
-    bodyLgBold = TextStyle(
+    bodyXlBold = TextStyle(
         fontSize = 17.sp,
         fontWeight = FontWeight.Bold,
         lineHeight = NeupTypographyDimens.headingLineHeight
+    ),
+    bodyLgRegular = TextStyle(
+        fontSize = 16.sp,
+        fontWeight = FontWeight.Normal,
+        lineHeight = NeupTypographyDimens.bodyLineHeight
     ),
     bodyMdRegular = TextStyle(
         fontSize = 15.sp,
@@ -105,6 +112,11 @@ internal val DefaultNeupTypography = NeupTypography(
     bodySmBold = TextStyle(
         fontSize = 14.sp,
         fontWeight = FontWeight.Bold,
+        lineHeight = NeupTypographyDimens.bodyLineHeight
+    ),
+    bodySmExtraBold = TextStyle(
+        fontSize = 14.sp,
+        fontWeight = FontWeight.ExtraBold,
         lineHeight = NeupTypographyDimens.bodyLineHeight
     ),
     captionLgRegular = TextStyle(

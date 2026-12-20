@@ -1,4 +1,4 @@
-package com.neup.presentation.ui.feed.component
+package com.neup.presentation.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,31 +21,30 @@ import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 
-private object FeedFilterChipDimens {
+private object NeupFilterChipDimens {
     val minHeight = 44.dp
     val radius = 22.dp
     val borderWidth = 1.dp
     val webCategoryPadding = PaddingValues(horizontal = 18.dp)
     val phoneCategoryPadding = PaddingValues(horizontal = 13.dp)
     val hookPadding = PaddingValues(horizontal = 14.dp)
-    val previewSpacing = 8.dp
 }
 
-enum class FeedFilterChipType {
+enum class NeupFilterChipType {
     CATEGORY,
     HOOK
 }
 
 @Composable
-fun FeedFilterChip(
+fun NeupFilterChip(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    type: FeedFilterChipType = FeedFilterChipType.CATEGORY
+    type: NeupFilterChipType = NeupFilterChipType.CATEGORY
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val shape = RoundedCornerShape(FeedFilterChipDimens.radius)
+    val shape = RoundedCornerShape(NeupFilterChipDimens.radius)
     val containerColor = if (selected) {
         NeupTheme.colors.surfaceInverse
     } else {
@@ -58,30 +57,30 @@ fun FeedFilterChip(
         NeupTheme.colors.borderStrong
     }
     val padding = when (type) {
-        FeedFilterChipType.CATEGORY -> {
+        NeupFilterChipType.CATEGORY -> {
             if (isPhone) {
-                FeedFilterChipDimens.phoneCategoryPadding
+                NeupFilterChipDimens.phoneCategoryPadding
             } else {
-                FeedFilterChipDimens.webCategoryPadding
+                NeupFilterChipDimens.webCategoryPadding
             }
         }
 
-        FeedFilterChipType.HOOK -> FeedFilterChipDimens.hookPadding
+        NeupFilterChipType.HOOK -> NeupFilterChipDimens.hookPadding
     }
     val style = when (type) {
-        FeedFilterChipType.CATEGORY -> {
+        NeupFilterChipType.CATEGORY -> {
             if (isPhone) NeupTheme.typography.bodySmBold else NeupTheme.typography.bodyMdBold
         }
 
-        FeedFilterChipType.HOOK -> NeupTheme.typography.bodySmMedium
+        NeupFilterChipType.HOOK -> NeupTheme.typography.bodySmMedium
     }
 
     Box(
         modifier = modifier
-            .defaultMinSize(minHeight = FeedFilterChipDimens.minHeight)
+            .defaultMinSize(minHeight = NeupFilterChipDimens.minHeight)
             .clip(shape)
             .background(containerColor)
-            .border(width = FeedFilterChipDimens.borderWidth, color = borderColor, shape = shape)
+            .border(width = NeupFilterChipDimens.borderWidth, color = borderColor, shape = shape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(padding),
         contentAlignment = Alignment.Center
@@ -96,30 +95,30 @@ fun FeedFilterChip(
 
 @Preview(name = "웹사이트")
 @Composable
-private fun FeedFilterChipWebPreview() {
+private fun NeupFilterChipWebPreview() {
     NeupTheme {
-        Row(horizontalArrangement = Arrangement.spacedBy(FeedFilterChipDimens.previewSpacing)) {
-            FeedFilterChip(
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            NeupFilterChip(
                 label = "전체",
                 selected = true,
                 onClick = {}
             )
-            FeedFilterChip(
+            NeupFilterChip(
                 label = "아이돌",
                 selected = false,
                 onClick = {}
             )
-            FeedFilterChip(
+            NeupFilterChip(
                 label = "성장 서사",
                 selected = true,
                 onClick = {},
-                type = FeedFilterChipType.HOOK
+                type = NeupFilterChipType.HOOK
             )
-            FeedFilterChip(
+            NeupFilterChip(
                 label = "반전 매력",
                 selected = false,
                 onClick = {},
-                type = FeedFilterChipType.HOOK
+                type = NeupFilterChipType.HOOK
             )
         }
     }
@@ -127,15 +126,15 @@ private fun FeedFilterChipWebPreview() {
 
 @Preview(name = "휴대폰")
 @Composable
-private fun FeedFilterChipPhonePreview() {
+private fun NeupFilterChipPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
-        Row(horizontalArrangement = Arrangement.spacedBy(FeedFilterChipDimens.previewSpacing)) {
-            FeedFilterChip(
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            NeupFilterChip(
                 label = "전체",
                 selected = true,
                 onClick = {}
             )
-            FeedFilterChip(
+            NeupFilterChip(
                 label = "아이돌",
                 selected = false,
                 onClick = {}

@@ -2,6 +2,7 @@ package com.neup.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.navigation.ExperimentalBrowserHistoryApi
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
@@ -10,25 +11,111 @@ import androidx.navigation.bindToBrowserNavigation
 import androidx.navigation.navOptions
 import androidx.savedstate.read
 import kotlinx.browser.window
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.launch
+import org.w3c.dom.PopStateEvent
+import org.w3c.dom.PopStateEventInit
+import org.w3c.dom.events.Event
 import kotlin.js.ExperimentalWasmJsInterop
 
 private const val APP_BASE_PATH = "/"
+private const val POP_STATE_EVENT = "popstate"
+private const val BEFORE_UNLOAD_EVENT = "beforeunload"
 
 @Composable
 actual fun rememberBrowserNavigation(): BrowserNavigation = remember { WebBrowserNavigation() }
 
 private class WebBrowserNavigation : BrowserNavigation {
+    private var leaveEntry: BrowserHistoryEntry? = null
+    private var isRedispatchingPopState = false
+
     @OptIn(ExperimentalBrowserHistoryApi::class, ExperimentalWasmJsInterop::class)
-    override suspend fun bind(navController: NavController) {
+    override suspend fun bind(
+        navController: NavController,
+        leaveConfirmation: LeaveConfirmation
+    ) {
         val addressRoute = window.location.pathname.removePrefix(APP_BASE_PATH)
-        window.history.replaceState(null, "", APP_BASE_PATH)
+        window.history.replaceState(data = null, title = "", url = APP_BASE_PATH)
         if (addressRoute.isNotEmpty()) {
             navController.navigateToAddressRoute(addressRoute)
         }
 
-        navController.bindToBrowserNavigation { entry -> entry.toAddressRoute(addressRoute) }
+        val popStateListener: (Event) -> Unit = { event ->
+            confirmPopState(event as PopStateEvent, leaveConfirmation)
+        }
+        val beforeUnloadListener: (Event) -> Unit = { event ->
+            if (leaveConfirmation.isRequired) {
+                event.preventDefault()
+            }
+        }
+        window.addEventListener(POP_STATE_EVENT, popStateListener, true)
+        window.addEventListener(BEFORE_UNLOAD_EVENT, beforeUnloadListener)
+
+        try {
+            coroutineScope {
+                launch { recordLeaveEntry(leaveConfirmation) }
+
+                navController.bindToBrowserNavigation { entry ->
+                    entry.toAddressRoute(addressRoute)
+                }
+            }
+        } finally {
+            window.removeEventListener(POP_STATE_EVENT, popStateListener, true)
+            window.removeEventListener(BEFORE_UNLOAD_EVENT, beforeUnloadListener)
+        }
+    }
+
+    @OptIn(ExperimentalWasmJsInterop::class)
+    override fun replaceCurrentEntryOnNextNavigation() {
+        window.history.replaceState(data = null, title = "", url = window.location.href)
+    }
+
+    @OptIn(ExperimentalWasmJsInterop::class)
+    private suspend fun recordLeaveEntry(leaveConfirmation: LeaveConfirmation) {
+        snapshotFlow { leaveConfirmation.isRequired }
+            .filter { isRequired -> isRequired }
+            .collect {
+                leaveEntry = BrowserHistoryEntry(
+                    state = window.history.state,
+                    url = window.location.href
+                )
+            }
+    }
+
+    @OptIn(ExperimentalWasmJsInterop::class)
+    private fun confirmPopState(
+        event: PopStateEvent,
+        leaveConfirmation: LeaveConfirmation
+    ) {
+        if (isRedispatchingPopState || !leaveConfirmation.isRequired) return
+        val entry = leaveEntry ?: return
+
+        event.stopImmediatePropagation()
+        val poppedState = event.state
+        leaveConfirmation.requestLeave(
+            onCancel = {
+                window.history.pushState(data = entry.state, title = "", url = entry.url)
+            },
+            leave = { redispatchPopState(poppedState) }
+        )
+    }
+
+    @OptIn(ExperimentalWasmJsInterop::class)
+    private fun redispatchPopState(state: JsAny?) {
+        val popStateEvent = PopStateEvent(POP_STATE_EVENT, PopStateEventInit(state = state))
+
+        isRedispatchingPopState = true
+        window.dispatchEvent(popStateEvent)
+        isRedispatchingPopState = false
     }
 }
+
+@OptIn(ExperimentalWasmJsInterop::class)
+private class BrowserHistoryEntry(
+    val state: JsAny?,
+    val url: String
+)
 
 private fun NavController.navigateToAddressRoute(route: String) {
     val clearStackOptions = navOptions {

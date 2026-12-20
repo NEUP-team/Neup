@@ -24,11 +24,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupEmptyPlaceholder
+import com.neup.presentation.ui.component.NeupFilterChip
+import com.neup.presentation.ui.component.NeupFilterChipType
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.component.NeupPageHeaderSize
-import com.neup.presentation.ui.feed.component.FeedFilterChip
-import com.neup.presentation.ui.feed.component.FeedFilterChipType
 import com.neup.presentation.ui.feed.component.FeedFilterRow
 import com.neup.presentation.ui.feed.component.PostCard
 import com.neup.presentation.ui.feed.component.PostCardSkeleton
@@ -202,7 +202,7 @@ private fun FeedFilterSection(
         verticalArrangement = Arrangement.spacedBy(rowSpacing)
     ) {
         FeedFilterRow(label = stringResource(Res.string.feed_filter_category)) {
-            FeedFilterChip(
+            NeupFilterChip(
                 label = stringResource(Res.string.feed_filter_all),
                 selected = selectedCategory == null,
                 onClick = { onCategoryClick(null) }
@@ -210,7 +210,7 @@ private fun FeedFilterSection(
 
             PostCategory.entries.forEach { category ->
                 category.labelRes()?.let { labelRes ->
-                    FeedFilterChip(
+                    NeupFilterChip(
                         label = stringResource(labelRes),
                         selected = category == selectedCategory,
                         onClick = { onCategoryClick(category) }
@@ -222,11 +222,11 @@ private fun FeedFilterSection(
         FeedFilterRow(label = stringResource(Res.string.feed_filter_hook)) {
             PostHook.entries.forEach { hook ->
                 hook.labelRes()?.let { labelRes ->
-                    FeedFilterChip(
+                    NeupFilterChip(
                         label = stringResource(labelRes),
                         selected = hook == selectedHook,
                         onClick = { onHookClick(hook) },
-                        type = FeedFilterChipType.HOOK
+                        type = NeupFilterChipType.HOOK
                     )
                 }
             }

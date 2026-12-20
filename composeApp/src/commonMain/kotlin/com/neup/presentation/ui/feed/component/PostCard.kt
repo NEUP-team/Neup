@@ -93,7 +93,7 @@ fun PostCard(
         NeupTheme.typography.captionLgExtraBold
     }
     val titleStyle = if (isPhone) {
-        NeupTheme.typography.bodyLgBold
+        NeupTheme.typography.bodyXlBold
     } else {
         NeupTheme.typography.headingSmExtraBold
     }
