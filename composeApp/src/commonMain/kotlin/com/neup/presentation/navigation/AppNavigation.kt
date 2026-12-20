@@ -56,7 +56,16 @@ fun AppNavigation(
                 onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
             )
             myPageGraph()
-            postWriteGraph()
+            postWriteGraph(
+                onNavigateToPostDetail = { postId ->
+                    browserNavigation.replaceCurrentEntryOnNextNavigation()
+                    navController.navigate(AppRoute.PostDetail(postId)) {
+                        popUpTo(AppRoute.PostWrite) {
+                            inclusive = true
+                        }
+                    }
+                }
+            )
             notFoundGraph(onFeedClick = { navController.navigateToMenu(MenuItem.FEED) })
         }
     }

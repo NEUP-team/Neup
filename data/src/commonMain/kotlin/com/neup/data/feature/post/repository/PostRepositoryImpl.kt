@@ -2,25 +2,34 @@ package com.neup.data.feature.post.repository
 
 import com.neup.data.feature.post.fake.FakePostData
 import com.neup.domain.feature.post.model.PostBoard
+import com.neup.domain.feature.post.model.PostCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.repository.PostRepository
+import kotlin.time.Clock
 
 class PostRepositoryImpl : PostRepository {
+    private val posts = FakePostData.posts.toMutableList()
+    private val starters = FakePostData.starters.toMutableMap()
+    private val nextSteps = FakePostData.nextSteps.toMutableMap()
     private val thankedPostIds = mutableSetOf<Long>()
 
     override suspend fun getPosts(category: String?, hook: String?): Result<List<PostBoard>> {
-        val posts = FakePostData.posts.filter { post ->
+        val filteredPosts = posts.filter { post ->
             val isCategoryMatched = category == null || post.category == category
             val isHookMatched = hook == null || hook in post.hooks
 
             isCategoryMatched && isHookMatched
-        }.map { post -> post.copy(thanksCount = post.thanksCount + post.myThanksCount()) }
+        }.map { post ->
+            val thanksCount = post.thanksCount + post.myThanksCount()
+            post.copy(thanksCount = thanksCount)
+        }
 
-        return Result.success(posts)
+        return Result.success(filteredPosts)
     }
 
     override suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?> {
-        val post = FakePostData.posts.find { it.id == postId } ?: return Result.success(null)
+        val post = posts.find { it.id == postId } ?: return Result.success(null)
+        val thanksCount = post.thanksCount + post.myThanksCount()
 
         val postDetail = PostDetailBoard(
             id = post.id,
@@ -29,9 +38,9 @@ class PostRepositoryImpl : PostRepository {
             category = post.category,
             reason = post.reason,
             hooks = post.hooks,
-            starters = FakePostData.starters[post.id].orEmpty(),
-            nextStep = FakePostData.nextSteps[post.id],
-            thanksCount = post.thanksCount + post.myThanksCount(),
+            starters = starters[post.id].orEmpty(),
+            nextStep = nextSteps[post.id],
+            thanksCount = thanksCount,
             isThanked = post.id in thankedPostIds,
             isMine = post.author.id == FakePostData.myAuthorId,
             createdAt = post.createdAt
@@ -39,6 +48,28 @@ class PostRepositoryImpl : PostRepository {
 
         return Result.success(postDetail)
     }
+
+    override suspend fun createPost(post: PostCreateBoard): Result<Long> {
+        val lastPostId = posts.maxOf { it.id }
+        val postId = lastPostId + 1
+        val createdPost = PostBoard(
+            id = postId,
+            author = FakePostData.myAuthor,
+            subjectName = post.subjectName,
+            category = post.category,
+            reason = post.reason,
+            hooks = post.hooks,
+            thanksCount = 0,
+            createdAt = Clock.System.now().toString()
+        )
+
+        posts.add(0, createdPost)
+        starters[postId] = post.starters
+        post.nextStep?.let { nextSteps[postId] = it }
+
+        return Result.success(postId)
+    }
+
     override suspend fun sendThanks(postId: Long): Result<Unit> {
         thankedPostIds.add(postId)
 

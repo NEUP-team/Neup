@@ -28,6 +28,11 @@ private class WebBrowserNavigation : BrowserNavigation {
 
         navController.bindToBrowserNavigation { entry -> entry.toAddressRoute(addressRoute) }
     }
+
+    @OptIn(ExperimentalWasmJsInterop::class)
+    override fun replaceCurrentEntryOnNextNavigation() {
+        window.history.replaceState(data = null, title = "", url = window.location.href)
+    }
 }
 
 private fun NavController.navigateToAddressRoute(route: String) {

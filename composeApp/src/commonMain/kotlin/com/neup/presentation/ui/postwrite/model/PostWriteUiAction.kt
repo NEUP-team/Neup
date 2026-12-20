@@ -21,4 +21,6 @@ sealed interface PostWriteUiAction {
     data class NextStepChange(val nextStep: String) : StateOnly
 
     data class HookToggle(val hook: PostHook) : StateOnly
+
+    data object SubmitClick : PostWriteUiAction
 }

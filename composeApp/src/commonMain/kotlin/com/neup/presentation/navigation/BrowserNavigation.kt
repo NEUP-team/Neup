@@ -5,6 +5,8 @@ import androidx.navigation.NavController
 
 interface BrowserNavigation {
     suspend fun bind(navController: NavController)
+
+    fun replaceCurrentEntryOnNextNavigation()
 }
 
 @Composable

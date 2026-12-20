@@ -34,6 +34,7 @@ import com.neup.presentation.ui.model.labelRes
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
 import com.neup.resources.ic_arrow_drop_down
+import com.neup.resources.post_write_starter_error
 import com.neup.resources.post_write_starter_url_placeholder
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -60,6 +61,7 @@ fun PostWriteStarterRow(
     onUrlChange: (String) -> Unit,
     order: Int,
     titlePlaceholder: String,
+    isErrorVisible: Boolean,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -97,14 +99,19 @@ fun PostWriteStarterRow(
             )
         }
 
-        PostWriteTextField(
-            value = url,
-            onValueChange = onUrlChange,
-            placeholder = stringResource(Res.string.post_write_starter_url_placeholder),
-            modifier = Modifier
-                .padding(start = PostWriteStarterRowDimens.urlStartPadding)
-                .fillMaxWidth()
-        )
+        Column(modifier = Modifier.padding(start = PostWriteStarterRowDimens.urlStartPadding)) {
+            PostWriteTextField(
+                value = url,
+                onValueChange = onUrlChange,
+                placeholder = stringResource(Res.string.post_write_starter_url_placeholder),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            PostWriteFieldError(
+                message = stringResource(Res.string.post_write_starter_error),
+                isVisible = isErrorVisible
+            )
+        }
     }
 }
 
@@ -184,17 +191,19 @@ private fun PostWriteStarterRowPreview() {
                 url = "",
                 onUrlChange = {},
                 order = 1,
-                titlePlaceholder = "처음 볼 것의 제목"
+                titlePlaceholder = "처음 볼 것의 제목",
+                isErrorVisible = false
             )
             PostWriteStarterRow(
                 kind = PostStarterKind.LINK,
                 onKindSelect = {},
                 title = "뜨개질 기초 코 잡기",
                 onTitleChange = {},
-                url = "https://youtu.be/example",
+                url = "",
                 onUrlChange = {},
                 order = 2,
-                titlePlaceholder = "그다음에 볼 것"
+                titlePlaceholder = "그다음에 볼 것",
+                isErrorVisible = true
             )
         }
     }

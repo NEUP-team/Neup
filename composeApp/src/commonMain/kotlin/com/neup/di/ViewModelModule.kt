@@ -12,5 +12,5 @@ val viewModelModule = module {
 
     viewModel { FeedViewModel(get(), get()) }
     viewModel { params -> PostDetailViewModel(get(), get(), get(), get(), get(), params.get()) }
-    viewModel { PostWriteViewModel() }
+    viewModel { PostWriteViewModel(get()) }
 }
