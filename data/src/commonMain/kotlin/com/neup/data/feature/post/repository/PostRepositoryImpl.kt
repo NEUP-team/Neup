@@ -27,6 +27,12 @@ class PostRepositoryImpl : PostRepository {
         return Result.success(filteredPosts)
     }
 
+    override suspend fun getMyPosts(): Result<List<PostBoard>> {
+        val myPosts = posts.filter { post -> post.author.id == FakePostData.myAuthorId }
+
+        return Result.success(myPosts)
+    }
+
     override suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?> {
         val post = posts.find { it.id == postId } ?: return Result.success(null)
         val thanksCount = post.thanksCount + post.myThanksCount()

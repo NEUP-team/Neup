@@ -12,7 +12,16 @@ fun NavController.navigateToMenu(item: MenuItem) {
     }
 }
 
+fun NavController.navigateBackOrToMenu(item: MenuItem) {
+    if (previousBackStackEntry != null) {
+        popBackStack()
+    } else {
+        navigateToMenu(item)
+    }
+}
+
 fun NavDestination.menuItem(): MenuItem? = when {
     hasRoute(AppRoute.PostDetail::class) -> MenuItem.FEED
+    hasRoute(AppRoute.MyPagePostDetail::class) -> MenuItem.MY_PAGE
     else -> MenuItem.entries.firstOrNull { item -> hasRoute(item.route::class) }
 }

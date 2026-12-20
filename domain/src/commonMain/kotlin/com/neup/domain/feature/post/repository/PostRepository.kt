@@ -7,6 +7,8 @@ import com.neup.domain.feature.post.model.PostDetailBoard
 interface PostRepository {
     suspend fun getPosts(category: String?, hook: String?): Result<List<PostBoard>>
 
+    suspend fun getMyPosts(): Result<List<PostBoard>>
+
     suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?>
 
     suspend fun createPost(post: PostCreateBoard): Result<Long>

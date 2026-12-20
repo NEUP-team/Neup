@@ -96,6 +96,16 @@
     <string name="post_write_leave_dismiss">계속 쓰기</string>
     <string name="post_write_leave_confirm">나가기</string>
 
+    <!-- 나의 최애들 -->
+    <string name="my_page_post_count_label">소개한 최애</string>
+    <string name="my_page_post_count">%1$s개</string>
+    <string name="my_page_thanks_count_label">내 소개 덕분에 빠진 사람</string>
+    <string name="my_page_thanks_count">%1$s명</string>
+    <string name="my_page_posts_title">내가 소개한 것</string>
+    <string name="my_page_posts_empty_web">아직 소개한 최애가 없어요. 위의 ‘내 최애 소개하기’에서 첫 소개를 올려 보세요.</string>
+    <string name="my_page_posts_empty_phone">아직 소개한 최애가 없어요. 아래 ‘소개하기’에서 첫 소개를 올려 보세요.</string>
+    <string name="my_page_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>
+
     <!-- 없는 페이지 -->
     <string name="not_found_code">404</string>
     <string name="not_found_title">페이지를 찾을 수 없어요</string>

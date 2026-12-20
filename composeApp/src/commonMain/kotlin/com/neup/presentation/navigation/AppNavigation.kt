@@ -54,16 +54,16 @@ fun AppNavigation(
                     onNavigateToPostDetail = { postId ->
                         navController.navigate(AppRoute.PostDetail(postId))
                     },
-                    onNavigateBack = {
-                        if (navController.previousBackStackEntry != null) {
-                            navController.popBackStack()
-                        } else {
-                            navController.navigateToMenu(MenuItem.FEED)
-                        }
-                    },
+                    onNavigateBack = { navController.navigateBackOrToMenu(MenuItem.FEED) },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
                 )
-                myPageGraph()
+                myPageGraph(
+                    onNavigateToPostDetail = { postId ->
+                        navController.navigate(AppRoute.MyPagePostDetail(postId))
+                    },
+                    onNavigateBack = { navController.navigateBackOrToMenu(MenuItem.MY_PAGE) },
+                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
+                )
                 postWriteGraph(
                     onNavigateToPostDetail = { postId ->
                         browserNavigation.replaceCurrentEntryOnNextNavigation()
