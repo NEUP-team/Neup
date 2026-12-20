@@ -32,52 +32,34 @@ private object PostWriteTextFieldDimens {
     val padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
 }
 
-private const val MULTI_LINE_MIN_LINES = 5
-
-@Composable
-fun PostWriteTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    placeholder: String,
-    modifier: Modifier = Modifier
-) {
-    BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier,
-        textStyle = NeupTheme.typography.bodyLgRegular,
-        singleLine = true,
-        decorationBox = { innerTextField ->
-            PostWriteTextFieldFrame(
-                isEmpty = value.isEmpty(),
-                placeholder = placeholder,
-                contentAlignment = Alignment.CenterStart,
-                innerTextField = innerTextField
-            )
-        }
-    )
-}
-
 @Composable
 fun PostWriteTextField(
     state: TextFieldState,
     placeholder: String,
-    maxLength: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    maxLength: Int? = null,
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine
 ) {
-    val inputTransformation = remember(maxLength) { MaxLengthTruncation(maxLength) }
+    val inputTransformation = remember(maxLength) {
+        if (maxLength == null) null else MaxLengthTruncation(maxLength)
+    }
+    val contentAlignment = if (lineLimits == TextFieldLineLimits.SingleLine) {
+        Alignment.CenterStart
+    } else {
+        Alignment.TopStart
+    }
 
     BasicTextField(
         state = state,
         modifier = modifier,
         inputTransformation = inputTransformation,
         textStyle = NeupTheme.typography.bodyLgRegular,
-        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = MULTI_LINE_MIN_LINES),
+        lineLimits = lineLimits,
         decorator = TextFieldDecorator { innerTextField ->
             PostWriteTextFieldFrame(
                 isEmpty = state.text.isEmpty(),
                 placeholder = placeholder,
-                contentAlignment = Alignment.TopStart,
+                contentAlignment = contentAlignment,
                 innerTextField = innerTextField
             )
         }
@@ -134,19 +116,18 @@ private fun PostWriteTextFieldPreview() {
     NeupTheme {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             PostWriteTextField(
-                value = "",
-                onValueChange = {},
+                state = rememberTextFieldState(),
                 placeholder = "예: 뜨개질, 좋아하는 캐릭터 이름"
             )
             PostWriteTextField(
-                value = "뜨개질",
-                onValueChange = {},
+                state = rememberTextFieldState("뜨개질"),
                 placeholder = "예: 뜨개질, 좋아하는 캐릭터 이름"
             )
             PostWriteTextField(
                 state = rememberTextFieldState(),
                 placeholder = "어디에 빠졌나요.",
-                maxLength = 200
+                maxLength = 200,
+                lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 5)
             )
         }
     }

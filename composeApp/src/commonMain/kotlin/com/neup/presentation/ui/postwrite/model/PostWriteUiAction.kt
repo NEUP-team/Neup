@@ -8,17 +8,9 @@ sealed interface PostWriteUiAction {
 
     sealed interface StateOnly : PostWriteUiAction
 
-    data class SubjectNameChange(val subjectName: String) : StateOnly
-
     data class CategorySelect(val category: PostCategory) : StateOnly
 
     data class StarterKindSelect(val index: Int, val kind: PostStarterKind) : StateOnly
-
-    data class StarterTitleChange(val index: Int, val title: String) : StateOnly
-
-    data class StarterUrlChange(val index: Int, val url: String) : StateOnly
-
-    data class NextStepChange(val nextStep: String) : StateOnly
 
     data class HookToggle(val hook: PostHook) : StateOnly
 

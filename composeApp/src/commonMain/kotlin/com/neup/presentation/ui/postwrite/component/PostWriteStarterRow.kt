@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -21,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -31,6 +33,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.model.PostStarterKind
 import com.neup.presentation.ui.model.labelRes
+import com.neup.presentation.ui.postwrite.model.PostWriteStarterFieldState
+import com.neup.presentation.ui.postwrite.model.PostWriteUiState
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
 import com.neup.resources.ic_arrow_drop_down
@@ -55,10 +59,7 @@ private object PostWriteStarterRowDimens {
 fun PostWriteStarterRow(
     kind: PostStarterKind,
     onKindSelect: (PostStarterKind) -> Unit,
-    title: String,
-    onTitleChange: (String) -> Unit,
-    url: String,
-    onUrlChange: (String) -> Unit,
+    fieldState: PostWriteStarterFieldState,
     order: Int,
     titlePlaceholder: String,
     isErrorVisible: Boolean,
@@ -92,17 +93,16 @@ fun PostWriteStarterRow(
             )
 
             PostWriteTextField(
-                value = title,
-                onValueChange = onTitleChange,
+                state = fieldState.title,
                 placeholder = titlePlaceholder,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                maxLength = PostWriteUiState.STARTER_TITLE_MAX_LENGTH
             )
         }
 
         Column(modifier = Modifier.padding(start = PostWriteStarterRowDimens.urlStartPadding)) {
             PostWriteTextField(
-                value = url,
-                onValueChange = onUrlChange,
+                state = fieldState.url,
                 placeholder = stringResource(Res.string.post_write_starter_url_placeholder),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -181,15 +181,19 @@ private fun PostWriteStarterKindSelect(
 @Preview
 @Composable
 private fun PostWriteStarterRowPreview() {
+    val emptyFieldState = remember { PostWriteStarterFieldState() }
+    val titleOnlyFieldState = remember {
+        PostWriteStarterFieldState().apply {
+            title.setTextAndPlaceCursorAtEnd("뜨개질 기초 코 잡기")
+        }
+    }
+
     NeupTheme {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             PostWriteStarterRow(
                 kind = PostStarterKind.VIDEO,
                 onKindSelect = {},
-                title = "",
-                onTitleChange = {},
-                url = "",
-                onUrlChange = {},
+                fieldState = emptyFieldState,
                 order = 1,
                 titlePlaceholder = "처음 볼 것의 제목",
                 isErrorVisible = false
@@ -197,10 +201,7 @@ private fun PostWriteStarterRowPreview() {
             PostWriteStarterRow(
                 kind = PostStarterKind.LINK,
                 onKindSelect = {},
-                title = "뜨개질 기초 코 잡기",
-                onTitleChange = {},
-                url = "",
-                onUrlChange = {},
+                fieldState = titleOnlyFieldState,
                 order = 2,
                 titlePlaceholder = "그다음에 볼 것",
                 isErrorVisible = true

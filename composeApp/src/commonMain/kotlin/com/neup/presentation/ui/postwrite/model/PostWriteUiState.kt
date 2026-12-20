@@ -5,36 +5,35 @@ import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.PostStarterKind
 
 data class PostWriteUiState(
-    val subjectName: String = "",
-    val isSubjectNameErrorVisible: Boolean = false,
+    val form: PostWriteFormSummary = PostWriteFormSummary(),
     val category: PostCategory? = null,
-    val isCategoryErrorVisible: Boolean = false,
-    val isReasonBlank: Boolean = true,
-    val isReasonErrorVisible: Boolean = false,
-    val starters: List<PostWriteStarterUiModel> = PostStarterKind.entries
-        .filter { kind -> kind != PostStarterKind.UNKNOWN }
-        .map { kind -> PostWriteStarterUiModel(kind = kind) },
-    val nextStep: String = "",
+    val starterKinds: List<PostStarterKind> = PostStarterKind.entries
+        .filter { kind -> kind != PostStarterKind.UNKNOWN },
     val hooks: List<PostHook> = emptyList(),
+    val isSubmitAttempted: Boolean = false,
     val isRequesting: Boolean = false,
     val isLeaveDialogVisible: Boolean = false
 ) {
-    private val isFormValid: Boolean
-        get() = subjectName.isNotBlank() &&
-            category != null &&
-            !isReasonBlank &&
-            starters.none { starter -> starter.isIncomplete }
+    val isSubjectNameErrorVisible: Boolean
+        get() = isSubmitAttempted && form.isSubjectNameBlank
+
+    val isCategoryErrorVisible: Boolean
+        get() = isSubmitAttempted && category == null
+
+    val isReasonErrorVisible: Boolean
+        get() = isSubmitAttempted && form.isReasonBlank
+
+    val starters: List<PostWriteStarterUiModel>
+        get() = starterKinds.mapIndexed { index, kind ->
+            val isIncomplete = form.starters.getOrNull(index)?.isIncomplete ?: false
+            PostWriteStarterUiModel(kind = kind, isErrorVisible = isSubmitAttempted && isIncomplete)
+        }
 
     internal val isSubmittable: Boolean
-        get() = isFormValid && !isRequesting
+        get() = form.isRequiredFilled && category != null && !isRequesting
 
     val hasInput: Boolean
-        get() = subjectName.isNotBlank() ||
-            category != null ||
-            !isReasonBlank ||
-            starters.any { starter -> starter.title.isNotBlank() || starter.url.isNotBlank() } ||
-            nextStep.isNotBlank() ||
-            hooks.isNotEmpty()
+        get() = form.hasText || category != null || hooks.isNotEmpty()
 
     companion object {
         const val SUBJECT_NAME_MAX_LENGTH = 30

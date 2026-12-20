@@ -7,48 +7,13 @@ import com.neup.presentation.ui.postwrite.model.PostWriteUiState
 
 internal fun reduce(state: PostWriteUiState, action: PostWriteUiAction): PostWriteUiState =
     when (action) {
-        is PostWriteUiAction.SubjectNameChange -> {
-            val subjectName = action.subjectName.take(PostWriteUiState.SUBJECT_NAME_MAX_LENGTH)
-            state.copy(subjectName = subjectName, isSubjectNameErrorVisible = false)
-        }
-
-        is PostWriteUiAction.CategorySelect -> {
-            state.copy(category = action.category, isCategoryErrorVisible = false)
-        }
+        is PostWriteUiAction.CategorySelect -> state.copy(category = action.category)
 
         is PostWriteUiAction.StarterKindSelect -> {
-            val starters = state.starters.mapIndexed { index, starter ->
-                if (index == action.index) starter.copy(kind = action.kind) else starter
+            val starterKinds = state.starterKinds.mapIndexed { index, kind ->
+                if (index == action.index) action.kind else kind
             }
-            state.copy(starters = starters)
-        }
-
-        is PostWriteUiAction.StarterTitleChange -> {
-            val title = action.title.take(PostWriteUiState.STARTER_TITLE_MAX_LENGTH)
-            val starters = state.starters.mapIndexed { index, starter ->
-                if (index == action.index) {
-                    starter.copy(title = title, isErrorVisible = false)
-                } else {
-                    starter
-                }
-            }
-            state.copy(starters = starters)
-        }
-
-        is PostWriteUiAction.StarterUrlChange -> {
-            val starters = state.starters.mapIndexed { index, starter ->
-                if (index == action.index) {
-                    starter.copy(url = action.url, isErrorVisible = false)
-                } else {
-                    starter
-                }
-            }
-            state.copy(starters = starters)
-        }
-
-        is PostWriteUiAction.NextStepChange -> {
-            val nextStep = action.nextStep.take(PostWriteUiState.NEXT_STEP_MAX_LENGTH)
-            state.copy(nextStep = nextStep)
+            state.copy(starterKinds = starterKinds)
         }
 
         is PostWriteUiAction.HookToggle -> {
@@ -70,16 +35,7 @@ internal fun reduce(state: PostWriteUiState, action: PostWriteUiAction): PostWri
 
                 state.isRequesting -> state
 
-                else -> {
-                    state.copy(
-                        isSubjectNameErrorVisible = state.subjectName.isBlank(),
-                        isCategoryErrorVisible = state.category == null,
-                        isReasonErrorVisible = state.isReasonBlank,
-                        starters = state.starters.map { starter ->
-                            starter.copy(isErrorVisible = starter.isIncomplete)
-                        }
-                    )
-                }
+                else -> state.copy(isSubmitAttempted = true)
             }
         }
 
@@ -93,9 +49,7 @@ internal fun reduce(state: PostWriteUiState, mutation: PostWriteMutation): PostW
     val reduced = when (mutation) {
         PostWriteMutation.RequestFailed -> state
 
-        is PostWriteMutation.ReasonEdited -> {
-            state.copy(isReasonBlank = mutation.isBlank, isReasonErrorVisible = false)
-        }
+        is PostWriteMutation.FormEdited -> state.copy(form = mutation.form)
     }
 
     return if (mutation is PostWriteMutation.RequestFinished) {

@@ -6,5 +6,5 @@ internal sealed interface PostWriteMutation {
 
     data object RequestFailed : RequestFinished
 
-    data class ReasonEdited(val isBlank: Boolean) : PostWriteMutation
+    data class FormEdited(val form: PostWriteFormSummary) : PostWriteMutation
 }

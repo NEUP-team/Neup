@@ -1,11 +1,11 @@
 package com.neup.presentation.ui.postwrite
 
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neup.domain.feature.post.model.PostCreateBoard
 import com.neup.domain.feature.post.usecase.CreatePostUseCase
+import com.neup.presentation.ui.postwrite.model.PostWriteFormFieldState
 import com.neup.presentation.ui.postwrite.model.PostWriteMutation
 import com.neup.presentation.ui.postwrite.model.PostWriteUiAction
 import com.neup.presentation.ui.postwrite.model.PostWriteUiEvent
@@ -29,10 +29,10 @@ class PostWriteViewModel(
     private val _uiEvent = Channel<PostWriteUiEvent>(Channel.BUFFERED)
     val uiEvent: Flow<PostWriteUiEvent> = _uiEvent.receiveAsFlow()
 
-    val reasonFieldState = TextFieldState()
+    val formFieldState = PostWriteFormFieldState(starterCount = _uiState.value.starterKinds.size)
 
     init {
-        observeReasonText()
+        observeForm()
     }
 
     fun onAction(action: PostWriteUiAction) {
@@ -57,11 +57,11 @@ class PostWriteViewModel(
         viewModelScope.launch { _uiEvent.send(event) }
     }
 
-    private fun observeReasonText() {
+    private fun observeForm() {
         viewModelScope.launch {
-            snapshotFlow { reasonFieldState.text.toString() }
-                .collect { reason ->
-                    val mutation = PostWriteMutation.ReasonEdited(isBlank = reason.isBlank())
+            snapshotFlow { formFieldState.toSummary() }
+                .collect { form ->
+                    val mutation = PostWriteMutation.FormEdited(form)
                     _uiState.update { reduce(it, mutation) }
                 }
         }
@@ -71,17 +71,18 @@ class PostWriteViewModel(
         if (!state.isSubmittable) return
 
         val category = state.category ?: return
-        val starters = state.starters
-            .filter { starter -> starter.isComplete }
-            .mapIndexed { index, starter ->
+        val starters = formFieldState.starters
+            .zip(state.starterKinds)
+            .filter { (fieldState, _) -> fieldState.toSummary().isComplete }
+            .mapIndexed { index, (fieldState, kind) ->
                 val order = index + 1
-                starter.toBoard(order)
+                fieldState.toBoard(order, kind)
             }
-        val nextStep = state.nextStep.trim()
+        val nextStep = formFieldState.nextStep.text.toString().trim()
         val post = PostCreateBoard(
-            subjectName = state.subjectName.trim(),
+            subjectName = formFieldState.subjectName.text.toString().trim(),
             category = category.name,
-            reason = reasonFieldState.text.toString().trim(),
+            reason = formFieldState.reason.text.toString().trim(),
             starters = starters,
             nextStep = nextStep.ifEmpty { null },
             hooks = state.hooks.map { hook -> hook.name }

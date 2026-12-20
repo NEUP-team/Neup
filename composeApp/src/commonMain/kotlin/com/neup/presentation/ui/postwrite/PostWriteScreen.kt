@@ -9,13 +9,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -38,6 +39,9 @@ import com.neup.presentation.ui.postwrite.component.PostWriteFieldLabel
 import com.neup.presentation.ui.postwrite.component.PostWritePreviewCard
 import com.neup.presentation.ui.postwrite.component.PostWriteStarterRow
 import com.neup.presentation.ui.postwrite.component.PostWriteTextField
+import com.neup.presentation.ui.postwrite.model.PostWriteFormFieldState
+import com.neup.presentation.ui.postwrite.model.PostWriteFormSummary
+import com.neup.presentation.ui.postwrite.model.PostWriteStarterSummary
 import com.neup.presentation.ui.postwrite.model.PostWriteStarterUiModel
 import com.neup.presentation.ui.postwrite.model.PostWriteUiAction
 import com.neup.presentation.ui.postwrite.model.PostWriteUiEvent
@@ -76,6 +80,8 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+
+private const val REASON_MIN_LINES = 5
 
 private object PostWriteScreenDimens {
     val webHorizontalPadding = 24.dp
@@ -129,7 +135,7 @@ fun PostWriteScreen(
 
     PostWriteContent(
         uiState = uiState,
-        reasonFieldState = viewModel.reasonFieldState,
+        formFieldState = viewModel.formFieldState,
         onAction = viewModel::onAction,
         modifier = modifier
     )
@@ -138,7 +144,7 @@ fun PostWriteScreen(
 @Composable
 private fun PostWriteContent(
     uiState: PostWriteUiState,
-    reasonFieldState: TextFieldState,
+    formFieldState: PostWriteFormFieldState,
     onAction: (PostWriteUiAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -170,7 +176,8 @@ private fun PostWriteContent(
         .verticalScroll(scrollState)
         .padding(contentPadding)
     val sectionArrangement = Arrangement.spacedBy(PostWriteScreenDimens.sectionSpacing)
-    val reason = reasonFieldState.text.toString()
+    val subjectName = formFieldState.subjectName.text.toString()
+    val reason = formFieldState.reason.text.toString()
 
     if (isPhone) {
         Column(
@@ -183,32 +190,22 @@ private fun PostWriteContent(
             )
 
             PostWriteFormSection(
-                subjectName = uiState.subjectName,
-                onSubjectNameChange = { onAction(PostWriteUiAction.SubjectNameChange(it)) },
                 category = uiState.category,
                 onCategorySelect = { onAction(PostWriteUiAction.CategorySelect(it)) },
-                nextStep = uiState.nextStep,
-                onNextStepChange = { onAction(PostWriteUiAction.NextStepChange(it)) },
                 hooks = uiState.hooks,
                 onHookToggle = { onAction(PostWriteUiAction.HookToggle(it)) },
-                reasonFieldState = reasonFieldState,
-                isSubjectNameErrorVisible = uiState.isSubjectNameErrorVisible,
-                isCategoryErrorVisible = uiState.isCategoryErrorVisible,
-                isReasonErrorVisible = uiState.isReasonErrorVisible,
                 starters = uiState.starters,
                 onStarterKindSelect = { index, kind ->
                     onAction(PostWriteUiAction.StarterKindSelect(index, kind))
                 },
-                onStarterTitleChange = { index, title ->
-                    onAction(PostWriteUiAction.StarterTitleChange(index, title))
-                },
-                onStarterUrlChange = { index, url ->
-                    onAction(PostWriteUiAction.StarterUrlChange(index, url))
-                }
+                formFieldState = formFieldState,
+                isSubjectNameErrorVisible = uiState.isSubjectNameErrorVisible,
+                isCategoryErrorVisible = uiState.isCategoryErrorVisible,
+                isReasonErrorVisible = uiState.isReasonErrorVisible
             )
 
             PostWritePreviewSection(
-                subjectName = uiState.subjectName,
+                subjectName = subjectName,
                 category = uiState.category,
                 reason = reason,
                 hooks = uiState.hooks
@@ -235,28 +232,18 @@ private fun PostWriteContent(
                 )
 
                 PostWriteFormSection(
-                    subjectName = uiState.subjectName,
-                    onSubjectNameChange = { onAction(PostWriteUiAction.SubjectNameChange(it)) },
                     category = uiState.category,
                     onCategorySelect = { onAction(PostWriteUiAction.CategorySelect(it)) },
-                    nextStep = uiState.nextStep,
-                    onNextStepChange = { onAction(PostWriteUiAction.NextStepChange(it)) },
                     hooks = uiState.hooks,
                     onHookToggle = { onAction(PostWriteUiAction.HookToggle(it)) },
-                    reasonFieldState = reasonFieldState,
-                    isSubjectNameErrorVisible = uiState.isSubjectNameErrorVisible,
-                    isCategoryErrorVisible = uiState.isCategoryErrorVisible,
-                    isReasonErrorVisible = uiState.isReasonErrorVisible,
                     starters = uiState.starters,
                     onStarterKindSelect = { index, kind ->
                         onAction(PostWriteUiAction.StarterKindSelect(index, kind))
                     },
-                    onStarterTitleChange = { index, title ->
-                        onAction(PostWriteUiAction.StarterTitleChange(index, title))
-                    },
-                    onStarterUrlChange = { index, url ->
-                        onAction(PostWriteUiAction.StarterUrlChange(index, url))
-                    }
+                    formFieldState = formFieldState,
+                    isSubjectNameErrorVisible = uiState.isSubjectNameErrorVisible,
+                    isCategoryErrorVisible = uiState.isCategoryErrorVisible,
+                    isReasonErrorVisible = uiState.isReasonErrorVisible
                 )
 
                 NeupButton(
@@ -267,7 +254,7 @@ private fun PostWriteContent(
             }
 
             PostWritePreviewSection(
-                subjectName = uiState.subjectName,
+                subjectName = subjectName,
                 category = uiState.category,
                 reason = reason,
                 hooks = uiState.hooks,
@@ -290,25 +277,19 @@ private fun PostWriteContent(
 
 @Composable
 private fun PostWriteFormSection(
-    subjectName: String,
-    onSubjectNameChange: (String) -> Unit,
     category: PostCategory?,
     onCategorySelect: (PostCategory) -> Unit,
-    nextStep: String,
-    onNextStepChange: (String) -> Unit,
     hooks: List<PostHook>,
     onHookToggle: (PostHook) -> Unit,
-    reasonFieldState: TextFieldState,
+    starters: List<PostWriteStarterUiModel>,
+    onStarterKindSelect: (Int, PostStarterKind) -> Unit,
+    formFieldState: PostWriteFormFieldState,
     isSubjectNameErrorVisible: Boolean,
     isCategoryErrorVisible: Boolean,
     isReasonErrorVisible: Boolean,
-    starters: List<PostWriteStarterUiModel>,
-    onStarterKindSelect: (Int, PostStarterKind) -> Unit,
-    onStarterTitleChange: (Int, String) -> Unit,
-    onStarterUrlChange: (Int, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val reasonLength = reasonFieldState.text.length
+    val reasonLength = formFieldState.reason.text.length
     val fieldArrangement = Arrangement.spacedBy(PostWriteScreenDimens.fieldSpacing)
     val chipArrangement = Arrangement.spacedBy(PostWriteScreenDimens.chipSpacing)
 
@@ -321,9 +302,9 @@ private fun PostWriteFormSection(
 
             Column {
                 PostWriteTextField(
-                    value = subjectName,
-                    onValueChange = onSubjectNameChange,
-                    placeholder = stringResource(Res.string.post_write_subject_name_placeholder)
+                    state = formFieldState.subjectName,
+                    placeholder = stringResource(Res.string.post_write_subject_name_placeholder),
+                    maxLength = PostWriteUiState.SUBJECT_NAME_MAX_LENGTH
                 )
 
                 PostWriteFieldError(
@@ -371,9 +352,10 @@ private fun PostWriteFormSection(
 
             Column {
                 PostWriteTextField(
-                    state = reasonFieldState,
+                    state = formFieldState.reason,
                     placeholder = stringResource(Res.string.post_write_reason_placeholder),
-                    maxLength = PostWriteUiState.REASON_MAX_LENGTH
+                    maxLength = PostWriteUiState.REASON_MAX_LENGTH,
+                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = REASON_MIN_LINES)
                 )
 
                 PostWriteFieldError(
@@ -391,16 +373,15 @@ private fun PostWriteFormSection(
             Column(
                 verticalArrangement = Arrangement.spacedBy(PostWriteScreenDimens.starterSpacing)
             ) {
-                starters.forEachIndexed { index, starter ->
+                val starterRows = starters.zip(formFieldState.starters)
+
+                starterRows.forEachIndexed { index, (starter, fieldState) ->
                     val order = index + 1
 
                     PostWriteStarterRow(
                         kind = starter.kind,
                         onKindSelect = { kind -> onStarterKindSelect(index, kind) },
-                        title = starter.title,
-                        onTitleChange = { title -> onStarterTitleChange(index, title) },
-                        url = starter.url,
-                        onUrlChange = { url -> onStarterUrlChange(index, url) },
+                        fieldState = fieldState,
                         order = order,
                         titlePlaceholder = stringResource(starterTitlePlaceholderRes(index)),
                         isErrorVisible = starter.isErrorVisible
@@ -416,9 +397,9 @@ private fun PostWriteFormSection(
             PostWriteFieldLabel(label = stringResource(Res.string.post_write_next_step_label))
 
             PostWriteTextField(
-                value = nextStep,
-                onValueChange = onNextStepChange,
-                placeholder = stringResource(Res.string.post_write_next_step_placeholder)
+                state = formFieldState.nextStep,
+                placeholder = stringResource(Res.string.post_write_next_step_placeholder),
+                maxLength = PostWriteUiState.NEXT_STEP_MAX_LENGTH
             )
         }
 
@@ -493,10 +474,15 @@ private fun starterTitlePlaceholderRes(index: Int): StringResource = when (index
 @Preview(name = "웹사이트 빈 폼", heightDp = 1400)
 @Composable
 private fun PostWriteContentWebEmptyPreview() {
+    val uiState = PostWriteUiState()
+    val formFieldState = remember {
+        PostWriteFormFieldState(starterCount = uiState.starterKinds.size)
+    }
+
     NeupTheme {
         PostWriteContent(
-            uiState = PostWriteUiState(),
-            reasonFieldState = rememberTextFieldState(),
+            uiState = uiState,
+            formFieldState = formFieldState,
             onAction = {}
         )
     }
@@ -506,15 +492,22 @@ private fun PostWriteContentWebEmptyPreview() {
 @Composable
 private fun PostWriteContentWebFilledPreview() {
     val post = DummyData.dummyPosts.first()
+    val uiState = PostWriteUiState(
+        form = PostWriteFormSummary(isSubjectNameBlank = false, isReasonBlank = false),
+        category = post.category,
+        hooks = post.hooks
+    )
+    val formFieldState = remember {
+        PostWriteFormFieldState(starterCount = uiState.starterKinds.size).apply {
+            subjectName.setTextAndPlaceCursorAtEnd(post.subjectName)
+            reason.setTextAndPlaceCursorAtEnd(post.reason)
+        }
+    }
 
     NeupTheme {
         PostWriteContent(
-            uiState = PostWriteUiState(
-                subjectName = post.subjectName,
-                category = post.category,
-                hooks = post.hooks
-            ),
-            reasonFieldState = rememberTextFieldState(post.reason),
+            uiState = uiState,
+            formFieldState = formFieldState,
             onAction = {}
         )
     }
@@ -523,24 +516,26 @@ private fun PostWriteContentWebFilledPreview() {
 @Preview(name = "웹사이트 오류", heightDp = 1400)
 @Composable
 private fun PostWriteContentWebErrorPreview() {
-    val defaultStarters = PostWriteUiState().starters
-    val starters = defaultStarters.mapIndexed { index, starter ->
-        if (index == 0) {
-            starter.copy(title = "코 잡기 영상", isErrorVisible = true)
-        } else {
-            starter
+    val uiState = PostWriteUiState(
+        form = PostWriteFormSummary(
+            starters = listOf(
+                PostWriteStarterSummary(isTitleBlank = false),
+                PostWriteStarterSummary(),
+                PostWriteStarterSummary()
+            )
+        ),
+        isSubmitAttempted = true
+    )
+    val formFieldState = remember {
+        PostWriteFormFieldState(starterCount = uiState.starterKinds.size).apply {
+            starters.first().title.setTextAndPlaceCursorAtEnd("코 잡기 영상")
         }
     }
 
     NeupTheme {
         PostWriteContent(
-            uiState = PostWriteUiState(
-                isSubjectNameErrorVisible = true,
-                isCategoryErrorVisible = true,
-                isReasonErrorVisible = true,
-                starters = starters
-            ),
-            reasonFieldState = rememberTextFieldState(),
+            uiState = uiState,
+            formFieldState = formFieldState,
             onAction = {}
         )
     }
@@ -550,15 +545,22 @@ private fun PostWriteContentWebErrorPreview() {
 @Composable
 private fun PostWriteContentPhonePreview() {
     val post = DummyData.dummyPosts.first()
+    val uiState = PostWriteUiState(
+        form = PostWriteFormSummary(isSubjectNameBlank = false, isReasonBlank = false),
+        category = post.category,
+        hooks = post.hooks
+    )
+    val formFieldState = remember {
+        PostWriteFormFieldState(starterCount = uiState.starterKinds.size).apply {
+            subjectName.setTextAndPlaceCursorAtEnd(post.subjectName)
+            reason.setTextAndPlaceCursorAtEnd(post.reason)
+        }
+    }
 
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         PostWriteContent(
-            uiState = PostWriteUiState(
-                subjectName = post.subjectName,
-                category = post.category,
-                hooks = post.hooks
-            ),
-            reasonFieldState = rememberTextFieldState(post.reason),
+            uiState = uiState,
+            formFieldState = formFieldState,
             onAction = {}
         )
     }
