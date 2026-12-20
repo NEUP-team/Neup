@@ -29,6 +29,7 @@ import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.mypage.component.MyPageSkeleton
 import com.neup.presentation.ui.mypage.component.MyPageStatCard
 import com.neup.presentation.ui.mypage.component.MyPostCard
+import com.neup.presentation.ui.mypage.model.MyPageUiAction
 import com.neup.presentation.ui.mypage.model.MyPageUiEvent
 import com.neup.presentation.ui.mypage.model.MyPageUiState
 import com.neup.presentation.ui.mypage.model.MyPostUiModel
@@ -66,6 +67,7 @@ private object MyPageScreenDimens {
 
 @Composable
 fun MyPageScreen(
+    onNavigateToPostDetail: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MyPageViewModel = koinViewModel()
 ) {
@@ -76,6 +78,8 @@ fun MyPageScreen(
     LaunchedEffect(viewModel) {
         viewModel.uiEvent.collect { event ->
             when (event) {
+                is MyPageUiEvent.NavigateToPostDetail -> onNavigateToPostDetail(event.postId)
+
                 MyPageUiEvent.ShowLoadFailedSnackbar -> {
                     snackbar.show(getString(Res.string.my_page_load_failed))
                 }
@@ -85,6 +89,7 @@ fun MyPageScreen(
 
     MyPageContent(
         uiState = uiState,
+        onAction = viewModel::onAction,
         modifier = modifier
     )
 }
@@ -92,6 +97,7 @@ fun MyPageScreen(
 @Composable
 private fun MyPageContent(
     uiState: MyPageUiState,
+    onAction: (MyPageUiAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -138,7 +144,7 @@ private fun MyPageContent(
 
                 MyPagePostsSection(
                     posts = loadState.value,
-                    onPostClick = {},
+                    onPostClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
                     modifier = Modifier
                         .weight(1f)
                         .padding(sectionPadding)
@@ -267,7 +273,10 @@ private fun MyPagePostsSection(
 @Composable
 private fun MyPageContentWebPreview() {
     NeupTheme {
-        MyPageContent(uiState = MyPageUiState(loadState = LoadState.Loaded(DummyData.dummyMyPosts)))
+        MyPageContent(
+            uiState = MyPageUiState(loadState = LoadState.Loaded(DummyData.dummyMyPosts)),
+            onAction = {}
+        )
     }
 }
 
@@ -275,7 +284,10 @@ private fun MyPageContentWebPreview() {
 @Composable
 private fun MyPageContentPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
-        MyPageContent(uiState = MyPageUiState(loadState = LoadState.Loaded(DummyData.dummyMyPosts)))
+        MyPageContent(
+            uiState = MyPageUiState(loadState = LoadState.Loaded(DummyData.dummyMyPosts)),
+            onAction = {}
+        )
     }
 }
 
@@ -283,7 +295,10 @@ private fun MyPageContentPhonePreview() {
 @Composable
 private fun MyPageContentEmptyPreview() {
     NeupTheme {
-        MyPageContent(uiState = MyPageUiState(loadState = LoadState.Loaded(emptyList())))
+        MyPageContent(
+            uiState = MyPageUiState(loadState = LoadState.Loaded(emptyList())),
+            onAction = {}
+        )
     }
 }
 
@@ -291,7 +306,10 @@ private fun MyPageContentEmptyPreview() {
 @Composable
 private fun MyPageContentLoadingPreview() {
     NeupTheme {
-        MyPageContent(uiState = MyPageUiState())
+        MyPageContent(
+            uiState = MyPageUiState(),
+            onAction = {}
+        )
     }
 }
 
@@ -299,6 +317,9 @@ private fun MyPageContentLoadingPreview() {
 @Composable
 private fun MyPageContentLoadFailedPreview() {
     NeupTheme {
-        MyPageContent(uiState = MyPageUiState(loadState = LoadState.Failed))
+        MyPageContent(
+            uiState = MyPageUiState(loadState = LoadState.Failed),
+            onAction = {}
+        )
     }
 }

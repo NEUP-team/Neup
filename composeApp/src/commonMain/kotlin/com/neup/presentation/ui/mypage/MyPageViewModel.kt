@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neup.domain.feature.post.usecase.GetMyPostsUseCase
 import com.neup.presentation.ui.mypage.model.MyPageMutation
+import com.neup.presentation.ui.mypage.model.MyPageUiAction
 import com.neup.presentation.ui.mypage.model.MyPageUiEvent
 import com.neup.presentation.ui.mypage.model.MyPageUiState
 import com.neup.presentation.ui.mypage.model.toMyPostUiModel
@@ -27,6 +28,14 @@ class MyPageViewModel(
 
     init {
         fetchMyPosts()
+    }
+
+    fun onAction(action: MyPageUiAction) {
+        when (action) {
+            is MyPageUiAction.PostClick -> {
+                sendEvent(MyPageUiEvent.NavigateToPostDetail(action.postId))
+            }
+        }
     }
 
     private fun sendEvent(event: MyPageUiEvent) {

@@ -63,7 +63,11 @@ fun AppNavigation(
                     },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
                 )
-                myPageGraph()
+                myPageGraph(
+                    onNavigateToPostDetail = { postId ->
+                        navController.navigate(AppRoute.PostDetail(postId))
+                    }
+                )
                 postWriteGraph(
                     onNavigateToPostDetail = { postId ->
                         browserNavigation.replaceCurrentEntryOnNextNavigation()
