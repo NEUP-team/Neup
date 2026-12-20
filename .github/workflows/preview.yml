@@ -1,0 +1,75 @@
+# 미리보기 배포: develop·main을 뺀 브랜치를 푸시하면 웹 앱을 빌드해 Cloudflare Pages 미리보기 주소에 올림.
+# 실제 운영 배포가 아님. 브랜치마다 <브랜치 별칭>.<프로젝트>.pages.dev 주소가 생김.
+# 필요한 저장소 시크릿: CLOUDFLARE_API_TOKEN (권한 Account / Cloudflare Pages / Edit), CLOUDFLARE_ACCOUNT_ID
+name: 미리보기 배포
+
+on:
+  push:
+    branches-ignore:
+      - develop
+      - main
+
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  statuses: write
+
+env:
+  CLOUDFLARE_PROJECT_NAME: neup
+  DIST_DIR: composeApp/build/dist/wasmJs/productionExecutable
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: 시크릿 확인
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::저장소 시크릿 CLOUDFLARE_API_TOKEN·CLOUDFLARE_ACCOUNT_ID가 없습니다 (Settings → Secrets and variables → Actions)"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: 웹 앱 빌드
+        run: ./gradlew :composeApp:wasmJsBrowserDistribution --console=plain
+
+      - name: Cloudflare Pages에 올리기
+        id: deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy ${{ env.DIST_DIR }} --project-name=${{ env.CLOUDFLARE_PROJECT_NAME }} --branch=${{ github.ref_name }}
+
+      - name: 미리보기 주소 남기기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALIAS_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          url="${ALIAS_URL:-$DEPLOYMENT_URL}"
+          echo "브랜치 미리보기 주소: $url"
+          echo "이번 커밋 주소: $DEPLOYMENT_URL"
+          {
+            echo "### 미리보기 주소"
+            echo "- 브랜치: $url"
+            echo "- 이번 커밋: $DEPLOYMENT_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
+          # 커밋 옆 체크 목록과 PR에서 바로 열 수 있게 커밋 상태로도 남김
+          gh api "repos/${GITHUB_REPOSITORY}/statuses/${GITHUB_SHA}" \
+            -f state=success -f context="미리보기" \
+            -f target_url="$url" -f description="Cloudflare Pages 미리보기"
