@@ -4,6 +4,7 @@ import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostStarterOpen
 import com.neup.presentation.ui.feed.postdetail.model.PostStarterUiModel
+import com.neup.presentation.ui.mypage.model.MyPostUiModel
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.PostStarterKind
@@ -115,5 +116,14 @@ object DummyData {
         thanksCount = 12,
         isThanked = false,
         isMine = false
+    )
+
+    val dummyMyPosts: List<MyPostUiModel> = listOf(
+        MyPostUiModel(
+            id = 7L,
+            subjectName = "필름 카메라",
+            category = PostCategory.HOBBY,
+            thanksCount = 5
+        )
     )
 }
