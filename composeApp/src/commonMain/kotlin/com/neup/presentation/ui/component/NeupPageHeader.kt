@@ -39,7 +39,7 @@ fun NeupPageHeader(
     val subtitleStyle = if (layoutType == NeupLayoutType.PHONE) {
         typography.bodySmRegular
     } else {
-        typography.bodyLgRegular
+        typography.bodyXlRegular
     }
     val spacing = if (layoutType == NeupLayoutType.PHONE) {
         NeupPageHeaderDimens.phoneSpacing
