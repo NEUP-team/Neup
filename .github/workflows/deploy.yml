@@ -1,0 +1,106 @@
+# 웹 배포: 웹 앱을 빌드해 Cloudflare Pages에 올림.
+# - develop으로 가는 PR이 열리거나 푸시될 때: PR 미리보기 (pr-<번호>.<프로젝트>.pages.dev)
+# - develop에 머지될 때: develop 미리보기 (develop.<프로젝트>.pages.dev)
+# - release에 머지될 때: 정식 배포 (<프로젝트>.pages.dev, Cloudflare 프로젝트의 프로덕션 브랜치가 release여야 함)
+# 필요한 저장소 시크릿: CLOUDFLARE_API_TOKEN (권한 Account / Cloudflare Pages / Edit), CLOUDFLARE_ACCOUNT_ID
+name: 웹 배포
+
+on:
+  push:
+    branches:
+      - develop
+      - release
+  pull_request:
+    branches:
+      - develop
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: deploy-${{ github.event.pull_request.number || github.ref }}
+  # 정식 배포는 도중에 끊지 않음
+  cancel-in-progress: ${{ github.ref != 'refs/heads/release' }}
+
+permissions:
+  contents: read
+  statuses: write
+
+env:
+  CLOUDFLARE_PROJECT_NAME: neup
+  DIST_DIR: composeApp/build/dist/wasmJs/productionExecutable
+
+jobs:
+  deploy:
+    # 포크에서 온 PR은 시크릿을 받지 못하므로 건너뜀
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: 시크릿 확인
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::저장소 시크릿 CLOUDFLARE_API_TOKEN·CLOUDFLARE_ACCOUNT_ID가 없습니다 (Settings → Secrets and variables → Actions)"
+            exit 1
+          fi
+
+      - name: 배포 대상 정하기
+        id: target
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REF_NAME: ${{ github.ref_name }}
+          # PR에서는 머지 커밋이 아니라 PR의 마지막 커밋에 주소를 남겨야 PR 체크 목록에 보임
+          STATUS_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -n "$PR_NUMBER" ]; then
+            echo "branch=pr-$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          else
+            echo "branch=$REF_NAME" >> "$GITHUB_OUTPUT"
+          fi
+          if [ "$REF_NAME" = "release" ]; then
+            echo "label=정식 배포" >> "$GITHUB_OUTPUT"
+          else
+            echo "label=미리보기" >> "$GITHUB_OUTPUT"
+          fi
+          echo "status_sha=$STATUS_SHA" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: 웹 앱 빌드
+        run: ./gradlew :composeApp:wasmJsBrowserDistribution --console=plain
+
+      - name: Cloudflare Pages에 올리기
+        id: deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy ${{ env.DIST_DIR }} --project-name=${{ env.CLOUDFLARE_PROJECT_NAME }} --branch=${{ steps.target.outputs.branch }}
+
+      - name: 주소 남기기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABEL: ${{ steps.target.outputs.label }}
+          STATUS_SHA: ${{ steps.target.outputs.status_sha }}
+          ALIAS_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          url="${ALIAS_URL:-$DEPLOYMENT_URL}"
+          echo "$LABEL 주소: $url"
+          echo "이번 커밋 주소: $DEPLOYMENT_URL"
+          {
+            echo "### $LABEL 주소"
+            echo "- $url"
+            echo "- 이번 커밋: $DEPLOYMENT_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
+          # 커밋 옆 체크 목록과 PR에서 바로 열 수 있게 커밋 상태로도 남김
+          gh api "repos/${GITHUB_REPOSITORY}/statuses/${STATUS_SHA}" \
+            -f state=success -f context="$LABEL" \
+            -f target_url="$url" -f description="Cloudflare Pages $LABEL"
