@@ -66,6 +66,26 @@
     <!-- 소개하기 -->
     <string name="post_write_title">나의 최애를 소개합니다</string>
     <string name="post_write_subtitle">처음 보는 사람이 따라올 수 있게 써 주세요.</string>
+    <string name="post_write_subject_name_label">무엇을 소개하나요</string>
+    <string name="post_write_subject_name_placeholder">예: 뜨개질, 좋아하는 캐릭터 이름</string>
+    <string name="post_write_category_label">어떤 종류인가요</string>
+    <string name="post_write_reason_label">빠진 이유</string>
+    <string name="post_write_reason_count">%1$d / %2$d자</string>
+    <string name="post_write_reason_placeholder">어디에 빠졌나요. 처음 본 순간, 계속 보게 되는 이유를 적어 주세요.</string>
+    <string name="post_write_starters_label">입문 자료 %1$d개, 볼 순서대로</string>
+    <string name="post_write_starter_title_placeholder_first">처음 볼 것의 제목</string>
+    <string name="post_write_starter_title_placeholder_second">그다음에 볼 것</string>
+    <string name="post_write_starter_title_placeholder_last">마지막으로 볼 것</string>
+    <string name="post_write_starter_url_placeholder">링크 주소를 붙여 넣어 주세요</string>
+    <string name="post_write_next_step_label">다음 한 걸음 (선택)</string>
+    <string name="post_write_next_step_placeholder">입문 자료를 다 본 사람에게 권할 것</string>
+    <string name="post_write_hooks_label">빠지는 포인트</string>
+    <string name="post_write_hook_count">%1$d / %2$d개</string>
+    <string name="post_write_submit">올리기</string>
+    <string name="post_write_preview_title">피드에 이렇게 보여요</string>
+    <string name="post_write_preview_note">피드에서는 빠진 이유가 세 줄까지 보이고, 글을 열면 전부 보여요.</string>
+    <string name="post_write_preview_subject_name_empty">나의 최애를 소개합니다</string>
+    <string name="post_write_preview_reason_empty">빠진 이유가 여기에 보여요.</string>
 
     <!-- 없는 페이지 -->
     <string name="not_found_code">404</string>

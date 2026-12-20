@@ -1,0 +1,23 @@
+package com.neup.presentation.ui.postwrite.model
+
+import com.neup.presentation.ui.model.PostCategory
+import com.neup.presentation.ui.model.PostHook
+import com.neup.presentation.ui.model.PostStarterKind
+
+data class PostWriteUiState(
+    val subjectName: String = "",
+    val category: PostCategory? = null,
+    val starters: List<PostWriteStarterUiModel> = PostStarterKind.entries
+        .filter { kind -> kind != PostStarterKind.UNKNOWN }
+        .map { kind -> PostWriteStarterUiModel(kind = kind) },
+    val nextStep: String = "",
+    val hooks: List<PostHook> = emptyList()
+) {
+    companion object {
+        const val SUBJECT_NAME_MAX_LENGTH = 30
+        const val REASON_MAX_LENGTH = 200
+        const val STARTER_TITLE_MAX_LENGTH = 40
+        const val NEXT_STEP_MAX_LENGTH = 60
+        const val HOOK_MAX_COUNT = 3
+    }
+}
