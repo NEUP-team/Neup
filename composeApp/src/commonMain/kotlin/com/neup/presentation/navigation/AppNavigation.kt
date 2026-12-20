@@ -3,8 +3,10 @@ package com.neup.presentation.navigation
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -23,6 +25,7 @@ fun AppNavigation(
     val navController = rememberNavController()
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val browserNavigation = rememberBrowserNavigation()
+    val leaveConfirmation = remember { LeaveConfirmation() }
 
     val selectedMenu = currentBackStackEntry?.destination?.menuItem()
 
@@ -30,43 +33,49 @@ fun AppNavigation(
         browserNavigation.bind(navController)
     }
 
-    NeupMenuScaffold(
-        selectedMenu = selectedMenu,
-        onMenuClick = { item -> navController.navigateToMenu(item) },
-        snackbarHostState = snackbarHostState,
-        onLogoClick = { navController.navigateToMenu(MenuItem.FEED) },
-        modifier = modifier
-    ) {
-        NavHost(
-            navController = navController,
-            startDestination = AppRoute.Feed,
-            modifier = Modifier.fillMaxSize()
+    CompositionLocalProvider(LocalLeaveConfirmation provides leaveConfirmation) {
+        NeupMenuScaffold(
+            selectedMenu = selectedMenu,
+            onMenuClick = { item ->
+                leaveConfirmation.requestLeave { navController.navigateToMenu(item) }
+            },
+            snackbarHostState = snackbarHostState,
+            onLogoClick = {
+                leaveConfirmation.requestLeave { navController.navigateToMenu(MenuItem.FEED) }
+            },
+            modifier = modifier
         ) {
-            feedGraph(
-                onNavigateToPostDetail = { postId ->
-                    navController.navigate(AppRoute.PostDetail(postId))
-                },
-                onNavigateBack = {
-                    if (navController.previousBackStackEntry != null) {
-                        navController.popBackStack()
-                    } else {
-                        navController.navigateToMenu(MenuItem.FEED)
-                    }
-                },
-                onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
-            )
-            myPageGraph()
-            postWriteGraph(
-                onNavigateToPostDetail = { postId ->
-                    browserNavigation.replaceCurrentEntryOnNextNavigation()
-                    navController.navigate(AppRoute.PostDetail(postId)) {
-                        popUpTo(AppRoute.PostWrite) {
-                            inclusive = true
+            NavHost(
+                navController = navController,
+                startDestination = AppRoute.Feed,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                feedGraph(
+                    onNavigateToPostDetail = { postId ->
+                        navController.navigate(AppRoute.PostDetail(postId))
+                    },
+                    onNavigateBack = {
+                        if (navController.previousBackStackEntry != null) {
+                            navController.popBackStack()
+                        } else {
+                            navController.navigateToMenu(MenuItem.FEED)
+                        }
+                    },
+                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
+                )
+                myPageGraph()
+                postWriteGraph(
+                    onNavigateToPostDetail = { postId ->
+                        browserNavigation.replaceCurrentEntryOnNextNavigation()
+                        navController.navigate(AppRoute.PostDetail(postId)) {
+                            popUpTo(AppRoute.PostWrite) {
+                                inclusive = true
+                            }
                         }
                     }
-                }
-            )
-            notFoundGraph(onFeedClick = { navController.navigateToMenu(MenuItem.FEED) })
+                )
+                notFoundGraph(onFeedClick = { navController.navigateToMenu(MenuItem.FEED) })
+            }
         }
     }
 }
