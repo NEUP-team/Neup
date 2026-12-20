@@ -46,6 +46,10 @@ class PostWriteViewModel(
             is PostWriteUiAction.StateOnly -> Unit
 
             PostWriteUiAction.SubmitClick -> submitPost(state)
+
+            PostWriteUiAction.LeaveConfirm -> sendEvent(PostWriteUiEvent.ProceedLeave)
+
+            PostWriteUiAction.LeaveDismiss -> sendEvent(PostWriteUiEvent.CancelLeave)
         }
     }
 

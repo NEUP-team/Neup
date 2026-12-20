@@ -20,12 +20,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.neup.presentation.navigation.LeaveConfirmEffect
+import com.neup.presentation.navigation.LocalLeaveConfirmation
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupButton
 import com.neup.presentation.ui.component.NeupFilterChip
 import com.neup.presentation.ui.component.NeupFilterChipType
 import com.neup.presentation.ui.component.NeupPageHeader
+import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.PostStarterKind
@@ -46,6 +49,10 @@ import com.neup.resources.post_write_category_error
 import com.neup.resources.post_write_category_label
 import com.neup.resources.post_write_hook_count
 import com.neup.resources.post_write_hooks_label
+import com.neup.resources.post_write_leave_confirm
+import com.neup.resources.post_write_leave_dismiss
+import com.neup.resources.post_write_leave_message
+import com.neup.resources.post_write_leave_title
 import com.neup.resources.post_write_next_step_label
 import com.neup.resources.post_write_next_step_placeholder
 import com.neup.resources.post_write_preview_note
@@ -97,6 +104,12 @@ fun PostWriteScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     val snackbar = LocalNeupSnackbar.current
+    val leaveConfirmation = LocalLeaveConfirmation.current
+
+    LeaveConfirmEffect(
+        isRequired = uiState.hasInput,
+        onLeaveRequest = { viewModel.onAction(PostWriteUiAction.LeaveRequest) }
+    )
 
     LaunchedEffect(viewModel) {
         viewModel.uiEvent.collect { event ->
@@ -106,6 +119,10 @@ fun PostWriteScreen(
                 PostWriteUiEvent.ShowSubmitFailedSnackbar -> {
                     snackbar.show(getString(Res.string.post_write_submit_failed))
                 }
+
+                PostWriteUiEvent.ProceedLeave -> leaveConfirmation.proceed()
+
+                PostWriteUiEvent.CancelLeave -> leaveConfirmation.cancel()
             }
         }
     }
@@ -257,6 +274,17 @@ private fun PostWriteContent(
                 modifier = Modifier.width(PostWriteScreenDimens.previewWidth)
             )
         }
+    }
+
+    if (uiState.isLeaveDialogVisible) {
+        NeupConfirmDialog(
+            title = stringResource(Res.string.post_write_leave_title),
+            message = stringResource(Res.string.post_write_leave_message),
+            dismissText = stringResource(Res.string.post_write_leave_dismiss),
+            confirmText = stringResource(Res.string.post_write_leave_confirm),
+            onDismiss = { onAction(PostWriteUiAction.LeaveDismiss) },
+            onConfirm = { onAction(PostWriteUiAction.LeaveConfirm) }
+        )
     }
 }
 

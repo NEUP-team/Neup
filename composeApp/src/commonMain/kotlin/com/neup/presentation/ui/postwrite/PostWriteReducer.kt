@@ -82,6 +82,11 @@ internal fun reduce(state: PostWriteUiState, action: PostWriteUiAction): PostWri
                 }
             }
         }
+
+        PostWriteUiAction.LeaveRequest -> state.copy(isLeaveDialogVisible = true)
+
+        PostWriteUiAction.LeaveConfirm,
+        PostWriteUiAction.LeaveDismiss -> state.copy(isLeaveDialogVisible = false)
     }
 
 internal fun reduce(state: PostWriteUiState, mutation: PostWriteMutation): PostWriteUiState {

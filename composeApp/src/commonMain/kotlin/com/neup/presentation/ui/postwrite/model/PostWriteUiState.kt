@@ -16,7 +16,8 @@ data class PostWriteUiState(
         .map { kind -> PostWriteStarterUiModel(kind = kind) },
     val nextStep: String = "",
     val hooks: List<PostHook> = emptyList(),
-    val isRequesting: Boolean = false
+    val isRequesting: Boolean = false,
+    val isLeaveDialogVisible: Boolean = false
 ) {
     private val isFormValid: Boolean
         get() = subjectName.isNotBlank() &&
@@ -26,6 +27,14 @@ data class PostWriteUiState(
 
     internal val isSubmittable: Boolean
         get() = isFormValid && !isRequesting
+
+    val hasInput: Boolean
+        get() = subjectName.isNotBlank() ||
+            category != null ||
+            !isReasonBlank ||
+            starters.any { starter -> starter.title.isNotBlank() || starter.url.isNotBlank() } ||
+            nextStep.isNotBlank() ||
+            hooks.isNotEmpty()
 
     companion object {
         const val SUBJECT_NAME_MAX_LENGTH = 30

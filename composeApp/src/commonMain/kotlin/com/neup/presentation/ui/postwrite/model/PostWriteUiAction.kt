@@ -23,4 +23,10 @@ sealed interface PostWriteUiAction {
     data class HookToggle(val hook: PostHook) : StateOnly
 
     data object SubmitClick : PostWriteUiAction
+
+    data object LeaveRequest : StateOnly
+
+    data object LeaveConfirm : PostWriteUiAction
+
+    data object LeaveDismiss : PostWriteUiAction
 }
