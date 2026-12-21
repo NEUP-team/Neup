@@ -3,6 +3,7 @@ package com.neup.presentation.ui.reaction
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neup.domain.feature.post.usecase.GetReactionsUseCase
+import com.neup.domain.feature.post.usecase.ReadReactionUseCase
 import com.neup.presentation.ui.reaction.model.ReactionMutation
 import com.neup.presentation.ui.reaction.model.ReactionUiAction
 import com.neup.presentation.ui.reaction.model.ReactionUiEvent
@@ -18,7 +19,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ReactionViewModel(
-    private val getReactionsUseCase: GetReactionsUseCase
+    private val getReactionsUseCase: GetReactionsUseCase,
+    private val readReactionUseCase: ReadReactionUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ReactionUiState())
     val uiState: StateFlow<ReactionUiState> = _uiState.asStateFlow()
@@ -31,8 +33,15 @@ class ReactionViewModel(
     }
 
     fun onAction(action: ReactionUiAction) {
+        val previousState = _uiState.value
+        _uiState.update { reduce(it, action) }
+        handleSideEffect(previousState, action)
+    }
+
+    private fun handleSideEffect(state: ReactionUiState, action: ReactionUiAction) {
         when (action) {
             is ReactionUiAction.ReactionClick -> {
+                readReaction(action.reactionId)
                 sendEvent(ReactionUiEvent.NavigateToPostDetail(action.postId))
             }
         }
@@ -54,6 +63,12 @@ class ReactionViewModel(
                     _uiState.update { reduce(it, ReactionMutation.ReactionsLoadFailed) }
                     sendEvent(ReactionUiEvent.ShowLoadFailedSnackbar)
                 }
+        }
+    }
+
+    private fun readReaction(reactionId: Long) {
+        viewModelScope.launch {
+            readReactionUseCase(reactionId)
         }
     }
 }

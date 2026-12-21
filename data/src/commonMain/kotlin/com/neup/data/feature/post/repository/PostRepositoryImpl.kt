@@ -19,6 +19,7 @@ class PostRepositoryImpl : PostRepository {
         .mapValues { (_, postComments) -> postComments.toMutableList() }
         .toMutableMap()
     private val reactions = FakePostData.reactions
+    private val readReactionIds = mutableSetOf<Long>()
 
     override suspend fun getPosts(category: String?, hook: String?): Result<List<PostBoard>> {
         val filteredPosts = posts.filter { post ->
@@ -71,7 +72,11 @@ class PostRepositoryImpl : PostRepository {
     }
 
     override suspend fun getReactions(): Result<List<PostReactionBoard>> {
-        return Result.success(reactions)
+        val readReactions = reactions.map { reaction ->
+            if (reaction.id in readReactionIds) reaction.copy(isRead = true) else reaction
+        }
+
+        return Result.success(readReactions)
     }
 
     override suspend fun createPost(post: PostCreateBoard): Result<Long> {
@@ -135,6 +140,12 @@ class PostRepositoryImpl : PostRepository {
 
     override suspend fun cancelThanks(postId: Long): Result<Unit> {
         thankedPostIds.remove(postId)
+
+        return Result.success(Unit)
+    }
+
+    override suspend fun readReaction(reactionId: Long): Result<Unit> {
+        readReactionIds.add(reactionId)
 
         return Result.success(Unit)
     }

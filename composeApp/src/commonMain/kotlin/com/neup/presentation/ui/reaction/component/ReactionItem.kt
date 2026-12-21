@@ -1,5 +1,6 @@
 package com.neup.presentation.ui.reaction.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -80,11 +81,17 @@ fun ReactionItem(
         ReactionKind.Thanks -> Int.MAX_VALUE
         is ReactionKind.Comment -> COMMENT_MESSAGE_MAX_LINES
     }
+    val backgroundColor = if (reaction.isRead) {
+        NeupTheme.colors.surfaceDefault
+    } else {
+        NeupTheme.colors.primarySubtle
+    }
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
+            .background(backgroundColor)
             .border(
                 width = ReactionItemDimens.borderWidth,
                 color = NeupTheme.colors.borderDefault,
@@ -127,6 +134,17 @@ private fun ReactionItemPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         ReactionItem(
             reaction = DummyData.dummyReactions.first(),
+            onClick = {}
+        )
+    }
+}
+
+@Preview(name = "읽음")
+@Composable
+private fun ReactionItemReadPreview() {
+    NeupTheme {
+        ReactionItem(
+            reaction = DummyData.dummyReactions.last(),
             onClick = {}
         )
     }

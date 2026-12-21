@@ -127,7 +127,7 @@ private fun ReactionContent(
                 ReactionListSection(
                     reactions = loadState.value,
                     onReactionClick = { reaction ->
-                        onAction(ReactionUiAction.ReactionClick(reaction.postId))
+                        onAction(ReactionUiAction.ReactionClick(reaction.id, reaction.postId))
                     },
                     modifier = Modifier
                         .weight(1f)

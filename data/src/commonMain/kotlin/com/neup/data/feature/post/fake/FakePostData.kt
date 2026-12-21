@@ -307,6 +307,7 @@ internal object FakePostData {
             subjectName = "필름 카메라",
             author = dotori,
             content = null,
+            isRead = false,
             createdAt = "2026-12-21T08:40:00+09:00"
         ),
         PostReactionBoard(
@@ -316,6 +317,7 @@ internal object FakePostData {
             subjectName = "필름 카메라",
             author = seori,
             content = "필름 넣는 영상 덕분에 첫 롤을 끼웠어요. 현상 맡기는 곳도 알려 주실 수 있나요?",
+            isRead = false,
             createdAt = "2026-12-20T15:30:00+09:00"
         ),
         PostReactionBoard(
@@ -325,6 +327,7 @@ internal object FakePostData {
             subjectName = "필름 카메라",
             author = seori,
             content = null,
+            isRead = false,
             createdAt = "2026-12-20T15:10:00+09:00"
         ),
         PostReactionBoard(
@@ -334,6 +337,7 @@ internal object FakePostData {
             subjectName = "필름 카메라",
             author = mocha,
             content = null,
+            isRead = true,
             createdAt = "2026-12-15T19:20:00+09:00"
         )
     )

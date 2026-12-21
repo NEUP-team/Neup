@@ -55,6 +55,7 @@ data class PostReactionBoard(
     val subjectName: String,
     val author: PostAuthorBoard,
     val content: String?,
+    val isRead: Boolean,
     val createdAt: String
 )
 

@@ -28,5 +28,5 @@ val viewModelModule = module {
     }
     viewModel { MyPageViewModel(get()) }
     viewModel { PostWriteViewModel(get()) }
-    viewModel { ReactionViewModel(get()) }
+    viewModel { ReactionViewModel(get(), get()) }
 }

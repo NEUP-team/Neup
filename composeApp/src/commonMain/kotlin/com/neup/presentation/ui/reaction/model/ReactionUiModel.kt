@@ -9,6 +9,7 @@ data class ReactionUiModel(
     val postId: Long,
     val subjectName: String,
     val authorNickname: String,
+    val isRead: Boolean,
     val createdAt: Instant
 )
 
@@ -25,6 +26,7 @@ fun PostReactionBoard.toUiModel(): ReactionUiModel? {
         postId = postId,
         subjectName = subjectName,
         authorNickname = author.nickname,
+        isRead = isRead,
         createdAt = Instant.parse(createdAt)
     )
 }

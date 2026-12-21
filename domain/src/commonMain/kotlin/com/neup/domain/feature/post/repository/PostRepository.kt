@@ -30,4 +30,6 @@ interface PostRepository {
     suspend fun sendThanks(postId: Long): Result<Unit>
 
     suspend fun cancelThanks(postId: Long): Result<Unit>
+
+    suspend fun readReaction(reactionId: Long): Result<Unit>
 }

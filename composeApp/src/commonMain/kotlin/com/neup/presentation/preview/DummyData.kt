@@ -168,6 +168,7 @@ object DummyData {
             postId = 7L,
             subjectName = "필름 카메라",
             authorNickname = "도토리",
+            isRead = false,
             createdAt = Instant.parse("2026-12-21T08:40:00+09:00")
         ),
         ReactionUiModel(
@@ -178,6 +179,7 @@ object DummyData {
             postId = 7L,
             subjectName = "필름 카메라",
             authorNickname = "서리",
+            isRead = false,
             createdAt = Instant.parse("2026-12-20T15:30:00+09:00")
         ),
         ReactionUiModel(
@@ -186,6 +188,7 @@ object DummyData {
             postId = 7L,
             subjectName = "필름 카메라",
             authorNickname = "서리",
+            isRead = false,
             createdAt = Instant.parse("2026-12-20T15:10:00+09:00")
         ),
         ReactionUiModel(
@@ -194,6 +197,7 @@ object DummyData {
             postId = 7L,
             subjectName = "필름 카메라",
             authorNickname = "모카",
+            isRead = true,
             createdAt = Instant.parse("2026-12-15T19:20:00+09:00")
         )
     )
