@@ -79,13 +79,9 @@ class PostDetailViewModel(
 
             is PostDetailUiAction.StarterLinkClick -> uriHandler.openUri(action.url)
 
-            PostDetailUiAction.ThanksClick -> {
-                if (state.isThanksRequestEnabled) sendThanks()
-            }
+            PostDetailUiAction.ThanksClick -> sendThanks(state)
 
-            PostDetailUiAction.ThanksCancelClick -> {
-                if (state.isThanksRequestEnabled) cancelThanks()
-            }
+            PostDetailUiAction.ThanksCancelClick -> cancelThanks(state)
 
             PostDetailUiAction.CommentSubmitClick -> createComment(state)
 
@@ -151,7 +147,9 @@ class PostDetailViewModel(
         }
     }
 
-    private fun sendThanks() {
+    private fun sendThanks(state: PostDetailUiState) {
+        if (!state.isThanksRequestEnabled) return
+
         viewModelScope.launch {
             sendThanksUseCase(postId)
                 .onSuccess {
@@ -164,7 +162,9 @@ class PostDetailViewModel(
         }
     }
 
-    private fun cancelThanks() {
+    private fun cancelThanks(state: PostDetailUiState) {
+        if (!state.isThanksRequestEnabled) return
+
         viewModelScope.launch {
             cancelThanksUseCase(postId)
                 .onSuccess {
