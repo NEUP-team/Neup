@@ -5,6 +5,7 @@ import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
+import com.neup.domain.feature.post.model.PostReactionBoard
 
 interface PostRepository {
     suspend fun getPosts(category: String?, hook: String?): Result<List<PostBoard>>
@@ -14,6 +15,10 @@ interface PostRepository {
     suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?>
 
     suspend fun getComments(postId: Long): Result<List<PostCommentBoard>>
+
+    suspend fun getReactions(): Result<List<PostReactionBoard>>
+
+    suspend fun getUnseenReactionCount(): Result<Int>
 
     suspend fun createPost(post: PostCreateBoard): Result<Long>
 
@@ -27,4 +32,8 @@ interface PostRepository {
     suspend fun sendThanks(postId: Long): Result<Unit>
 
     suspend fun cancelThanks(postId: Long): Result<Unit>
+
+    suspend fun readReaction(reactionId: Long): Result<Unit>
+
+    suspend fun markReactionsSeen(): Result<Unit>
 }

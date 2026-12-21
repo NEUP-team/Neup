@@ -9,6 +9,8 @@ import com.neup.presentation.ui.mypage.model.MyPostUiModel
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.PostStarterKind
+import com.neup.presentation.ui.reaction.model.ReactionKind
+import com.neup.presentation.ui.reaction.model.ReactionUiModel
 import kotlin.time.Instant
 
 object DummyData {
@@ -156,6 +158,47 @@ object DummyData {
             subjectName = "필름 카메라",
             category = PostCategory.HOBBY,
             thanksCount = 5
+        )
+    )
+
+    val dummyReactions: List<ReactionUiModel> = listOf(
+        ReactionUiModel(
+            id = 4L,
+            kind = ReactionKind.Thanks,
+            postId = 7L,
+            subjectName = "필름 카메라",
+            authorNickname = "도토리",
+            isRead = false,
+            createdAt = Instant.parse("2026-12-21T08:40:00+09:00")
+        ),
+        ReactionUiModel(
+            id = 3L,
+            kind = ReactionKind.Comment(
+                content = "필름 넣는 영상 덕분에 첫 롤을 끼웠어요. 현상 맡기는 곳도 알려 주실 수 있나요?"
+            ),
+            postId = 7L,
+            subjectName = "필름 카메라",
+            authorNickname = "서리",
+            isRead = false,
+            createdAt = Instant.parse("2026-12-20T15:30:00+09:00")
+        ),
+        ReactionUiModel(
+            id = 2L,
+            kind = ReactionKind.Thanks,
+            postId = 7L,
+            subjectName = "필름 카메라",
+            authorNickname = "서리",
+            isRead = false,
+            createdAt = Instant.parse("2026-12-20T15:10:00+09:00")
+        ),
+        ReactionUiModel(
+            id = 1L,
+            kind = ReactionKind.Thanks,
+            postId = 7L,
+            subjectName = "필름 카메라",
+            authorNickname = "모카",
+            isRead = true,
+            createdAt = Instant.parse("2026-12-15T19:20:00+09:00")
         )
     )
 }

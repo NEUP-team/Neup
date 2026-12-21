@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHost
@@ -34,10 +36,12 @@ import com.neup.resources.app_name
 import com.neup.resources.ic_menu_feed
 import com.neup.resources.ic_menu_my_page
 import com.neup.resources.ic_menu_post_write
+import com.neup.resources.ic_menu_reaction
 import com.neup.resources.menu_feed
 import com.neup.resources.menu_my_page
 import com.neup.resources.menu_post_write
 import com.neup.resources.menu_post_write_short
+import com.neup.resources.menu_reaction
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -50,6 +54,9 @@ private object NeupMenuScaffoldDimens {
     val topBarMenuSpacing = 4.dp
     val topBarItemMinHeight = 44.dp
     val topBarMenuHorizontalPadding = 14.dp
+    val topBarIconSize = 24.dp
+    val phoneTopBarMinHeight = 56.dp
+    val phoneTopBarHorizontalPadding = 16.dp
     val bottomBarMinHeight = 64.dp
     val bottomBarIconSize = 24.dp
     val bottomBarIconLabelSpacing = 4.dp
@@ -61,6 +68,7 @@ private val bottomBarMenus = listOf(MenuItem.FEED, MenuItem.POST_WRITE, MenuItem
 @Composable
 fun NeupMenuScaffold(
     selectedMenu: MenuItem?,
+    hasNewReaction: Boolean,
     onMenuClick: (MenuItem) -> Unit,
     snackbarHostState: SnackbarHostState,
     onLogoClick: () -> Unit,
@@ -75,6 +83,14 @@ fun NeupMenuScaffold(
         if (NeupTheme.layoutType == NeupLayoutType.WEB) {
             NeupMenuTopBar(
                 selectedMenu = selectedMenu,
+                hasNewReaction = hasNewReaction,
+                onMenuClick = onMenuClick,
+                onLogoClick = onLogoClick
+            )
+        } else {
+            NeupMenuPhoneTopBar(
+                selectedMenu = selectedMenu,
+                hasNewReaction = hasNewReaction,
                 onMenuClick = onMenuClick,
                 onLogoClick = onLogoClick
             )
@@ -107,13 +123,11 @@ fun NeupMenuScaffold(
 @Composable
 private fun NeupMenuTopBar(
     selectedMenu: MenuItem?,
+    hasNewReaction: Boolean,
     onMenuClick: (MenuItem) -> Unit,
     onLogoClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = NeupTheme.colors
-    val typography = NeupTheme.typography
-
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -125,21 +139,7 @@ private fun NeupMenuTopBar(
             horizontalArrangement = Arrangement.spacedBy(NeupMenuScaffoldDimens.topBarSpacing),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .heightIn(min = NeupMenuScaffoldDimens.topBarItemMinHeight)
-                    .clickable(
-                        interactionSource = null,
-                        indication = null,
-                        onClick = onLogoClick
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = stringResource(Res.string.app_name),
-                    style = typography.headingSmExtraBold
-                )
-            }
+            NeupMenuLogo(onClick = onLogoClick)
 
             Row(
                 modifier = Modifier.weight(1f),
@@ -159,6 +159,11 @@ private fun NeupMenuTopBar(
                 )
             }
 
+            NeupMenuReactionButton(
+                selected = selectedMenu == MenuItem.REACTION,
+                hasNewReaction = hasNewReaction,
+                onClick = { onMenuClick(MenuItem.REACTION) }
+            )
             NeupButton(
                 text = stringResource(MenuItem.POST_WRITE.topBarLabelRes()),
                 onClick = { onMenuClick(MenuItem.POST_WRITE) }
@@ -167,8 +172,100 @@ private fun NeupMenuTopBar(
 
         HorizontalDivider(
             thickness = NeupMenuScaffoldDimens.dividerThickness,
-            color = colors.borderDefault
+            color = NeupTheme.colors.borderDefault
         )
+    }
+}
+
+@Composable
+private fun NeupMenuPhoneTopBar(
+    selectedMenu: MenuItem?,
+    hasNewReaction: Boolean,
+    onMenuClick: (MenuItem) -> Unit,
+    onLogoClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = NeupMenuScaffoldDimens.phoneTopBarMinHeight)
+                .padding(horizontal = NeupMenuScaffoldDimens.phoneTopBarHorizontalPadding),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            NeupMenuLogo(onClick = onLogoClick)
+            NeupMenuReactionButton(
+                selected = selectedMenu == MenuItem.REACTION,
+                hasNewReaction = hasNewReaction,
+                onClick = { onMenuClick(MenuItem.REACTION) }
+            )
+        }
+
+        HorizontalDivider(
+            thickness = NeupMenuScaffoldDimens.dividerThickness,
+            color = NeupTheme.colors.borderDefault
+        )
+    }
+}
+
+@Composable
+private fun NeupMenuLogo(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .heightIn(min = NeupMenuScaffoldDimens.topBarItemMinHeight)
+            .clickable(
+                interactionSource = null,
+                indication = null,
+                onClick = onClick
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = stringResource(Res.string.app_name),
+            style = NeupTheme.typography.headingSmExtraBold
+        )
+    }
+}
+
+@Composable
+private fun NeupMenuReactionButton(
+    selected: Boolean,
+    hasNewReaction: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val iconColor = if (selected) NeupTheme.colors.primaryDefault else NeupTheme.colors.textSubtle
+
+    Box(
+        modifier = modifier
+            .size(NeupMenuScaffoldDimens.topBarItemMinHeight)
+            .selectable(
+                selected = selected,
+                interactionSource = null,
+                indication = null,
+                role = Role.Tab,
+                onClick = onClick
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        BadgedBox(
+            badge = {
+                if (hasNewReaction) {
+                    Badge(containerColor = NeupTheme.colors.primaryDefault)
+                }
+            }
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_menu_reaction),
+                contentDescription = stringResource(Res.string.menu_reaction),
+                modifier = Modifier.size(NeupMenuScaffoldDimens.topBarIconSize),
+                tint = iconColor
+            )
+        }
     }
 }
 
@@ -277,18 +374,21 @@ private fun MenuItem.topBarLabelRes(): StringResource = when (this) {
     MenuItem.FEED -> Res.string.menu_feed
     MenuItem.MY_PAGE -> Res.string.menu_my_page
     MenuItem.POST_WRITE -> Res.string.menu_post_write
+    MenuItem.REACTION -> Res.string.menu_reaction
 }
 
 private fun MenuItem.bottomBarLabelRes(): StringResource = when (this) {
     MenuItem.FEED -> Res.string.menu_feed
     MenuItem.MY_PAGE -> Res.string.menu_my_page
     MenuItem.POST_WRITE -> Res.string.menu_post_write_short
+    MenuItem.REACTION -> Res.string.menu_reaction
 }
 
 private fun MenuItem.bottomBarIconRes(): DrawableResource = when (this) {
     MenuItem.FEED -> Res.drawable.ic_menu_feed
     MenuItem.MY_PAGE -> Res.drawable.ic_menu_my_page
     MenuItem.POST_WRITE -> Res.drawable.ic_menu_post_write
+    MenuItem.REACTION -> Res.drawable.ic_menu_reaction
 }
 
 @Preview(name = "웹사이트")
@@ -299,6 +399,7 @@ private fun NeupMenuScaffoldWebPreview() {
     NeupTheme {
         NeupMenuScaffold(
             selectedMenu = MenuItem.FEED,
+            hasNewReaction = true,
             onMenuClick = {},
             snackbarHostState = snackbarHostState,
             onLogoClick = {}
@@ -316,6 +417,7 @@ private fun NeupMenuScaffoldPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         NeupMenuScaffold(
             selectedMenu = MenuItem.FEED,
+            hasNewReaction = true,
             onMenuClick = {},
             snackbarHostState = snackbarHostState,
             onLogoClick = {}

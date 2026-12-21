@@ -3,6 +3,7 @@ package com.neup.data.feature.post.fake
 import com.neup.domain.feature.post.model.PostAuthorBoard
 import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
+import com.neup.domain.feature.post.model.PostReactionBoard
 import com.neup.domain.feature.post.model.PostStarterBoard
 
 internal object FakePostData {
@@ -295,6 +296,49 @@ internal object FakePostData {
                 isMine = false,
                 createdAt = "2026-12-20T15:30:00+09:00"
             )
+        )
+    )
+
+    val reactions: List<PostReactionBoard> = listOf(
+        PostReactionBoard(
+            id = 4L,
+            type = "THANKS",
+            postId = 7L,
+            subjectName = "필름 카메라",
+            author = dotori,
+            content = null,
+            isRead = false,
+            createdAt = "2026-12-21T08:40:00+09:00"
+        ),
+        PostReactionBoard(
+            id = 3L,
+            type = "COMMENT",
+            postId = 7L,
+            subjectName = "필름 카메라",
+            author = seori,
+            content = "필름 넣는 영상 덕분에 첫 롤을 끼웠어요. 현상 맡기는 곳도 알려 주실 수 있나요?",
+            isRead = false,
+            createdAt = "2026-12-20T15:30:00+09:00"
+        ),
+        PostReactionBoard(
+            id = 2L,
+            type = "THANKS",
+            postId = 7L,
+            subjectName = "필름 카메라",
+            author = seori,
+            content = null,
+            isRead = false,
+            createdAt = "2026-12-20T15:10:00+09:00"
+        ),
+        PostReactionBoard(
+            id = 1L,
+            type = "THANKS",
+            postId = 7L,
+            subjectName = "필름 카메라",
+            author = mocha,
+            content = null,
+            isRead = true,
+            createdAt = "2026-12-15T19:20:00+09:00"
         )
     )
 

@@ -6,6 +6,7 @@ import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
+import com.neup.domain.feature.post.model.PostReactionBoard
 import com.neup.domain.feature.post.repository.PostRepository
 import kotlin.time.Clock
 
@@ -17,6 +18,9 @@ class PostRepositoryImpl : PostRepository {
     private val comments = FakePostData.comments
         .mapValues { (_, postComments) -> postComments.toMutableList() }
         .toMutableMap()
+    private val reactions = FakePostData.reactions
+    private val readReactionIds = mutableSetOf<Long>()
+    private val unseenReactionIds = reactions.filterNot { it.isRead }.map { it.id }.toMutableSet()
 
     override suspend fun getPosts(category: String?, hook: String?): Result<List<PostBoard>> {
         val filteredPosts = posts.filter { post ->
@@ -66,6 +70,18 @@ class PostRepositoryImpl : PostRepository {
         }
 
         return Result.success(postComments)
+    }
+
+    override suspend fun getReactions(): Result<List<PostReactionBoard>> {
+        val readReactions = reactions.map { reaction ->
+            if (reaction.id in readReactionIds) reaction.copy(isRead = true) else reaction
+        }
+
+        return Result.success(readReactions)
+    }
+
+    override suspend fun getUnseenReactionCount(): Result<Int> {
+        return Result.success(unseenReactionIds.size)
     }
 
     override suspend fun createPost(post: PostCreateBoard): Result<Long> {
@@ -129,6 +145,18 @@ class PostRepositoryImpl : PostRepository {
 
     override suspend fun cancelThanks(postId: Long): Result<Unit> {
         thankedPostIds.remove(postId)
+
+        return Result.success(Unit)
+    }
+
+    override suspend fun readReaction(reactionId: Long): Result<Unit> {
+        readReactionIds.add(reactionId)
+
+        return Result.success(Unit)
+    }
+
+    override suspend fun markReactionsSeen(): Result<Unit> {
+        unseenReactionIds.clear()
 
         return Result.success(Unit)
     }
