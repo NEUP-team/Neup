@@ -5,13 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neup.presentation.preview.DummyData
@@ -26,9 +27,12 @@ import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.model.LoadState
+import com.neup.presentation.ui.mypage.component.MyBookmarkCard
 import com.neup.presentation.ui.mypage.component.MyPageSkeleton
 import com.neup.presentation.ui.mypage.component.MyPageStatCard
 import com.neup.presentation.ui.mypage.component.MyPostCard
+import com.neup.presentation.ui.mypage.model.MyBookmarkUiModel
+import com.neup.presentation.ui.mypage.model.MyPagePage
 import com.neup.presentation.ui.mypage.model.MyPageUiAction
 import com.neup.presentation.ui.mypage.model.MyPageUiEvent
 import com.neup.presentation.ui.mypage.model.MyPageUiState
@@ -38,6 +42,10 @@ import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.presentation.util.formatCount
 import com.neup.resources.Res
 import com.neup.resources.menu_my_page
+import com.neup.resources.my_page_bookmark_count
+import com.neup.resources.my_page_bookmark_count_label
+import com.neup.resources.my_page_bookmarks_empty
+import com.neup.resources.my_page_bookmarks_title
 import com.neup.resources.my_page_load_failed
 import com.neup.resources.my_page_post_count
 import com.neup.resources.my_page_post_count_label
@@ -46,6 +54,7 @@ import com.neup.resources.my_page_posts_empty_web
 import com.neup.resources.my_page_posts_title
 import com.neup.resources.my_page_thanks_count
 import com.neup.resources.my_page_thanks_count_label
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -137,13 +146,15 @@ private fun MyPageContent(
 
             is LoadState.Loaded -> {
                 MyPageStatsSection(
-                    postCount = loadState.value.size,
+                    postCount = uiState.postCount,
                     thanksCount = uiState.thanksCount,
+                    bookmarkCount = uiState.bookmarkCount,
                     modifier = Modifier.padding(sectionPadding)
                 )
 
-                MyPagePostsSection(
-                    posts = loadState.value,
+                MyPageListSection(
+                    posts = loadState.value.posts,
+                    bookmarks = uiState.bookmarks,
                     onPostClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
                     modifier = Modifier
                         .weight(1f)
@@ -164,10 +175,12 @@ private fun MyPageContent(
 private fun MyPageStatsSection(
     postCount: Int,
     thanksCount: Int,
+    bookmarkCount: Int,
     modifier: Modifier = Modifier
 ) {
     val postCountText = formatCount(postCount)
     val thanksCountText = formatCount(thanksCount)
+    val bookmarkCountText = formatCount(bookmarkCount)
 
     Row(
         modifier = modifier
@@ -189,12 +202,20 @@ private fun MyPageStatsSection(
                 .weight(1f)
                 .fillMaxHeight()
         )
+        MyPageStatCard(
+            label = stringResource(Res.string.my_page_bookmark_count_label),
+            value = stringResource(Res.string.my_page_bookmark_count, bookmarkCountText),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+        )
     }
 }
 
 @Composable
-private fun MyPagePostsSection(
+private fun MyPageListSection(
     posts: List<MyPostUiModel>,
+    bookmarks: List<MyBookmarkUiModel>,
     onPostClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -209,7 +230,7 @@ private fun MyPagePostsSection(
     } else {
         NeupTheme.typography.bodyMdRegular
     }
-    val emptyMessageRes = if (isPhone) {
+    val postsEmptyMessageRes = if (isPhone) {
         Res.string.my_page_posts_empty_phone
     } else {
         Res.string.my_page_posts_empty_web
@@ -224,47 +245,131 @@ private fun MyPagePostsSection(
     } else {
         MyPageScreenDimens.webBottomPadding
     }
+    val contentPadding = PaddingValues(bottom = bottomPadding)
 
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(MyPageScreenDimens.webColumnSpacing)
-    ) {
-        Column(
-            modifier = Modifier.weight(1f),
+    if (isPhone) {
+        val bookmarksTitleTopPadding =
+            MyPageScreenDimens.phoneSectionSpacing - MyPageScreenDimens.phoneItemSpacing
+
+        LazyColumn(
+            modifier = modifier.fillMaxWidth(),
+            contentPadding = contentPadding,
             verticalArrangement = Arrangement.spacedBy(itemSpacing)
         ) {
-            Text(
-                text = stringResource(Res.string.my_page_posts_title),
-                color = NeupTheme.colors.textMuted,
-                style = titleStyle
+            myPostItems(
+                posts = posts,
+                titleStyle = titleStyle,
+                emptyStyle = emptyStyle,
+                emptyMessage = postsEmptyMessageRes,
+                onPostClick = onPostClick
             )
+
+            bookmarkItems(
+                bookmarks = bookmarks,
+                titleStyle = titleStyle,
+                emptyStyle = emptyStyle,
+                onBookmarkClick = onPostClick,
+                titleModifier = Modifier.padding(top = bookmarksTitleTopPadding)
+            )
+        }
+    } else {
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(MyPageScreenDimens.webColumnSpacing)
+        ) {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = contentPadding,
+                verticalArrangement = Arrangement.spacedBy(itemSpacing)
+            ) {
+                myPostItems(
+                    posts = posts,
+                    titleStyle = titleStyle,
+                    emptyStyle = emptyStyle,
+                    emptyMessage = postsEmptyMessageRes,
+                    onPostClick = onPostClick
+                )
+            }
 
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = bottomPadding),
+                contentPadding = contentPadding,
                 verticalArrangement = Arrangement.spacedBy(itemSpacing)
             ) {
-                if (posts.isEmpty()) {
-                    item {
-                        Text(
-                            text = stringResource(emptyMessageRes),
-                            color = NeupTheme.colors.textMuted,
-                            style = emptyStyle
-                        )
-                    }
-                } else {
-                    items(items = posts, key = { post -> post.id }) { post ->
-                        MyPostCard(
-                            post = post,
-                            onClick = { onPostClick(post.id) }
-                        )
-                    }
-                }
+                bookmarkItems(
+                    bookmarks = bookmarks,
+                    titleStyle = titleStyle,
+                    emptyStyle = emptyStyle,
+                    onBookmarkClick = onPostClick
+                )
             }
         }
+    }
+}
 
-        if (!isPhone) {
-            Spacer(modifier = Modifier.weight(1f))
+private fun LazyListScope.myPostItems(
+    posts: List<MyPostUiModel>,
+    titleStyle: TextStyle,
+    emptyStyle: TextStyle,
+    emptyMessage: StringResource,
+    onPostClick: (Long) -> Unit
+) {
+    item {
+        Text(
+            text = stringResource(Res.string.my_page_posts_title),
+            color = NeupTheme.colors.textMuted,
+            style = titleStyle
+        )
+    }
+
+    if (posts.isEmpty()) {
+        item {
+            Text(
+                text = stringResource(emptyMessage),
+                color = NeupTheme.colors.textMuted,
+                style = emptyStyle
+            )
+        }
+    } else {
+        items(items = posts, key = { post -> post.id }) { post ->
+            MyPostCard(
+                post = post,
+                onClick = { onPostClick(post.id) }
+            )
+        }
+    }
+}
+
+private fun LazyListScope.bookmarkItems(
+    bookmarks: List<MyBookmarkUiModel>,
+    titleStyle: TextStyle,
+    emptyStyle: TextStyle,
+    onBookmarkClick: (Long) -> Unit,
+    titleModifier: Modifier = Modifier
+) {
+    item {
+        Text(
+            text = stringResource(Res.string.my_page_bookmarks_title),
+            modifier = titleModifier,
+            color = NeupTheme.colors.textMuted,
+            style = titleStyle
+        )
+    }
+
+    if (bookmarks.isEmpty()) {
+        item {
+            Text(
+                text = stringResource(Res.string.my_page_bookmarks_empty),
+                color = NeupTheme.colors.textMuted,
+                style = emptyStyle
+            )
+        }
+    } else {
+        items(items = bookmarks, key = { bookmark -> "bookmark-${bookmark.id}" }) { bookmark ->
+            MyBookmarkCard(
+                bookmark = bookmark,
+                onClick = { onBookmarkClick(bookmark.id) }
+            )
         }
     }
 }
@@ -274,7 +379,7 @@ private fun MyPagePostsSection(
 private fun MyPageContentWebPreview() {
     NeupTheme {
         MyPageContent(
-            uiState = MyPageUiState(loadState = LoadState.Loaded(DummyData.dummyMyPosts)),
+            uiState = MyPageUiState(loadState = LoadState.Loaded(DummyData.dummyMyPage)),
             onAction = {}
         )
     }
@@ -285,18 +390,23 @@ private fun MyPageContentWebPreview() {
 private fun MyPageContentPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         MyPageContent(
-            uiState = MyPageUiState(loadState = LoadState.Loaded(DummyData.dummyMyPosts)),
+            uiState = MyPageUiState(loadState = LoadState.Loaded(DummyData.dummyMyPage)),
             onAction = {}
         )
     }
 }
 
-@Preview(name = "소개한 글 없음")
+@Preview(name = "소개한 글·담아 둔 글 없음")
 @Composable
 private fun MyPageContentEmptyPreview() {
+    val page = MyPagePage(
+        posts = emptyList(),
+        bookmarks = emptyList()
+    )
+
     NeupTheme {
         MyPageContent(
-            uiState = MyPageUiState(loadState = LoadState.Loaded(emptyList())),
+            uiState = MyPageUiState(loadState = LoadState.Loaded(page)),
             onAction = {}
         )
     }

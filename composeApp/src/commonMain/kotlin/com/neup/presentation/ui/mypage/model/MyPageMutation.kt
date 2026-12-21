@@ -2,7 +2,12 @@ package com.neup.presentation.ui.mypage.model
 
 internal sealed interface MyPageMutation {
 
-    data class MyPostsLoaded(val posts: List<MyPostUiModel>) : MyPageMutation
+    data class MyPageLoaded(val page: MyPagePage) : MyPageMutation
 
-    data object MyPostsLoadFailed : MyPageMutation
+    data object MyPageLoadFailed : MyPageMutation
+
+    data class BookmarkChanged(
+        val postId: Long,
+        val isBookmarked: Boolean
+    ) : MyPageMutation
 }

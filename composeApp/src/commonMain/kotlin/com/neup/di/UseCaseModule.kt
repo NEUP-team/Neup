@@ -5,6 +5,7 @@ import com.neup.domain.feature.post.usecase.CancelThanksUseCase
 import com.neup.domain.feature.post.usecase.CreateCommentUseCase
 import com.neup.domain.feature.post.usecase.CreatePostUseCase
 import com.neup.domain.feature.post.usecase.DeleteCommentUseCase
+import com.neup.domain.feature.post.usecase.GetBookmarkedPostsUseCase
 import com.neup.domain.feature.post.usecase.GetCommentsUseCase
 import com.neup.domain.feature.post.usecase.GetMyPostsUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
@@ -20,6 +21,7 @@ import org.koin.dsl.module
 val useCaseModule = module {
     factory { GetPostsUseCase(get()) }
     factory { GetMyPostsUseCase(get()) }
+    factory { GetBookmarkedPostsUseCase(get()) }
     factory { GetPostDetailUseCase(get()) }
     factory { GetCommentsUseCase(get()) }
     factory { GetReactionsUseCase(get()) }

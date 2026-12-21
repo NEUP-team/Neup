@@ -6,4 +6,9 @@ sealed interface PostChange {
         val postId: Long,
         val thanksCount: Int
     ) : PostChange
+
+    data class BookmarkChanged(
+        val postId: Long,
+        val isBookmarked: Boolean
+    ) : PostChange
 }

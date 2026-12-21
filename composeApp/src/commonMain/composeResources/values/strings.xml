@@ -116,9 +116,13 @@
     <string name="my_page_post_count">%1$s개</string>
     <string name="my_page_thanks_count_label">내 소개 덕분에 빠진 사람</string>
     <string name="my_page_thanks_count">%1$s명</string>
+    <string name="my_page_bookmark_count_label">담아 둔 것</string>
+    <string name="my_page_bookmark_count">%1$s개</string>
     <string name="my_page_posts_title">내가 소개한 것</string>
     <string name="my_page_posts_empty_web">아직 소개한 최애가 없어요. 위의 ‘내 최애 소개하기’에서 첫 소개를 올려 보세요.</string>
     <string name="my_page_posts_empty_phone">아직 소개한 최애가 없어요. 아래 ‘소개하기’에서 첫 소개를 올려 보세요.</string>
+    <string name="my_page_bookmarks_title">빠질 뻔한 것</string>
+    <string name="my_page_bookmarks_empty">끌리는 글에서 ‘담아 두기’를 누르면 여기에 모여요.</string>
     <string name="my_page_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>
 
     <!-- 새 소식 -->

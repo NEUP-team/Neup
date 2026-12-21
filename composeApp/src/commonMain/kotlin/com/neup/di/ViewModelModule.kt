@@ -32,7 +32,7 @@ val viewModelModule = module {
             uriHandler = params.get()
         )
     }
-    viewModel { MyPageViewModel(get()) }
+    viewModel { MyPageViewModel(get(), get(), get()) }
     viewModel { PostWriteViewModel(get()) }
     viewModel {
         ReactionViewModel(

@@ -2,12 +2,18 @@ package com.neup.presentation.ui.mypage
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.neup.domain.feature.post.usecase.GetBookmarkedPostsUseCase
 import com.neup.domain.feature.post.usecase.GetMyPostsUseCase
+import com.neup.presentation.ui.feed.PostChangeBus
+import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.mypage.model.MyPageMutation
+import com.neup.presentation.ui.mypage.model.MyPagePage
 import com.neup.presentation.ui.mypage.model.MyPageUiAction
 import com.neup.presentation.ui.mypage.model.MyPageUiEvent
 import com.neup.presentation.ui.mypage.model.MyPageUiState
+import com.neup.presentation.ui.mypage.model.toMyBookmarkUiModel
 import com.neup.presentation.ui.mypage.model.toMyPostUiModel
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +24,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class MyPageViewModel(
-    private val getMyPostsUseCase: GetMyPostsUseCase
+    private val getMyPostsUseCase: GetMyPostsUseCase,
+    private val getBookmarkedPostsUseCase: GetBookmarkedPostsUseCase,
+    private val postChangeBus: PostChangeBus
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(MyPageUiState())
     val uiState: StateFlow<MyPageUiState> = _uiState.asStateFlow()
@@ -27,7 +35,8 @@ class MyPageViewModel(
     val uiEvent: Flow<MyPageUiEvent> = _uiEvent.receiveAsFlow()
 
     init {
-        fetchMyPosts()
+        observePostChange()
+        fetchMyPage()
     }
 
     fun onAction(action: MyPageUiAction) {
@@ -42,17 +51,42 @@ class MyPageViewModel(
         viewModelScope.launch { _uiEvent.send(event) }
     }
 
-    private fun fetchMyPosts() {
+    private fun observePostChange() {
         viewModelScope.launch {
-            getMyPostsUseCase()
-                .onSuccess { posts ->
-                    val postUiModels = posts.map { it.toMyPostUiModel() }
-                    _uiState.update { reduce(it, MyPageMutation.MyPostsLoaded(postUiModels)) }
+            postChangeBus.changes.collect { change ->
+                when (change) {
+                    is PostChange.ThanksChanged -> Unit
+
+                    is PostChange.BookmarkChanged -> {
+                        val mutation = MyPageMutation.BookmarkChanged(
+                            postId = change.postId,
+                            isBookmarked = change.isBookmarked
+                        )
+                        _uiState.update { reduce(it, mutation) }
+                    }
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, MyPageMutation.MyPostsLoadFailed) }
-                    sendEvent(MyPageUiEvent.ShowLoadFailedSnackbar)
-                }
+            }
+        }
+    }
+
+    private fun fetchMyPage() {
+        viewModelScope.launch {
+            val postsDeferred = async { getMyPostsUseCase() }
+            val bookmarksDeferred = async { getBookmarkedPostsUseCase() }
+            val posts = postsDeferred.await().getOrNull()
+            val bookmarks = bookmarksDeferred.await().getOrNull()
+
+            if (posts == null || bookmarks == null) {
+                _uiState.update { reduce(it, MyPageMutation.MyPageLoadFailed) }
+                sendEvent(MyPageUiEvent.ShowLoadFailedSnackbar)
+                return@launch
+            }
+
+            val page = MyPagePage(
+                posts = posts.map { it.toMyPostUiModel() },
+                bookmarks = bookmarks.map { it.toMyBookmarkUiModel() }
+            )
+            _uiState.update { reduce(it, MyPageMutation.MyPageLoaded(page)) }
         }
     }
 }

@@ -65,6 +65,7 @@ class PostDetailViewModel(
 
     init {
         observeThanksCount()
+        observeBookmark()
         observeCommentInput()
         fetchPostDetail()
     }
@@ -111,6 +112,21 @@ class PostDetailViewModel(
                     PostChange.ThanksChanged(
                         postId = post.id,
                         thanksCount = post.thanksCount
+                    )
+                }
+                .distinctUntilChanged()
+                .collect { change -> postChangeBus.send(change) }
+        }
+    }
+
+    private fun observeBookmark() {
+        viewModelScope.launch {
+            _uiState
+                .mapNotNull { state -> state.loadState.loadedValue?.post }
+                .map { post ->
+                    PostChange.BookmarkChanged(
+                        postId = post.id,
+                        isBookmarked = post.isBookmarked
                     )
                 }
                 .distinctUntilChanged()

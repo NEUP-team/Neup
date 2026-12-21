@@ -5,6 +5,8 @@ import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostStarterOpen
 import com.neup.presentation.ui.feed.postdetail.model.PostStarterUiModel
+import com.neup.presentation.ui.mypage.model.MyBookmarkUiModel
+import com.neup.presentation.ui.mypage.model.MyPagePage
 import com.neup.presentation.ui.mypage.model.MyPostUiModel
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
@@ -160,6 +162,28 @@ object DummyData {
             category = PostCategory.HOBBY,
             thanksCount = 5
         )
+    )
+
+    val dummyMyBookmarks: List<MyBookmarkUiModel> = listOf(
+        MyBookmarkUiModel(
+            id = 2L,
+            subjectName = "최애 캐릭터 카이",
+            category = PostCategory.CHARACTER,
+            authorNickname = "서리",
+            isBookmarked = true
+        ),
+        MyBookmarkUiModel(
+            id = 6L,
+            subjectName = "최애 캐릭터 미루",
+            category = PostCategory.CHARACTER,
+            authorNickname = "도토리",
+            isBookmarked = true
+        )
+    )
+
+    val dummyMyPage: MyPagePage = MyPagePage(
+        posts = dummyMyPosts,
+        bookmarks = dummyMyBookmarks
     )
 
     val dummyReactions: List<ReactionUiModel> = listOf(

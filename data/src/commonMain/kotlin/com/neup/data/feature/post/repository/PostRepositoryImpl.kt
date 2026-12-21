@@ -9,6 +9,7 @@ import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
 import com.neup.domain.feature.post.repository.PostRepository
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 class PostRepositoryImpl : PostRepository {
     private val posts = FakePostData.posts.toMutableList()
@@ -41,6 +42,14 @@ class PostRepositoryImpl : PostRepository {
         val myPosts = posts.filter { post -> post.author.id == FakePostData.myAuthorId }
 
         return Result.success(myPosts)
+    }
+
+    override suspend fun getBookmarkedPosts(): Result<List<PostBoard>> {
+        val bookmarkedPosts = posts
+            .filter { post -> post.id in bookmarks }
+            .sortedByDescending { post -> Instant.parse(bookmarks.getValue(post.id)) }
+
+        return Result.success(bookmarkedPosts)
     }
 
     override suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?> {
