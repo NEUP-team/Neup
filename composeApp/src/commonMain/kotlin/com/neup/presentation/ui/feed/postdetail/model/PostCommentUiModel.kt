@@ -9,6 +9,7 @@ data class PostCommentUiModel(
     val content: String,
     val isPostAuthor: Boolean,
     val hasSentThanks: Boolean,
+    val isMine: Boolean,
     val createdAt: Instant
 )
 
@@ -18,5 +19,6 @@ fun PostCommentBoard.toUiModel(): PostCommentUiModel = PostCommentUiModel(
     content = content,
     isPostAuthor = isPostAuthor,
     hasSentThanks = hasSentThanks,
+    isMine = isMine,
     createdAt = Instant.parse(createdAt)
 )

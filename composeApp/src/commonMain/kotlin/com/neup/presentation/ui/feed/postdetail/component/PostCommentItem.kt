@@ -1,6 +1,7 @@
 package com.neup.presentation.ui.feed.postdetail.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -22,6 +23,7 @@ import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.presentation.util.formatRelativeTime
 import com.neup.resources.Res
 import com.neup.resources.post_detail_comment_author_badge
+import com.neup.resources.post_detail_comment_delete
 import com.neup.resources.post_detail_comment_thanks_badge
 import org.jetbrains.compose.resources.stringResource
 
@@ -35,6 +37,7 @@ private object PostCommentItemDimens {
 @Composable
 fun PostCommentItem(
     comment: PostCommentUiModel,
+    onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -72,6 +75,19 @@ fun PostCommentItem(
                 color = NeupTheme.colors.textMuted,
                 style = NeupTheme.typography.captionLgRegular
             )
+
+            if (comment.isMine) {
+                Text(
+                    text = stringResource(Res.string.post_detail_comment_delete),
+                    modifier = Modifier.clickable(
+                        interactionSource = null,
+                        indication = null,
+                        onClick = onDeleteClick
+                    ),
+                    color = NeupTheme.colors.textMuted,
+                    style = NeupTheme.typography.captionLgExtraBold
+                )
+            }
         }
 
         Text(
@@ -103,7 +119,10 @@ private fun PostCommentBadge(
 @Composable
 private fun PostCommentItemWebPreview() {
     NeupTheme {
-        PostCommentItem(comment = DummyData.dummyPostComments.first())
+        PostCommentItem(
+            comment = DummyData.dummyPostComments.first(),
+            onDeleteClick = {}
+        )
     }
 }
 
@@ -111,6 +130,25 @@ private fun PostCommentItemWebPreview() {
 @Composable
 private fun PostCommentItemPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
-        PostCommentItem(comment = DummyData.dummyPostComments.first())
+        PostCommentItem(
+            comment = DummyData.dummyPostComments.first(),
+            onDeleteClick = {}
+        )
+    }
+}
+
+@Preview(name = "내 댓글")
+@Composable
+private fun PostCommentItemMinePreview() {
+    val comment = DummyData.dummyPostComments.first().copy(
+        authorNickname = "나",
+        isMine = true
+    )
+
+    NeupTheme {
+        PostCommentItem(
+            comment = comment,
+            onDeleteClick = {}
+        )
     }
 }

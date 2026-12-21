@@ -36,6 +36,7 @@ import com.neup.presentation.ui.component.NeupButtonColor
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.component.NeupTextField
+import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
 import com.neup.presentation.ui.feed.component.PostHookTag
 import com.neup.presentation.ui.feed.component.textColor
 import com.neup.presentation.ui.feed.postdetail.component.PostCommentItem
@@ -61,6 +62,11 @@ import com.neup.resources.not_found_feed_button
 import com.neup.resources.post_detail_action_failed
 import com.neup.resources.post_detail_author
 import com.neup.resources.post_detail_back
+import com.neup.resources.post_detail_comment_delete_confirm
+import com.neup.resources.post_detail_comment_delete_dismiss
+import com.neup.resources.post_detail_comment_delete_failed
+import com.neup.resources.post_detail_comment_delete_message
+import com.neup.resources.post_detail_comment_delete_title
 import com.neup.resources.post_detail_comment_placeholder
 import com.neup.resources.post_detail_comments_empty
 import com.neup.resources.post_detail_comments_title
@@ -142,6 +148,10 @@ fun PostDetailScreen(
                 PostDetailUiEvent.ShowCommentSubmitFailedSnackbar -> {
                     snackbar.show(getString(Res.string.post_write_submit_failed))
                 }
+
+                PostDetailUiEvent.ShowCommentDeleteFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_detail_comment_delete_failed))
+                }
             }
         }
     }
@@ -197,7 +207,10 @@ private fun PostDetailContent(
                     },
                     onThanksClick = { onAction(PostDetailUiAction.ThanksClick) },
                     onThanksCancelClick = { onAction(PostDetailUiAction.ThanksCancelClick) },
-                    onCommentSubmitClick = { onAction(PostDetailUiAction.CommentSubmitClick) }
+                    onCommentSubmitClick = { onAction(PostDetailUiAction.CommentSubmitClick) },
+                    onCommentDeleteClick = { commentId ->
+                        onAction(PostDetailUiAction.CommentDeleteClick(commentId))
+                    }
                 )
             }
 
@@ -207,6 +220,17 @@ private fun PostDetailContent(
 
             LoadState.Failed -> NeupLoadFailedPlaceholder()
         }
+    }
+
+    if (uiState.isCommentDeleteDialogVisible) {
+        NeupConfirmDialog(
+            title = stringResource(Res.string.post_detail_comment_delete_title),
+            message = stringResource(Res.string.post_detail_comment_delete_message),
+            dismissText = stringResource(Res.string.post_detail_comment_delete_dismiss),
+            confirmText = stringResource(Res.string.post_detail_comment_delete_confirm),
+            onDismiss = { onAction(PostDetailUiAction.CommentDeleteDismiss) },
+            onConfirm = { onAction(PostDetailUiAction.CommentDeleteConfirm) }
+        )
     }
 }
 
@@ -221,6 +245,7 @@ private fun PostDetailBody(
     onThanksClick: () -> Unit,
     onThanksCancelClick: () -> Unit,
     onCommentSubmitClick: () -> Unit,
+    onCommentDeleteClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -255,7 +280,8 @@ private fun PostDetailBody(
                 comments = comments,
                 commentFieldState = commentFieldState,
                 isSubmitEnabled = isCommentSubmitEnabled,
-                onSubmitClick = onCommentSubmitClick
+                onSubmitClick = onCommentSubmitClick,
+                onDeleteClick = onCommentDeleteClick
             )
         } else {
             Row(
@@ -274,7 +300,8 @@ private fun PostDetailBody(
                         comments = comments,
                         commentFieldState = commentFieldState,
                         isSubmitEnabled = isCommentSubmitEnabled,
-                        onSubmitClick = onCommentSubmitClick
+                        onSubmitClick = onCommentSubmitClick,
+                        onDeleteClick = onCommentDeleteClick
                     )
                 }
 
@@ -446,6 +473,7 @@ private fun PostCommentsSection(
     commentFieldState: TextFieldState,
     isSubmitEnabled: Boolean,
     onSubmitClick: () -> Unit,
+    onDeleteClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val commentCountText = formatCount(comments.size)
@@ -468,7 +496,10 @@ private fun PostCommentsSection(
                 PostEmptyText(text = stringResource(Res.string.post_detail_comments_empty))
             } else {
                 comments.forEach { comment ->
-                    PostCommentItem(comment = comment)
+                    PostCommentItem(
+                        comment = comment,
+                        onDeleteClick = { onDeleteClick(comment.id) }
+                    )
                 }
             }
         }

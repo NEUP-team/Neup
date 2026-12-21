@@ -127,6 +127,7 @@ object DummyData {
             content = "영상 보면서 코 잡기를 따라 해 봤어요. 생각보다 어렵지 않네요!",
             isPostAuthor = false,
             hasSentThanks = true,
+            isMine = false,
             createdAt = Instant.parse("2026-12-17T09:20:00+09:00")
         ),
         PostCommentUiModel(
@@ -135,6 +136,7 @@ object DummyData {
             content = "처음엔 다들 삐뚤빼뚤해요. 목도리까지 꼭 가 보세요!",
             isPostAuthor = true,
             hasSentThanks = false,
+            isMine = false,
             createdAt = Instant.parse("2026-12-17T12:05:00+09:00")
         ),
         PostCommentUiModel(
@@ -143,6 +145,7 @@ object DummyData {
             content = "실은 어디서 사는 게 좋아요? 종류가 너무 많아서 고르기 어려워요.",
             isPostAuthor = false,
             hasSentThanks = false,
+            isMine = false,
             createdAt = Instant.parse("2026-12-19T22:40:00+09:00")
         )
     )

@@ -67,6 +67,12 @@
     <string name="post_detail_comments_empty">아직 댓글이 없어요. 처음으로 남겨 보세요.</string>
     <string name="post_detail_comment_author_badge">소개한 사람</string>
     <string name="post_detail_comment_thanks_badge">덕분에 빠졌어요</string>
+    <string name="post_detail_comment_delete">지우기</string>
+    <string name="post_detail_comment_delete_title">댓글을 지울까요?</string>
+    <string name="post_detail_comment_delete_message">지운 댓글은 되돌릴 수 없어요.</string>
+    <string name="post_detail_comment_delete_dismiss">취소</string>
+    <string name="post_detail_comment_delete_confirm">지우기</string>
+    <string name="post_detail_comment_delete_failed">지우지 못했어요. 다시 시도해 주세요.</string>
 
     <!-- 소개하기 -->
     <string name="post_write_title">나의 최애를 소개합니다</string>

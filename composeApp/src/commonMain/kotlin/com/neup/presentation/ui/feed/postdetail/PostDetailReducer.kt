@@ -21,6 +21,29 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
         PostDetailUiAction.CommentSubmitClick -> {
             if (state.isCommentSubmitEnabled) state.copy(isRequesting = true) else state
         }
+
+        is PostDetailUiAction.CommentDeleteClick -> {
+            state.copy(
+                isCommentDeleteDialogVisible = true,
+                deleteTargetCommentId = action.commentId
+            )
+        }
+
+        PostDetailUiAction.CommentDeleteConfirm -> {
+            if (state.isCommentDeleteRequestEnabled) {
+                state.copy(
+                    isCommentDeleteDialogVisible = false,
+                    deleteTargetCommentId = null,
+                    isRequesting = true
+                )
+            } else {
+                state
+            }
+        }
+
+        PostDetailUiAction.CommentDeleteDismiss -> {
+            state.copy(isCommentDeleteDialogVisible = false, deleteTargetCommentId = null)
+        }
     }
 
 internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): PostDetailUiState {
@@ -62,6 +85,13 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
         is PostDetailMutation.CommentCreated -> {
             val loadState = state.loadState.mapLoaded { page ->
                 page.copy(comments = page.comments + mutation.comment)
+            }
+            state.copy(loadState = loadState)
+        }
+
+        is PostDetailMutation.CommentDeleted -> {
+            val loadState = state.loadState.mapLoaded { page ->
+                page.copy(comments = page.comments.filterNot { it.id == mutation.commentId })
             }
             state.copy(loadState = loadState)
         }

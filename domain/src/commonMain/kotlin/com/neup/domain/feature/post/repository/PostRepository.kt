@@ -21,4 +21,6 @@ interface PostRepository {
     suspend fun getComments(postId: Long): Result<List<PostCommentBoard>>
 
     suspend fun createComment(postId: Long, content: String): Result<PostCommentBoard>
+
+    suspend fun deleteComment(commentId: Long): Result<Unit>
 }

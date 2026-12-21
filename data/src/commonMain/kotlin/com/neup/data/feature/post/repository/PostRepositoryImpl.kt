@@ -121,5 +121,13 @@ class PostRepositoryImpl : PostRepository {
         return Result.success(comment)
     }
 
+    override suspend fun deleteComment(commentId: Long): Result<Unit> {
+        comments.values.forEach { postComments ->
+            postComments.removeAll { comment -> comment.id == commentId }
+        }
+
+        return Result.success(Unit)
+    }
+
     private fun PostBoard.myThanksCount(): Int = if (id in thankedPostIds) 1 else 0
 }

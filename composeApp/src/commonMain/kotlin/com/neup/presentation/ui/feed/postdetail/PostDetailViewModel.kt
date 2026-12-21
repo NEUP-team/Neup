@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.neup.domain.feature.post.usecase.CancelThanksUseCase
 import com.neup.domain.feature.post.usecase.CreateCommentUseCase
+import com.neup.domain.feature.post.usecase.DeleteCommentUseCase
 import com.neup.domain.feature.post.usecase.GetCommentsUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
@@ -43,6 +44,7 @@ class PostDetailViewModel(
     private val sendThanksUseCase: SendThanksUseCase,
     private val cancelThanksUseCase: CancelThanksUseCase,
     private val createCommentUseCase: CreateCommentUseCase,
+    private val deleteCommentUseCase: DeleteCommentUseCase,
     private val postChangeBus: PostChangeBus,
     private val uriHandler: UriHandler
 ) : ViewModel() {
@@ -70,6 +72,8 @@ class PostDetailViewModel(
 
     private fun handleSideEffect(state: PostDetailUiState, action: PostDetailUiAction) {
         when (action) {
+            is PostDetailUiAction.StateOnly -> Unit
+
             PostDetailUiAction.BackClick -> sendEvent(PostDetailUiEvent.NavigateBack)
 
             is PostDetailUiAction.StarterLinkClick -> uriHandler.openUri(action.url)
@@ -85,6 +89,8 @@ class PostDetailViewModel(
             PostDetailUiAction.CommentSubmitClick -> createComment(state)
 
             PostDetailUiAction.FeedClick -> sendEvent(PostDetailUiEvent.NavigateToFeed)
+
+            PostDetailUiAction.CommentDeleteConfirm -> deleteComment(state)
         }
     }
 
@@ -185,6 +191,23 @@ class PostDetailViewModel(
                 .onFailure {
                     _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
                     sendEvent(PostDetailUiEvent.ShowCommentSubmitFailedSnackbar)
+                }
+        }
+    }
+
+    private fun deleteComment(state: PostDetailUiState) {
+        if (!state.isCommentDeleteRequestEnabled) return
+
+        val commentId = state.deleteTargetCommentId ?: return
+
+        viewModelScope.launch {
+            deleteCommentUseCase(commentId)
+                .onSuccess {
+                    _uiState.update { reduce(it, PostDetailMutation.CommentDeleted(commentId)) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
+                    sendEvent(PostDetailUiEvent.ShowCommentDeleteFailedSnackbar)
                 }
         }
     }
