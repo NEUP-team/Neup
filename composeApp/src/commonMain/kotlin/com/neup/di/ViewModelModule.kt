@@ -5,6 +5,7 @@ import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.postdetail.PostDetailViewModel
 import com.neup.presentation.ui.mypage.MyPageViewModel
 import com.neup.presentation.ui.postwrite.PostWriteViewModel
+import com.neup.presentation.ui.reaction.ReactionViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -27,4 +28,5 @@ val viewModelModule = module {
     }
     viewModel { MyPageViewModel(get()) }
     viewModel { PostWriteViewModel(get()) }
+    viewModel { ReactionViewModel(get()) }
 }

@@ -17,12 +17,20 @@ sealed interface AppRoute {
     data object PostWrite : AppRoute
 
     @Serializable
+    @SerialName("reaction")
+    data object Reaction : AppRoute
+
+    @Serializable
     @SerialName("post")
     data class PostDetail(val postId: Long) : AppRoute
 
     @Serializable
     @SerialName("my-page/post")
     data class MyPagePostDetail(val postId: Long) : AppRoute
+
+    @Serializable
+    @SerialName("reaction/post")
+    data class ReactionPostDetail(val postId: Long) : AppRoute
 
     @Serializable
     @SerialName("not-found")

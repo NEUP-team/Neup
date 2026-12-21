@@ -6,6 +6,7 @@ import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
+import com.neup.domain.feature.post.model.PostReactionBoard
 import com.neup.domain.feature.post.repository.PostRepository
 import kotlin.time.Clock
 
@@ -17,6 +18,7 @@ class PostRepositoryImpl : PostRepository {
     private val comments = FakePostData.comments
         .mapValues { (_, postComments) -> postComments.toMutableList() }
         .toMutableMap()
+    private val reactions = FakePostData.reactions
 
     override suspend fun getPosts(category: String?, hook: String?): Result<List<PostBoard>> {
         val filteredPosts = posts.filter { post ->
@@ -66,6 +68,10 @@ class PostRepositoryImpl : PostRepository {
         }
 
         return Result.success(postComments)
+    }
+
+    override suspend fun getReactions(): Result<List<PostReactionBoard>> {
+        return Result.success(reactions)
     }
 
     override suspend fun createPost(post: PostCreateBoard): Result<Long> {

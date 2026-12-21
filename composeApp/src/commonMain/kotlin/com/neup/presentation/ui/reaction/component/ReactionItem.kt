@@ -1,0 +1,144 @@
+package com.neup.presentation.ui.reaction.component
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.neup.presentation.preview.DummyData
+import com.neup.presentation.ui.reaction.model.ReactionKind
+import com.neup.presentation.ui.reaction.model.ReactionUiModel
+import com.neup.presentation.ui.theme.NeupLayoutType
+import com.neup.presentation.ui.theme.NeupTheme
+import com.neup.presentation.util.formatRelativeTime
+import com.neup.presentation.util.hasFinalConsonant
+import com.neup.resources.Res
+import com.neup.resources.post_title_eul
+import com.neup.resources.post_title_reul
+import com.neup.resources.reaction_comment
+import com.neup.resources.reaction_thanks
+import org.jetbrains.compose.resources.stringResource
+
+private object ReactionItemDimens {
+    val webRadius = 16.dp
+    val phoneRadius = 14.dp
+    val borderWidth = 1.dp
+    val webPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp)
+    val phonePadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
+    val spacing = 12.dp
+}
+
+private const val COMMENT_MESSAGE_MAX_LINES = 1
+
+@Composable
+fun ReactionItem(
+    reaction: ReactionUiModel,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+    val radius = if (isPhone) ReactionItemDimens.phoneRadius else ReactionItemDimens.webRadius
+    val shape = RoundedCornerShape(radius)
+    val padding = if (isPhone) ReactionItemDimens.phonePadding else ReactionItemDimens.webPadding
+    val messageStyle = if (isPhone) {
+        NeupTheme.typography.bodySmRegular
+    } else {
+        NeupTheme.typography.bodyMdRegular
+    }
+    val timeStyle = if (isPhone) {
+        NeupTheme.typography.captionMdRegular
+    } else {
+        NeupTheme.typography.captionLgRegular
+    }
+    val titleRes = if (reaction.subjectName.hasFinalConsonant()) {
+        Res.string.post_title_eul
+    } else {
+        Res.string.post_title_reul
+    }
+    val postTitle = stringResource(titleRes, reaction.subjectName)
+    val message = when (val kind = reaction.kind) {
+        ReactionKind.Thanks -> {
+            stringResource(Res.string.reaction_thanks, reaction.authorNickname, postTitle)
+        }
+
+        is ReactionKind.Comment -> {
+            stringResource(Res.string.reaction_comment, reaction.authorNickname, kind.content)
+        }
+    }
+    val messageMaxLines = when (reaction.kind) {
+        ReactionKind.Thanks -> Int.MAX_VALUE
+        is ReactionKind.Comment -> COMMENT_MESSAGE_MAX_LINES
+    }
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .border(
+                width = ReactionItemDimens.borderWidth,
+                color = NeupTheme.colors.borderDefault,
+                shape = shape
+            )
+            .clickable(onClick = onClick)
+            .padding(padding),
+        horizontalArrangement = Arrangement.spacedBy(ReactionItemDimens.spacing),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = message,
+            modifier = Modifier.weight(1f),
+            overflow = TextOverflow.Ellipsis,
+            maxLines = messageMaxLines,
+            style = messageStyle
+        )
+        Text(
+            text = formatRelativeTime(reaction.createdAt),
+            color = NeupTheme.colors.textMuted,
+            style = timeStyle
+        )
+    }
+}
+
+@Preview(name = "웹사이트")
+@Composable
+private fun ReactionItemWebPreview() {
+    NeupTheme {
+        ReactionItem(
+            reaction = DummyData.dummyReactions.first(),
+            onClick = {}
+        )
+    }
+}
+
+@Preview(name = "휴대폰")
+@Composable
+private fun ReactionItemPhonePreview() {
+    NeupTheme(layoutType = NeupLayoutType.PHONE) {
+        ReactionItem(
+            reaction = DummyData.dummyReactions.first(),
+            onClick = {}
+        )
+    }
+}
+
+@Preview(name = "댓글")
+@Composable
+private fun ReactionItemCommentPreview() {
+    NeupTheme {
+        ReactionItem(
+            reaction = DummyData.dummyReactions[1],
+            onClick = {}
+        )
+    }
+}

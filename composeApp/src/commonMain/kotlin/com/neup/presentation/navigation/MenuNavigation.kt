@@ -23,5 +23,6 @@ fun NavController.navigateBackOrToMenu(item: MenuItem) {
 fun NavDestination.menuItem(): MenuItem? = when {
     hasRoute(AppRoute.PostDetail::class) -> MenuItem.FEED
     hasRoute(AppRoute.MyPagePostDetail::class) -> MenuItem.MY_PAGE
+    hasRoute(AppRoute.ReactionPostDetail::class) -> MenuItem.REACTION
     else -> MenuItem.entries.firstOrNull { item -> hasRoute(item.route::class) }
 }

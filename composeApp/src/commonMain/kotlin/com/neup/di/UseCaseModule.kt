@@ -8,6 +8,7 @@ import com.neup.domain.feature.post.usecase.GetCommentsUseCase
 import com.neup.domain.feature.post.usecase.GetMyPostsUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.GetPostsUseCase
+import com.neup.domain.feature.post.usecase.GetReactionsUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
 import org.koin.dsl.module
 
@@ -16,6 +17,7 @@ val useCaseModule = module {
     factory { GetMyPostsUseCase(get()) }
     factory { GetPostDetailUseCase(get()) }
     factory { GetCommentsUseCase(get()) }
+    factory { GetReactionsUseCase(get()) }
     factory { CreatePostUseCase(get()) }
     factory { CreateCommentUseCase(get()) }
     factory { DeleteCommentUseCase(get()) }

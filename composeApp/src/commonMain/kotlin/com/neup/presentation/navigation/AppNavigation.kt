@@ -16,6 +16,7 @@ import com.neup.presentation.ui.feed.feedGraph
 import com.neup.presentation.ui.mypage.myPageGraph
 import com.neup.presentation.ui.notfound.notFoundGraph
 import com.neup.presentation.ui.postwrite.postWriteGraph
+import com.neup.presentation.ui.reaction.reactionGraph
 
 @Composable
 fun AppNavigation(
@@ -73,6 +74,13 @@ fun AppNavigation(
                             }
                         }
                     }
+                )
+                reactionGraph(
+                    onNavigateToPostDetail = { postId ->
+                        navController.navigate(AppRoute.ReactionPostDetail(postId))
+                    },
+                    onNavigateBack = { navController.navigateBackOrToMenu(MenuItem.REACTION) },
+                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
                 )
                 notFoundGraph(onFeedClick = { navController.navigateToMenu(MenuItem.FEED) })
             }
