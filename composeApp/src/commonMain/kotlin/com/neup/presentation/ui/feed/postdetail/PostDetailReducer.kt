@@ -65,7 +65,12 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
         PostDetailMutation.ThanksSent -> {
             val loadState = state.loadState.mapLoaded { page ->
                 val thanksCount = page.post.thanksCount + 1
-                page.copy(post = page.post.copy(isThanked = true, thanksCount = thanksCount))
+                page.copy(
+                    post = page.post.copy(thanksCount = thanksCount, isThanked = true),
+                    comments = page.comments.map { comment ->
+                        if (comment.isMine) comment.copy(hasSentThanks = true) else comment
+                    }
+                )
             }
             state.copy(loadState = loadState)
         }
@@ -73,7 +78,12 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
         PostDetailMutation.ThanksCanceled -> {
             val loadState = state.loadState.mapLoaded { page ->
                 val thanksCount = page.post.thanksCount - 1
-                page.copy(post = page.post.copy(isThanked = false, thanksCount = thanksCount))
+                page.copy(
+                    post = page.post.copy(thanksCount = thanksCount, isThanked = false),
+                    comments = page.comments.map { comment ->
+                        if (comment.isMine) comment.copy(hasSentThanks = false) else comment
+                    }
+                )
             }
             state.copy(loadState = loadState)
         }
