@@ -4,9 +4,9 @@ import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.loadedValue
 
 data class PostDetailUiState(
-    val loadState: LoadState<PostDetailUiModel> = LoadState.Loading,
+    val loadState: LoadState<PostDetailPage> = LoadState.Loading,
     val isRequesting: Boolean = false
 ) {
     val isThanksRequestEnabled: Boolean
-        get() = loadState.loadedValue?.isMine == false && !isRequesting
+        get() = loadState.loadedValue?.post?.isMine == false && !isRequesting
 }

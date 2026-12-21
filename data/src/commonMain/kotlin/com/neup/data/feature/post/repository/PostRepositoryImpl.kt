@@ -2,6 +2,7 @@ package com.neup.data.feature.post.repository
 
 import com.neup.data.feature.post.fake.FakePostData
 import com.neup.domain.feature.post.model.PostBoard
+import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.repository.PostRepository
@@ -12,6 +13,9 @@ class PostRepositoryImpl : PostRepository {
     private val starters = FakePostData.starters.toMutableMap()
     private val nextSteps = FakePostData.nextSteps.toMutableMap()
     private val thankedPostIds = mutableSetOf<Long>()
+    private val comments = FakePostData.comments
+        .mapValues { (_, postComments) -> postComments.toMutableList() }
+        .toMutableMap()
 
     override suspend fun getPosts(category: String?, hook: String?): Result<List<PostBoard>> {
         val filteredPosts = posts.filter { post ->
@@ -86,6 +90,12 @@ class PostRepositoryImpl : PostRepository {
         thankedPostIds.remove(postId)
 
         return Result.success(Unit)
+    }
+
+    override suspend fun getComments(postId: Long): Result<List<PostCommentBoard>> {
+        val postComments = comments[postId].orEmpty()
+
+        return Result.success(postComments)
     }
 
     private fun PostBoard.myThanksCount(): Int = if (id in thankedPostIds) 1 else 0

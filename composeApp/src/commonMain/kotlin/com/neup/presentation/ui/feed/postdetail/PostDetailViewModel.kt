@@ -6,17 +6,20 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.neup.domain.feature.post.usecase.CancelThanksUseCase
+import com.neup.domain.feature.post.usecase.GetCommentsUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailPage
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiEvent
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
 import com.neup.presentation.ui.feed.postdetail.model.toUiModel
 import com.neup.presentation.ui.model.loadedValue
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +35,7 @@ import kotlinx.coroutines.launch
 class PostDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val getPostDetailUseCase: GetPostDetailUseCase,
+    private val getCommentsUseCase: GetCommentsUseCase,
     private val sendThanksUseCase: SendThanksUseCase,
     private val cancelThanksUseCase: CancelThanksUseCase,
     private val postChangeBus: PostChangeBus,
@@ -81,7 +85,7 @@ class PostDetailViewModel(
     private fun observeThanksCount() {
         viewModelScope.launch {
             _uiState
-                .mapNotNull { state -> state.loadState.loadedValue }
+                .mapNotNull { state -> state.loadState.loadedValue?.post }
                 .map { post ->
                     PostChange.ThanksChanged(
                         postId = post.id,
@@ -95,19 +99,28 @@ class PostDetailViewModel(
 
     private fun fetchPostDetail() {
         viewModelScope.launch {
-            getPostDetailUseCase(postId)
-                .onSuccess { postDetail ->
-                    val mutation = if (postDetail == null) {
-                        PostDetailMutation.PostDetailNotFound
-                    } else {
-                        PostDetailMutation.PostDetailLoaded(postDetail.toUiModel())
-                    }
-                    _uiState.update { reduce(it, mutation) }
-                }
-                .onFailure {
-                    _uiState.update { reduce(it, PostDetailMutation.PostDetailLoadFailed) }
-                    sendEvent(PostDetailUiEvent.ShowLoadFailedSnackbar)
-                }
+            val postDetailDeferred = async { getPostDetailUseCase(postId) }
+            val commentsDeferred = async { getCommentsUseCase(postId) }
+            val postDetailResult = postDetailDeferred.await()
+            val comments = commentsDeferred.await().getOrNull()
+
+            if (postDetailResult.isFailure || comments == null) {
+                _uiState.update { reduce(it, PostDetailMutation.PostDetailLoadFailed) }
+                sendEvent(PostDetailUiEvent.ShowLoadFailedSnackbar)
+                return@launch
+            }
+
+            val postDetail = postDetailResult.getOrNull()
+            val mutation = if (postDetail == null) {
+                PostDetailMutation.PostDetailNotFound
+            } else {
+                val page = PostDetailPage(
+                    post = postDetail.toUiModel(),
+                    comments = comments.map { it.toUiModel() }
+                )
+                PostDetailMutation.PostDetailLoaded(page)
+            }
+            _uiState.update { reduce(it, mutation) }
         }
     }
 

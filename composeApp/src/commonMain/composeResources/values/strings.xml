@@ -62,6 +62,10 @@
     <string name="post_detail_not_found_subtitle">지워졌거나 없는 글이에요.</string>
     <string name="post_detail_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>
     <string name="post_detail_action_failed">보내지 못했어요. 다시 시도해 주세요.</string>
+    <string name="post_detail_comments_title">댓글 %1$s</string>
+    <string name="post_detail_comments_empty">아직 댓글이 없어요. 처음으로 남겨 보세요.</string>
+    <string name="post_detail_comment_author_badge">소개한 사람</string>
+    <string name="post_detail_comment_thanks_badge">덕분에 빠졌어요</string>
 
     <!-- 소개하기 -->
     <string name="post_write_title">나의 최애를 소개합니다</string>

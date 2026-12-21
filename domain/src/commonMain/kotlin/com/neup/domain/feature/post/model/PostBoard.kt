@@ -38,6 +38,16 @@ data class PostStarterBoard(
     val url: String
 )
 
+data class PostCommentBoard(
+    val id: Long,
+    val author: PostAuthorBoard,
+    val content: String,
+    val isPostAuthor: Boolean,
+    val hasSentThanks: Boolean,
+    val isMine: Boolean,
+    val createdAt: String
+)
+
 data class PostCreateBoard(
     val subjectName: String,
     val category: String,

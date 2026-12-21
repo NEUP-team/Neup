@@ -34,8 +34,11 @@ import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.feed.component.PostHookTag
 import com.neup.presentation.ui.feed.component.textColor
+import com.neup.presentation.ui.feed.postdetail.component.PostCommentItem
 import com.neup.presentation.ui.feed.postdetail.component.PostDetailSkeleton
 import com.neup.presentation.ui.feed.postdetail.component.PostStarterRow
+import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailPage
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiEvent
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
@@ -54,6 +57,8 @@ import com.neup.resources.not_found_feed_button
 import com.neup.resources.post_detail_action_failed
 import com.neup.resources.post_detail_author
 import com.neup.resources.post_detail_back
+import com.neup.resources.post_detail_comments_empty
+import com.neup.resources.post_detail_comments_title
 import com.neup.resources.post_detail_load_failed
 import com.neup.resources.post_detail_next_step_empty
 import com.neup.resources.post_detail_next_step_title
@@ -84,6 +89,7 @@ private object PostDetailScreenDimens {
     val hookRowTopPadding = 16.dp
     val hookSpacing = 6.dp
     val starterSpacing = 12.dp
+    val commentSpacing = 20.dp
     val asideWidth = 300.dp
     val asideRadius = 16.dp
     val asideBorderWidth = 1.dp
@@ -165,7 +171,8 @@ private fun PostDetailContent(
 
             is LoadState.Loaded -> {
                 PostDetailBody(
-                    post = loadState.value,
+                    post = loadState.value.post,
+                    comments = loadState.value.comments,
                     isThanksRequestEnabled = uiState.isThanksRequestEnabled,
                     onStarterLinkClick = { url ->
                         onAction(PostDetailUiAction.StarterLinkClick(url))
@@ -187,6 +194,7 @@ private fun PostDetailContent(
 @Composable
 private fun PostDetailBody(
     post: PostDetailUiModel,
+    comments: List<PostCommentUiModel>,
     isThanksRequestEnabled: Boolean,
     onStarterLinkClick: (String) -> Unit,
     onThanksClick: () -> Unit,
@@ -211,6 +219,7 @@ private fun PostDetailBody(
                 post = post,
                 onStarterLinkClick = onStarterLinkClick
             )
+
             PostThanksSection(
                 thanksCount = post.thanksCount,
                 isThanked = post.isThanked,
@@ -219,15 +228,24 @@ private fun PostDetailBody(
                 onThanksClick = onThanksClick,
                 onThanksCancelClick = onThanksCancelClick
             )
+
+            PostCommentsSection(comments = comments)
         } else {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.webBodySpacing)
             ) {
-                PostMainSection(
-                    post = post,
-                    onStarterLinkClick = onStarterLinkClick,
-                    modifier = Modifier.weight(1f)
-                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(sectionSpacing)
+                ) {
+                    PostMainSection(
+                        post = post,
+                        onStarterLinkClick = onStarterLinkClick
+                    )
+
+                    PostCommentsSection(comments = comments)
+                }
+
                 PostThanksSection(
                     thanksCount = post.thanksCount,
                     isThanked = post.isThanked,
@@ -391,6 +409,32 @@ private fun PostNextStepSection(
 }
 
 @Composable
+private fun PostCommentsSection(
+    comments: List<PostCommentUiModel>,
+    modifier: Modifier = Modifier
+) {
+    val commentCountText = formatCount(comments.size)
+
+    Column(modifier = modifier) {
+        PostSectionTitle(
+            text = stringResource(Res.string.post_detail_comments_title, commentCountText)
+        )
+
+        if (comments.isEmpty()) {
+            PostEmptyText(text = stringResource(Res.string.post_detail_comments_empty))
+        } else {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.commentSpacing)
+            ) {
+                comments.forEach { comment ->
+                    PostCommentItem(comment = comment)
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun PostThanksSection(
     thanksCount: Int,
     isThanked: Boolean,
@@ -530,11 +574,14 @@ private fun postDetailSectionSpacing(isPhone: Boolean) = if (isPhone) {
 @Preview(name = "웹사이트")
 @Composable
 private fun PostDetailContentWebPreview() {
+    val page = PostDetailPage(
+        post = DummyData.dummyPostDetail,
+        comments = DummyData.dummyPostComments
+    )
+
     NeupTheme {
         PostDetailContent(
-            uiState = PostDetailUiState(
-                loadState = LoadState.Loaded(DummyData.dummyPostDetail)
-            ),
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(page)),
             onAction = {}
         )
     }
@@ -543,11 +590,14 @@ private fun PostDetailContentWebPreview() {
 @Preview(name = "휴대폰")
 @Composable
 private fun PostDetailContentPhonePreview() {
+    val page = PostDetailPage(
+        post = DummyData.dummyPostDetail,
+        comments = DummyData.dummyPostComments
+    )
+
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         PostDetailContent(
-            uiState = PostDetailUiState(
-                loadState = LoadState.Loaded(DummyData.dummyPostDetail)
-            ),
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(page)),
             onAction = {}
         )
     }
@@ -560,10 +610,14 @@ private fun PostDetailContentThankedPreview() {
         thanksCount = 13,
         isThanked = true
     )
+    val page = PostDetailPage(
+        post = post,
+        comments = DummyData.dummyPostComments
+    )
 
     NeupTheme {
         PostDetailContent(
-            uiState = PostDetailUiState(loadState = LoadState.Loaded(post)),
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(page)),
             onAction = {}
         )
     }
@@ -573,26 +627,34 @@ private fun PostDetailContentThankedPreview() {
 @Composable
 private fun PostDetailContentMinePreview() {
     val post = DummyData.dummyPostDetail.copy(isMine = true)
+    val page = PostDetailPage(
+        post = post,
+        comments = DummyData.dummyPostComments
+    )
 
     NeupTheme {
         PostDetailContent(
-            uiState = PostDetailUiState(loadState = LoadState.Loaded(post)),
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(page)),
             onAction = {}
         )
     }
 }
 
-@Preview(name = "입문 자료·다음 한 걸음 없음")
+@Preview(name = "입문 자료·다음 한 걸음·댓글 없음")
 @Composable
 private fun PostDetailContentEmptyPreview() {
     val post = DummyData.dummyPostDetail.copy(
         starters = emptyList(),
         nextStep = null
     )
+    val page = PostDetailPage(
+        post = post,
+        comments = emptyList()
+    )
 
     NeupTheme {
         PostDetailContent(
-            uiState = PostDetailUiState(loadState = LoadState.Loaded(post)),
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(page)),
             onAction = {}
         )
     }

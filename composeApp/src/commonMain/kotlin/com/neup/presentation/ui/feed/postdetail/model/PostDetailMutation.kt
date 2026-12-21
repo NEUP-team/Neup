@@ -6,7 +6,7 @@ internal sealed interface PostDetailMutation {
 
     data object RequestFailed : RequestFinished
 
-    data class PostDetailLoaded(val post: PostDetailUiModel) : PostDetailMutation
+    data class PostDetailLoaded(val page: PostDetailPage) : PostDetailMutation
 
     data object PostDetailNotFound : PostDetailMutation
 

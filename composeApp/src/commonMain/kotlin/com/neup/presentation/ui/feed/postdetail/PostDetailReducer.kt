@@ -24,7 +24,7 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
         PostDetailMutation.RequestFailed -> state
 
         is PostDetailMutation.PostDetailLoaded -> {
-            state.copy(loadState = LoadState.Loaded(mutation.post))
+            state.copy(loadState = LoadState.Loaded(mutation.page))
         }
 
         PostDetailMutation.PostDetailNotFound -> {
@@ -36,15 +36,17 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
         }
 
         PostDetailMutation.ThanksSent -> {
-            val loadState = state.loadState.mapLoaded { post ->
-                post.copy(isThanked = true, thanksCount = post.thanksCount + 1)
+            val loadState = state.loadState.mapLoaded { page ->
+                val thanksCount = page.post.thanksCount + 1
+                page.copy(post = page.post.copy(isThanked = true, thanksCount = thanksCount))
             }
             state.copy(loadState = loadState)
         }
 
         PostDetailMutation.ThanksCanceled -> {
-            val loadState = state.loadState.mapLoaded { post ->
-                post.copy(isThanked = false, thanksCount = post.thanksCount - 1)
+            val loadState = state.loadState.mapLoaded { page ->
+                val thanksCount = page.post.thanksCount - 1
+                page.copy(post = page.post.copy(isThanked = false, thanksCount = thanksCount))
             }
             state.copy(loadState = loadState)
         }

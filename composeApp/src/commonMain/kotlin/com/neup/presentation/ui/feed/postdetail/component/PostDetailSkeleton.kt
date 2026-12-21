@@ -37,11 +37,14 @@ private object PostDetailSkeletonDimens {
     val starterBlockHeight = 72.dp
     val asideWidth = 300.dp
     val thanksBlockHeight = 120.dp
+    val commentSpacing = 16.dp
+    val commentLineSpacing = 6.dp
 }
 
 private const val TITLE_WIDTH_FRACTION = 0.6f
 private const val LAST_LINE_WIDTH_FRACTION = 0.5f
 private const val STARTER_COUNT = 3
+private const val COMMENT_COUNT = 2
 
 @Composable
 fun PostDetailSkeleton(modifier: Modifier = Modifier) {
@@ -62,13 +65,22 @@ fun PostDetailSkeleton(modifier: Modifier = Modifier) {
                     .fillMaxWidth()
                     .height(PostDetailSkeletonDimens.thanksBlockHeight)
             )
+
+            SkeletonComments()
         } else {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(
                     PostDetailSkeletonDimens.webBodySpacing
                 )
             ) {
-                SkeletonMain(modifier = Modifier.weight(1f))
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(sectionSpacing)
+                ) {
+                    SkeletonMain()
+
+                    SkeletonComments()
+                }
 
                 SkeletonBlock(
                     modifier = Modifier
@@ -171,6 +183,39 @@ private fun SkeletonMain(modifier: Modifier = Modifier) {
                     .fillMaxWidth(LAST_LINE_WIDTH_FRACTION)
                     .height(PostDetailSkeletonDimens.lineHeight)
             )
+        }
+    }
+}
+
+@Composable
+private fun SkeletonComments(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(PostDetailSkeletonDimens.commentSpacing)
+    ) {
+        SkeletonBlock(
+            modifier = Modifier
+                .width(PostDetailSkeletonDimens.labelBlockWidth)
+                .height(PostDetailSkeletonDimens.labelBlockHeight)
+        )
+
+        repeat(COMMENT_COUNT) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(
+                    PostDetailSkeletonDimens.commentLineSpacing
+                )
+            ) {
+                SkeletonBlock(
+                    modifier = Modifier
+                        .width(PostDetailSkeletonDimens.authorBlockWidth)
+                        .height(PostDetailSkeletonDimens.authorBlockHeight)
+                )
+                SkeletonBlock(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(PostDetailSkeletonDimens.lineHeight)
+                )
+            }
         }
     }
 }
