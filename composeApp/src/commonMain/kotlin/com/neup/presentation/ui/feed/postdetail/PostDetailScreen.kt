@@ -1,6 +1,5 @@
 package com.neup.presentation.ui.feed.postdetail
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
@@ -25,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,13 +32,16 @@ import com.neup.presentation.ui.component.NeupButton
 import com.neup.presentation.ui.component.NeupButtonColor
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
-import com.neup.presentation.ui.component.NeupTextField
 import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
 import com.neup.presentation.ui.feed.component.PostHookTag
 import com.neup.presentation.ui.feed.component.textColor
+import com.neup.presentation.ui.feed.postdetail.component.PostCommentForm
 import com.neup.presentation.ui.feed.postdetail.component.PostCommentItem
 import com.neup.presentation.ui.feed.postdetail.component.PostDetailSkeleton
+import com.neup.presentation.ui.feed.postdetail.component.PostEmptyText
+import com.neup.presentation.ui.feed.postdetail.component.PostSectionTitle
 import com.neup.presentation.ui.feed.postdetail.component.PostStarterRow
+import com.neup.presentation.ui.feed.postdetail.component.PostThanksSentBox
 import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailPage
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
@@ -67,7 +67,6 @@ import com.neup.resources.post_detail_comment_delete_dismiss
 import com.neup.resources.post_detail_comment_delete_failed
 import com.neup.resources.post_detail_comment_delete_message
 import com.neup.resources.post_detail_comment_delete_title
-import com.neup.resources.post_detail_comment_placeholder
 import com.neup.resources.post_detail_comments_empty
 import com.neup.resources.post_detail_comments_title
 import com.neup.resources.post_detail_load_failed
@@ -79,19 +78,14 @@ import com.neup.resources.post_detail_reason_title
 import com.neup.resources.post_detail_starters_empty
 import com.neup.resources.post_detail_starters_title
 import com.neup.resources.post_detail_thanks_button
-import com.neup.resources.post_detail_thanks_cancel
 import com.neup.resources.post_detail_thanks_count
-import com.neup.resources.post_detail_thanks_sent
 import com.neup.resources.post_title_eul
 import com.neup.resources.post_title_reul
-import com.neup.resources.post_write_submit
 import com.neup.resources.post_write_submit_failed
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-
-private const val COMMENT_MIN_LINES = 2
 
 private object PostDetailScreenDimens {
     val webContentPadding = PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 64.dp)
@@ -100,20 +94,15 @@ private object PostDetailScreenDimens {
     val phoneSectionSpacing = 24.dp
     val webBodySpacing = 40.dp
     val headerSpacing = 8.dp
-    val sectionTitleSpacing = 12.dp
     val hookRowTopPadding = 16.dp
     val hookSpacing = 6.dp
     val starterSpacing = 12.dp
     val commentSpacing = 20.dp
-    val commentFormSpacing = 8.dp
     val asideWidth = 300.dp
     val asideRadius = 16.dp
     val asideBorderWidth = 1.dp
     val asidePadding = 20.dp
     val asideSpacing = 16.dp
-    val sentBoxRadius = 14.dp
-    val sentBoxPadding = 14.dp
-    val sentBoxSpacing = 10.dp
     val notFoundSpacing = 24.dp
 }
 
@@ -507,34 +496,6 @@ private fun PostCommentsSection(
 }
 
 @Composable
-private fun PostCommentForm(
-    fieldState: TextFieldState,
-    isSubmitEnabled: Boolean,
-    onSubmitClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.commentFormSpacing),
-        horizontalAlignment = Alignment.End
-    ) {
-        NeupTextField(
-            state = fieldState,
-            placeholder = stringResource(Res.string.post_detail_comment_placeholder),
-            modifier = Modifier.fillMaxWidth(),
-            maxLength = PostDetailUiState.COMMENT_MAX_LENGTH,
-            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = COMMENT_MIN_LINES)
-        )
-
-        NeupButton(
-            text = stringResource(Res.string.post_write_submit),
-            onClick = onSubmitClick,
-            enabled = isSubmitEnabled
-        )
-    }
-}
-
-@Composable
 private fun PostThanksSection(
     thanksCount: Int,
     isThanked: Boolean,
@@ -582,35 +543,6 @@ private fun PostThanksSection(
 }
 
 @Composable
-private fun PostThanksSentBox(
-    isCancelEnabled: Boolean,
-    onCancelClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(PostDetailScreenDimens.sentBoxRadius))
-            .background(NeupTheme.colors.primarySubtle)
-            .padding(PostDetailScreenDimens.sentBoxPadding),
-        verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.sentBoxSpacing)
-    ) {
-        Text(
-            text = stringResource(Res.string.post_detail_thanks_sent),
-            color = NeupTheme.colors.primaryStrong,
-            style = NeupTheme.typography.bodyMdExtraBold
-        )
-        NeupButton(
-            text = stringResource(Res.string.post_detail_thanks_cancel),
-            onClick = onCancelClick,
-            modifier = Modifier.fillMaxWidth(),
-            color = NeupButtonColor.SECONDARY,
-            enabled = isCancelEnabled
-        )
-    }
-}
-
-@Composable
 private fun PostNotFoundSection(
     onFeedClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -630,32 +562,6 @@ private fun PostNotFoundSection(
             onClick = onFeedClick
         )
     }
-}
-
-@Composable
-private fun PostSectionTitle(
-    text: String,
-    modifier: Modifier = Modifier
-) {
-    Text(
-        text = text,
-        modifier = modifier.padding(bottom = PostDetailScreenDimens.sectionTitleSpacing),
-        color = NeupTheme.colors.textMuted,
-        style = NeupTheme.typography.bodySmBold
-    )
-}
-
-@Composable
-private fun PostEmptyText(
-    text: String,
-    modifier: Modifier = Modifier
-) {
-    Text(
-        text = text,
-        modifier = modifier,
-        color = NeupTheme.colors.textMuted,
-        style = NeupTheme.typography.bodyMdRegular
-    )
 }
 
 @Composable
