@@ -2,6 +2,7 @@ package com.neup.data.feature.post.fake
 
 import com.neup.domain.feature.post.model.PostAuthorBoard
 import com.neup.domain.feature.post.model.PostBoard
+import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostStarterBoard
 
 internal object FakePostData {
@@ -241,6 +242,60 @@ internal object FakePostData {
         5L to "30분을 쉬지 않고 뛰게 되면 동네 대회를 신청해 보세요.",
         6L to "번외편이 좋았다면 본편 3화부터 보세요.",
         7L to "첫 롤을 현상했다면 흑백 필름을 써 보세요."
+    )
+
+    val comments: Map<Long, List<PostCommentBoard>> = mapOf(
+        1L to listOf(
+            PostCommentBoard(
+                id = 1L,
+                author = seori,
+                content = "영상 보면서 코 잡기를 따라 해 봤어요. 생각보다 어렵지 않네요!",
+                isPostAuthor = false,
+                hasSentThanks = true,
+                isMine = false,
+                createdAt = "2026-12-17T09:20:00+09:00"
+            ),
+            PostCommentBoard(
+                id = 2L,
+                author = mocha,
+                content = "처음엔 다들 삐뚤빼뚤해요. 목도리까지 꼭 가 보세요!",
+                isPostAuthor = true,
+                hasSentThanks = false,
+                isMine = false,
+                createdAt = "2026-12-17T12:05:00+09:00"
+            ),
+            PostCommentBoard(
+                id = 3L,
+                author = dotori,
+                content = "실은 어디서 사는 게 좋아요? 종류가 너무 많아서 고르기 어려워요.",
+                isPostAuthor = false,
+                hasSentThanks = false,
+                isMine = false,
+                createdAt = "2026-12-19T22:40:00+09:00"
+            )
+        ),
+        3L to listOf(
+            PostCommentBoard(
+                id = 4L,
+                author = mocha,
+                content = "직캠 보고 들어왔다가 요리 대결 편에서 완전히 빠졌어요.",
+                isPostAuthor = false,
+                hasSentThanks = true,
+                isMine = false,
+                createdAt = "2026-12-18T23:10:00+09:00"
+            )
+        ),
+        7L to listOf(
+            PostCommentBoard(
+                id = 5L,
+                author = seori,
+                content = "필름 넣는 영상 덕분에 첫 롤을 끼웠어요. 현상 맡기는 곳도 알려 주실 수 있나요?",
+                isPostAuthor = false,
+                hasSentThanks = true,
+                isMine = false,
+                createdAt = "2026-12-20T15:30:00+09:00"
+            )
+        )
     )
 
     private fun commonsPhotoUrl(fileName: String): String =

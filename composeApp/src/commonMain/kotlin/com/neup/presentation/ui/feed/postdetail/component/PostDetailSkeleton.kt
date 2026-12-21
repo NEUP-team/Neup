@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -20,6 +21,7 @@ private object PostDetailSkeletonDimens {
     val blockRadius = 6.dp
     val webSectionSpacing = 32.dp
     val phoneSectionSpacing = 24.dp
+    val webBodySpacing = 40.dp
     val headerSpacing = 10.dp
     val lineSpacing = 10.dp
     val starterSpacing = 12.dp
@@ -33,20 +35,67 @@ private object PostDetailSkeletonDimens {
     val labelBlockHeight = 16.dp
     val lineHeight = 20.dp
     val starterBlockHeight = 72.dp
+    val asideWidth = 300.dp
+    val thanksBlockHeight = 120.dp
+    val commentSpacing = 16.dp
+    val commentInputBlockHeight = 72.dp
+    val commentLineSpacing = 6.dp
 }
 
 private const val TITLE_WIDTH_FRACTION = 0.6f
 private const val LAST_LINE_WIDTH_FRACTION = 0.5f
 private const val STARTER_COUNT = 3
+private const val COMMENT_COUNT = 2
 
 @Composable
 fun PostDetailSkeleton(modifier: Modifier = Modifier) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val sectionSpacing = if (isPhone) {
-        PostDetailSkeletonDimens.phoneSectionSpacing
-    } else {
-        PostDetailSkeletonDimens.webSectionSpacing
+    val sectionSpacing = skeletonSectionSpacing(isPhone)
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(sectionSpacing)
+    ) {
+        SkeletonHeader()
+
+        if (isPhone) {
+            SkeletonMain()
+
+            SkeletonBlock(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(PostDetailSkeletonDimens.thanksBlockHeight)
+            )
+
+            SkeletonComments()
+        } else {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(
+                    PostDetailSkeletonDimens.webBodySpacing
+                )
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(sectionSpacing)
+                ) {
+                    SkeletonMain()
+
+                    SkeletonComments()
+                }
+
+                SkeletonBlock(
+                    modifier = Modifier
+                        .width(PostDetailSkeletonDimens.asideWidth)
+                        .height(PostDetailSkeletonDimens.thanksBlockHeight)
+                )
+            }
+        }
     }
+}
+
+@Composable
+private fun SkeletonHeader(modifier: Modifier = Modifier) {
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
     val titleBlockHeight = if (isPhone) {
         PostDetailSkeletonDimens.phoneTitleBlockHeight
     } else {
@@ -54,27 +103,36 @@ fun PostDetailSkeleton(modifier: Modifier = Modifier) {
     }
 
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(PostDetailSkeletonDimens.headerSpacing)
+    ) {
+        SkeletonBlock(
+            modifier = Modifier
+                .width(PostDetailSkeletonDimens.categoryBlockWidth)
+                .height(PostDetailSkeletonDimens.categoryBlockHeight)
+        )
+        SkeletonBlock(
+            modifier = Modifier
+                .fillMaxWidth(TITLE_WIDTH_FRACTION)
+                .height(titleBlockHeight)
+        )
+        SkeletonBlock(
+            modifier = Modifier
+                .width(PostDetailSkeletonDimens.authorBlockWidth)
+                .height(PostDetailSkeletonDimens.authorBlockHeight)
+        )
+    }
+}
+
+@Composable
+private fun SkeletonMain(modifier: Modifier = Modifier) {
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+    val sectionSpacing = skeletonSectionSpacing(isPhone)
+
+    Column(
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(sectionSpacing)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(PostDetailSkeletonDimens.headerSpacing)) {
-            SkeletonBlock(
-                modifier = Modifier
-                    .width(PostDetailSkeletonDimens.categoryBlockWidth)
-                    .height(PostDetailSkeletonDimens.categoryBlockHeight)
-            )
-            SkeletonBlock(
-                modifier = Modifier
-                    .fillMaxWidth(TITLE_WIDTH_FRACTION)
-                    .height(titleBlockHeight)
-            )
-            SkeletonBlock(
-                modifier = Modifier
-                    .width(PostDetailSkeletonDimens.authorBlockWidth)
-                    .height(PostDetailSkeletonDimens.authorBlockHeight)
-            )
-        }
-
         Column(verticalArrangement = Arrangement.spacedBy(PostDetailSkeletonDimens.lineSpacing)) {
             SkeletonBlock(
                 modifier = Modifier
@@ -114,6 +172,57 @@ fun PostDetailSkeleton(modifier: Modifier = Modifier) {
                 )
             }
         }
+
+        Column(verticalArrangement = Arrangement.spacedBy(PostDetailSkeletonDimens.lineSpacing)) {
+            SkeletonBlock(
+                modifier = Modifier
+                    .width(PostDetailSkeletonDimens.labelBlockWidth)
+                    .height(PostDetailSkeletonDimens.labelBlockHeight)
+            )
+            SkeletonBlock(
+                modifier = Modifier
+                    .fillMaxWidth(LAST_LINE_WIDTH_FRACTION)
+                    .height(PostDetailSkeletonDimens.lineHeight)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SkeletonComments(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(PostDetailSkeletonDimens.commentSpacing)
+    ) {
+        SkeletonBlock(
+            modifier = Modifier
+                .width(PostDetailSkeletonDimens.labelBlockWidth)
+                .height(PostDetailSkeletonDimens.labelBlockHeight)
+        )
+        SkeletonBlock(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(PostDetailSkeletonDimens.commentInputBlockHeight)
+        )
+
+        repeat(COMMENT_COUNT) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(
+                    PostDetailSkeletonDimens.commentLineSpacing
+                )
+            ) {
+                SkeletonBlock(
+                    modifier = Modifier
+                        .width(PostDetailSkeletonDimens.authorBlockWidth)
+                        .height(PostDetailSkeletonDimens.authorBlockHeight)
+                )
+                SkeletonBlock(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(PostDetailSkeletonDimens.lineHeight)
+                )
+            }
+        }
     }
 }
 
@@ -124,6 +233,12 @@ private fun SkeletonBlock(modifier: Modifier = Modifier) {
             .clip(RoundedCornerShape(PostDetailSkeletonDimens.blockRadius))
             .background(NeupTheme.colors.surfaceSubtle)
     )
+}
+
+private fun skeletonSectionSpacing(isPhone: Boolean) = if (isPhone) {
+    PostDetailSkeletonDimens.phoneSectionSpacing
+} else {
+    PostDetailSkeletonDimens.webSectionSpacing
 }
 
 @Preview(name = "웹사이트")

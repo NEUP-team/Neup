@@ -1,4 +1,4 @@
-package com.neup.presentation.ui.postwrite.component
+package com.neup.presentation.ui.component
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.theme.NeupTheme
 
-private object PostWriteTextFieldDimens {
+private object NeupTextFieldDimens {
     val minHeight = 50.dp
     val radius = 12.dp
     val borderWidth = 1.dp
@@ -33,7 +33,7 @@ private object PostWriteTextFieldDimens {
 }
 
 @Composable
-fun PostWriteTextField(
+fun NeupTextField(
     state: TextFieldState,
     placeholder: String,
     modifier: Modifier = Modifier,
@@ -56,7 +56,7 @@ fun PostWriteTextField(
         textStyle = NeupTheme.typography.bodyLgRegular,
         lineLimits = lineLimits,
         decorator = TextFieldDecorator { innerTextField ->
-            PostWriteTextFieldFrame(
+            NeupTextFieldFrame(
                 isEmpty = state.text.isEmpty(),
                 placeholder = placeholder,
                 contentAlignment = contentAlignment,
@@ -67,25 +67,25 @@ fun PostWriteTextField(
 }
 
 @Composable
-private fun PostWriteTextFieldFrame(
+private fun NeupTextFieldFrame(
     isEmpty: Boolean,
     placeholder: String,
     contentAlignment: Alignment,
     modifier: Modifier = Modifier,
     innerTextField: @Composable () -> Unit
 ) {
-    val shape = RoundedCornerShape(PostWriteTextFieldDimens.radius)
+    val shape = RoundedCornerShape(NeupTextFieldDimens.radius)
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = PostWriteTextFieldDimens.minHeight)
+            .heightIn(min = NeupTextFieldDimens.minHeight)
             .border(
-                width = PostWriteTextFieldDimens.borderWidth,
+                width = NeupTextFieldDimens.borderWidth,
                 color = NeupTheme.colors.borderInput,
                 shape = shape
             )
-            .padding(PostWriteTextFieldDimens.padding),
+            .padding(NeupTextFieldDimens.padding),
         contentAlignment = contentAlignment
     ) {
         if (isEmpty) {
@@ -112,18 +112,18 @@ private class MaxLengthTruncation(private val maxLength: Int) : InputTransformat
 
 @Preview
 @Composable
-private fun PostWriteTextFieldPreview() {
+private fun NeupTextFieldPreview() {
     NeupTheme {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            PostWriteTextField(
+            NeupTextField(
                 state = rememberTextFieldState(),
                 placeholder = "예: 뜨개질, 좋아하는 캐릭터 이름"
             )
-            PostWriteTextField(
+            NeupTextField(
                 state = rememberTextFieldState("뜨개질"),
                 placeholder = "예: 뜨개질, 좋아하는 캐릭터 이름"
             )
-            PostWriteTextField(
+            NeupTextField(
                 state = rememberTextFieldState(),
                 placeholder = "어디에 빠졌나요.",
                 maxLength = 200,

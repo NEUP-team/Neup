@@ -1,22 +1,31 @@
 package com.neup.presentation.ui.feed.postdetail
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.UriHandler
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.usecase.CancelThanksUseCase
+import com.neup.domain.feature.post.usecase.CreateCommentUseCase
+import com.neup.domain.feature.post.usecase.DeleteCommentUseCase
+import com.neup.domain.feature.post.usecase.GetCommentsUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailPage
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiEvent
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
 import com.neup.presentation.ui.feed.postdetail.model.toUiModel
 import com.neup.presentation.ui.model.loadedValue
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,8 +41,11 @@ import kotlinx.coroutines.launch
 class PostDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val getPostDetailUseCase: GetPostDetailUseCase,
+    private val getCommentsUseCase: GetCommentsUseCase,
     private val sendThanksUseCase: SendThanksUseCase,
     private val cancelThanksUseCase: CancelThanksUseCase,
+    private val createCommentUseCase: CreateCommentUseCase,
+    private val deleteCommentUseCase: DeleteCommentUseCase,
     private val postChangeBus: PostChangeBus,
     private val uriHandler: UriHandler
 ) : ViewModel() {
@@ -45,8 +57,11 @@ class PostDetailViewModel(
     private val _uiEvent = Channel<PostDetailUiEvent>(Channel.BUFFERED)
     val uiEvent: Flow<PostDetailUiEvent> = _uiEvent.receiveAsFlow()
 
+    val commentFieldState = TextFieldState()
+
     init {
         observeThanksCount()
+        observeCommentInput()
         fetchPostDetail()
     }
 
@@ -58,19 +73,21 @@ class PostDetailViewModel(
 
     private fun handleSideEffect(state: PostDetailUiState, action: PostDetailUiAction) {
         when (action) {
+            is PostDetailUiAction.StateOnly -> Unit
+
             PostDetailUiAction.BackClick -> sendEvent(PostDetailUiEvent.NavigateBack)
 
             is PostDetailUiAction.StarterLinkClick -> uriHandler.openUri(action.url)
 
-            PostDetailUiAction.ThanksClick -> {
-                if (state.isThanksRequestEnabled) sendThanks()
-            }
+            PostDetailUiAction.ThanksClick -> sendThanks(state)
 
-            PostDetailUiAction.ThanksCancelClick -> {
-                if (state.isThanksRequestEnabled) cancelThanks()
-            }
+            PostDetailUiAction.ThanksCancelClick -> cancelThanks(state)
+
+            PostDetailUiAction.CommentSubmitClick -> createComment(state)
 
             PostDetailUiAction.FeedClick -> sendEvent(PostDetailUiEvent.NavigateToFeed)
+
+            PostDetailUiAction.CommentDeleteConfirm -> deleteComment(state)
         }
     }
 
@@ -81,7 +98,7 @@ class PostDetailViewModel(
     private fun observeThanksCount() {
         viewModelScope.launch {
             _uiState
-                .mapNotNull { state -> state.loadState.loadedValue }
+                .mapNotNull { state -> state.loadState.loadedValue?.post }
                 .map { post ->
                     PostChange.ThanksChanged(
                         postId = post.id,
@@ -93,25 +110,46 @@ class PostDetailViewModel(
         }
     }
 
-    private fun fetchPostDetail() {
+    private fun observeCommentInput() {
         viewModelScope.launch {
-            getPostDetailUseCase(postId)
-                .onSuccess { postDetail ->
-                    val mutation = if (postDetail == null) {
-                        PostDetailMutation.PostDetailNotFound
-                    } else {
-                        PostDetailMutation.PostDetailLoaded(postDetail.toUiModel())
-                    }
+            snapshotFlow { commentFieldState.text.isNotBlank() }
+                .collect { isFilled ->
+                    val mutation = PostDetailMutation.CommentInputEdited(isFilled)
                     _uiState.update { reduce(it, mutation) }
-                }
-                .onFailure {
-                    _uiState.update { reduce(it, PostDetailMutation.PostDetailLoadFailed) }
-                    sendEvent(PostDetailUiEvent.ShowLoadFailedSnackbar)
                 }
         }
     }
 
-    private fun sendThanks() {
+    private fun fetchPostDetail() {
+        viewModelScope.launch {
+            val postDetailDeferred = async { getPostDetailUseCase(postId) }
+            val commentsDeferred = async { getCommentsUseCase(postId) }
+            val postDetailResult = postDetailDeferred.await()
+            val comments = commentsDeferred.await().getOrNull()
+
+            if (postDetailResult.isFailure || comments == null) {
+                _uiState.update { reduce(it, PostDetailMutation.PostDetailLoadFailed) }
+                sendEvent(PostDetailUiEvent.ShowLoadFailedSnackbar)
+                return@launch
+            }
+
+            val postDetail = postDetailResult.getOrNull()
+            val mutation = if (postDetail == null) {
+                PostDetailMutation.PostDetailNotFound
+            } else {
+                val page = PostDetailPage(
+                    post = postDetail.toUiModel(),
+                    comments = comments.map { it.toUiModel() }
+                )
+                PostDetailMutation.PostDetailLoaded(page)
+            }
+            _uiState.update { reduce(it, mutation) }
+        }
+    }
+
+    private fun sendThanks(state: PostDetailUiState) {
+        if (!state.isThanksRequestEnabled) return
+
         viewModelScope.launch {
             sendThanksUseCase(postId)
                 .onSuccess {
@@ -124,7 +162,9 @@ class PostDetailViewModel(
         }
     }
 
-    private fun cancelThanks() {
+    private fun cancelThanks(state: PostDetailUiState) {
+        if (!state.isThanksRequestEnabled) return
+
         viewModelScope.launch {
             cancelThanksUseCase(postId)
                 .onSuccess {
@@ -133,6 +173,43 @@ class PostDetailViewModel(
                 .onFailure {
                     _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
                     sendEvent(PostDetailUiEvent.ShowActionFailedSnackbar)
+                }
+        }
+    }
+
+    private fun createComment(state: PostDetailUiState) {
+        if (!state.isCommentSubmitEnabled) return
+
+        val content = commentFieldState.text.toString().trim()
+        val comment = PostCommentCreateBoard(content = content)
+
+        viewModelScope.launch {
+            createCommentUseCase(postId, comment)
+                .onSuccess { createdComment ->
+                    val mutation = PostDetailMutation.CommentCreated(createdComment.toUiModel())
+                    commentFieldState.clearText()
+                    _uiState.update { reduce(it, mutation) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
+                    sendEvent(PostDetailUiEvent.ShowCommentSubmitFailedSnackbar)
+                }
+        }
+    }
+
+    private fun deleteComment(state: PostDetailUiState) {
+        if (!state.isCommentDeleteRequestEnabled) return
+
+        val commentId = state.deleteTargetCommentId ?: return
+
+        viewModelScope.launch {
+            deleteCommentUseCase(commentId)
+                .onSuccess {
+                    _uiState.update { reduce(it, PostDetailMutation.CommentDeleted(commentId)) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
+                    sendEvent(PostDetailUiEvent.ShowCommentDeleteFailedSnackbar)
                 }
         }
     }

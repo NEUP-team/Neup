@@ -142,7 +142,7 @@ private fun NavBackStackEntry.toAddressRoute(initialAddressRoute: String): Strin
 
 private fun NavBackStackEntry.routeWithArguments(): String {
     val route = destination.route ?: return ""
-    val argumentValues = arguments?.read { toMap() }.orEmpty()
+    val argumentValues = arguments?.read { toMap() } ?: emptyMap()
 
     return destination.arguments.keys.fold(route) { filledRoute, name ->
         filledRoute.replace("{$name}", argumentValues[name].toString())

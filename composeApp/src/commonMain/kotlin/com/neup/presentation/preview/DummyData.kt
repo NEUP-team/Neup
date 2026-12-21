@@ -1,6 +1,7 @@
 package com.neup.presentation.preview
 
 import com.neup.presentation.ui.feed.model.PostUiModel
+import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostStarterOpen
 import com.neup.presentation.ui.feed.postdetail.model.PostStarterUiModel
@@ -8,6 +9,7 @@ import com.neup.presentation.ui.mypage.model.MyPostUiModel
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.PostStarterKind
+import kotlin.time.Instant
 
 object DummyData {
     val dummyPosts: List<PostUiModel> = listOf(
@@ -116,6 +118,36 @@ object DummyData {
         thanksCount = 12,
         isThanked = false,
         isMine = false
+    )
+
+    val dummyPostComments: List<PostCommentUiModel> = listOf(
+        PostCommentUiModel(
+            id = 1L,
+            authorNickname = "서리",
+            content = "영상 보면서 코 잡기를 따라 해 봤어요. 생각보다 어렵지 않네요!",
+            isPostAuthor = false,
+            hasSentThanks = true,
+            isMine = false,
+            createdAt = Instant.parse("2026-12-17T09:20:00+09:00")
+        ),
+        PostCommentUiModel(
+            id = 2L,
+            authorNickname = "모카",
+            content = "처음엔 다들 삐뚤빼뚤해요. 목도리까지 꼭 가 보세요!",
+            isPostAuthor = true,
+            hasSentThanks = false,
+            isMine = false,
+            createdAt = Instant.parse("2026-12-17T12:05:00+09:00")
+        ),
+        PostCommentUiModel(
+            id = 3L,
+            authorNickname = "도토리",
+            content = "실은 어디서 사는 게 좋아요? 종류가 너무 많아서 고르기 어려워요.",
+            isPostAuthor = false,
+            hasSentThanks = false,
+            isMine = false,
+            createdAt = Instant.parse("2026-12-19T22:40:00+09:00")
+        )
     )
 
     val dummyMyPosts: List<MyPostUiModel> = listOf(

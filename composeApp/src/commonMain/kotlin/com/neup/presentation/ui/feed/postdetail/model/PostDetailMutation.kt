@@ -6,7 +6,7 @@ internal sealed interface PostDetailMutation {
 
     data object RequestFailed : RequestFinished
 
-    data class PostDetailLoaded(val post: PostDetailUiModel) : PostDetailMutation
+    data class PostDetailLoaded(val page: PostDetailPage) : PostDetailMutation
 
     data object PostDetailNotFound : PostDetailMutation
 
@@ -15,4 +15,10 @@ internal sealed interface PostDetailMutation {
     data object ThanksSent : RequestFinished
 
     data object ThanksCanceled : RequestFinished
+
+    data class CommentInputEdited(val isFilled: Boolean) : PostDetailMutation
+
+    data class CommentCreated(val comment: PostCommentUiModel) : RequestFinished
+
+    data class CommentDeleted(val commentId: Long) : RequestFinished
 }

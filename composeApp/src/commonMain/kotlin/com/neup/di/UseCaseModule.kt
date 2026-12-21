@@ -1,7 +1,10 @@
 package com.neup.di
 
 import com.neup.domain.feature.post.usecase.CancelThanksUseCase
+import com.neup.domain.feature.post.usecase.CreateCommentUseCase
 import com.neup.domain.feature.post.usecase.CreatePostUseCase
+import com.neup.domain.feature.post.usecase.DeleteCommentUseCase
+import com.neup.domain.feature.post.usecase.GetCommentsUseCase
 import com.neup.domain.feature.post.usecase.GetMyPostsUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.GetPostsUseCase
@@ -12,7 +15,10 @@ val useCaseModule = module {
     factory { GetPostsUseCase(get()) }
     factory { GetMyPostsUseCase(get()) }
     factory { GetPostDetailUseCase(get()) }
+    factory { GetCommentsUseCase(get()) }
     factory { CreatePostUseCase(get()) }
+    factory { CreateCommentUseCase(get()) }
+    factory { DeleteCommentUseCase(get()) }
     factory { SendThanksUseCase(get()) }
     factory { CancelThanksUseCase(get()) }
 }

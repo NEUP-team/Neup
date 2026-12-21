@@ -4,9 +4,22 @@ import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.loadedValue
 
 data class PostDetailUiState(
-    val loadState: LoadState<PostDetailUiModel> = LoadState.Loading,
+    val loadState: LoadState<PostDetailPage> = LoadState.Loading,
+    val isCommentInputFilled: Boolean = false,
+    val isCommentDeleteDialogVisible: Boolean = false,
+    val deleteTargetCommentId: Long? = null,
     val isRequesting: Boolean = false
 ) {
     val isThanksRequestEnabled: Boolean
-        get() = loadState.loadedValue?.isMine == false && !isRequesting
+        get() = loadState.loadedValue?.post?.isMine == false && !isRequesting
+
+    val isCommentSubmitEnabled: Boolean
+        get() = isCommentInputFilled && !isRequesting
+
+    internal val isCommentDeleteRequestEnabled: Boolean
+        get() = deleteTargetCommentId != null && !isRequesting
+
+    companion object {
+        const val COMMENT_MAX_LENGTH = 200
+    }
 }

@@ -38,6 +38,16 @@ data class PostStarterBoard(
     val url: String
 )
 
+data class PostCommentBoard(
+    val id: Long,
+    val author: PostAuthorBoard,
+    val content: String,
+    val isPostAuthor: Boolean,
+    val hasSentThanks: Boolean,
+    val isMine: Boolean,
+    val createdAt: String
+)
+
 data class PostCreateBoard(
     val subjectName: String,
     val category: String,
@@ -45,4 +55,8 @@ data class PostCreateBoard(
     val starters: List<PostStarterBoard>,
     val nextStep: String?,
     val hooks: List<String>
+)
+
+data class PostCommentCreateBoard(
+    val content: String
 )

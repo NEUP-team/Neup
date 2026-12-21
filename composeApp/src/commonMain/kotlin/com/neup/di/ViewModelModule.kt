@@ -12,7 +12,19 @@ val viewModelModule = module {
     single { PostChangeBus() }
 
     viewModel { FeedViewModel(get(), get()) }
-    viewModel { params -> PostDetailViewModel(get(), get(), get(), get(), get(), params.get()) }
+    viewModel { params ->
+        PostDetailViewModel(
+            savedStateHandle = get(),
+            getPostDetailUseCase = get(),
+            getCommentsUseCase = get(),
+            sendThanksUseCase = get(),
+            cancelThanksUseCase = get(),
+            createCommentUseCase = get(),
+            deleteCommentUseCase = get(),
+            postChangeBus = get(),
+            uriHandler = params.get()
+        )
+    }
     viewModel { MyPageViewModel(get()) }
     viewModel { PostWriteViewModel(get()) }
 }

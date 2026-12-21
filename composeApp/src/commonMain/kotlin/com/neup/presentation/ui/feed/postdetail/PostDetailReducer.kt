@@ -17,6 +17,33 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
         PostDetailUiAction.ThanksCancelClick -> {
             if (state.isThanksRequestEnabled) state.copy(isRequesting = true) else state
         }
+
+        PostDetailUiAction.CommentSubmitClick -> {
+            if (state.isCommentSubmitEnabled) state.copy(isRequesting = true) else state
+        }
+
+        is PostDetailUiAction.CommentDeleteClick -> {
+            state.copy(
+                isCommentDeleteDialogVisible = true,
+                deleteTargetCommentId = action.commentId
+            )
+        }
+
+        PostDetailUiAction.CommentDeleteConfirm -> {
+            if (state.isCommentDeleteRequestEnabled) {
+                state.copy(
+                    isCommentDeleteDialogVisible = false,
+                    deleteTargetCommentId = null,
+                    isRequesting = true
+                )
+            } else {
+                state
+            }
+        }
+
+        PostDetailUiAction.CommentDeleteDismiss -> {
+            state.copy(isCommentDeleteDialogVisible = false, deleteTargetCommentId = null)
+        }
     }
 
 internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): PostDetailUiState {
@@ -24,7 +51,7 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
         PostDetailMutation.RequestFailed -> state
 
         is PostDetailMutation.PostDetailLoaded -> {
-            state.copy(loadState = LoadState.Loaded(mutation.post))
+            state.copy(loadState = LoadState.Loaded(mutation.page))
         }
 
         PostDetailMutation.PostDetailNotFound -> {
@@ -36,15 +63,45 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
         }
 
         PostDetailMutation.ThanksSent -> {
-            val loadState = state.loadState.mapLoaded { post ->
-                post.copy(isThanked = true, thanksCount = post.thanksCount + 1)
+            val loadState = state.loadState.mapLoaded { page ->
+                val thanksCount = page.post.thanksCount + 1
+                page.copy(
+                    post = page.post.copy(thanksCount = thanksCount, isThanked = true),
+                    comments = page.comments.map { comment ->
+                        if (comment.isMine) comment.copy(hasSentThanks = true) else comment
+                    }
+                )
             }
             state.copy(loadState = loadState)
         }
 
         PostDetailMutation.ThanksCanceled -> {
-            val loadState = state.loadState.mapLoaded { post ->
-                post.copy(isThanked = false, thanksCount = post.thanksCount - 1)
+            val loadState = state.loadState.mapLoaded { page ->
+                val thanksCount = page.post.thanksCount - 1
+                page.copy(
+                    post = page.post.copy(thanksCount = thanksCount, isThanked = false),
+                    comments = page.comments.map { comment ->
+                        if (comment.isMine) comment.copy(hasSentThanks = false) else comment
+                    }
+                )
+            }
+            state.copy(loadState = loadState)
+        }
+
+        is PostDetailMutation.CommentInputEdited -> {
+            state.copy(isCommentInputFilled = mutation.isFilled)
+        }
+
+        is PostDetailMutation.CommentCreated -> {
+            val loadState = state.loadState.mapLoaded { page ->
+                page.copy(comments = page.comments + mutation.comment)
+            }
+            state.copy(loadState = loadState)
+        }
+
+        is PostDetailMutation.CommentDeleted -> {
+            val loadState = state.loadState.mapLoaded { page ->
+                page.copy(comments = page.comments.filterNot { it.id == mutation.commentId })
             }
             state.copy(loadState = loadState)
         }

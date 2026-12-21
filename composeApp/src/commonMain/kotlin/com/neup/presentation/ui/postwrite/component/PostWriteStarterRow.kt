@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.neup.presentation.ui.component.NeupTextField
 import com.neup.presentation.ui.model.PostStarterKind
 import com.neup.presentation.ui.model.labelRes
 import com.neup.presentation.ui.postwrite.model.PostWriteStarterFieldState
@@ -92,7 +93,7 @@ fun PostWriteStarterRow(
                 onKindSelect = onKindSelect
             )
 
-            PostWriteTextField(
+            NeupTextField(
                 state = fieldState.title,
                 placeholder = titlePlaceholder,
                 modifier = Modifier.weight(1f),
@@ -101,7 +102,7 @@ fun PostWriteStarterRow(
         }
 
         Column(modifier = Modifier.padding(start = PostWriteStarterRowDimens.urlStartPadding)) {
-            PostWriteTextField(
+            NeupTextField(
                 state = fieldState.url,
                 placeholder = stringResource(Res.string.post_write_starter_url_placeholder),
                 modifier = Modifier.fillMaxWidth()

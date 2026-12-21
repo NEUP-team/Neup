@@ -2,6 +2,8 @@ package com.neup.data.feature.post.repository
 
 import com.neup.data.feature.post.fake.FakePostData
 import com.neup.domain.feature.post.model.PostBoard
+import com.neup.domain.feature.post.model.PostCommentBoard
+import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.repository.PostRepository
@@ -12,6 +14,9 @@ class PostRepositoryImpl : PostRepository {
     private val starters = FakePostData.starters.toMutableMap()
     private val nextSteps = FakePostData.nextSteps.toMutableMap()
     private val thankedPostIds = mutableSetOf<Long>()
+    private val comments = FakePostData.comments
+        .mapValues { (_, postComments) -> postComments.toMutableList() }
+        .toMutableMap()
 
     override suspend fun getPosts(category: String?, hook: String?): Result<List<PostBoard>> {
         val filteredPosts = posts.filter { post ->
@@ -44,7 +49,7 @@ class PostRepositoryImpl : PostRepository {
             category = post.category,
             reason = post.reason,
             hooks = post.hooks,
-            starters = starters[post.id].orEmpty(),
+            starters = starters[post.id] ?: emptyList(),
             nextStep = nextSteps[post.id],
             thanksCount = thanksCount,
             isThanked = post.id in thankedPostIds,
@@ -53,6 +58,14 @@ class PostRepositoryImpl : PostRepository {
         )
 
         return Result.success(postDetail)
+    }
+
+    override suspend fun getComments(postId: Long): Result<List<PostCommentBoard>> {
+        val postComments = (comments[postId] ?: emptyList()).map { comment ->
+            if (comment.isMine) comment.copy(hasSentThanks = postId in thankedPostIds) else comment
+        }
+
+        return Result.success(postComments)
     }
 
     override suspend fun createPost(post: PostCreateBoard): Result<Long> {
@@ -74,6 +87,38 @@ class PostRepositoryImpl : PostRepository {
         post.nextStep?.let { nextSteps[postId] = it }
 
         return Result.success(postId)
+    }
+
+    override suspend fun createComment(
+        postId: Long,
+        comment: PostCommentCreateBoard
+    ): Result<PostCommentBoard> {
+        val lastCommentId = comments.values.flatten().maxOfOrNull { it.id } ?: 0L
+        val commentId = lastCommentId + 1
+        val isPostAuthor = posts.any { post ->
+            post.id == postId && post.author.id == FakePostData.myAuthorId
+        }
+        val createdComment = PostCommentBoard(
+            id = commentId,
+            author = FakePostData.myAuthor,
+            content = comment.content,
+            isPostAuthor = isPostAuthor,
+            hasSentThanks = postId in thankedPostIds,
+            isMine = true,
+            createdAt = Clock.System.now().toString()
+        )
+
+        comments.getOrPut(postId) { mutableListOf() }.add(createdComment)
+
+        return Result.success(createdComment)
+    }
+
+    override suspend fun deleteComment(commentId: Long): Result<Unit> {
+        comments.values.forEach { postComments ->
+            postComments.removeAll { comment -> comment.id == commentId }
+        }
+
+        return Result.success(Unit)
     }
 
     override suspend fun sendThanks(postId: Long): Result<Unit> {
