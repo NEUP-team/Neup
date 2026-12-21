@@ -27,6 +27,7 @@ data class PostDetailBoard(
     val nextStep: String?,
     val thanksCount: Int,
     val isThanked: Boolean,
+    val isBookmarked: Boolean,
     val isMine: Boolean,
     val createdAt: String
 )

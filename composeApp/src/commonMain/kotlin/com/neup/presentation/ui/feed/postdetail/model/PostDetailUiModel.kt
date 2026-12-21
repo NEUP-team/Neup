@@ -18,6 +18,7 @@ data class PostDetailUiModel(
     val nextStep: String?,
     val thanksCount: Int,
     val isThanked: Boolean,
+    val isBookmarked: Boolean,
     val isMine: Boolean
 )
 
@@ -39,6 +40,7 @@ fun PostDetailBoard.toUiModel(): PostDetailUiModel = PostDetailUiModel(
     nextStep = nextStep,
     thanksCount = thanksCount,
     isThanked = isThanked,
+    isBookmarked = isBookmarked,
     isMine = isMine
 )
 

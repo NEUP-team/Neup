@@ -9,11 +9,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
+import com.neup.domain.feature.post.usecase.AddBookmarkUseCase
 import com.neup.domain.feature.post.usecase.CancelThanksUseCase
 import com.neup.domain.feature.post.usecase.CreateCommentUseCase
 import com.neup.domain.feature.post.usecase.DeleteCommentUseCase
 import com.neup.domain.feature.post.usecase.GetCommentsUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
+import com.neup.domain.feature.post.usecase.RemoveBookmarkUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
@@ -44,6 +46,8 @@ class PostDetailViewModel(
     private val getCommentsUseCase: GetCommentsUseCase,
     private val sendThanksUseCase: SendThanksUseCase,
     private val cancelThanksUseCase: CancelThanksUseCase,
+    private val addBookmarkUseCase: AddBookmarkUseCase,
+    private val removeBookmarkUseCase: RemoveBookmarkUseCase,
     private val createCommentUseCase: CreateCommentUseCase,
     private val deleteCommentUseCase: DeleteCommentUseCase,
     private val postChangeBus: PostChangeBus,
@@ -82,6 +86,10 @@ class PostDetailViewModel(
             PostDetailUiAction.ThanksClick -> sendThanks(state)
 
             PostDetailUiAction.ThanksCancelClick -> cancelThanks(state)
+
+            PostDetailUiAction.BookmarkClick -> addBookmark(state)
+
+            PostDetailUiAction.BookmarkCancelClick -> removeBookmark(state)
 
             PostDetailUiAction.CommentSubmitClick -> createComment(state)
 
@@ -173,6 +181,36 @@ class PostDetailViewModel(
                 .onFailure {
                     _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
                     sendEvent(PostDetailUiEvent.ShowActionFailedSnackbar)
+                }
+        }
+    }
+
+    private fun addBookmark(state: PostDetailUiState) {
+        if (!state.isBookmarkRequestEnabled) return
+
+        viewModelScope.launch {
+            addBookmarkUseCase(postId)
+                .onSuccess {
+                    _uiState.update { reduce(it, PostDetailMutation.BookmarkAdded) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
+                    sendEvent(PostDetailUiEvent.ShowBookmarkFailedSnackbar)
+                }
+        }
+    }
+
+    private fun removeBookmark(state: PostDetailUiState) {
+        if (!state.isBookmarkRequestEnabled) return
+
+        viewModelScope.launch {
+            removeBookmarkUseCase(postId)
+                .onSuccess {
+                    _uiState.update { reduce(it, PostDetailMutation.BookmarkRemoved) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
+                    sendEvent(PostDetailUiEvent.ShowBookmarkFailedSnackbar)
                 }
         }
     }

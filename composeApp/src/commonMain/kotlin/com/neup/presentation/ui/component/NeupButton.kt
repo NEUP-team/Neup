@@ -25,7 +25,8 @@ private const val DISABLED_CONTENT_ALPHA = 0.5f
 
 enum class NeupButtonColor {
     PRIMARY,
-    SECONDARY
+    SECONDARY,
+    SELECTED
 }
 
 @Composable
@@ -64,18 +65,19 @@ fun NeupButton(
 private fun NeupButtonColor.containerColor(): Color = when (this) {
     NeupButtonColor.PRIMARY -> NeupTheme.colors.primaryDefault
     NeupButtonColor.SECONDARY -> NeupTheme.colors.surfaceDefault
+    NeupButtonColor.SELECTED -> NeupTheme.colors.surfaceSelected
 }
 
 @Composable
 private fun NeupButtonColor.contentColor(): Color = when (this) {
     NeupButtonColor.PRIMARY -> NeupTheme.colors.textOnPrimary
-    NeupButtonColor.SECONDARY -> NeupTheme.colors.textDefault
+    NeupButtonColor.SECONDARY, NeupButtonColor.SELECTED -> NeupTheme.colors.textDefault
 }
 
 @Composable
 private fun NeupButtonColor.border(): BorderStroke? = when (this) {
     NeupButtonColor.PRIMARY -> null
-    NeupButtonColor.SECONDARY -> {
+    NeupButtonColor.SECONDARY, NeupButtonColor.SELECTED -> {
         BorderStroke(
             width = NeupButtonDimens.borderWidth,
             color = NeupTheme.colors.borderStrong
@@ -102,6 +104,18 @@ private fun NeupButtonSecondaryPreview() {
             text = "조건 지우기",
             onClick = {},
             color = NeupButtonColor.SECONDARY
+        )
+    }
+}
+
+@Preview(name = "선택됨")
+@Composable
+private fun NeupButtonSelectedPreview() {
+    NeupTheme {
+        NeupButton(
+            text = "담아 둠",
+            onClick = {},
+            color = NeupButtonColor.SELECTED
         )
     }
 }

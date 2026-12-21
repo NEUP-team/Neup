@@ -36,4 +36,8 @@ interface PostRepository {
     suspend fun readReaction(reactionId: Long): Result<Unit>
 
     suspend fun markReactionsSeen(): Result<Unit>
+
+    suspend fun addBookmark(postId: Long): Result<Unit>
+
+    suspend fun removeBookmark(postId: Long): Result<Unit>
 }

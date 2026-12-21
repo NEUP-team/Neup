@@ -13,6 +13,9 @@ data class PostDetailUiState(
     val isThanksRequestEnabled: Boolean
         get() = loadState.loadedValue?.post?.isMine == false && !isRequesting
 
+    val isBookmarkRequestEnabled: Boolean
+        get() = loadState.loadedValue?.post?.isMine == false && !isRequesting
+
     val isCommentSubmitEnabled: Boolean
         get() = isCommentInputFilled && !isRequesting
 

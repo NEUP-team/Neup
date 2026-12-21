@@ -62,6 +62,9 @@ import com.neup.resources.not_found_feed_button
 import com.neup.resources.post_detail_action_failed
 import com.neup.resources.post_detail_author
 import com.neup.resources.post_detail_back
+import com.neup.resources.post_detail_bookmark_button
+import com.neup.resources.post_detail_bookmark_failed
+import com.neup.resources.post_detail_bookmarked
 import com.neup.resources.post_detail_comment_delete_confirm
 import com.neup.resources.post_detail_comment_delete_dismiss
 import com.neup.resources.post_detail_comment_delete_failed
@@ -134,6 +137,10 @@ fun PostDetailScreen(
                     snackbar.show(getString(Res.string.post_detail_action_failed))
                 }
 
+                PostDetailUiEvent.ShowBookmarkFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_detail_bookmark_failed))
+                }
+
                 PostDetailUiEvent.ShowCommentSubmitFailedSnackbar -> {
                     snackbar.show(getString(Res.string.post_write_submit_failed))
                 }
@@ -186,16 +193,18 @@ private fun PostDetailContent(
 
             is LoadState.Loaded -> {
                 PostDetailBody(
-                    post = loadState.value.post,
-                    comments = loadState.value.comments,
+                    page = loadState.value,
                     commentFieldState = commentFieldState,
                     isThanksRequestEnabled = uiState.isThanksRequestEnabled,
+                    isBookmarkRequestEnabled = uiState.isBookmarkRequestEnabled,
                     isCommentSubmitEnabled = uiState.isCommentSubmitEnabled,
                     onStarterLinkClick = { url ->
                         onAction(PostDetailUiAction.StarterLinkClick(url))
                     },
                     onThanksClick = { onAction(PostDetailUiAction.ThanksClick) },
                     onThanksCancelClick = { onAction(PostDetailUiAction.ThanksCancelClick) },
+                    onBookmarkClick = { onAction(PostDetailUiAction.BookmarkClick) },
+                    onBookmarkCancelClick = { onAction(PostDetailUiAction.BookmarkCancelClick) },
                     onCommentSubmitClick = { onAction(PostDetailUiAction.CommentSubmitClick) },
                     onCommentDeleteClick = { commentId ->
                         onAction(PostDetailUiAction.CommentDeleteClick(commentId))
@@ -225,20 +234,24 @@ private fun PostDetailContent(
 
 @Composable
 private fun PostDetailBody(
-    post: PostDetailUiModel,
-    comments: List<PostCommentUiModel>,
+    page: PostDetailPage,
     commentFieldState: TextFieldState,
     isThanksRequestEnabled: Boolean,
+    isBookmarkRequestEnabled: Boolean,
     isCommentSubmitEnabled: Boolean,
     onStarterLinkClick: (String) -> Unit,
     onThanksClick: () -> Unit,
     onThanksCancelClick: () -> Unit,
+    onBookmarkClick: () -> Unit,
+    onBookmarkCancelClick: () -> Unit,
     onCommentSubmitClick: () -> Unit,
     onCommentDeleteClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
     val sectionSpacing = postDetailSectionSpacing(isPhone)
+    val post = page.post
+    val comments = page.comments
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -257,12 +270,13 @@ private fun PostDetailBody(
             )
 
             PostThanksSection(
-                thanksCount = post.thanksCount,
-                isThanked = post.isThanked,
-                isMine = post.isMine,
+                post = post,
                 isThanksRequestEnabled = isThanksRequestEnabled,
+                isBookmarkRequestEnabled = isBookmarkRequestEnabled,
                 onThanksClick = onThanksClick,
-                onThanksCancelClick = onThanksCancelClick
+                onThanksCancelClick = onThanksCancelClick,
+                onBookmarkClick = onBookmarkClick,
+                onBookmarkCancelClick = onBookmarkCancelClick
             )
 
             PostCommentsSection(
@@ -295,12 +309,13 @@ private fun PostDetailBody(
                 }
 
                 PostThanksSection(
-                    thanksCount = post.thanksCount,
-                    isThanked = post.isThanked,
-                    isMine = post.isMine,
+                    post = post,
                     isThanksRequestEnabled = isThanksRequestEnabled,
+                    isBookmarkRequestEnabled = isBookmarkRequestEnabled,
                     onThanksClick = onThanksClick,
                     onThanksCancelClick = onThanksCancelClick,
+                    onBookmarkClick = onBookmarkClick,
+                    onBookmarkCancelClick = onBookmarkCancelClick,
                     modifier = Modifier.width(PostDetailScreenDimens.asideWidth)
                 )
             }
@@ -500,16 +515,28 @@ private fun PostCommentsSection(
 
 @Composable
 private fun PostThanksSection(
-    thanksCount: Int,
-    isThanked: Boolean,
-    isMine: Boolean,
+    post: PostDetailUiModel,
     isThanksRequestEnabled: Boolean,
+    isBookmarkRequestEnabled: Boolean,
     onThanksClick: () -> Unit,
     onThanksCancelClick: () -> Unit,
+    onBookmarkClick: () -> Unit,
+    onBookmarkCancelClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(PostDetailScreenDimens.asideRadius)
-    val thanksCountText = formatCount(thanksCount)
+    val thanksCountText = formatCount(post.thanksCount)
+    val bookmarkTextRes = if (post.isBookmarked) {
+        Res.string.post_detail_bookmarked
+    } else {
+        Res.string.post_detail_bookmark_button
+    }
+    val onBookmarkButtonClick = if (post.isBookmarked) onBookmarkCancelClick else onBookmarkClick
+    val bookmarkButtonColor = if (post.isBookmarked) {
+        NeupButtonColor.SELECTED
+    } else {
+        NeupButtonColor.SECONDARY
+    }
 
     Column(
         modifier = modifier
@@ -527,8 +554,8 @@ private fun PostThanksSection(
             style = NeupTheme.typography.bodyMdBold
         )
 
-        if (!isMine) {
-            if (isThanked) {
+        if (!post.isMine) {
+            if (post.isThanked) {
                 PostThanksSentBox(
                     isCancelEnabled = isThanksRequestEnabled,
                     onCancelClick = onThanksCancelClick
@@ -541,6 +568,14 @@ private fun PostThanksSection(
                     enabled = isThanksRequestEnabled
                 )
             }
+
+            NeupButton(
+                text = stringResource(bookmarkTextRes),
+                onClick = onBookmarkButtonClick,
+                modifier = Modifier.fillMaxWidth(),
+                color = bookmarkButtonColor,
+                enabled = isBookmarkRequestEnabled
+            )
         }
     }
 }
@@ -628,6 +663,26 @@ private fun PostDetailContentThankedPreview() {
         thanksCount = 13,
         isThanked = true
     )
+    val page = PostDetailPage(
+        post = post,
+        comments = DummyData.dummyPostComments
+    )
+
+    NeupTheme {
+        PostDetailContent(
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(page)),
+            commentFieldState = commentFieldState,
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "담아 둠")
+@Composable
+private fun PostDetailContentBookmarkedPreview() {
+    val commentFieldState = rememberTextFieldState()
+
+    val post = DummyData.dummyPostDetail.copy(isBookmarked = true)
     val page = PostDetailPage(
         post = post,
         comments = DummyData.dummyPostComments

@@ -15,6 +15,7 @@ class PostRepositoryImpl : PostRepository {
     private val starters = FakePostData.starters.toMutableMap()
     private val nextSteps = FakePostData.nextSteps.toMutableMap()
     private val thankedPostIds = mutableSetOf<Long>()
+    private val bookmarks = FakePostData.bookmarks.toMutableMap()
     private val comments = FakePostData.comments
         .mapValues { (_, postComments) -> postComments.toMutableList() }
         .toMutableMap()
@@ -57,6 +58,7 @@ class PostRepositoryImpl : PostRepository {
             nextStep = nextSteps[post.id],
             thanksCount = thanksCount,
             isThanked = post.id in thankedPostIds,
+            isBookmarked = post.id in bookmarks,
             isMine = post.author.id == FakePostData.myAuthorId,
             createdAt = post.createdAt
         )
@@ -157,6 +159,18 @@ class PostRepositoryImpl : PostRepository {
 
     override suspend fun markReactionsSeen(): Result<Unit> {
         unseenReactionIds.clear()
+
+        return Result.success(Unit)
+    }
+
+    override suspend fun addBookmark(postId: Long): Result<Unit> {
+        bookmarks[postId] = Clock.System.now().toString()
+
+        return Result.success(Unit)
+    }
+
+    override suspend fun removeBookmark(postId: Long): Result<Unit> {
+        bookmarks.remove(postId)
 
         return Result.success(Unit)
     }

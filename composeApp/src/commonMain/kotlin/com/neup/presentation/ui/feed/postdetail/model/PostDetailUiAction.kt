@@ -14,6 +14,10 @@ sealed interface PostDetailUiAction {
 
     data object ThanksCancelClick : PostDetailUiAction
 
+    data object BookmarkClick : PostDetailUiAction
+
+    data object BookmarkCancelClick : PostDetailUiAction
+
     data object CommentSubmitClick : PostDetailUiAction
 
     data class CommentDeleteClick(val commentId: Long) : StateOnly

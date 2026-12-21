@@ -18,6 +18,14 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
             if (state.isThanksRequestEnabled) state.copy(isRequesting = true) else state
         }
 
+        PostDetailUiAction.BookmarkClick -> {
+            if (state.isBookmarkRequestEnabled) state.copy(isRequesting = true) else state
+        }
+
+        PostDetailUiAction.BookmarkCancelClick -> {
+            if (state.isBookmarkRequestEnabled) state.copy(isRequesting = true) else state
+        }
+
         PostDetailUiAction.CommentSubmitClick -> {
             if (state.isCommentSubmitEnabled) state.copy(isRequesting = true) else state
         }
@@ -84,6 +92,20 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
                         if (comment.isMine) comment.copy(hasSentThanks = false) else comment
                     }
                 )
+            }
+            state.copy(loadState = loadState)
+        }
+
+        PostDetailMutation.BookmarkAdded -> {
+            val loadState = state.loadState.mapLoaded { page ->
+                page.copy(post = page.post.copy(isBookmarked = true))
+            }
+            state.copy(loadState = loadState)
+        }
+
+        PostDetailMutation.BookmarkRemoved -> {
+            val loadState = state.loadState.mapLoaded { page ->
+                page.copy(post = page.post.copy(isBookmarked = false))
             }
             state.copy(loadState = loadState)
         }

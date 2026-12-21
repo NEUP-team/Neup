@@ -1,5 +1,6 @@
 package com.neup.di
 
+import com.neup.domain.feature.post.usecase.AddBookmarkUseCase
 import com.neup.domain.feature.post.usecase.CancelThanksUseCase
 import com.neup.domain.feature.post.usecase.CreateCommentUseCase
 import com.neup.domain.feature.post.usecase.CreatePostUseCase
@@ -12,6 +13,7 @@ import com.neup.domain.feature.post.usecase.GetReactionsUseCase
 import com.neup.domain.feature.post.usecase.GetUnseenReactionCountUseCase
 import com.neup.domain.feature.post.usecase.MarkReactionsSeenUseCase
 import com.neup.domain.feature.post.usecase.ReadReactionUseCase
+import com.neup.domain.feature.post.usecase.RemoveBookmarkUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
 import org.koin.dsl.module
 
@@ -29,4 +31,6 @@ val useCaseModule = module {
     factory { CancelThanksUseCase(get()) }
     factory { ReadReactionUseCase(get()) }
     factory { MarkReactionsSeenUseCase(get()) }
+    factory { AddBookmarkUseCase(get()) }
+    factory { RemoveBookmarkUseCase(get()) }
 }
