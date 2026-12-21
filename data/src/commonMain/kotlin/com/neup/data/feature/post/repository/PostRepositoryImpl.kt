@@ -93,9 +93,32 @@ class PostRepositoryImpl : PostRepository {
     }
 
     override suspend fun getComments(postId: Long): Result<List<PostCommentBoard>> {
-        val postComments = comments[postId].orEmpty()
+        val postComments = comments[postId].orEmpty().map { comment ->
+            if (comment.isMine) comment.copy(hasSentThanks = postId in thankedPostIds) else comment
+        }
 
         return Result.success(postComments)
+    }
+
+    override suspend fun createComment(postId: Long, content: String): Result<PostCommentBoard> {
+        val lastCommentId = comments.values.flatten().maxOfOrNull { it.id } ?: 0L
+        val commentId = lastCommentId + 1
+        val isPostAuthor = posts.any { post ->
+            post.id == postId && post.author.id == FakePostData.myAuthorId
+        }
+        val comment = PostCommentBoard(
+            id = commentId,
+            author = FakePostData.myAuthor,
+            content = content,
+            isPostAuthor = isPostAuthor,
+            hasSentThanks = postId in thankedPostIds,
+            isMine = true,
+            createdAt = Clock.System.now().toString()
+        )
+
+        comments.getOrPut(postId) { mutableListOf() }.add(comment)
+
+        return Result.success(comment)
     }
 
     private fun PostBoard.myThanksCount(): Int = if (id in thankedPostIds) 1 else 0

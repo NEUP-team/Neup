@@ -38,6 +38,7 @@ private object PostDetailSkeletonDimens {
     val asideWidth = 300.dp
     val thanksBlockHeight = 120.dp
     val commentSpacing = 16.dp
+    val commentInputBlockHeight = 72.dp
     val commentLineSpacing = 6.dp
 }
 
@@ -197,6 +198,11 @@ private fun SkeletonComments(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .width(PostDetailSkeletonDimens.labelBlockWidth)
                 .height(PostDetailSkeletonDimens.labelBlockHeight)
+        )
+        SkeletonBlock(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(PostDetailSkeletonDimens.commentInputBlockHeight)
         )
 
         repeat(COMMENT_COUNT) {

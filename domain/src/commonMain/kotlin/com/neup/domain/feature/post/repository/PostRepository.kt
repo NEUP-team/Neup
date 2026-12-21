@@ -19,4 +19,6 @@ interface PostRepository {
     suspend fun cancelThanks(postId: Long): Result<Unit>
 
     suspend fun getComments(postId: Long): Result<List<PostCommentBoard>>
+
+    suspend fun createComment(postId: Long, content: String): Result<PostCommentBoard>
 }

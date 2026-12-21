@@ -19,6 +19,7 @@ val viewModelModule = module {
             getCommentsUseCase = get(),
             sendThanksUseCase = get(),
             cancelThanksUseCase = get(),
+            createCommentUseCase = get(),
             postChangeBus = get(),
             uriHandler = params.get()
         )

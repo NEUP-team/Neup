@@ -1,11 +1,15 @@
 package com.neup.presentation.ui.feed.postdetail
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.UriHandler
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.neup.domain.feature.post.usecase.CancelThanksUseCase
+import com.neup.domain.feature.post.usecase.CreateCommentUseCase
 import com.neup.domain.feature.post.usecase.GetCommentsUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
@@ -38,6 +42,7 @@ class PostDetailViewModel(
     private val getCommentsUseCase: GetCommentsUseCase,
     private val sendThanksUseCase: SendThanksUseCase,
     private val cancelThanksUseCase: CancelThanksUseCase,
+    private val createCommentUseCase: CreateCommentUseCase,
     private val postChangeBus: PostChangeBus,
     private val uriHandler: UriHandler
 ) : ViewModel() {
@@ -49,8 +54,11 @@ class PostDetailViewModel(
     private val _uiEvent = Channel<PostDetailUiEvent>(Channel.BUFFERED)
     val uiEvent: Flow<PostDetailUiEvent> = _uiEvent.receiveAsFlow()
 
+    val commentFieldState = TextFieldState()
+
     init {
         observeThanksCount()
+        observeCommentInput()
         fetchPostDetail()
     }
 
@@ -74,6 +82,8 @@ class PostDetailViewModel(
                 if (state.isThanksRequestEnabled) cancelThanks()
             }
 
+            PostDetailUiAction.CommentSubmitClick -> createComment(state)
+
             PostDetailUiAction.FeedClick -> sendEvent(PostDetailUiEvent.NavigateToFeed)
         }
     }
@@ -94,6 +104,16 @@ class PostDetailViewModel(
                 }
                 .distinctUntilChanged()
                 .collect { change -> postChangeBus.send(change) }
+        }
+    }
+
+    private fun observeCommentInput() {
+        viewModelScope.launch {
+            snapshotFlow { commentFieldState.text.isNotBlank() }
+                .collect { isFilled ->
+                    val mutation = PostDetailMutation.CommentInputEdited(isFilled)
+                    _uiState.update { reduce(it, mutation) }
+                }
         }
     }
 
@@ -146,6 +166,25 @@ class PostDetailViewModel(
                 .onFailure {
                     _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
                     sendEvent(PostDetailUiEvent.ShowActionFailedSnackbar)
+                }
+        }
+    }
+
+    private fun createComment(state: PostDetailUiState) {
+        if (!state.isCommentSubmitEnabled) return
+
+        val content = commentFieldState.text.toString().trim()
+
+        viewModelScope.launch {
+            createCommentUseCase(postId, content)
+                .onSuccess { comment ->
+                    val mutation = PostDetailMutation.CommentCreated(comment.toUiModel())
+                    commentFieldState.clearText()
+                    _uiState.update { reduce(it, mutation) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
+                    sendEvent(PostDetailUiEvent.ShowCommentSubmitFailedSnackbar)
                 }
         }
     }

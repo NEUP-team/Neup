@@ -17,6 +17,10 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
         PostDetailUiAction.ThanksCancelClick -> {
             if (state.isThanksRequestEnabled) state.copy(isRequesting = true) else state
         }
+
+        PostDetailUiAction.CommentSubmitClick -> {
+            if (state.isCommentSubmitEnabled) state.copy(isRequesting = true) else state
+        }
     }
 
 internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): PostDetailUiState {
@@ -47,6 +51,17 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
             val loadState = state.loadState.mapLoaded { page ->
                 val thanksCount = page.post.thanksCount - 1
                 page.copy(post = page.post.copy(isThanked = false, thanksCount = thanksCount))
+            }
+            state.copy(loadState = loadState)
+        }
+
+        is PostDetailMutation.CommentInputEdited -> {
+            state.copy(isCommentInputFilled = mutation.isFilled)
+        }
+
+        is PostDetailMutation.CommentCreated -> {
+            val loadState = state.loadState.mapLoaded { page ->
+                page.copy(comments = page.comments + mutation.comment)
             }
             state.copy(loadState = loadState)
         }

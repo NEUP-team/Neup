@@ -12,5 +12,7 @@ sealed interface PostDetailUiAction {
 
     data object ThanksCancelClick : PostDetailUiAction
 
+    data object CommentSubmitClick : PostDetailUiAction
+
     data object FeedClick : SideEffectOnly
 }
