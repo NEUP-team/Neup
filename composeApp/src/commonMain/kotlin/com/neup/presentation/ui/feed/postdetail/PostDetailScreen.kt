@@ -373,10 +373,12 @@ private fun PostMainSection(
             reason = post.reason,
             hooks = post.hooks
         )
+
         PostStartersSection(
             starters = post.starters,
             onStarterLinkClick = onStarterLinkClick
         )
+
         PostNextStepSection(nextStep = post.nextStep)
     }
 }
@@ -392,6 +394,7 @@ private fun PostReasonSection(
 
     Column(modifier = modifier) {
         PostSectionTitle(text = stringResource(Res.string.post_detail_reason_title))
+
         Text(
             text = reason,
             style = postDetailBodyStyle()
@@ -557,6 +560,7 @@ private fun PostNotFoundSection(
             subtitle = stringResource(Res.string.post_detail_not_found_subtitle),
             horizontalAlignment = Alignment.CenterHorizontally
         )
+
         NeupButton(
             text = stringResource(Res.string.not_found_feed_button),
             onClick = onFeedClick
