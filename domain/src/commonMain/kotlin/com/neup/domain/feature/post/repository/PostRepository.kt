@@ -18,6 +18,8 @@ interface PostRepository {
 
     suspend fun getReactions(): Result<List<PostReactionBoard>>
 
+    suspend fun getUnseenReactionCount(): Result<Int>
+
     suspend fun createPost(post: PostCreateBoard): Result<Long>
 
     suspend fun createComment(
@@ -32,4 +34,6 @@ interface PostRepository {
     suspend fun cancelThanks(postId: Long): Result<Unit>
 
     suspend fun readReaction(reactionId: Long): Result<Unit>
+
+    suspend fun markReactionsSeen(): Result<Unit>
 }

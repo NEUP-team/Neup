@@ -3,7 +3,9 @@ package com.neup.presentation.ui.reaction
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neup.domain.feature.post.usecase.GetReactionsUseCase
+import com.neup.domain.feature.post.usecase.MarkReactionsSeenUseCase
 import com.neup.domain.feature.post.usecase.ReadReactionUseCase
+import com.neup.presentation.ui.reaction.model.ReactionChange
 import com.neup.presentation.ui.reaction.model.ReactionMutation
 import com.neup.presentation.ui.reaction.model.ReactionUiAction
 import com.neup.presentation.ui.reaction.model.ReactionUiEvent
@@ -20,7 +22,9 @@ import kotlinx.coroutines.launch
 
 class ReactionViewModel(
     private val getReactionsUseCase: GetReactionsUseCase,
-    private val readReactionUseCase: ReadReactionUseCase
+    private val readReactionUseCase: ReadReactionUseCase,
+    private val markReactionsSeenUseCase: MarkReactionsSeenUseCase,
+    private val reactionChangeBus: ReactionChangeBus
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ReactionUiState())
     val uiState: StateFlow<ReactionUiState> = _uiState.asStateFlow()
@@ -58,11 +62,19 @@ class ReactionViewModel(
                     val reactionUiModels = reactions.mapNotNull { it.toUiModel() }
                     val mutation = ReactionMutation.ReactionsLoaded(reactionUiModels)
                     _uiState.update { reduce(it, mutation) }
+                    markReactionsSeen()
                 }
                 .onFailure {
                     _uiState.update { reduce(it, ReactionMutation.ReactionsLoadFailed) }
                     sendEvent(ReactionUiEvent.ShowLoadFailedSnackbar)
                 }
+        }
+    }
+
+    private fun markReactionsSeen() {
+        viewModelScope.launch {
+            markReactionsSeenUseCase()
+                .onSuccess { reactionChangeBus.send(ReactionChange.ReactionsSeen) }
         }
     }
 

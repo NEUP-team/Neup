@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHost
@@ -66,6 +68,7 @@ private val bottomBarMenus = listOf(MenuItem.FEED, MenuItem.POST_WRITE, MenuItem
 @Composable
 fun NeupMenuScaffold(
     selectedMenu: MenuItem?,
+    hasNewReaction: Boolean,
     onMenuClick: (MenuItem) -> Unit,
     snackbarHostState: SnackbarHostState,
     onLogoClick: () -> Unit,
@@ -80,12 +83,14 @@ fun NeupMenuScaffold(
         if (NeupTheme.layoutType == NeupLayoutType.WEB) {
             NeupMenuTopBar(
                 selectedMenu = selectedMenu,
+                hasNewReaction = hasNewReaction,
                 onMenuClick = onMenuClick,
                 onLogoClick = onLogoClick
             )
         } else {
             NeupMenuPhoneTopBar(
                 selectedMenu = selectedMenu,
+                hasNewReaction = hasNewReaction,
                 onMenuClick = onMenuClick,
                 onLogoClick = onLogoClick
             )
@@ -118,6 +123,7 @@ fun NeupMenuScaffold(
 @Composable
 private fun NeupMenuTopBar(
     selectedMenu: MenuItem?,
+    hasNewReaction: Boolean,
     onMenuClick: (MenuItem) -> Unit,
     onLogoClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -155,6 +161,7 @@ private fun NeupMenuTopBar(
 
             NeupMenuReactionButton(
                 selected = selectedMenu == MenuItem.REACTION,
+                hasNewReaction = hasNewReaction,
                 onClick = { onMenuClick(MenuItem.REACTION) }
             )
             NeupButton(
@@ -173,6 +180,7 @@ private fun NeupMenuTopBar(
 @Composable
 private fun NeupMenuPhoneTopBar(
     selectedMenu: MenuItem?,
+    hasNewReaction: Boolean,
     onMenuClick: (MenuItem) -> Unit,
     onLogoClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -189,6 +197,7 @@ private fun NeupMenuPhoneTopBar(
             NeupMenuLogo(onClick = onLogoClick)
             NeupMenuReactionButton(
                 selected = selectedMenu == MenuItem.REACTION,
+                hasNewReaction = hasNewReaction,
                 onClick = { onMenuClick(MenuItem.REACTION) }
             )
         }
@@ -225,6 +234,7 @@ private fun NeupMenuLogo(
 @Composable
 private fun NeupMenuReactionButton(
     selected: Boolean,
+    hasNewReaction: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -242,12 +252,20 @@ private fun NeupMenuReactionButton(
             ),
         contentAlignment = Alignment.Center
     ) {
-        Icon(
-            painter = painterResource(Res.drawable.ic_menu_reaction),
-            contentDescription = stringResource(Res.string.menu_reaction),
-            modifier = Modifier.size(NeupMenuScaffoldDimens.topBarIconSize),
-            tint = iconColor
-        )
+        BadgedBox(
+            badge = {
+                if (hasNewReaction) {
+                    Badge(containerColor = NeupTheme.colors.primaryDefault)
+                }
+            }
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_menu_reaction),
+                contentDescription = stringResource(Res.string.menu_reaction),
+                modifier = Modifier.size(NeupMenuScaffoldDimens.topBarIconSize),
+                tint = iconColor
+            )
+        }
     }
 }
 
@@ -381,6 +399,7 @@ private fun NeupMenuScaffoldWebPreview() {
     NeupTheme {
         NeupMenuScaffold(
             selectedMenu = MenuItem.FEED,
+            hasNewReaction = true,
             onMenuClick = {},
             snackbarHostState = snackbarHostState,
             onLogoClick = {}
@@ -398,6 +417,7 @@ private fun NeupMenuScaffoldPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         NeupMenuScaffold(
             selectedMenu = MenuItem.FEED,
+            hasNewReaction = true,
             onMenuClick = {},
             snackbarHostState = snackbarHostState,
             onLogoClick = {}

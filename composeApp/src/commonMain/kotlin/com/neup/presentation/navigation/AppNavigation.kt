@@ -8,21 +8,27 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.neup.presentation.AppViewModel
 import com.neup.presentation.ui.component.NeupMenuScaffold
 import com.neup.presentation.ui.feed.feedGraph
 import com.neup.presentation.ui.mypage.myPageGraph
 import com.neup.presentation.ui.notfound.notFoundGraph
 import com.neup.presentation.ui.postwrite.postWriteGraph
 import com.neup.presentation.ui.reaction.reactionGraph
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AppNavigation(
     snackbarHostState: SnackbarHostState,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    viewModel: AppViewModel = koinViewModel()
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
     val navController = rememberNavController()
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val browserNavigation = rememberBrowserNavigation()
@@ -37,6 +43,7 @@ fun AppNavigation(
     CompositionLocalProvider(LocalLeaveConfirmation provides leaveConfirmation) {
         NeupMenuScaffold(
             selectedMenu = selectedMenu,
+            hasNewReaction = uiState.hasNewReaction,
             onMenuClick = { item ->
                 leaveConfirmation.requestLeave { navController.navigateToMenu(item) }
             },

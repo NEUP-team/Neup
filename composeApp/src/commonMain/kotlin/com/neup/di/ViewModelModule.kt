@@ -1,17 +1,21 @@
 package com.neup.di
 
+import com.neup.presentation.AppViewModel
 import com.neup.presentation.ui.feed.FeedViewModel
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.postdetail.PostDetailViewModel
 import com.neup.presentation.ui.mypage.MyPageViewModel
 import com.neup.presentation.ui.postwrite.PostWriteViewModel
+import com.neup.presentation.ui.reaction.ReactionChangeBus
 import com.neup.presentation.ui.reaction.ReactionViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val viewModelModule = module {
     single { PostChangeBus() }
+    single { ReactionChangeBus() }
 
+    viewModel { AppViewModel(get(), get()) }
     viewModel { FeedViewModel(get(), get()) }
     viewModel { params ->
         PostDetailViewModel(
@@ -28,5 +32,12 @@ val viewModelModule = module {
     }
     viewModel { MyPageViewModel(get()) }
     viewModel { PostWriteViewModel(get()) }
-    viewModel { ReactionViewModel(get(), get()) }
+    viewModel {
+        ReactionViewModel(
+            getReactionsUseCase = get(),
+            readReactionUseCase = get(),
+            markReactionsSeenUseCase = get(),
+            reactionChangeBus = get()
+        )
+    }
 }

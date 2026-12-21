@@ -20,6 +20,7 @@ class PostRepositoryImpl : PostRepository {
         .toMutableMap()
     private val reactions = FakePostData.reactions
     private val readReactionIds = mutableSetOf<Long>()
+    private val unseenReactionIds = reactions.filterNot { it.isRead }.map { it.id }.toMutableSet()
 
     override suspend fun getPosts(category: String?, hook: String?): Result<List<PostBoard>> {
         val filteredPosts = posts.filter { post ->
@@ -77,6 +78,10 @@ class PostRepositoryImpl : PostRepository {
         }
 
         return Result.success(readReactions)
+    }
+
+    override suspend fun getUnseenReactionCount(): Result<Int> {
+        return Result.success(unseenReactionIds.size)
     }
 
     override suspend fun createPost(post: PostCreateBoard): Result<Long> {
@@ -146,6 +151,12 @@ class PostRepositoryImpl : PostRepository {
 
     override suspend fun readReaction(reactionId: Long): Result<Unit> {
         readReactionIds.add(reactionId)
+
+        return Result.success(Unit)
+    }
+
+    override suspend fun markReactionsSeen(): Result<Unit> {
+        unseenReactionIds.clear()
 
         return Result.success(Unit)
     }
