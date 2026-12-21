@@ -4,9 +4,9 @@ import com.neup.data.feature.post.fake.FakePostData
 import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
-import com.neup.domain.feature.post.model.PostCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
+import com.neup.domain.feature.post.model.PostWriteBoard
 import com.neup.domain.feature.post.repository.PostRepository
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -95,7 +95,7 @@ class PostRepositoryImpl : PostRepository {
         return Result.success(unseenReactionIds.size)
     }
 
-    override suspend fun createPost(post: PostCreateBoard): Result<Long> {
+    override suspend fun createPost(post: PostWriteBoard): Result<Long> {
         val lastPostId = posts.maxOf { it.id }
         val postId = lastPostId + 1
         val createdPost = PostBoard(

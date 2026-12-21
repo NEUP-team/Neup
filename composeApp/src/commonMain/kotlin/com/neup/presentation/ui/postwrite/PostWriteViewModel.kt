@@ -3,7 +3,7 @@ package com.neup.presentation.ui.postwrite
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.neup.domain.feature.post.model.PostCreateBoard
+import com.neup.domain.feature.post.model.PostWriteBoard
 import com.neup.domain.feature.post.usecase.CreatePostUseCase
 import com.neup.presentation.ui.postwrite.model.PostWriteFormFieldState
 import com.neup.presentation.ui.postwrite.model.PostWriteMutation
@@ -79,7 +79,7 @@ class PostWriteViewModel(
                 fieldState.toBoard(order, kind)
             }
         val nextStep = formFieldState.nextStep.text.toString().trim()
-        val post = PostCreateBoard(
+        val post = PostWriteBoard(
             subjectName = formFieldState.subjectName.text.toString().trim(),
             category = category.name,
             reason = formFieldState.reason.text.toString().trim(),

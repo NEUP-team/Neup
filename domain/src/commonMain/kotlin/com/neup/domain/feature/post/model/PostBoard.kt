@@ -60,7 +60,7 @@ data class PostReactionBoard(
     val createdAt: String
 )
 
-data class PostCreateBoard(
+data class PostWriteBoard(
     val subjectName: String,
     val category: String,
     val reason: String,
