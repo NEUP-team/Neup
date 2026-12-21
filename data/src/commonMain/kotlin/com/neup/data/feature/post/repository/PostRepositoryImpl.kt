@@ -61,7 +61,7 @@ class PostRepositoryImpl : PostRepository {
     }
 
     override suspend fun getComments(postId: Long): Result<List<PostCommentBoard>> {
-        val postComments = comments[postId].orEmpty().map { comment ->
+        val postComments = (comments[postId] ?: emptyList()).map { comment ->
             if (comment.isMine) comment.copy(hasSentThanks = postId in thankedPostIds) else comment
         }
 
