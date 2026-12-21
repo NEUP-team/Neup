@@ -69,6 +69,8 @@ class FeedViewModel(
                         )
                         _uiState.update { reduce(it, mutation) }
                     }
+
+                    is PostChange.BookmarkChanged -> Unit
                 }
             }
         }

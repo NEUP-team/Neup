@@ -24,13 +24,15 @@ val viewModelModule = module {
             getCommentsUseCase = get(),
             sendThanksUseCase = get(),
             cancelThanksUseCase = get(),
+            addBookmarkUseCase = get(),
+            removeBookmarkUseCase = get(),
             createCommentUseCase = get(),
             deleteCommentUseCase = get(),
             postChangeBus = get(),
             uriHandler = params.get()
         )
     }
-    viewModel { MyPageViewModel(get()) }
+    viewModel { MyPageViewModel(get(), get(), get()) }
     viewModel { PostWriteViewModel(get()) }
     viewModel {
         ReactionViewModel(

@@ -16,6 +16,10 @@ internal sealed interface PostDetailMutation {
 
     data object ThanksCanceled : RequestFinished
 
+    data object BookmarkAdded : RequestFinished
+
+    data object BookmarkRemoved : RequestFinished
+
     data class CommentInputEdited(val isFilled: Boolean) : PostDetailMutation
 
     data class CommentCreated(val comment: PostCommentUiModel) : RequestFinished

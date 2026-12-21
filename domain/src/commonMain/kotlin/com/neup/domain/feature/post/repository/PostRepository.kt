@@ -12,6 +12,8 @@ interface PostRepository {
 
     suspend fun getMyPosts(): Result<List<PostBoard>>
 
+    suspend fun getBookmarkedPosts(): Result<List<PostBoard>>
+
     suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?>
 
     suspend fun getComments(postId: Long): Result<List<PostCommentBoard>>
@@ -36,4 +38,8 @@ interface PostRepository {
     suspend fun readReaction(reactionId: Long): Result<Unit>
 
     suspend fun markReactionsSeen(): Result<Unit>
+
+    suspend fun addBookmark(postId: Long): Result<Unit>
+
+    suspend fun removeBookmark(postId: Long): Result<Unit>
 }

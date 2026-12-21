@@ -10,6 +10,8 @@ sealed interface PostDetailUiEvent {
 
     data object ShowActionFailedSnackbar : PostDetailUiEvent
 
+    data object ShowBookmarkFailedSnackbar : PostDetailUiEvent
+
     data object ShowCommentSubmitFailedSnackbar : PostDetailUiEvent
 
     data object ShowCommentDeleteFailedSnackbar : PostDetailUiEvent

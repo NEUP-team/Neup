@@ -9,12 +9,14 @@ import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
 import com.neup.domain.feature.post.repository.PostRepository
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 class PostRepositoryImpl : PostRepository {
     private val posts = FakePostData.posts.toMutableList()
     private val starters = FakePostData.starters.toMutableMap()
     private val nextSteps = FakePostData.nextSteps.toMutableMap()
     private val thankedPostIds = mutableSetOf<Long>()
+    private val bookmarks = FakePostData.bookmarks.toMutableMap()
     private val comments = FakePostData.comments
         .mapValues { (_, postComments) -> postComments.toMutableList() }
         .toMutableMap()
@@ -42,6 +44,14 @@ class PostRepositoryImpl : PostRepository {
         return Result.success(myPosts)
     }
 
+    override suspend fun getBookmarkedPosts(): Result<List<PostBoard>> {
+        val bookmarkedPosts = posts
+            .filter { post -> post.id in bookmarks }
+            .sortedByDescending { post -> Instant.parse(bookmarks.getValue(post.id)) }
+
+        return Result.success(bookmarkedPosts)
+    }
+
     override suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?> {
         val post = posts.find { it.id == postId } ?: return Result.success(null)
         val thanksCount = post.thanksCount + post.myThanksCount()
@@ -57,6 +67,7 @@ class PostRepositoryImpl : PostRepository {
             nextStep = nextSteps[post.id],
             thanksCount = thanksCount,
             isThanked = post.id in thankedPostIds,
+            isBookmarked = post.id in bookmarks,
             isMine = post.author.id == FakePostData.myAuthorId,
             createdAt = post.createdAt
         )
@@ -157,6 +168,18 @@ class PostRepositoryImpl : PostRepository {
 
     override suspend fun markReactionsSeen(): Result<Unit> {
         unseenReactionIds.clear()
+
+        return Result.success(Unit)
+    }
+
+    override suspend fun addBookmark(postId: Long): Result<Unit> {
+        bookmarks[postId] = Clock.System.now().toString()
+
+        return Result.success(Unit)
+    }
+
+    override suspend fun removeBookmark(postId: Long): Result<Unit> {
+        bookmarks.remove(postId)
 
         return Result.success(Unit)
     }
