@@ -49,7 +49,7 @@ class PostRepositoryImpl : PostRepository {
             category = post.category,
             reason = post.reason,
             hooks = post.hooks,
-            starters = starters[post.id].orEmpty(),
+            starters = starters[post.id] ?: emptyList(),
             nextStep = nextSteps[post.id],
             thanksCount = thanksCount,
             isThanked = post.id in thankedPostIds,
