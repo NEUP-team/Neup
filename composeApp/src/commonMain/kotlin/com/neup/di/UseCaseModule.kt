@@ -15,10 +15,10 @@ val useCaseModule = module {
     factory { GetPostsUseCase(get()) }
     factory { GetMyPostsUseCase(get()) }
     factory { GetPostDetailUseCase(get()) }
-    factory { CreatePostUseCase(get()) }
-    factory { SendThanksUseCase(get()) }
-    factory { CancelThanksUseCase(get()) }
     factory { GetCommentsUseCase(get()) }
+    factory { CreatePostUseCase(get()) }
     factory { CreateCommentUseCase(get()) }
     factory { DeleteCommentUseCase(get()) }
+    factory { SendThanksUseCase(get()) }
+    factory { CancelThanksUseCase(get()) }
 }

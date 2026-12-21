@@ -13,13 +13,9 @@ interface PostRepository {
 
     suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?>
 
-    suspend fun createPost(post: PostCreateBoard): Result<Long>
-
-    suspend fun sendThanks(postId: Long): Result<Unit>
-
-    suspend fun cancelThanks(postId: Long): Result<Unit>
-
     suspend fun getComments(postId: Long): Result<List<PostCommentBoard>>
+
+    suspend fun createPost(post: PostCreateBoard): Result<Long>
 
     suspend fun createComment(
         postId: Long,
@@ -27,4 +23,8 @@ interface PostRepository {
     ): Result<PostCommentBoard>
 
     suspend fun deleteComment(commentId: Long): Result<Unit>
+
+    suspend fun sendThanks(postId: Long): Result<Unit>
+
+    suspend fun cancelThanks(postId: Long): Result<Unit>
 }

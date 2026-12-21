@@ -60,6 +60,14 @@ class PostRepositoryImpl : PostRepository {
         return Result.success(postDetail)
     }
 
+    override suspend fun getComments(postId: Long): Result<List<PostCommentBoard>> {
+        val postComments = comments[postId].orEmpty().map { comment ->
+            if (comment.isMine) comment.copy(hasSentThanks = postId in thankedPostIds) else comment
+        }
+
+        return Result.success(postComments)
+    }
+
     override suspend fun createPost(post: PostCreateBoard): Result<Long> {
         val lastPostId = posts.maxOf { it.id }
         val postId = lastPostId + 1
@@ -79,26 +87,6 @@ class PostRepositoryImpl : PostRepository {
         post.nextStep?.let { nextSteps[postId] = it }
 
         return Result.success(postId)
-    }
-
-    override suspend fun sendThanks(postId: Long): Result<Unit> {
-        thankedPostIds.add(postId)
-
-        return Result.success(Unit)
-    }
-
-    override suspend fun cancelThanks(postId: Long): Result<Unit> {
-        thankedPostIds.remove(postId)
-
-        return Result.success(Unit)
-    }
-
-    override suspend fun getComments(postId: Long): Result<List<PostCommentBoard>> {
-        val postComments = comments[postId].orEmpty().map { comment ->
-            if (comment.isMine) comment.copy(hasSentThanks = postId in thankedPostIds) else comment
-        }
-
-        return Result.success(postComments)
     }
 
     override suspend fun createComment(
@@ -129,6 +117,18 @@ class PostRepositoryImpl : PostRepository {
         comments.values.forEach { postComments ->
             postComments.removeAll { comment -> comment.id == commentId }
         }
+
+        return Result.success(Unit)
+    }
+
+    override suspend fun sendThanks(postId: Long): Result<Unit> {
+        thankedPostIds.add(postId)
+
+        return Result.success(Unit)
+    }
+
+    override suspend fun cancelThanks(postId: Long): Result<Unit> {
+        thankedPostIds.remove(postId)
 
         return Result.success(Unit)
     }
