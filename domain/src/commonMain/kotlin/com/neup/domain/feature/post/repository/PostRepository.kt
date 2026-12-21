@@ -2,6 +2,7 @@ package com.neup.domain.feature.post.repository
 
 import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
+import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
 
@@ -20,7 +21,10 @@ interface PostRepository {
 
     suspend fun getComments(postId: Long): Result<List<PostCommentBoard>>
 
-    suspend fun createComment(postId: Long, content: String): Result<PostCommentBoard>
+    suspend fun createComment(
+        postId: Long,
+        comment: PostCommentCreateBoard
+    ): Result<PostCommentBoard>
 
     suspend fun deleteComment(commentId: Long): Result<Unit>
 }

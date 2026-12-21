@@ -8,6 +8,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.usecase.CancelThanksUseCase
 import com.neup.domain.feature.post.usecase.CreateCommentUseCase
 import com.neup.domain.feature.post.usecase.DeleteCommentUseCase
@@ -180,11 +181,12 @@ class PostDetailViewModel(
         if (!state.isCommentSubmitEnabled) return
 
         val content = commentFieldState.text.toString().trim()
+        val comment = PostCommentCreateBoard(content = content)
 
         viewModelScope.launch {
-            createCommentUseCase(postId, content)
-                .onSuccess { comment ->
-                    val mutation = PostDetailMutation.CommentCreated(comment.toUiModel())
+            createCommentUseCase(postId, comment)
+                .onSuccess { createdComment ->
+                    val mutation = PostDetailMutation.CommentCreated(createdComment.toUiModel())
                     commentFieldState.clearText()
                     _uiState.update { reduce(it, mutation) }
                 }

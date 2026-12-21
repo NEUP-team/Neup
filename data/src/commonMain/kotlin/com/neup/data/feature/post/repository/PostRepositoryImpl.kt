@@ -3,6 +3,7 @@ package com.neup.data.feature.post.repository
 import com.neup.data.feature.post.fake.FakePostData
 import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
+import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.repository.PostRepository
@@ -100,25 +101,28 @@ class PostRepositoryImpl : PostRepository {
         return Result.success(postComments)
     }
 
-    override suspend fun createComment(postId: Long, content: String): Result<PostCommentBoard> {
+    override suspend fun createComment(
+        postId: Long,
+        comment: PostCommentCreateBoard
+    ): Result<PostCommentBoard> {
         val lastCommentId = comments.values.flatten().maxOfOrNull { it.id } ?: 0L
         val commentId = lastCommentId + 1
         val isPostAuthor = posts.any { post ->
             post.id == postId && post.author.id == FakePostData.myAuthorId
         }
-        val comment = PostCommentBoard(
+        val createdComment = PostCommentBoard(
             id = commentId,
             author = FakePostData.myAuthor,
-            content = content,
+            content = comment.content,
             isPostAuthor = isPostAuthor,
             hasSentThanks = postId in thankedPostIds,
             isMine = true,
             createdAt = Clock.System.now().toString()
         )
 
-        comments.getOrPut(postId) { mutableListOf() }.add(comment)
+        comments.getOrPut(postId) { mutableListOf() }.add(createdComment)
 
-        return Result.success(comment)
+        return Result.success(createdComment)
     }
 
     override suspend fun deleteComment(commentId: Long): Result<Unit> {

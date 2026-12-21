@@ -56,3 +56,7 @@ data class PostCreateBoard(
     val nextStep: String?,
     val hooks: List<String>
 )
+
+data class PostCommentCreateBoard(
+    val content: String
+)
