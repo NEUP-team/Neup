@@ -29,6 +29,7 @@ import com.neup.presentation.ui.component.NeupButton
 import com.neup.presentation.ui.component.NeupFilterChip
 import com.neup.presentation.ui.component.NeupFilterChipType
 import com.neup.presentation.ui.component.NeupPageHeader
+import com.neup.presentation.ui.component.NeupTextField
 import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
@@ -38,7 +39,6 @@ import com.neup.presentation.ui.postwrite.component.PostWriteFieldError
 import com.neup.presentation.ui.postwrite.component.PostWriteFieldLabel
 import com.neup.presentation.ui.postwrite.component.PostWritePreviewCard
 import com.neup.presentation.ui.postwrite.component.PostWriteStarterRow
-import com.neup.presentation.ui.postwrite.component.PostWriteTextField
 import com.neup.presentation.ui.postwrite.model.PostWriteFormFieldState
 import com.neup.presentation.ui.postwrite.model.PostWriteFormSummary
 import com.neup.presentation.ui.postwrite.model.PostWriteStarterSummary
@@ -301,7 +301,7 @@ private fun PostWriteFormSection(
             PostWriteFieldLabel(label = stringResource(Res.string.post_write_subject_name_label))
 
             Column {
-                PostWriteTextField(
+                NeupTextField(
                     state = formFieldState.subjectName,
                     placeholder = stringResource(Res.string.post_write_subject_name_placeholder),
                     maxLength = PostWriteUiState.SUBJECT_NAME_MAX_LENGTH
@@ -351,7 +351,7 @@ private fun PostWriteFormSection(
             )
 
             Column {
-                PostWriteTextField(
+                NeupTextField(
                     state = formFieldState.reason,
                     placeholder = stringResource(Res.string.post_write_reason_placeholder),
                     maxLength = PostWriteUiState.REASON_MAX_LENGTH,
@@ -396,7 +396,7 @@ private fun PostWriteFormSection(
         ) {
             PostWriteFieldLabel(label = stringResource(Res.string.post_write_next_step_label))
 
-            PostWriteTextField(
+            NeupTextField(
                 state = formFieldState.nextStep,
                 placeholder = stringResource(Res.string.post_write_next_step_placeholder),
                 maxLength = PostWriteUiState.NEXT_STEP_MAX_LENGTH
