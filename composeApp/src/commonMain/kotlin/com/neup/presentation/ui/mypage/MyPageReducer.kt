@@ -7,14 +7,14 @@ import com.neup.presentation.ui.mypage.model.MyPageUiState
 
 internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiState =
     when (mutation) {
-        is MyPageMutation.MyPageLoaded -> state.copy(loadState = LoadState.Loaded(mutation.page))
+        is MyPageMutation.MyPageLoaded -> state.copy(loadState = LoadState.Loaded(mutation.data))
 
         MyPageMutation.MyPageLoadFailed -> state.copy(loadState = LoadState.Failed)
 
         is MyPageMutation.BookmarkChanged -> {
-            val loadState = state.loadState.mapLoaded { page ->
-                page.copy(
-                    bookmarks = page.bookmarks.map { bookmark ->
+            val loadState = state.loadState.mapLoaded { data ->
+                data.copy(
+                    bookmarks = data.bookmarks.map { bookmark ->
                         if (bookmark.id == mutation.postId) {
                             bookmark.copy(isBookmarked = mutation.isBookmarked)
                         } else {
@@ -28,9 +28,9 @@ internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiSta
 
         is MyPageMutation.PostUpdated -> {
             val updatedPost = mutation.post
-            val loadState = state.loadState.mapLoaded { page ->
-                page.copy(
-                    posts = page.posts.map { post ->
+            val loadState = state.loadState.mapLoaded { data ->
+                data.copy(
+                    posts = data.posts.map { post ->
                         if (post.id == updatedPost.id) {
                             post.copy(
                                 subjectName = updatedPost.subjectName,
@@ -46,8 +46,8 @@ internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiSta
         }
 
         is MyPageMutation.PostDeleted -> {
-            val loadState = state.loadState.mapLoaded { page ->
-                page.copy(posts = page.posts.filter { post -> post.id != mutation.postId })
+            val loadState = state.loadState.mapLoaded { data ->
+                data.copy(posts = data.posts.filter { post -> post.id != mutation.postId })
             }
             state.copy(loadState = loadState)
         }

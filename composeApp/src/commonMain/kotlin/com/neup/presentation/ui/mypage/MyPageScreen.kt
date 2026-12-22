@@ -32,7 +32,7 @@ import com.neup.presentation.ui.mypage.component.MyPageSkeleton
 import com.neup.presentation.ui.mypage.component.MyPageStatCard
 import com.neup.presentation.ui.mypage.component.MyPostCard
 import com.neup.presentation.ui.mypage.model.MyBookmarkUiModel
-import com.neup.presentation.ui.mypage.model.MyPagePage
+import com.neup.presentation.ui.mypage.model.MyPageData
 import com.neup.presentation.ui.mypage.model.MyPageUiAction
 import com.neup.presentation.ui.mypage.model.MyPageUiEvent
 import com.neup.presentation.ui.mypage.model.MyPageUiState
@@ -399,14 +399,14 @@ private fun MyPageContentPhonePreview() {
 @Preview(name = "소개한 글·담아 둔 글 없음")
 @Composable
 private fun MyPageContentEmptyPreview() {
-    val page = MyPagePage(
+    val data = MyPageData(
         posts = emptyList(),
         bookmarks = emptyList()
     )
 
     NeupTheme {
         MyPageContent(
-            uiState = MyPageUiState(loadState = LoadState.Loaded(page)),
+            uiState = MyPageUiState(loadState = LoadState.Loaded(data)),
             onAction = {}
         )
     }

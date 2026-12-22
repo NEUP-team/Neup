@@ -4,7 +4,7 @@ import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.loadedValue
 
 data class MyPageUiState(
-    val loadState: LoadState<MyPagePage> = LoadState.Loading
+    val loadState: LoadState<MyPageData> = LoadState.Loading
 ) {
     val postCount: Int
         get() = loadState.loadedValue?.posts?.size ?: 0

@@ -6,8 +6,8 @@ import com.neup.domain.feature.post.usecase.GetBookmarkedPostsUseCase
 import com.neup.domain.feature.post.usecase.GetMyPostsUseCase
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
+import com.neup.presentation.ui.mypage.model.MyPageData
 import com.neup.presentation.ui.mypage.model.MyPageMutation
-import com.neup.presentation.ui.mypage.model.MyPagePage
 import com.neup.presentation.ui.mypage.model.MyPageUiAction
 import com.neup.presentation.ui.mypage.model.MyPageUiEvent
 import com.neup.presentation.ui.mypage.model.MyPageUiState
@@ -92,11 +92,11 @@ class MyPageViewModel(
                 return@launch
             }
 
-            val page = MyPagePage(
+            val data = MyPageData(
                 posts = posts.map { it.toMyPostUiModel() },
                 bookmarks = bookmarks.map { it.toMyBookmarkUiModel() }
             )
-            _uiState.update { reduce(it, MyPageMutation.MyPageLoaded(page)) }
+            _uiState.update { reduce(it, MyPageMutation.MyPageLoaded(data)) }
         }
     }
 }

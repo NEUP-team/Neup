@@ -23,8 +23,8 @@ import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.feed.model.toUiModel
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailData
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
-import com.neup.presentation.ui.feed.postdetail.model.PostDetailPage
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiEvent
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
@@ -201,12 +201,12 @@ class PostDetailViewModel(
             val mutation = if (postDetail == null || relatedPosts == null) {
                 PostDetailMutation.PostDetailNotFound
             } else {
-                val page = PostDetailPage(
+                val data = PostDetailData(
                     post = postDetail.toUiModel(),
                     relatedPosts = relatedPosts.map { it.toUiModel() },
                     comments = comments.map { it.toUiModel() }
                 )
-                PostDetailMutation.PostDetailLoaded(page)
+                PostDetailMutation.PostDetailLoaded(data)
             }
             _uiState.update { reduce(it, mutation) }
         }

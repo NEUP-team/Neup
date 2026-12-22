@@ -7,7 +7,7 @@ import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostGuideOpen
 import com.neup.presentation.ui.feed.postdetail.model.PostGuideUiModel
 import com.neup.presentation.ui.mypage.model.MyBookmarkUiModel
-import com.neup.presentation.ui.mypage.model.MyPagePage
+import com.neup.presentation.ui.mypage.model.MyPageData
 import com.neup.presentation.ui.mypage.model.MyPostUiModel
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostGuideFormat
@@ -214,7 +214,7 @@ object DummyData {
         )
     )
 
-    val dummyMyPage: MyPagePage = MyPagePage(
+    val dummyMyPage: MyPageData = MyPageData(
         posts = dummyMyPosts,
         bookmarks = dummyMyBookmarks
     )

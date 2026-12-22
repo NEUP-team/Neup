@@ -4,7 +4,7 @@ import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 
 internal sealed interface MyPageMutation {
 
-    data class MyPageLoaded(val page: MyPagePage) : MyPageMutation
+    data class MyPageLoaded(val data: MyPageData) : MyPageMutation
 
     data object MyPageLoadFailed : MyPageMutation
 

@@ -164,7 +164,7 @@ private fun FeedContent(
             is LoadState.Loaded -> {
                 key(loadState.value.page) {
                     PostListSection(
-                        page = loadState.value,
+                        postPage = loadState.value,
                         pageInputFieldState = pageInputFieldState,
                         isListLoading = uiState.isListLoading,
                         onClearFiltersClick = { onAction(FeedUiAction.ClearFiltersClick) },
@@ -184,9 +184,9 @@ private fun FeedContent(
     }
 
     if (uiState.isPageInputDialogVisible) {
-        uiState.loadState.loadedValue?.let { page ->
+        uiState.loadState.loadedValue?.let { postPage ->
             FeedPageInputDialog(
-                totalPages = page.totalPages,
+                totalPages = postPage.totalPages,
                 inputFieldState = pageInputFieldState,
                 onDismiss = { onAction(FeedUiAction.PageInputDismiss) },
                 onSubmit = { onAction(FeedUiAction.PageInputSubmit) }
@@ -262,7 +262,7 @@ private fun FeedFilterSection(
 
 @Composable
 private fun PostListSection(
-    page: PostPageUiModel,
+    postPage: PostPageUiModel,
     pageInputFieldState: TextFieldState,
     isListLoading: Boolean,
     onClearFiltersClick: () -> Unit,
@@ -274,7 +274,7 @@ private fun PostListSection(
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
     val itemSpacing = feedItemSpacing(isPhone)
-    val postCountText = formatCount(page.totalCount)
+    val postCountText = formatCount(postPage.totalCount)
 
     LazyVerticalGrid(
         columns = feedGridColumns(isPhone),
@@ -291,7 +291,7 @@ private fun PostListSection(
             )
         }
 
-        if (page.totalCount == 0) {
+        if (postPage.totalCount == 0) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 NeupEmptyPlaceholder(
                     message = stringResource(Res.string.feed_empty_message),
@@ -300,7 +300,7 @@ private fun PostListSection(
                 )
             }
         } else {
-            items(items = page.items, key = { post -> post.id }) { post ->
+            items(items = postPage.items, key = { post -> post.id }) { post ->
                 PostCard(
                     post = post,
                     onClick = { onPostClick(post.id) }
@@ -308,11 +308,11 @@ private fun PostListSection(
             }
         }
 
-        if (page.totalPages > 1) {
+        if (postPage.totalPages > 1) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 FeedPageBar(
-                    page = page.page,
-                    totalPages = page.totalPages,
+                    page = postPage.page,
+                    totalPages = postPage.totalPages,
                     inputFieldState = pageInputFieldState,
                     enabled = !isListLoading,
                     onPageClick = onPageClick,
@@ -419,7 +419,7 @@ private fun FeedContentLoadFailedPreview() {
 @Preview(name = "조건에 맞는 글 없음")
 @Composable
 private fun FeedContentEmptyPreview() {
-    val emptyPage = DummyData.dummyPostPage.copy(
+    val emptyPostPage = DummyData.dummyPostPage.copy(
         items = emptyList(),
         totalPages = 0,
         totalCount = 0
@@ -428,7 +428,7 @@ private fun FeedContentEmptyPreview() {
     NeupTheme {
         FeedContent(
             uiState = FeedUiState(
-                loadState = LoadState.Loaded(emptyPage),
+                loadState = LoadState.Loaded(emptyPostPage),
                 selectedHook = PostHook.WORLDVIEW
             ),
             pageInputFieldState = rememberTextFieldState(),
