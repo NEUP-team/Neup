@@ -78,7 +78,7 @@ fun PostGuideRow(
     } else {
         NeupTheme.typography.bodyXlRegular
     }
-    val kindLabelRes = guide.kind.labelRes()
+    val kindLabelRes = guide.format.labelRes()
     val actionLabelRes = guide.open.actionLabelRes(isExpanded)
     val onClick: (() -> Unit)? = when (val open = guide.open) {
         is PostGuideOpen.Video, is PostGuideOpen.Photo -> {

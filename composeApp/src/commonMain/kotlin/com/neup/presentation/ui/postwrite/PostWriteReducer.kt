@@ -12,11 +12,11 @@ internal fun reduce(state: PostWriteUiState, action: PostWriteUiAction): PostWri
 
         is PostWriteUiAction.CategorySelect -> state.copy(category = action.category)
 
-        is PostWriteUiAction.GuideKindSelect -> {
-            val guideKinds = state.guideKinds.mapIndexed { index, kind ->
-                if (index == action.index) action.kind else kind
+        is PostWriteUiAction.GuideFormatSelect -> {
+            val guideFormats = state.guideFormats.mapIndexed { index, format ->
+                if (index == action.index) action.format else format
             }
-            state.copy(guideKinds = guideKinds)
+            state.copy(guideFormats = guideFormats)
         }
 
         is PostWriteUiAction.HookToggle -> {
@@ -54,14 +54,14 @@ internal fun reduce(state: PostWriteUiState, mutation: PostWriteMutation): PostW
 
         is PostWriteMutation.PostLoaded -> {
             val draft = mutation.draft
-            val guideKinds = state.guideKinds.mapIndexed { index, kind ->
-                draft.guides.getOrNull(index)?.kind ?: kind
+            val guideFormats = state.guideFormats.mapIndexed { index, format ->
+                draft.guides.getOrNull(index)?.format ?: format
             }
             state.copy(
                 loadState = LoadState.Loaded(draft),
                 form = mutation.form,
                 category = draft.category,
-                guideKinds = guideKinds,
+                guideFormats = guideFormats,
                 hooks = draft.hooks
             )
         }

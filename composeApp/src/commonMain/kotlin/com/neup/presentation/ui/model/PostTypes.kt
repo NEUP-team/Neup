@@ -5,9 +5,9 @@ import com.neup.resources.post_category_character
 import com.neup.resources.post_category_goods
 import com.neup.resources.post_category_hobby
 import com.neup.resources.post_category_idol
-import com.neup.resources.post_guide_kind_link
-import com.neup.resources.post_guide_kind_photo
-import com.neup.resources.post_guide_kind_video
+import com.neup.resources.post_guide_format_link
+import com.neup.resources.post_guide_format_photo
+import com.neup.resources.post_guide_format_video
 import com.neup.resources.post_hook_comfort
 import com.neup.resources.post_hook_cuteness
 import com.neup.resources.post_hook_growth_story
@@ -46,14 +46,14 @@ enum class PostHook {
     }
 }
 
-enum class PostGuideKind {
+enum class PostGuideFormat {
     VIDEO,
     PHOTO,
     LINK,
     UNKNOWN;
 
     companion object {
-        fun from(value: String): PostGuideKind = entries.find { it.name == value } ?: UNKNOWN
+        fun from(value: String): PostGuideFormat = entries.find { it.name == value } ?: UNKNOWN
     }
 }
 
@@ -77,9 +77,9 @@ fun PostHook.labelRes(): StringResource? = when (this) {
     PostHook.UNKNOWN -> null
 }
 
-fun PostGuideKind.labelRes(): StringResource? = when (this) {
-    PostGuideKind.VIDEO -> Res.string.post_guide_kind_video
-    PostGuideKind.PHOTO -> Res.string.post_guide_kind_photo
-    PostGuideKind.LINK -> Res.string.post_guide_kind_link
-    PostGuideKind.UNKNOWN -> null
+fun PostGuideFormat.labelRes(): StringResource? = when (this) {
+    PostGuideFormat.VIDEO -> Res.string.post_guide_format_video
+    PostGuideFormat.PHOTO -> Res.string.post_guide_format_photo
+    PostGuideFormat.LINK -> Res.string.post_guide_format_link
+    PostGuideFormat.UNKNOWN -> null
 }

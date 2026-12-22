@@ -2,7 +2,7 @@ package com.neup.presentation.ui.postwrite.model
 
 import androidx.compose.foundation.text.input.TextFieldState
 import com.neup.domain.feature.post.model.PostGuideBoard
-import com.neup.presentation.ui.model.PostGuideKind
+import com.neup.presentation.ui.model.PostGuideFormat
 import com.neup.presentation.util.withHttpsScheme
 
 class PostWriteGuideFieldState {
@@ -16,10 +16,10 @@ class PostWriteGuideFieldState {
         )
 }
 
-fun PostWriteGuideFieldState.toBoard(order: Int, kind: PostGuideKind): PostGuideBoard =
+fun PostWriteGuideFieldState.toBoard(order: Int, format: PostGuideFormat): PostGuideBoard =
     PostGuideBoard(
         order = order,
-        kind = kind.name,
+        kind = format.name,
         title = title.text.toString().trim(),
         url = url.text.toString().trim().withHttpsScheme()
     )

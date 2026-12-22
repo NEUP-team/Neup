@@ -3,7 +3,7 @@ package com.neup.presentation.ui.feed.postdetail.model
 import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.model.PostGuideBoard
 import com.neup.presentation.ui.model.PostCategory
-import com.neup.presentation.ui.model.PostGuideKind
+import com.neup.presentation.ui.model.PostGuideFormat
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.util.toYoutubeEmbedUrl
 
@@ -24,7 +24,7 @@ data class PostDetailUiModel(
 
 data class PostGuideUiModel(
     val order: Int,
-    val kind: PostGuideKind,
+    val format: PostGuideFormat,
     val title: String,
     val open: PostGuideOpen
 )
@@ -45,30 +45,30 @@ fun PostDetailBoard.toUiModel(): PostDetailUiModel = PostDetailUiModel(
 )
 
 fun PostGuideBoard.toUiModel(): PostGuideUiModel {
-    val guideKind = PostGuideKind.from(kind)
+    val guideFormat = PostGuideFormat.from(kind)
 
     return PostGuideUiModel(
         order = order,
-        kind = guideKind,
+        format = guideFormat,
         title = title,
-        open = guideOpen(kind = guideKind, url = url.trim())
+        open = guideOpen(format = guideFormat, url = url.trim())
     )
 }
 
-private fun guideOpen(kind: PostGuideKind, url: String): PostGuideOpen {
+private fun guideOpen(format: PostGuideFormat, url: String): PostGuideOpen {
     if (url.isBlank()) return PostGuideOpen.None
 
-    return when (kind) {
-        PostGuideKind.VIDEO -> {
+    return when (format) {
+        PostGuideFormat.VIDEO -> {
             url.toYoutubeEmbedUrl()
                 ?.let { embedUrl -> PostGuideOpen.Video(embedUrl = embedUrl, url = url) }
                 ?: PostGuideOpen.Link(url)
         }
 
-        PostGuideKind.PHOTO -> PostGuideOpen.Photo(url)
+        PostGuideFormat.PHOTO -> PostGuideOpen.Photo(url)
 
-        PostGuideKind.LINK -> PostGuideOpen.Link(url)
+        PostGuideFormat.LINK -> PostGuideOpen.Link(url)
 
-        PostGuideKind.UNKNOWN -> PostGuideOpen.None
+        PostGuideFormat.UNKNOWN -> PostGuideOpen.None
     }
 }

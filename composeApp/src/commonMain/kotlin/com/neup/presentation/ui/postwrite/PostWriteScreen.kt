@@ -35,7 +35,7 @@ import com.neup.presentation.ui.component.NeupTextField
 import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostCategory
-import com.neup.presentation.ui.model.PostGuideKind
+import com.neup.presentation.ui.model.PostGuideFormat
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.labelRes
 import com.neup.presentation.ui.postwrite.component.PostWriteFieldError
@@ -246,8 +246,8 @@ private fun PostWriteContent(
                         hooks = uiState.hooks,
                         onHookToggle = { onAction(PostWriteUiAction.HookToggle(it)) },
                         guides = uiState.guides,
-                        onGuideKindSelect = { index, kind ->
-                            onAction(PostWriteUiAction.GuideKindSelect(index, kind))
+                        onGuideFormatSelect = { index, format ->
+                            onAction(PostWriteUiAction.GuideFormatSelect(index, format))
                         },
                         formFieldState = formFieldState,
                         isSubjectNameErrorVisible = uiState.isSubjectNameErrorVisible,
@@ -290,8 +290,8 @@ private fun PostWriteContent(
                             hooks = uiState.hooks,
                             onHookToggle = { onAction(PostWriteUiAction.HookToggle(it)) },
                             guides = uiState.guides,
-                            onGuideKindSelect = { index, kind ->
-                                onAction(PostWriteUiAction.GuideKindSelect(index, kind))
+                            onGuideFormatSelect = { index, format ->
+                                onAction(PostWriteUiAction.GuideFormatSelect(index, format))
                             },
                             formFieldState = formFieldState,
                             isSubjectNameErrorVisible = uiState.isSubjectNameErrorVisible,
@@ -346,7 +346,7 @@ private fun PostWriteFormSection(
     hooks: List<PostHook>,
     onHookToggle: (PostHook) -> Unit,
     guides: List<PostWriteGuideUiModel>,
-    onGuideKindSelect: (Int, PostGuideKind) -> Unit,
+    onGuideFormatSelect: (Int, PostGuideFormat) -> Unit,
     formFieldState: PostWriteFormFieldState,
     isSubjectNameErrorVisible: Boolean,
     isCategoryErrorVisible: Boolean,
@@ -443,8 +443,8 @@ private fun PostWriteFormSection(
                     val order = index + 1
 
                     PostWriteGuideRow(
-                        kind = guide.kind,
-                        onKindSelect = { kind -> onGuideKindSelect(index, kind) },
+                        format = guide.format,
+                        onFormatSelect = { format -> onGuideFormatSelect(index, format) },
                         fieldState = fieldState,
                         order = order,
                         titlePlaceholder = stringResource(guideTitlePlaceholderRes(index)),
@@ -563,7 +563,7 @@ private fun guideTitlePlaceholderRes(index: Int): StringResource = when (index) 
 private fun PostWriteContentWebEmptyPreview() {
     val uiState = PostWriteUiState()
     val formFieldState = remember {
-        PostWriteFormFieldState(guideCount = uiState.guideKinds.size)
+        PostWriteFormFieldState(guideCount = uiState.guideFormats.size)
     }
 
     NeupTheme {
@@ -585,7 +585,7 @@ private fun PostWriteContentWebFilledPreview() {
         hooks = post.hooks
     )
     val formFieldState = remember {
-        PostWriteFormFieldState(guideCount = uiState.guideKinds.size).apply {
+        PostWriteFormFieldState(guideCount = uiState.guideFormats.size).apply {
             subjectName.setTextAndPlaceCursorAtEnd(post.subjectName)
             reason.setTextAndPlaceCursorAtEnd(post.reason)
         }
@@ -614,7 +614,7 @@ private fun PostWriteContentWebErrorPreview() {
         isSubmitAttempted = true
     )
     val formFieldState = remember {
-        PostWriteFormFieldState(guideCount = uiState.guideKinds.size).apply {
+        PostWriteFormFieldState(guideCount = uiState.guideFormats.size).apply {
             guides.first().title.setTextAndPlaceCursorAtEnd("코 잡기 영상")
         }
     }
@@ -638,7 +638,7 @@ private fun PostWriteContentPhonePreview() {
         hooks = post.hooks
     )
     val formFieldState = remember {
-        PostWriteFormFieldState(guideCount = uiState.guideKinds.size).apply {
+        PostWriteFormFieldState(guideCount = uiState.guideFormats.size).apply {
             subjectName.setTextAndPlaceCursorAtEnd(post.subjectName)
             reason.setTextAndPlaceCursorAtEnd(post.reason)
         }
@@ -664,7 +664,7 @@ private fun PostWriteContentWebEditPreview() {
         hooks = post.hooks
     )
     val formFieldState = remember {
-        PostWriteFormFieldState(guideCount = uiState.guideKinds.size).apply {
+        PostWriteFormFieldState(guideCount = uiState.guideFormats.size).apply {
             subjectName.setTextAndPlaceCursorAtEnd(post.subjectName)
             reason.setTextAndPlaceCursorAtEnd(post.reason)
         }
@@ -684,7 +684,7 @@ private fun PostWriteContentWebEditPreview() {
 private fun PostWriteContentLoadingPreview() {
     val uiState = PostWriteUiState(mode = PostWriteMode.EDIT, loadState = LoadState.Loading)
     val formFieldState = remember {
-        PostWriteFormFieldState(guideCount = uiState.guideKinds.size)
+        PostWriteFormFieldState(guideCount = uiState.guideFormats.size)
     }
 
     NeupTheme {
@@ -701,7 +701,7 @@ private fun PostWriteContentLoadingPreview() {
 private fun PostWriteContentNotFoundPreview() {
     val uiState = PostWriteUiState(mode = PostWriteMode.EDIT, loadState = LoadState.NotFound)
     val formFieldState = remember {
-        PostWriteFormFieldState(guideCount = uiState.guideKinds.size)
+        PostWriteFormFieldState(guideCount = uiState.guideFormats.size)
     }
 
     NeupTheme {
@@ -718,7 +718,7 @@ private fun PostWriteContentNotFoundPreview() {
 private fun PostWriteContentFailedPreview() {
     val uiState = PostWriteUiState(mode = PostWriteMode.EDIT, loadState = LoadState.Failed)
     val formFieldState = remember {
-        PostWriteFormFieldState(guideCount = uiState.guideKinds.size)
+        PostWriteFormFieldState(guideCount = uiState.guideFormats.size)
     }
 
     NeupTheme {

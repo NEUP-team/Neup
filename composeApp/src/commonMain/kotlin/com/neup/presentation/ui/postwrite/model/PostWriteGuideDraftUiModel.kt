@@ -1,17 +1,17 @@
 package com.neup.presentation.ui.postwrite.model
 
 import com.neup.domain.feature.post.model.PostGuideBoard
-import com.neup.presentation.ui.model.PostGuideKind
+import com.neup.presentation.ui.model.PostGuideFormat
 
 data class PostWriteGuideDraftUiModel(
-    val kind: PostGuideKind,
+    val format: PostGuideFormat,
     val title: String,
     val url: String
 )
 
 fun PostGuideBoard.toPostWriteGuideDraftUiModel(): PostWriteGuideDraftUiModel =
     PostWriteGuideDraftUiModel(
-        kind = PostGuideKind.from(kind),
+        format = PostGuideFormat.from(kind),
         title = title,
         url = url
     )

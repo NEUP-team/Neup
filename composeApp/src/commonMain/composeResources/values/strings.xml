@@ -39,9 +39,9 @@
     <string name="post_hook_handmade_joy">손으로 만드는 재미</string>
     <string name="post_hook_worldview">세계관</string>
     <string name="post_hook_comfort">위로</string>
-    <string name="post_guide_kind_video">영상</string>
-    <string name="post_guide_kind_photo">사진</string>
-    <string name="post_guide_kind_link">링크</string>
+    <string name="post_guide_format_video">영상</string>
+    <string name="post_guide_format_photo">사진</string>
+    <string name="post_guide_format_link">링크</string>
     <string name="post_guide_action_open">펼치기</string>
     <string name="post_guide_action_close">접기</string>
     <string name="post_guide_action_new_tab">새 탭에서 열기</string>

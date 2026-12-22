@@ -9,7 +9,7 @@ import com.neup.presentation.ui.mypage.model.MyBookmarkUiModel
 import com.neup.presentation.ui.mypage.model.MyPagePage
 import com.neup.presentation.ui.mypage.model.MyPostUiModel
 import com.neup.presentation.ui.model.PostCategory
-import com.neup.presentation.ui.model.PostGuideKind
+import com.neup.presentation.ui.model.PostGuideFormat
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.reaction.model.ReactionKind
 import com.neup.presentation.ui.reaction.model.ReactionUiModel
@@ -96,7 +96,7 @@ object DummyData {
         guides = listOf(
             PostGuideUiModel(
                 order = 1,
-                kind = PostGuideKind.VIDEO,
+                format = PostGuideFormat.VIDEO,
                 title = "코 잡기부터 겉뜨기까지, 10분 입문",
                 open = PostGuideOpen.Video(
                     embedUrl = "https://www.youtube.com/embed/xa0nTVffjYs",
@@ -105,7 +105,7 @@ object DummyData {
             ),
             PostGuideUiModel(
                 order = 2,
-                kind = PostGuideKind.PHOTO,
+                format = PostGuideFormat.PHOTO,
                 title = "내 첫 작품, 삐뚤빼뚤한 목도리",
                 open = PostGuideOpen.Photo(
                     "https://commons.wikimedia.org/wiki/Special:FilePath/Drop_stitch_scarf.jpg"
@@ -113,7 +113,7 @@ object DummyData {
             ),
             PostGuideUiModel(
                 order = 3,
-                kind = PostGuideKind.LINK,
+                format = PostGuideFormat.LINK,
                 title = "처음 살 준비물 세 가지",
                 open = PostGuideOpen.Link("https://ko.wikipedia.org/wiki/뜨개질")
             )

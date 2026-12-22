@@ -2,7 +2,7 @@ package com.neup.presentation.ui.postwrite.model
 
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostCategory
-import com.neup.presentation.ui.model.PostGuideKind
+import com.neup.presentation.ui.model.PostGuideFormat
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.loadedValue
 
@@ -11,8 +11,8 @@ data class PostWriteUiState(
     val loadState: LoadState<PostWriteDraftUiModel> = LoadState.Loaded(PostWriteDraftUiModel()),
     val form: PostWriteFormSummary = PostWriteFormSummary(),
     val category: PostCategory? = null,
-    val guideKinds: List<PostGuideKind> = PostGuideKind.entries
-        .filter { kind -> kind != PostGuideKind.UNKNOWN },
+    val guideFormats: List<PostGuideFormat> = PostGuideFormat.entries
+        .filter { format -> format != PostGuideFormat.UNKNOWN },
     val hooks: List<PostHook> = emptyList(),
     val isSubmitAttempted: Boolean = false,
     val isRequesting: Boolean = false,
@@ -28,9 +28,9 @@ data class PostWriteUiState(
         get() = isSubmitAttempted && form.isReasonBlank
 
     val guides: List<PostWriteGuideUiModel>
-        get() = guideKinds.mapIndexed { index, kind ->
+        get() = guideFormats.mapIndexed { index, format ->
             val isIncomplete = form.guides.getOrNull(index)?.isIncomplete ?: false
-            PostWriteGuideUiModel(kind = kind, isErrorVisible = isSubmitAttempted && isIncomplete)
+            PostWriteGuideUiModel(format = format, isErrorVisible = isSubmitAttempted && isIncomplete)
         }
 
     internal val isSubmittable: Boolean
@@ -51,11 +51,11 @@ data class PostWriteUiState(
             category = category,
             reason = form.reason,
             guides = form.guides
-                .zip(guideKinds)
+                .zip(guideFormats)
                 .filterNot { (guide, _) -> guide.isTitleBlank && guide.isUrlBlank }
-                .map { (guide, kind) ->
+                .map { (guide, format) ->
                     PostWriteGuideDraftUiModel(
-                        kind = kind,
+                        format = format,
                         title = guide.title,
                         url = guide.url
                     )

@@ -1,7 +1,7 @@
 package com.neup.presentation.ui.postwrite.model
 
 import com.neup.presentation.ui.model.PostCategory
-import com.neup.presentation.ui.model.PostGuideKind
+import com.neup.presentation.ui.model.PostGuideFormat
 import com.neup.presentation.ui.model.PostHook
 
 sealed interface PostWriteUiAction {
@@ -12,7 +12,7 @@ sealed interface PostWriteUiAction {
 
     data class CategorySelect(val category: PostCategory) : StateOnly
 
-    data class GuideKindSelect(val index: Int, val kind: PostGuideKind) : StateOnly
+    data class GuideFormatSelect(val index: Int, val format: PostGuideFormat) : StateOnly
 
     data class HookToggle(val hook: PostHook) : StateOnly
 

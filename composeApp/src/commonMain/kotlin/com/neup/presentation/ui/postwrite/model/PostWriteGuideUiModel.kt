@@ -1,8 +1,8 @@
 package com.neup.presentation.ui.postwrite.model
 
-import com.neup.presentation.ui.model.PostGuideKind
+import com.neup.presentation.ui.model.PostGuideFormat
 
 data class PostWriteGuideUiModel(
-    val kind: PostGuideKind,
+    val format: PostGuideFormat,
     val isErrorVisible: Boolean = false
 )

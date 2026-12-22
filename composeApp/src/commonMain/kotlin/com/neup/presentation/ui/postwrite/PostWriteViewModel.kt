@@ -57,7 +57,7 @@ class PostWriteViewModel(
     private val _uiEvent = Channel<PostWriteUiEvent>(Channel.BUFFERED)
     val uiEvent: Flow<PostWriteUiEvent> = _uiEvent.receiveAsFlow()
 
-    val formFieldState = PostWriteFormFieldState(guideCount = _uiState.value.guideKinds.size)
+    val formFieldState = PostWriteFormFieldState(guideCount = _uiState.value.guideFormats.size)
 
     init {
         observeForm()
@@ -139,11 +139,11 @@ class PostWriteViewModel(
 
         val category = state.category ?: return
         val guides = formFieldState.guides
-            .zip(state.guideKinds)
+            .zip(state.guideFormats)
             .filter { (fieldState, _) -> fieldState.toSummary().isComplete }
-            .mapIndexed { index, (fieldState, kind) ->
+            .mapIndexed { index, (fieldState, format) ->
                 val order = index + 1
-                fieldState.toBoard(order, kind)
+                fieldState.toBoard(order, format)
             }
         val nextStep = formFieldState.nextStep.text.toString().trim()
         val post = PostWriteBoard(

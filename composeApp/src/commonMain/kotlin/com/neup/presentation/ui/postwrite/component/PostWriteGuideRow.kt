@@ -32,7 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.component.NeupTextField
-import com.neup.presentation.ui.model.PostGuideKind
+import com.neup.presentation.ui.model.PostGuideFormat
 import com.neup.presentation.ui.model.labelRes
 import com.neup.presentation.ui.postwrite.model.PostWriteGuideFieldState
 import com.neup.presentation.ui.postwrite.model.PostWriteUiState
@@ -58,8 +58,8 @@ private object PostWriteGuideRowDimens {
 
 @Composable
 fun PostWriteGuideRow(
-    kind: PostGuideKind,
-    onKindSelect: (PostGuideKind) -> Unit,
+    format: PostGuideFormat,
+    onFormatSelect: (PostGuideFormat) -> Unit,
     fieldState: PostWriteGuideFieldState,
     order: Int,
     titlePlaceholder: String,
@@ -88,9 +88,9 @@ fun PostWriteGuideRow(
                 )
             }
 
-            PostWriteGuideKindSelect(
-                kind = kind,
-                onKindSelect = onKindSelect
+            PostWriteGuideFormatSelect(
+                format = format,
+                onFormatSelect = onFormatSelect
             )
 
             NeupTextField(
@@ -117,15 +117,15 @@ fun PostWriteGuideRow(
 }
 
 @Composable
-private fun PostWriteGuideKindSelect(
-    kind: PostGuideKind,
-    onKindSelect: (PostGuideKind) -> Unit,
+private fun PostWriteGuideFormatSelect(
+    format: PostGuideFormat,
+    onFormatSelect: (PostGuideFormat) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
 
     val shape = RoundedCornerShape(PostWriteGuideRowDimens.kindRadius)
-    val kindLabelRes = kind.labelRes()
+    val formatLabelRes = format.labelRes()
 
     Box(modifier = modifier) {
         Row(
@@ -142,7 +142,7 @@ private fun PostWriteGuideKindSelect(
             horizontalArrangement = Arrangement.spacedBy(PostWriteGuideRowDimens.kindSpacing),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            kindLabelRes?.let {
+            formatLabelRes?.let {
                 Text(
                     text = stringResource(it),
                     style = NeupTheme.typography.bodyMdRegular
@@ -159,7 +159,7 @@ private fun PostWriteGuideKindSelect(
             expanded = isExpanded,
             onDismissRequest = { isExpanded = false }
         ) {
-            PostGuideKind.entries.forEach { menuKind ->
+            PostGuideFormat.entries.forEach { menuKind ->
                 menuKind.labelRes()?.let { labelRes ->
                     DropdownMenuItem(
                         text = {
@@ -169,7 +169,7 @@ private fun PostWriteGuideKindSelect(
                             )
                         },
                         onClick = {
-                            onKindSelect(menuKind)
+                            onFormatSelect(menuKind)
                             isExpanded = false
                         }
                     )
@@ -192,16 +192,16 @@ private fun PostWriteGuideRowPreview() {
     NeupTheme {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             PostWriteGuideRow(
-                kind = PostGuideKind.VIDEO,
-                onKindSelect = {},
+                format = PostGuideFormat.VIDEO,
+                onFormatSelect = {},
                 fieldState = emptyFieldState,
                 order = 1,
                 titlePlaceholder = "처음 볼 것의 제목",
                 isErrorVisible = false
             )
             PostWriteGuideRow(
-                kind = PostGuideKind.LINK,
-                onKindSelect = {},
+                format = PostGuideFormat.LINK,
+                onFormatSelect = {},
                 fieldState = titleOnlyFieldState,
                 order = 2,
                 titlePlaceholder = "그다음에 볼 것",
