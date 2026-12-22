@@ -12,6 +12,7 @@ import com.neup.domain.feature.post.usecase.GetMyPostsUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.GetPostsUseCase
 import com.neup.domain.feature.post.usecase.GetReactionsUseCase
+import com.neup.domain.feature.post.usecase.GetRelatedPostsUseCase
 import com.neup.domain.feature.post.usecase.GetUnseenReactionCountUseCase
 import com.neup.domain.feature.post.usecase.MarkReactionsSeenUseCase
 import com.neup.domain.feature.post.usecase.ReadReactionUseCase
@@ -24,6 +25,7 @@ val useCaseModule = module {
     factory { GetPostsUseCase(get()) }
     factory { GetMyPostsUseCase(get()) }
     factory { GetBookmarkedPostsUseCase(get()) }
+    factory { GetRelatedPostsUseCase(get()) }
     factory { GetPostDetailUseCase(get()) }
     factory { GetCommentsUseCase(get()) }
     factory { GetReactionsUseCase(get()) }

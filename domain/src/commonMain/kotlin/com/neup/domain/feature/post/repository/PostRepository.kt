@@ -14,6 +14,8 @@ interface PostRepository {
 
     suspend fun getBookmarkedPosts(): Result<List<PostBoard>>
 
+    suspend fun getRelatedPosts(postId: Long): Result<List<PostBoard>?>
+
     suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?>
 
     suspend fun getComments(postId: Long): Result<List<PostCommentBoard>>

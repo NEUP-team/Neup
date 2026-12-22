@@ -66,6 +66,9 @@ fun AppNavigation(
                     onNavigateToPostEdit = { postId ->
                         navController.navigate(AppRoute.PostEdit(postId))
                     },
+                    onNavigateToRelatedPosts = { postId ->
+                        navController.navigate(AppRoute.RelatedPosts(postId))
+                    },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
                     onNavigateBackToPostDetail = { postId ->
                         navController.navigateBackOrTo(AppRoute.PostDetail(postId))
@@ -78,6 +81,9 @@ fun AppNavigation(
                     onNavigateBack = { navController.navigateBackOrTo(MenuItem.MY_PAGE.route) },
                     onNavigateToPostEdit = { postId ->
                         navController.navigate(AppRoute.MyPagePostEdit(postId))
+                    },
+                    onNavigateToRelatedPosts = { postId ->
+                        navController.navigate(AppRoute.MyPageRelatedPosts(postId))
                     },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
                     onNavigateBackToPostDetail = { postId ->
@@ -102,6 +108,9 @@ fun AppNavigation(
                     onNavigateBack = { navController.navigateBackOrTo(MenuItem.REACTION.route) },
                     onNavigateToPostEdit = { postId ->
                         navController.navigate(AppRoute.ReactionPostEdit(postId))
+                    },
+                    onNavigateToRelatedPosts = { postId ->
+                        navController.navigate(AppRoute.ReactionRelatedPosts(postId))
                     },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
                     onNavigateBackToPostDetail = { postId ->

@@ -31,5 +31,8 @@ fun NavDestination.menuItem(): MenuItem? = when {
     hasRoute(AppRoute.PostEdit::class) -> MenuItem.FEED
     hasRoute(AppRoute.MyPagePostEdit::class) -> MenuItem.MY_PAGE
     hasRoute(AppRoute.ReactionPostEdit::class) -> MenuItem.REACTION
+    hasRoute(AppRoute.RelatedPosts::class) -> MenuItem.FEED
+    hasRoute(AppRoute.MyPageRelatedPosts::class) -> MenuItem.MY_PAGE
+    hasRoute(AppRoute.ReactionRelatedPosts::class) -> MenuItem.REACTION
     else -> MenuItem.entries.firstOrNull { item -> hasRoute(item.route::class) }
 }

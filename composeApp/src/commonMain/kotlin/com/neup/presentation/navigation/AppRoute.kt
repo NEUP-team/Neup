@@ -45,6 +45,18 @@ sealed interface AppRoute {
     data class ReactionPostEdit(val postId: Long) : AppRoute
 
     @Serializable
+    @SerialName("related-posts")
+    data class RelatedPosts(val postId: Long) : AppRoute
+
+    @Serializable
+    @SerialName("my-page/related-posts")
+    data class MyPageRelatedPosts(val postId: Long) : AppRoute
+
+    @Serializable
+    @SerialName("reaction/related-posts")
+    data class ReactionRelatedPosts(val postId: Long) : AppRoute
+
+    @Serializable
     @SerialName("not-found")
     data object NotFound : AppRoute
 }

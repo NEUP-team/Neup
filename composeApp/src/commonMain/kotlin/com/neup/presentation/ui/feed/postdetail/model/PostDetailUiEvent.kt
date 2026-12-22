@@ -6,6 +6,10 @@ sealed interface PostDetailUiEvent {
 
     data class NavigateToPostEdit(val postId: Long) : PostDetailUiEvent
 
+    data class NavigateToPostDetail(val postId: Long) : PostDetailUiEvent
+
+    data class NavigateToRelatedPosts(val postId: Long) : PostDetailUiEvent
+
     data object NavigateToFeed : PostDetailUiEvent
 
     data object ShowLoadFailedSnackbar : PostDetailUiEvent

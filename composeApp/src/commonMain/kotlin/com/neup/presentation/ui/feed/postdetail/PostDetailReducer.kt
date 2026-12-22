@@ -143,7 +143,16 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
 
         is PostDetailMutation.PostUpdated -> {
             val loadState = state.loadState.mapLoaded { page ->
-                if (page.post.id == mutation.post.id) page.copy(post = mutation.post) else page
+                if (page.post.id == mutation.post.id) {
+                    page.copy(
+                        post = mutation.post,
+                        relatedPosts = page.relatedPosts.filter { relatedPost ->
+                            relatedPost.hooks.any { hook -> hook in mutation.post.hooks }
+                        }
+                    )
+                } else {
+                    page
+                }
             }
             state.copy(loadState = loadState)
         }

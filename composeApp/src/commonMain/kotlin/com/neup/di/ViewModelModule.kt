@@ -4,6 +4,7 @@ import com.neup.presentation.AppViewModel
 import com.neup.presentation.ui.feed.FeedViewModel
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.postdetail.PostDetailViewModel
+import com.neup.presentation.ui.feed.relatedposts.RelatedPostsViewModel
 import com.neup.presentation.ui.mypage.MyPageViewModel
 import com.neup.presentation.ui.postwrite.PostWriteViewModel
 import com.neup.presentation.ui.reaction.ReactionChangeBus
@@ -21,6 +22,7 @@ val viewModelModule = module {
         PostDetailViewModel(
             savedStateHandle = get(),
             getPostDetailUseCase = get(),
+            getRelatedPostsUseCase = get(),
             getCommentsUseCase = get(),
             sendThanksUseCase = get(),
             cancelThanksUseCase = get(),
@@ -33,6 +35,7 @@ val viewModelModule = module {
             uriHandler = params.get()
         )
     }
+    viewModel { RelatedPostsViewModel(get(), get(), get()) }
     viewModel { MyPageViewModel(get(), get(), get()) }
     viewModel { params ->
         PostWriteViewModel(

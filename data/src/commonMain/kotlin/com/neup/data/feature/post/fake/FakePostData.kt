@@ -85,6 +85,26 @@ internal object FakePostData {
             hooks = listOf("HANDMADE_JOY", "COMFORT"),
             thanksCount = 5,
             createdAt = "2026-12-12T16:00:00+09:00"
+        ),
+        PostBoard(
+            id = 8L,
+            author = dotori,
+            subjectName = "도자기 빚기",
+            category = "HOBBY",
+            reason = "흙을 만지는 동안은 휴대폰을 볼 수가 없어요. 삐뚤어진 컵 하나가 가마에서 나오던 날, 그 컵으로 마신 커피가 제일 맛있었습니다.",
+            hooks = listOf("HANDMADE_JOY", "COMFORT"),
+            thanksCount = 14,
+            createdAt = "2026-12-11T19:20:00+09:00"
+        ),
+        PostBoard(
+            id = 9L,
+            author = seori,
+            subjectName = "스티커 모으기",
+            category = "GOODS",
+            reason = "다이어리 한 쪽을 꾸미고 나면 별일 없던 하루도 기억에 남아요. 고르고 붙이는 순서까지 재미있습니다.",
+            hooks = listOf("CUTENESS", "HANDMADE_JOY"),
+            thanksCount = 6,
+            createdAt = "2026-12-10T11:45:00+09:00"
         )
     )
 
