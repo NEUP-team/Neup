@@ -13,6 +13,7 @@ import com.neup.domain.feature.post.usecase.AddBookmarkUseCase
 import com.neup.domain.feature.post.usecase.CancelThanksUseCase
 import com.neup.domain.feature.post.usecase.CreateCommentUseCase
 import com.neup.domain.feature.post.usecase.DeleteCommentUseCase
+import com.neup.domain.feature.post.usecase.DeletePostUseCase
 import com.neup.domain.feature.post.usecase.GetCommentsUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.RemoveBookmarkUseCase
@@ -50,6 +51,7 @@ class PostDetailViewModel(
     private val removeBookmarkUseCase: RemoveBookmarkUseCase,
     private val createCommentUseCase: CreateCommentUseCase,
     private val deleteCommentUseCase: DeleteCommentUseCase,
+    private val deletePostUseCase: DeletePostUseCase,
     private val postChangeBus: PostChangeBus,
     private val uriHandler: UriHandler
 ) : ViewModel() {
@@ -98,6 +100,8 @@ class PostDetailViewModel(
             PostDetailUiAction.CommentSubmitClick -> createComment(state)
 
             PostDetailUiAction.FeedClick -> sendEvent(PostDetailUiEvent.NavigateToFeed)
+
+            PostDetailUiAction.PostDeleteConfirm -> deletePost(state)
 
             PostDetailUiAction.CommentDeleteConfirm -> deleteComment(state)
         }
@@ -159,6 +163,8 @@ class PostDetailViewModel(
                         val mutation = PostDetailMutation.PostUpdated(change.post)
                         _uiState.update { reduce(it, mutation) }
                     }
+
+                    is PostChange.Deleted -> Unit
                 }
             }
         }
@@ -267,6 +273,23 @@ class PostDetailViewModel(
                 .onFailure {
                     _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
                     sendEvent(PostDetailUiEvent.ShowCommentSubmitFailedSnackbar)
+                }
+        }
+    }
+
+    private fun deletePost(state: PostDetailUiState) {
+        if (!state.isPostDeleteRequestEnabled) return
+
+        viewModelScope.launch {
+            deletePostUseCase(postId)
+                .onSuccess {
+                    postChangeBus.send(PostChange.Deleted(postId))
+                    sendEvent(PostDetailUiEvent.ShowPostDeletedSnackbar)
+                    sendEvent(PostDetailUiEvent.NavigateBack)
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
+                    sendEvent(PostDetailUiEvent.ShowPostDeleteFailedSnackbar)
                 }
         }
     }

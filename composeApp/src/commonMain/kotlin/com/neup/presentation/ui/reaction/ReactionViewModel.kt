@@ -74,6 +74,11 @@ class ReactionViewModel(
                         )
                         _uiState.update { reduce(it, mutation) }
                     }
+
+                    is PostChange.Deleted -> {
+                        val mutation = ReactionMutation.PostDeleted(change.postId)
+                        _uiState.update { reduce(it, mutation) }
+                    }
                 }
             }
         }

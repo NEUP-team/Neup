@@ -76,6 +76,11 @@ class FeedViewModel(
                         val mutation = FeedMutation.PostUpdated(change.post)
                         _uiState.update { reduce(it, mutation) }
                     }
+
+                    is PostChange.Deleted -> {
+                        val mutation = FeedMutation.PostDeleted(change.postId)
+                        _uiState.update { reduce(it, mutation) }
+                    }
                 }
             }
         }

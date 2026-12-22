@@ -44,4 +44,11 @@ internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiSta
             }
             state.copy(loadState = loadState)
         }
+
+        is MyPageMutation.PostDeleted -> {
+            val loadState = state.loadState.mapLoaded { page ->
+                page.copy(posts = page.posts.filter { post -> post.id != mutation.postId })
+            }
+            state.copy(loadState = loadState)
+        }
     }

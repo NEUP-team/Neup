@@ -20,7 +20,7 @@ class PostRepositoryImpl : PostRepository {
     private val comments = FakePostData.comments
         .mapValues { (_, postComments) -> postComments.toMutableList() }
         .toMutableMap()
-    private val reactions = FakePostData.reactions
+    private val reactions = FakePostData.reactions.toMutableList()
     private val readReactionIds = mutableSetOf<Long>()
     private val unseenReactionIds = reactions.filterNot { it.isRead }.map { it.id }.toMutableSet()
 
@@ -161,6 +161,28 @@ class PostRepositoryImpl : PostRepository {
         return getPostDetail(postId).mapCatching { postDetail ->
             postDetail ?: error("고친 소개 글을 찾을 수 없습니다.")
         }
+    }
+
+    override suspend fun deletePost(postId: Long): Result<Unit> {
+        val isRemoved = posts.removeAll { post ->
+            post.id == postId && post.author.id == FakePostData.myAuthorId
+        }
+        if (!isRemoved) {
+            return Result.failure(NoSuchElementException("내 소개 글을 찾을 수 없습니다."))
+        }
+
+        starters.remove(postId)
+        nextSteps.remove(postId)
+        thankedPostIds.remove(postId)
+        bookmarks.remove(postId)
+        comments.remove(postId)
+        val deletedReactionIds = reactions
+            .filter { reaction -> reaction.postId == postId }
+            .map { reaction -> reaction.id }
+        reactions.removeAll { reaction -> reaction.id in deletedReactionIds }
+        unseenReactionIds.removeAll(deletedReactionIds)
+
+        return Result.success(Unit)
     }
 
     override suspend fun deleteComment(commentId: Long): Result<Unit> {

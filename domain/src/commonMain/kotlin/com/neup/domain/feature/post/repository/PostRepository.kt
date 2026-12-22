@@ -31,6 +31,8 @@ interface PostRepository {
 
     suspend fun updatePost(postId: Long, post: PostWriteBoard): Result<PostDetailBoard>
 
+    suspend fun deletePost(postId: Long): Result<Unit>
+
     suspend fun deleteComment(commentId: Long): Result<Unit>
 
     suspend fun sendThanks(postId: Long): Result<Unit>

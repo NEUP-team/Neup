@@ -78,4 +78,11 @@ internal fun reduce(state: FeedUiState, mutation: FeedMutation): FeedUiState =
             }
             state.copy(loadState = loadState)
         }
+
+        is FeedMutation.PostDeleted -> {
+            val loadState = state.loadState.mapLoaded { posts ->
+                posts.filter { post -> post.id != mutation.postId }
+            }
+            state.copy(loadState = loadState)
+        }
     }

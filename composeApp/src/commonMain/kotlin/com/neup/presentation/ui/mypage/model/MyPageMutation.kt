@@ -14,4 +14,6 @@ internal sealed interface MyPageMutation {
     ) : MyPageMutation
 
     data class PostUpdated(val post: PostDetailUiModel) : MyPageMutation
+
+    data class PostDeleted(val postId: Long) : MyPageMutation
 }

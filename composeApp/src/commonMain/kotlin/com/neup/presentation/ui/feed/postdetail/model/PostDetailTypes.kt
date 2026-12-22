@@ -15,5 +15,6 @@ sealed interface PostStarterOpen {
 }
 
 enum class PostDetailDialog {
+    POST_DELETE,
     COMMENT_DELETE
 }

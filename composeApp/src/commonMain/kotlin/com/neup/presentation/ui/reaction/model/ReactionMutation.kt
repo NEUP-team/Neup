@@ -10,4 +10,6 @@ internal sealed interface ReactionMutation {
         val postId: Long,
         val subjectName: String
     ) : ReactionMutation
+
+    data class PostDeleted(val postId: Long) : ReactionMutation
 }

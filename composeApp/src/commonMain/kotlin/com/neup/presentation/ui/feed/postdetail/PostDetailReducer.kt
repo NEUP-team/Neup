@@ -27,6 +27,8 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
             if (state.isBookmarkRequestEnabled) state.copy(isRequesting = true) else state
         }
 
+        PostDetailUiAction.PostDeleteClick -> state.copy(dialog = PostDetailDialog.POST_DELETE)
+
         PostDetailUiAction.CommentSubmitClick -> {
             if (state.isCommentSubmitEnabled) state.copy(isRequesting = true) else state
         }
@@ -37,6 +39,16 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
                 deleteTargetCommentId = action.commentId
             )
         }
+
+        PostDetailUiAction.PostDeleteConfirm -> {
+            if (state.isPostDeleteRequestEnabled) {
+                state.copy(dialog = null, isRequesting = true)
+            } else {
+                state
+            }
+        }
+
+        PostDetailUiAction.PostDeleteDismiss -> state.copy(dialog = null)
 
         PostDetailUiAction.CommentDeleteConfirm -> {
             if (state.isCommentDeleteRequestEnabled) {

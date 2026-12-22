@@ -15,4 +15,6 @@ sealed interface PostChange {
     ) : PostChange
 
     data class Updated(val post: PostDetailUiModel) : PostChange
+
+    data class Deleted(val postId: Long) : PostChange
 }

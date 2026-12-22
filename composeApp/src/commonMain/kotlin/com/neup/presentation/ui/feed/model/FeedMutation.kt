@@ -14,4 +14,6 @@ internal sealed interface FeedMutation {
     ) : FeedMutation
 
     data class PostUpdated(val post: PostDetailUiModel) : FeedMutation
+
+    data class PostDeleted(val postId: Long) : FeedMutation
 }

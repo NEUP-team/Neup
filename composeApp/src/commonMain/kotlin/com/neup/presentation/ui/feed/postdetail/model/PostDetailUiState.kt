@@ -19,6 +19,9 @@ data class PostDetailUiState(
     val isCommentSubmitEnabled: Boolean
         get() = isCommentInputFilled && !isRequesting
 
+    val isPostDeleteRequestEnabled: Boolean
+        get() = loadState.loadedValue?.post?.isMine == true && !isRequesting
+
     internal val isCommentDeleteRequestEnabled: Boolean
         get() = deleteTargetCommentId != null && !isRequesting
 

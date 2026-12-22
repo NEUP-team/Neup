@@ -73,6 +73,13 @@ import com.neup.resources.post_detail_comment_delete_message
 import com.neup.resources.post_detail_comment_delete_title
 import com.neup.resources.post_detail_comments_empty
 import com.neup.resources.post_detail_comments_title
+import com.neup.resources.post_detail_delete_button
+import com.neup.resources.post_detail_delete_confirm
+import com.neup.resources.post_detail_delete_dismiss
+import com.neup.resources.post_detail_delete_failed
+import com.neup.resources.post_detail_delete_message
+import com.neup.resources.post_detail_delete_title
+import com.neup.resources.post_detail_deleted
 import com.neup.resources.post_detail_edit_button
 import com.neup.resources.post_detail_load_failed
 import com.neup.resources.post_detail_next_step_empty
@@ -153,6 +160,14 @@ fun PostDetailScreen(
                 PostDetailUiEvent.ShowCommentDeleteFailedSnackbar -> {
                     snackbar.show(getString(Res.string.post_detail_comment_delete_failed))
                 }
+
+                PostDetailUiEvent.ShowPostDeletedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_detail_deleted))
+                }
+
+                PostDetailUiEvent.ShowPostDeleteFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_detail_delete_failed))
+                }
             }
         }
     }
@@ -202,6 +217,7 @@ private fun PostDetailContent(
                     commentFieldState = commentFieldState,
                     isThanksRequestEnabled = uiState.isThanksRequestEnabled,
                     isBookmarkRequestEnabled = uiState.isBookmarkRequestEnabled,
+                    isPostDeleteRequestEnabled = uiState.isPostDeleteRequestEnabled,
                     isCommentSubmitEnabled = uiState.isCommentSubmitEnabled,
                     onStarterLinkClick = { url ->
                         onAction(PostDetailUiAction.StarterLinkClick(url))
@@ -211,6 +227,7 @@ private fun PostDetailContent(
                     onBookmarkClick = { onAction(PostDetailUiAction.BookmarkClick) },
                     onBookmarkCancelClick = { onAction(PostDetailUiAction.BookmarkCancelClick) },
                     onEditClick = { onAction(PostDetailUiAction.EditClick) },
+                    onPostDeleteClick = { onAction(PostDetailUiAction.PostDeleteClick) },
                     onCommentSubmitClick = { onAction(PostDetailUiAction.CommentSubmitClick) },
                     onCommentDeleteClick = { commentId ->
                         onAction(PostDetailUiAction.CommentDeleteClick(commentId))
@@ -227,6 +244,17 @@ private fun PostDetailContent(
     }
 
     when (uiState.dialog) {
+        PostDetailDialog.POST_DELETE -> {
+            NeupConfirmDialog(
+                title = stringResource(Res.string.post_detail_delete_title),
+                message = stringResource(Res.string.post_detail_delete_message),
+                dismissText = stringResource(Res.string.post_detail_delete_dismiss),
+                confirmText = stringResource(Res.string.post_detail_delete_confirm),
+                onDismiss = { onAction(PostDetailUiAction.PostDeleteDismiss) },
+                onConfirm = { onAction(PostDetailUiAction.PostDeleteConfirm) }
+            )
+        }
+
         PostDetailDialog.COMMENT_DELETE -> {
             NeupConfirmDialog(
                 title = stringResource(Res.string.post_detail_comment_delete_title),
@@ -248,6 +276,7 @@ private fun PostDetailBody(
     commentFieldState: TextFieldState,
     isThanksRequestEnabled: Boolean,
     isBookmarkRequestEnabled: Boolean,
+    isPostDeleteRequestEnabled: Boolean,
     isCommentSubmitEnabled: Boolean,
     onStarterLinkClick: (String) -> Unit,
     onThanksClick: () -> Unit,
@@ -255,6 +284,7 @@ private fun PostDetailBody(
     onBookmarkClick: () -> Unit,
     onBookmarkCancelClick: () -> Unit,
     onEditClick: () -> Unit,
+    onPostDeleteClick: () -> Unit,
     onCommentSubmitClick: () -> Unit,
     onCommentDeleteClick: (Long) -> Unit,
     modifier: Modifier = Modifier
@@ -284,11 +314,13 @@ private fun PostDetailBody(
                 post = post,
                 isThanksRequestEnabled = isThanksRequestEnabled,
                 isBookmarkRequestEnabled = isBookmarkRequestEnabled,
+                isPostDeleteRequestEnabled = isPostDeleteRequestEnabled,
                 onThanksClick = onThanksClick,
                 onThanksCancelClick = onThanksCancelClick,
                 onBookmarkClick = onBookmarkClick,
                 onBookmarkCancelClick = onBookmarkCancelClick,
-                onEditClick = onEditClick
+                onEditClick = onEditClick,
+                onPostDeleteClick = onPostDeleteClick
             )
 
             PostCommentsSection(
@@ -324,11 +356,13 @@ private fun PostDetailBody(
                     post = post,
                     isThanksRequestEnabled = isThanksRequestEnabled,
                     isBookmarkRequestEnabled = isBookmarkRequestEnabled,
+                    isPostDeleteRequestEnabled = isPostDeleteRequestEnabled,
                     onThanksClick = onThanksClick,
                     onThanksCancelClick = onThanksCancelClick,
                     onBookmarkClick = onBookmarkClick,
                     onBookmarkCancelClick = onBookmarkCancelClick,
                     onEditClick = onEditClick,
+                    onPostDeleteClick = onPostDeleteClick,
                     modifier = Modifier.width(PostDetailScreenDimens.asideWidth)
                 )
             }
@@ -531,11 +565,13 @@ private fun PostThanksSection(
     post: PostDetailUiModel,
     isThanksRequestEnabled: Boolean,
     isBookmarkRequestEnabled: Boolean,
+    isPostDeleteRequestEnabled: Boolean,
     onThanksClick: () -> Unit,
     onThanksCancelClick: () -> Unit,
     onBookmarkClick: () -> Unit,
     onBookmarkCancelClick: () -> Unit,
     onEditClick: () -> Unit,
+    onPostDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(PostDetailScreenDimens.asideRadius)
@@ -596,6 +632,13 @@ private fun PostThanksSection(
                 onClick = onEditClick,
                 modifier = Modifier.fillMaxWidth(),
                 color = NeupButtonColor.SECONDARY
+            )
+            NeupButton(
+                text = stringResource(Res.string.post_detail_delete_button),
+                onClick = onPostDeleteClick,
+                modifier = Modifier.fillMaxWidth(),
+                color = NeupButtonColor.SECONDARY,
+                enabled = isPostDeleteRequestEnabled
             )
         }
     }

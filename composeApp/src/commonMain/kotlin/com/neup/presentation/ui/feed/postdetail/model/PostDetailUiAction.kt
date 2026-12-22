@@ -20,11 +20,17 @@ sealed interface PostDetailUiAction {
 
     data object EditClick : SideEffectOnly
 
+    data object PostDeleteClick : StateOnly
+
     data object CommentSubmitClick : PostDetailUiAction
 
     data class CommentDeleteClick(val commentId: Long) : StateOnly
 
     data object FeedClick : SideEffectOnly
+
+    data object PostDeleteConfirm : PostDetailUiAction
+
+    data object PostDeleteDismiss : StateOnly
 
     data object CommentDeleteConfirm : PostDetailUiAction
 
