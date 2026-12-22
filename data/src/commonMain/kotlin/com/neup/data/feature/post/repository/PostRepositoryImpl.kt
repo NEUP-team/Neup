@@ -1,6 +1,7 @@
 package com.neup.data.feature.post.repository
 
 import com.neup.data.feature.post.fake.FakePostData
+import com.neup.domain.common.model.CursorPageBoard
 import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
@@ -66,7 +67,11 @@ class PostRepositoryImpl : PostRepository {
         return Result.success(bookmarkedPosts)
     }
 
-    override suspend fun getRelatedPosts(postId: Long): Result<List<PostBoard>?> {
+    override suspend fun getRelatedPosts(
+        postId: Long,
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostBoard>?> {
         val targetPost = posts.find { it.id == postId } ?: return Result.success(null)
         val relatedPosts = posts
             .filter { post -> post.id != postId && post.author.id != FakePostData.myAuthorId }
@@ -80,7 +85,7 @@ class PostRepositoryImpl : PostRepository {
                 post.copy(thanksCount = thanksCount)
             }
 
-        return Result.success(relatedPosts)
+        return Result.success(relatedPosts.toCursorPage(cursor, size) { post -> post.id })
     }
 
     override suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?> {
@@ -258,6 +263,19 @@ class PostRepositoryImpl : PostRepository {
         bookmarks.remove(postId)
 
         return Result.success(Unit)
+    }
+
+    private fun <T> List<T>.toCursorPage(
+        cursor: String?,
+        size: Int,
+        idOf: (T) -> Long
+    ): CursorPageBoard<T> {
+        val startIndex = indexOfFirst { item -> idOf(item).toString() == cursor } + 1
+        val items = drop(startIndex).take(size)
+        val hasNext = startIndex + items.size < this.size
+        val nextCursor = if (hasNext) idOf(items.last()).toString() else null
+
+        return CursorPageBoard(items = items, nextCursor = nextCursor)
     }
 
     private fun PostBoard.matchedHookCount(targetPost: PostBoard): Int =

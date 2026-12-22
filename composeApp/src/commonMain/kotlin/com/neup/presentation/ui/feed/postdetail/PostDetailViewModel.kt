@@ -171,8 +171,14 @@ class PostDetailViewModel(
                     is PostChange.BookmarkChanged -> Unit
 
                     is PostChange.Updated -> {
+                        val previousPost = _uiState.value.loadState.loadedValue?.post
                         val mutation = PostDetailMutation.PostUpdated(change.post)
                         _uiState.update { reduce(it, mutation) }
+
+                        val isPostUpdated = previousPost?.id == change.post.id
+                        if (isPostUpdated && previousPost.hooks != change.post.hooks) {
+                            fetchRelatedPosts()
+                        }
                     }
 
                     is PostChange.Deleted -> Unit
@@ -184,7 +190,9 @@ class PostDetailViewModel(
     private fun fetchPostDetail() {
         viewModelScope.launch {
             val postDetailDeferred = async { getPostDetailUseCase(postId) }
-            val relatedPostsDeferred = async { getRelatedPostsUseCase(postId) }
+            val relatedPostsDeferred = async {
+                getRelatedPostsUseCase(postId = postId, size = PostDetailUiState.RELATED_POST_COUNT)
+            }
             val commentsDeferred = async { getCommentsUseCase(postId) }
             val postDetailResult = postDetailDeferred.await()
             val relatedPostsResult = relatedPostsDeferred.await()
@@ -203,11 +211,28 @@ class PostDetailViewModel(
             } else {
                 val data = PostDetailData(
                     post = postDetail.toUiModel(),
-                    relatedPosts = relatedPosts.map { it.toUiModel() },
+                    relatedPosts = relatedPosts.toUiModel(),
                     comments = comments.map { it.toUiModel() }
                 )
                 PostDetailMutation.PostDetailLoaded(data)
             }
+            _uiState.update { reduce(it, mutation) }
+        }
+    }
+
+    private fun fetchRelatedPosts() {
+        viewModelScope.launch {
+            val relatedPosts = getRelatedPostsUseCase(
+                postId = postId,
+                size = PostDetailUiState.RELATED_POST_COUNT
+            ).getOrNull()
+
+            if (relatedPosts == null) {
+                sendEvent(PostDetailUiEvent.ShowLoadFailedSnackbar)
+                return@launch
+            }
+
+            val mutation = PostDetailMutation.RelatedPostsLoaded(relatedPosts.toUiModel())
             _uiState.update { reduce(it, mutation) }
         }
     }

@@ -1,6 +1,8 @@
 package com.neup.presentation.ui.feed.model
 
+import com.neup.domain.common.model.CursorPageBoard
 import com.neup.domain.feature.post.model.PostBoard
+import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 
@@ -22,4 +24,9 @@ fun PostBoard.toUiModel(): PostUiModel = PostUiModel(
     reason = reason,
     hooks = hooks.map { PostHook.from(it) },
     thanksCount = thanksCount
+)
+
+fun CursorPageBoard<PostBoard>.toUiModel(): CursorPageUiModel<PostUiModel> = CursorPageUiModel(
+    items = items.map { it.toUiModel() },
+    nextCursor = nextCursor
 )

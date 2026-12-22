@@ -110,7 +110,7 @@ fun RelatedPostCard(
 @Preview(name = "웹사이트")
 @Composable
 private fun RelatedPostCardWebPreview() {
-    val post = DummyData.dummyRelatedPosts.first()
+    val post = DummyData.dummyRelatedPosts.items.first()
 
     NeupTheme {
         RelatedPostCard(
@@ -124,7 +124,7 @@ private fun RelatedPostCardWebPreview() {
 @Preview(name = "휴대폰")
 @Composable
 private fun RelatedPostCardPhonePreview() {
-    val post = DummyData.dummyRelatedPosts.first()
+    val post = DummyData.dummyRelatedPosts.items.first()
 
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         RelatedPostCard(

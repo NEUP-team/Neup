@@ -2,9 +2,15 @@ package com.neup.presentation.ui.feed.relatedposts.model
 
 sealed interface RelatedPostsUiAction {
 
-    data object BackClick : RelatedPostsUiAction
+    sealed interface SideEffectOnly : RelatedPostsUiAction
 
-    data class PostClick(val postId: Long) : RelatedPostsUiAction
+    data object BackClick : SideEffectOnly
 
-    data object FeedClick : RelatedPostsUiAction
+    data class PostClick(val postId: Long) : SideEffectOnly
+
+    data object FeedClick : SideEffectOnly
+
+    data object EndReach : RelatedPostsUiAction
+
+    data object MoreClick : RelatedPostsUiAction
 }

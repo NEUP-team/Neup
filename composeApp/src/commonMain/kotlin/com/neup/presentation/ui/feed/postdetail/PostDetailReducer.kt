@@ -83,6 +83,13 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
             state.copy(loadState = LoadState.Failed)
         }
 
+        is PostDetailMutation.RelatedPostsLoaded -> {
+            val loadState = state.loadState.mapLoaded { data ->
+                data.copy(relatedPosts = mutation.relatedPosts)
+            }
+            state.copy(loadState = loadState)
+        }
+
         PostDetailMutation.ThanksSent -> {
             val loadState = state.loadState.mapLoaded { data ->
                 val thanksCount = data.post.thanksCount + 1
@@ -146,9 +153,11 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
                 if (data.post.id == mutation.post.id) {
                     data.copy(
                         post = mutation.post,
-                        relatedPosts = data.relatedPosts.filter { relatedPost ->
-                            relatedPost.hooks.any { hook -> hook in mutation.post.hooks }
-                        }
+                        relatedPosts = data.relatedPosts.copy(
+                            items = data.relatedPosts.items.filter { relatedPost ->
+                                relatedPost.hooks.any { hook -> hook in mutation.post.hooks }
+                            }
+                        )
                     )
                 } else {
                     data

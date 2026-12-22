@@ -9,6 +9,7 @@ import com.neup.presentation.ui.feed.postdetail.model.PostGuideUiModel
 import com.neup.presentation.ui.mypage.model.MyBookmarkUiModel
 import com.neup.presentation.ui.mypage.model.MyPageData
 import com.neup.presentation.ui.mypage.model.MyPostUiModel
+import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostGuideFormat
 import com.neup.presentation.ui.model.PostHook
@@ -112,11 +113,13 @@ object DummyData {
         totalCount = 109
     )
 
-    val dummyRelatedPosts: List<PostUiModel> = listOf(
-        dummyPosts[7],
-        dummyPosts[3],
-        dummyPosts[4],
-        dummyPosts[8]
+    val dummyRelatedPosts: CursorPageUiModel<PostUiModel> = CursorPageUiModel(
+        items = listOf(
+            dummyPosts[7],
+            dummyPosts[3],
+            dummyPosts[4]
+        ),
+        nextCursor = "5"
     )
 
     val dummyPostDetail: PostDetailUiModel = PostDetailUiModel(

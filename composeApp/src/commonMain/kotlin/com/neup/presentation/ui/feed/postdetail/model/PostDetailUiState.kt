@@ -26,6 +26,7 @@ data class PostDetailUiState(
         get() = deleteTargetCommentId != null && !isRequesting
 
     companion object {
+        const val RELATED_POST_COUNT = 3
         const val COMMENT_MAX_LENGTH = 200
     }
 }

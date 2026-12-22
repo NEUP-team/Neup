@@ -52,6 +52,7 @@ import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiEvent
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
 import com.neup.presentation.ui.feed.postdetail.model.PostGuideUiModel
+import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
@@ -123,8 +124,6 @@ private object PostDetailScreenDimens {
     val asideSpacing = 16.dp
     val notFoundSpacing = 24.dp
 }
-
-private const val RELATED_POST_MAX_COUNT = 3
 
 @Composable
 fun PostDetailScreen(
@@ -347,7 +346,7 @@ private fun PostDetailBody(
                 onPostDeleteClick = onPostDeleteClick
             )
 
-            if (data.relatedPosts.isNotEmpty()) {
+            if (data.relatedPosts.items.isNotEmpty()) {
                 PostRelatedPostsSection(
                     data = data,
                     onPostClick = onRelatedPostClick,
@@ -375,7 +374,7 @@ private fun PostDetailBody(
                         onGuideLinkClick = onGuideLinkClick
                     )
 
-                    if (data.relatedPosts.isNotEmpty()) {
+                    if (data.relatedPosts.items.isNotEmpty()) {
                         PostRelatedPostsSection(
                             data = data,
                             onPostClick = onRelatedPostClick,
@@ -569,9 +568,6 @@ private fun PostRelatedPostsSection(
     onMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val visiblePosts = data.relatedPosts.take(RELATED_POST_MAX_COUNT)
-    val hasMorePosts = data.relatedPosts.size > RELATED_POST_MAX_COUNT
-
     Column(modifier = modifier) {
         PostSectionTitle(text = stringResource(Res.string.post_detail_related_posts_title))
 
@@ -580,7 +576,7 @@ private fun PostRelatedPostsSection(
             horizontalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.relatedPostSpacing),
             verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.relatedPostSpacing)
         ) {
-            visiblePosts.forEach { relatedPost ->
+            data.relatedPosts.items.forEach { relatedPost ->
                 RelatedPostCard(
                     post = relatedPost,
                     matchedHooks = relatedPost.hooks.filter { hook -> hook in data.post.hooks },
@@ -592,7 +588,7 @@ private fun PostRelatedPostsSection(
             }
         }
 
-        if (hasMorePosts) {
+        if (data.relatedPosts.hasNext) {
             NeupButton(
                 text = stringResource(Res.string.post_detail_related_posts_more),
                 onClick = onMoreClick,
@@ -879,7 +875,7 @@ private fun PostDetailContentEmptyPreview() {
     )
     val data = PostDetailData(
         post = post,
-        relatedPosts = emptyList(),
+        relatedPosts = CursorPageUiModel(items = emptyList(), nextCursor = null),
         comments = emptyList()
     )
 

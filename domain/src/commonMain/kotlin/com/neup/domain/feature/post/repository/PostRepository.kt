@@ -1,5 +1,6 @@
 package com.neup.domain.feature.post.repository
 
+import com.neup.domain.common.model.CursorPageBoard
 import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
@@ -20,7 +21,11 @@ interface PostRepository {
 
     suspend fun getBookmarkedPosts(): Result<List<PostBoard>>
 
-    suspend fun getRelatedPosts(postId: Long): Result<List<PostBoard>?>
+    suspend fun getRelatedPosts(
+        postId: Long,
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostBoard>?>
 
     suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?>
 
