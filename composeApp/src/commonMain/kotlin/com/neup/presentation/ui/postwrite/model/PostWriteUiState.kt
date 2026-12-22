@@ -8,7 +8,7 @@ import com.neup.presentation.ui.model.loadedValue
 
 data class PostWriteUiState(
     val mode: PostWriteMode = PostWriteMode.WRITE,
-    val loadState: LoadState<PostWriteDraftUiModel> = LoadState.Loaded(PostWriteDraftUiModel()),
+    val loadState: LoadState<PostWriteInputUiModel> = LoadState.Loaded(PostWriteInputUiModel()),
     val form: PostWriteFormSummary = PostWriteFormSummary(),
     val category: PostCategory? = null,
     val guideFormats: List<PostGuideFormat> = PostGuideFormat.entries
@@ -41,12 +41,12 @@ data class PostWriteUiState(
 
     private val hasChanges: Boolean
         get() {
-            val savedDraft = loadState.loadedValue ?: return false
-            return draft != savedDraft
+            val savedInput = loadState.loadedValue ?: return false
+            return input != savedInput
         }
 
-    private val draft: PostWriteDraftUiModel
-        get() = PostWriteDraftUiModel(
+    private val input: PostWriteInputUiModel
+        get() = PostWriteInputUiModel(
             subjectName = form.subjectName,
             category = category,
             reason = form.reason,
@@ -54,7 +54,7 @@ data class PostWriteUiState(
                 .zip(guideFormats)
                 .filterNot { (guide, _) -> guide.isTitleBlank && guide.isUrlBlank }
                 .map { (guide, format) ->
-                    PostWriteGuideDraftUiModel(
+                    PostWriteGuideInputUiModel(
                         format = format,
                         title = guide.title,
                         url = guide.url

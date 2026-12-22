@@ -15,15 +15,15 @@ import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.feed.postdetail.model.toUiModel
 import com.neup.presentation.ui.model.LoadState
-import com.neup.presentation.ui.postwrite.model.PostWriteDraftUiModel
 import com.neup.presentation.ui.postwrite.model.PostWriteFormFieldState
+import com.neup.presentation.ui.postwrite.model.PostWriteInputUiModel
 import com.neup.presentation.ui.postwrite.model.PostWriteMode
 import com.neup.presentation.ui.postwrite.model.PostWriteMutation
 import com.neup.presentation.ui.postwrite.model.PostWriteUiAction
 import com.neup.presentation.ui.postwrite.model.PostWriteUiEvent
 import com.neup.presentation.ui.postwrite.model.PostWriteUiState
 import com.neup.presentation.ui.postwrite.model.toBoard
-import com.neup.presentation.ui.postwrite.model.toPostWriteDraftUiModel
+import com.neup.presentation.ui.postwrite.model.toPostWriteInputUiModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -109,10 +109,10 @@ class PostWriteViewModel(
                         return@onSuccess
                     }
 
-                    val draft = postDetail.toPostWriteDraftUiModel()
-                    fillForm(draft)
+                    val input = postDetail.toPostWriteInputUiModel()
+                    fillForm(input)
                     val mutation = PostWriteMutation.PostLoaded(
-                        draft = draft,
+                        input = input,
                         form = formFieldState.toSummary()
                     )
                     _uiState.update { reduce(it, mutation) }
@@ -124,14 +124,14 @@ class PostWriteViewModel(
         }
     }
 
-    private fun fillForm(draft: PostWriteDraftUiModel) {
-        formFieldState.subjectName.setTextAndPlaceCursorAtEnd(draft.subjectName)
-        formFieldState.reason.setTextAndPlaceCursorAtEnd(draft.reason)
-        formFieldState.guides.zip(draft.guides).forEach { (fieldState, guide) ->
+    private fun fillForm(input: PostWriteInputUiModel) {
+        formFieldState.subjectName.setTextAndPlaceCursorAtEnd(input.subjectName)
+        formFieldState.reason.setTextAndPlaceCursorAtEnd(input.reason)
+        formFieldState.guides.zip(input.guides).forEach { (fieldState, guide) ->
             fieldState.title.setTextAndPlaceCursorAtEnd(guide.title)
             fieldState.url.setTextAndPlaceCursorAtEnd(guide.url)
         }
-        formFieldState.nextStep.setTextAndPlaceCursorAtEnd(draft.nextStep)
+        formFieldState.nextStep.setTextAndPlaceCursorAtEnd(input.nextStep)
     }
 
     private fun submitPost(state: PostWriteUiState) {

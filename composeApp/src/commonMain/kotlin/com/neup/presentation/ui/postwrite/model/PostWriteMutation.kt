@@ -7,7 +7,7 @@ internal sealed interface PostWriteMutation {
     data object RequestFailed : RequestFinished
 
     data class PostLoaded(
-        val draft: PostWriteDraftUiModel,
+        val input: PostWriteInputUiModel,
         val form: PostWriteFormSummary
     ) : PostWriteMutation
 

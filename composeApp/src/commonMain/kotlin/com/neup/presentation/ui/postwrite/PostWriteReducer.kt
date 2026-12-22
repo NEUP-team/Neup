@@ -53,16 +53,16 @@ internal fun reduce(state: PostWriteUiState, mutation: PostWriteMutation): PostW
         PostWriteMutation.RequestFailed -> state
 
         is PostWriteMutation.PostLoaded -> {
-            val draft = mutation.draft
+            val input = mutation.input
             val guideFormats = state.guideFormats.mapIndexed { index, format ->
-                draft.guides.getOrNull(index)?.format ?: format
+                input.guides.getOrNull(index)?.format ?: format
             }
             state.copy(
-                loadState = LoadState.Loaded(draft),
+                loadState = LoadState.Loaded(input),
                 form = mutation.form,
-                category = draft.category,
+                category = input.category,
                 guideFormats = guideFormats,
-                hooks = draft.hooks
+                hooks = input.hooks
             )
         }
 
