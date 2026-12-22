@@ -2,8 +2,8 @@ package com.neup.presentation.ui.postwrite.model
 
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostCategory
+import com.neup.presentation.ui.model.PostGuideKind
 import com.neup.presentation.ui.model.PostHook
-import com.neup.presentation.ui.model.PostStarterKind
 import com.neup.presentation.ui.model.loadedValue
 
 data class PostWriteUiState(
@@ -11,8 +11,8 @@ data class PostWriteUiState(
     val loadState: LoadState<PostWriteDraftUiModel> = LoadState.Loaded(PostWriteDraftUiModel()),
     val form: PostWriteFormSummary = PostWriteFormSummary(),
     val category: PostCategory? = null,
-    val starterKinds: List<PostStarterKind> = PostStarterKind.entries
-        .filter { kind -> kind != PostStarterKind.UNKNOWN },
+    val guideKinds: List<PostGuideKind> = PostGuideKind.entries
+        .filter { kind -> kind != PostGuideKind.UNKNOWN },
     val hooks: List<PostHook> = emptyList(),
     val isSubmitAttempted: Boolean = false,
     val isRequesting: Boolean = false,
@@ -27,10 +27,10 @@ data class PostWriteUiState(
     val isReasonErrorVisible: Boolean
         get() = isSubmitAttempted && form.isReasonBlank
 
-    val starters: List<PostWriteStarterUiModel>
-        get() = starterKinds.mapIndexed { index, kind ->
-            val isIncomplete = form.starters.getOrNull(index)?.isIncomplete ?: false
-            PostWriteStarterUiModel(kind = kind, isErrorVisible = isSubmitAttempted && isIncomplete)
+    val guides: List<PostWriteGuideUiModel>
+        get() = guideKinds.mapIndexed { index, kind ->
+            val isIncomplete = form.guides.getOrNull(index)?.isIncomplete ?: false
+            PostWriteGuideUiModel(kind = kind, isErrorVisible = isSubmitAttempted && isIncomplete)
         }
 
     internal val isSubmittable: Boolean
@@ -50,14 +50,14 @@ data class PostWriteUiState(
             subjectName = form.subjectName,
             category = category,
             reason = form.reason,
-            starters = form.starters
-                .zip(starterKinds)
-                .filterNot { (starter, _) -> starter.isTitleBlank && starter.isUrlBlank }
-                .map { (starter, kind) ->
-                    PostWriteStarterDraftUiModel(
+            guides = form.guides
+                .zip(guideKinds)
+                .filterNot { (guide, _) -> guide.isTitleBlank && guide.isUrlBlank }
+                .map { (guide, kind) ->
+                    PostWriteGuideDraftUiModel(
                         kind = kind,
-                        title = starter.title,
-                        url = starter.url
+                        title = guide.title,
+                        url = guide.url
                     )
                 },
             nextStep = form.nextStep,
@@ -67,7 +67,7 @@ data class PostWriteUiState(
     companion object {
         const val SUBJECT_NAME_MAX_LENGTH = 30
         const val REASON_MAX_LENGTH = 200
-        const val STARTER_TITLE_MAX_LENGTH = 40
+        const val GUIDE_TITLE_MAX_LENGTH = 40
         const val NEXT_STEP_MAX_LENGTH = 60
         const val HOOK_MAX_COUNT = 3
     }

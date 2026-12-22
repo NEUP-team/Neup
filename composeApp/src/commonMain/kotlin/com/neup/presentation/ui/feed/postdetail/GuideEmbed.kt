@@ -4,13 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 @Composable
-expect fun StarterVideoEmbed(
+expect fun GuideVideoEmbed(
     embedUrl: String,
     modifier: Modifier = Modifier
 )
 
 @Composable
-expect fun StarterPhotoEmbed(
+expect fun GuidePhotoEmbed(
     url: String,
     description: String,
     modifier: Modifier = Modifier

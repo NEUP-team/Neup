@@ -57,7 +57,7 @@ class PostWriteViewModel(
     private val _uiEvent = Channel<PostWriteUiEvent>(Channel.BUFFERED)
     val uiEvent: Flow<PostWriteUiEvent> = _uiEvent.receiveAsFlow()
 
-    val formFieldState = PostWriteFormFieldState(starterCount = _uiState.value.starterKinds.size)
+    val formFieldState = PostWriteFormFieldState(guideCount = _uiState.value.guideKinds.size)
 
     init {
         observeForm()
@@ -127,9 +127,9 @@ class PostWriteViewModel(
     private fun fillForm(draft: PostWriteDraftUiModel) {
         formFieldState.subjectName.setTextAndPlaceCursorAtEnd(draft.subjectName)
         formFieldState.reason.setTextAndPlaceCursorAtEnd(draft.reason)
-        formFieldState.starters.zip(draft.starters).forEach { (fieldState, starter) ->
-            fieldState.title.setTextAndPlaceCursorAtEnd(starter.title)
-            fieldState.url.setTextAndPlaceCursorAtEnd(starter.url)
+        formFieldState.guides.zip(draft.guides).forEach { (fieldState, guide) ->
+            fieldState.title.setTextAndPlaceCursorAtEnd(guide.title)
+            fieldState.url.setTextAndPlaceCursorAtEnd(guide.url)
         }
         formFieldState.nextStep.setTextAndPlaceCursorAtEnd(draft.nextStep)
     }
@@ -138,8 +138,8 @@ class PostWriteViewModel(
         if (!state.isSubmittable) return
 
         val category = state.category ?: return
-        val starters = formFieldState.starters
-            .zip(state.starterKinds)
+        val guides = formFieldState.guides
+            .zip(state.guideKinds)
             .filter { (fieldState, _) -> fieldState.toSummary().isComplete }
             .mapIndexed { index, (fieldState, kind) ->
                 val order = index + 1
@@ -150,7 +150,7 @@ class PostWriteViewModel(
             subjectName = formFieldState.subjectName.text.toString().trim(),
             category = category.name,
             reason = formFieldState.reason.text.toString().trim(),
-            starters = starters,
+            guides = guides,
             nextStep = nextStep.ifEmpty { null },
             hooks = state.hooks.map { hook -> hook.name }
         )

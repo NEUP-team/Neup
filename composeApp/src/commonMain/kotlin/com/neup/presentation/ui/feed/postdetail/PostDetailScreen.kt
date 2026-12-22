@@ -39,8 +39,8 @@ import com.neup.presentation.ui.feed.postdetail.component.PostCommentForm
 import com.neup.presentation.ui.feed.postdetail.component.PostCommentItem
 import com.neup.presentation.ui.feed.postdetail.component.PostDetailSkeleton
 import com.neup.presentation.ui.feed.postdetail.component.PostEmptyText
+import com.neup.presentation.ui.feed.postdetail.component.PostGuideRow
 import com.neup.presentation.ui.feed.postdetail.component.PostSectionTitle
-import com.neup.presentation.ui.feed.postdetail.component.PostStarterRow
 import com.neup.presentation.ui.feed.postdetail.component.PostThanksSentBox
 import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailDialog
@@ -49,7 +49,7 @@ import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiEvent
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
-import com.neup.presentation.ui.feed.postdetail.model.PostStarterUiModel
+import com.neup.presentation.ui.feed.postdetail.model.PostGuideUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
@@ -81,14 +81,14 @@ import com.neup.resources.post_detail_delete_message
 import com.neup.resources.post_detail_delete_title
 import com.neup.resources.post_detail_deleted
 import com.neup.resources.post_detail_edit_button
+import com.neup.resources.post_detail_guides_empty
+import com.neup.resources.post_detail_guides_title
 import com.neup.resources.post_detail_load_failed
 import com.neup.resources.post_detail_next_step_empty
 import com.neup.resources.post_detail_next_step_title
 import com.neup.resources.post_detail_not_found_subtitle
 import com.neup.resources.post_detail_not_found_title
 import com.neup.resources.post_detail_reason_title
-import com.neup.resources.post_detail_starters_empty
-import com.neup.resources.post_detail_starters_title
 import com.neup.resources.post_detail_thanks_button
 import com.neup.resources.post_detail_thanks_count
 import com.neup.resources.post_title_eul
@@ -108,7 +108,7 @@ private object PostDetailScreenDimens {
     val headerSpacing = 8.dp
     val hookRowTopPadding = 16.dp
     val hookSpacing = 6.dp
-    val starterSpacing = 12.dp
+    val guideSpacing = 12.dp
     val commentSpacing = 20.dp
     val asideWidth = 300.dp
     val asideRadius = 16.dp
@@ -219,8 +219,8 @@ private fun PostDetailContent(
                     isBookmarkRequestEnabled = uiState.isBookmarkRequestEnabled,
                     isPostDeleteRequestEnabled = uiState.isPostDeleteRequestEnabled,
                     isCommentSubmitEnabled = uiState.isCommentSubmitEnabled,
-                    onStarterLinkClick = { url ->
-                        onAction(PostDetailUiAction.StarterLinkClick(url))
+                    onGuideLinkClick = { url ->
+                        onAction(PostDetailUiAction.GuideLinkClick(url))
                     },
                     onThanksClick = { onAction(PostDetailUiAction.ThanksClick) },
                     onThanksCancelClick = { onAction(PostDetailUiAction.ThanksCancelClick) },
@@ -278,7 +278,7 @@ private fun PostDetailBody(
     isBookmarkRequestEnabled: Boolean,
     isPostDeleteRequestEnabled: Boolean,
     isCommentSubmitEnabled: Boolean,
-    onStarterLinkClick: (String) -> Unit,
+    onGuideLinkClick: (String) -> Unit,
     onThanksClick: () -> Unit,
     onThanksCancelClick: () -> Unit,
     onBookmarkClick: () -> Unit,
@@ -307,7 +307,7 @@ private fun PostDetailBody(
         if (isPhone) {
             PostMainSection(
                 post = post,
-                onStarterLinkClick = onStarterLinkClick
+                onGuideLinkClick = onGuideLinkClick
             )
 
             PostThanksSection(
@@ -340,7 +340,7 @@ private fun PostDetailBody(
                 ) {
                     PostMainSection(
                         post = post,
-                        onStarterLinkClick = onStarterLinkClick
+                        onGuideLinkClick = onGuideLinkClick
                     )
 
                     PostCommentsSection(
@@ -421,7 +421,7 @@ private fun PostHeaderSection(
 @Composable
 private fun PostMainSection(
     post: PostDetailUiModel,
-    onStarterLinkClick: (String) -> Unit,
+    onGuideLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -436,9 +436,9 @@ private fun PostMainSection(
             hooks = post.hooks
         )
 
-        PostStartersSection(
-            starters = post.starters,
-            onStarterLinkClick = onStarterLinkClick
+        PostGuidesSection(
+            guides = post.guides,
+            onGuideLinkClick = onGuideLinkClick
         )
 
         PostNextStepSection(nextStep = post.nextStep)
@@ -477,24 +477,24 @@ private fun PostReasonSection(
 }
 
 @Composable
-private fun PostStartersSection(
-    starters: List<PostStarterUiModel>,
-    onStarterLinkClick: (String) -> Unit,
+private fun PostGuidesSection(
+    guides: List<PostGuideUiModel>,
+    onGuideLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
-        PostSectionTitle(text = stringResource(Res.string.post_detail_starters_title))
+        PostSectionTitle(text = stringResource(Res.string.post_detail_guides_title))
 
-        if (starters.isEmpty()) {
-            PostEmptyText(text = stringResource(Res.string.post_detail_starters_empty))
+        if (guides.isEmpty()) {
+            PostEmptyText(text = stringResource(Res.string.post_detail_guides_empty))
         } else {
             Column(
-                verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.starterSpacing)
+                verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.guideSpacing)
             ) {
-                starters.forEach { starter ->
-                    PostStarterRow(
-                        starter = starter,
-                        onLinkClick = onStarterLinkClick
+                guides.forEach { guide ->
+                    PostGuideRow(
+                        guide = guide,
+                        onLinkClick = onGuideLinkClick
                     )
                 }
             }
@@ -787,7 +787,7 @@ private fun PostDetailContentEmptyPreview() {
     val commentFieldState = rememberTextFieldState()
 
     val post = DummyData.dummyPostDetail.copy(
-        starters = emptyList(),
+        guides = emptyList(),
         nextStep = null
     )
     val page = PostDetailPage(

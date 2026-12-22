@@ -35,19 +35,19 @@ import com.neup.presentation.ui.component.NeupTextField
 import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostCategory
+import com.neup.presentation.ui.model.PostGuideKind
 import com.neup.presentation.ui.model.PostHook
-import com.neup.presentation.ui.model.PostStarterKind
 import com.neup.presentation.ui.model.labelRes
 import com.neup.presentation.ui.postwrite.component.PostWriteFieldError
 import com.neup.presentation.ui.postwrite.component.PostWriteFieldLabel
+import com.neup.presentation.ui.postwrite.component.PostWriteGuideRow
 import com.neup.presentation.ui.postwrite.component.PostWritePreviewCard
 import com.neup.presentation.ui.postwrite.component.PostWriteSkeleton
-import com.neup.presentation.ui.postwrite.component.PostWriteStarterRow
 import com.neup.presentation.ui.postwrite.model.PostWriteFormFieldState
 import com.neup.presentation.ui.postwrite.model.PostWriteFormSummary
+import com.neup.presentation.ui.postwrite.model.PostWriteGuideSummary
+import com.neup.presentation.ui.postwrite.model.PostWriteGuideUiModel
 import com.neup.presentation.ui.postwrite.model.PostWriteMode
-import com.neup.presentation.ui.postwrite.model.PostWriteStarterSummary
-import com.neup.presentation.ui.postwrite.model.PostWriteStarterUiModel
 import com.neup.presentation.ui.postwrite.model.PostWriteUiAction
 import com.neup.presentation.ui.postwrite.model.PostWriteUiEvent
 import com.neup.presentation.ui.postwrite.model.PostWriteUiState
@@ -66,6 +66,10 @@ import com.neup.resources.post_edit_submit_failed
 import com.neup.resources.post_edit_title
 import com.neup.resources.post_write_category_error
 import com.neup.resources.post_write_category_label
+import com.neup.resources.post_write_guide_title_placeholder_first
+import com.neup.resources.post_write_guide_title_placeholder_last
+import com.neup.resources.post_write_guide_title_placeholder_second
+import com.neup.resources.post_write_guides_label
 import com.neup.resources.post_write_hook_count
 import com.neup.resources.post_write_hooks_label
 import com.neup.resources.post_write_leave_confirm
@@ -80,10 +84,6 @@ import com.neup.resources.post_write_reason_count
 import com.neup.resources.post_write_reason_error
 import com.neup.resources.post_write_reason_label
 import com.neup.resources.post_write_reason_placeholder
-import com.neup.resources.post_write_starter_title_placeholder_first
-import com.neup.resources.post_write_starter_title_placeholder_last
-import com.neup.resources.post_write_starter_title_placeholder_second
-import com.neup.resources.post_write_starters_label
 import com.neup.resources.post_write_subject_name_error
 import com.neup.resources.post_write_subject_name_label
 import com.neup.resources.post_write_subject_name_placeholder
@@ -111,7 +111,7 @@ private object PostWriteScreenDimens {
     val fieldGroupSpacing = 8.dp
     val fieldSpacing = 8.dp
     val chipSpacing = 8.dp
-    val starterSpacing = 4.dp
+    val guideSpacing = 4.dp
     val nextStepBottomSpacing = 25.dp
     val previewWidth = 320.dp
     val previewSpacing = 10.dp
@@ -245,9 +245,9 @@ private fun PostWriteContent(
                         onCategorySelect = { onAction(PostWriteUiAction.CategorySelect(it)) },
                         hooks = uiState.hooks,
                         onHookToggle = { onAction(PostWriteUiAction.HookToggle(it)) },
-                        starters = uiState.starters,
-                        onStarterKindSelect = { index, kind ->
-                            onAction(PostWriteUiAction.StarterKindSelect(index, kind))
+                        guides = uiState.guides,
+                        onGuideKindSelect = { index, kind ->
+                            onAction(PostWriteUiAction.GuideKindSelect(index, kind))
                         },
                         formFieldState = formFieldState,
                         isSubjectNameErrorVisible = uiState.isSubjectNameErrorVisible,
@@ -289,9 +289,9 @@ private fun PostWriteContent(
                             onCategorySelect = { onAction(PostWriteUiAction.CategorySelect(it)) },
                             hooks = uiState.hooks,
                             onHookToggle = { onAction(PostWriteUiAction.HookToggle(it)) },
-                            starters = uiState.starters,
-                            onStarterKindSelect = { index, kind ->
-                                onAction(PostWriteUiAction.StarterKindSelect(index, kind))
+                            guides = uiState.guides,
+                            onGuideKindSelect = { index, kind ->
+                                onAction(PostWriteUiAction.GuideKindSelect(index, kind))
                             },
                             formFieldState = formFieldState,
                             isSubjectNameErrorVisible = uiState.isSubjectNameErrorVisible,
@@ -345,8 +345,8 @@ private fun PostWriteFormSection(
     onCategorySelect: (PostCategory) -> Unit,
     hooks: List<PostHook>,
     onHookToggle: (PostHook) -> Unit,
-    starters: List<PostWriteStarterUiModel>,
-    onStarterKindSelect: (Int, PostStarterKind) -> Unit,
+    guides: List<PostWriteGuideUiModel>,
+    onGuideKindSelect: (Int, PostGuideKind) -> Unit,
     formFieldState: PostWriteFormFieldState,
     isSubjectNameErrorVisible: Boolean,
     isCategoryErrorVisible: Boolean,
@@ -431,24 +431,24 @@ private fun PostWriteFormSection(
 
         Column(verticalArrangement = fieldArrangement) {
             PostWriteFieldLabel(
-                label = stringResource(Res.string.post_write_starters_label, starters.size)
+                label = stringResource(Res.string.post_write_guides_label, guides.size)
             )
 
             Column(
-                verticalArrangement = Arrangement.spacedBy(PostWriteScreenDimens.starterSpacing)
+                verticalArrangement = Arrangement.spacedBy(PostWriteScreenDimens.guideSpacing)
             ) {
-                val starterRows = starters.zip(formFieldState.starters)
+                val guideRows = guides.zip(formFieldState.guides)
 
-                starterRows.forEachIndexed { index, (starter, fieldState) ->
+                guideRows.forEachIndexed { index, (guide, fieldState) ->
                     val order = index + 1
 
-                    PostWriteStarterRow(
-                        kind = starter.kind,
-                        onKindSelect = { kind -> onStarterKindSelect(index, kind) },
+                    PostWriteGuideRow(
+                        kind = guide.kind,
+                        onKindSelect = { kind -> onGuideKindSelect(index, kind) },
                         fieldState = fieldState,
                         order = order,
-                        titlePlaceholder = stringResource(starterTitlePlaceholderRes(index)),
-                        isErrorVisible = starter.isErrorVisible
+                        titlePlaceholder = stringResource(guideTitlePlaceholderRes(index)),
+                        isErrorVisible = guide.isErrorVisible
                     )
                 }
             }
@@ -552,10 +552,10 @@ private fun PostNotFoundSection(
     }
 }
 
-private fun starterTitlePlaceholderRes(index: Int): StringResource = when (index) {
-    0 -> Res.string.post_write_starter_title_placeholder_first
-    1 -> Res.string.post_write_starter_title_placeholder_second
-    else -> Res.string.post_write_starter_title_placeholder_last
+private fun guideTitlePlaceholderRes(index: Int): StringResource = when (index) {
+    0 -> Res.string.post_write_guide_title_placeholder_first
+    1 -> Res.string.post_write_guide_title_placeholder_second
+    else -> Res.string.post_write_guide_title_placeholder_last
 }
 
 @Preview(name = "웹사이트 빈 폼", heightDp = 1400)
@@ -563,7 +563,7 @@ private fun starterTitlePlaceholderRes(index: Int): StringResource = when (index
 private fun PostWriteContentWebEmptyPreview() {
     val uiState = PostWriteUiState()
     val formFieldState = remember {
-        PostWriteFormFieldState(starterCount = uiState.starterKinds.size)
+        PostWriteFormFieldState(guideCount = uiState.guideKinds.size)
     }
 
     NeupTheme {
@@ -585,7 +585,7 @@ private fun PostWriteContentWebFilledPreview() {
         hooks = post.hooks
     )
     val formFieldState = remember {
-        PostWriteFormFieldState(starterCount = uiState.starterKinds.size).apply {
+        PostWriteFormFieldState(guideCount = uiState.guideKinds.size).apply {
             subjectName.setTextAndPlaceCursorAtEnd(post.subjectName)
             reason.setTextAndPlaceCursorAtEnd(post.reason)
         }
@@ -605,17 +605,17 @@ private fun PostWriteContentWebFilledPreview() {
 private fun PostWriteContentWebErrorPreview() {
     val uiState = PostWriteUiState(
         form = PostWriteFormSummary(
-            starters = listOf(
-                PostWriteStarterSummary(title = "코 잡기 영상"),
-                PostWriteStarterSummary(),
-                PostWriteStarterSummary()
+            guides = listOf(
+                PostWriteGuideSummary(title = "코 잡기 영상"),
+                PostWriteGuideSummary(),
+                PostWriteGuideSummary()
             )
         ),
         isSubmitAttempted = true
     )
     val formFieldState = remember {
-        PostWriteFormFieldState(starterCount = uiState.starterKinds.size).apply {
-            starters.first().title.setTextAndPlaceCursorAtEnd("코 잡기 영상")
+        PostWriteFormFieldState(guideCount = uiState.guideKinds.size).apply {
+            guides.first().title.setTextAndPlaceCursorAtEnd("코 잡기 영상")
         }
     }
 
@@ -638,7 +638,7 @@ private fun PostWriteContentPhonePreview() {
         hooks = post.hooks
     )
     val formFieldState = remember {
-        PostWriteFormFieldState(starterCount = uiState.starterKinds.size).apply {
+        PostWriteFormFieldState(guideCount = uiState.guideKinds.size).apply {
             subjectName.setTextAndPlaceCursorAtEnd(post.subjectName)
             reason.setTextAndPlaceCursorAtEnd(post.reason)
         }
@@ -664,7 +664,7 @@ private fun PostWriteContentWebEditPreview() {
         hooks = post.hooks
     )
     val formFieldState = remember {
-        PostWriteFormFieldState(starterCount = uiState.starterKinds.size).apply {
+        PostWriteFormFieldState(guideCount = uiState.guideKinds.size).apply {
             subjectName.setTextAndPlaceCursorAtEnd(post.subjectName)
             reason.setTextAndPlaceCursorAtEnd(post.reason)
         }
@@ -684,7 +684,7 @@ private fun PostWriteContentWebEditPreview() {
 private fun PostWriteContentLoadingPreview() {
     val uiState = PostWriteUiState(mode = PostWriteMode.EDIT, loadState = LoadState.Loading)
     val formFieldState = remember {
-        PostWriteFormFieldState(starterCount = uiState.starterKinds.size)
+        PostWriteFormFieldState(guideCount = uiState.guideKinds.size)
     }
 
     NeupTheme {
@@ -701,7 +701,7 @@ private fun PostWriteContentLoadingPreview() {
 private fun PostWriteContentNotFoundPreview() {
     val uiState = PostWriteUiState(mode = PostWriteMode.EDIT, loadState = LoadState.NotFound)
     val formFieldState = remember {
-        PostWriteFormFieldState(starterCount = uiState.starterKinds.size)
+        PostWriteFormFieldState(guideCount = uiState.guideKinds.size)
     }
 
     NeupTheme {
@@ -718,7 +718,7 @@ private fun PostWriteContentNotFoundPreview() {
 private fun PostWriteContentFailedPreview() {
     val uiState = PostWriteUiState(mode = PostWriteMode.EDIT, loadState = LoadState.Failed)
     val formFieldState = remember {
-        PostWriteFormFieldState(starterCount = uiState.starterKinds.size)
+        PostWriteFormFieldState(guideCount = uiState.guideKinds.size)
     }
 
     NeupTheme {

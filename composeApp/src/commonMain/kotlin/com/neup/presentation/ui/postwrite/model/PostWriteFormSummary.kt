@@ -3,7 +3,7 @@ package com.neup.presentation.ui.postwrite.model
 data class PostWriteFormSummary(
     val subjectName: String = "",
     val reason: String = "",
-    val starters: List<PostWriteStarterSummary> = emptyList(),
+    val guides: List<PostWriteGuideSummary> = emptyList(),
     val nextStep: String = ""
 ) {
     internal val isSubjectNameBlank: Boolean
@@ -15,10 +15,10 @@ data class PostWriteFormSummary(
     internal val isRequiredFilled: Boolean
         get() = !isSubjectNameBlank &&
             !isReasonBlank &&
-            starters.none { starter -> starter.isIncomplete }
+            guides.none { guide -> guide.isIncomplete }
 }
 
-data class PostWriteStarterSummary(
+data class PostWriteGuideSummary(
     val title: String = "",
     val url: String = ""
 ) {

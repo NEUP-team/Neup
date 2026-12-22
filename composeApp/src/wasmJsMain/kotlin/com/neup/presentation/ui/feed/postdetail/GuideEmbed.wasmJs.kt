@@ -11,7 +11,7 @@ private const val VIDEO_ALLOW =
     "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
 
 @Composable
-actual fun StarterVideoEmbed(
+actual fun GuideVideoEmbed(
     embedUrl: String,
     modifier: Modifier
 ) {
@@ -32,7 +32,7 @@ actual fun StarterVideoEmbed(
 }
 
 @Composable
-actual fun StarterPhotoEmbed(
+actual fun GuidePhotoEmbed(
     url: String,
     description: String,
     modifier: Modifier

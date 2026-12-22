@@ -13,7 +13,7 @@ import kotlin.time.Instant
 
 class PostRepositoryImpl : PostRepository {
     private val posts = FakePostData.posts.toMutableList()
-    private val starters = FakePostData.starters.toMutableMap()
+    private val guides = FakePostData.guides.toMutableMap()
     private val nextSteps = FakePostData.nextSteps.toMutableMap()
     private val thankedPostIds = mutableSetOf<Long>()
     private val bookmarks = FakePostData.bookmarks.toMutableMap()
@@ -63,7 +63,7 @@ class PostRepositoryImpl : PostRepository {
             category = post.category,
             reason = post.reason,
             hooks = post.hooks,
-            starters = starters[post.id] ?: emptyList(),
+            guides = guides[post.id] ?: emptyList(),
             nextStep = nextSteps[post.id],
             thanksCount = thanksCount,
             isThanked = post.id in thankedPostIds,
@@ -110,7 +110,7 @@ class PostRepositoryImpl : PostRepository {
         )
 
         posts.add(0, createdPost)
-        starters[postId] = post.starters
+        guides[postId] = post.guides
         post.nextStep?.let { nextSteps[postId] = it }
 
         return Result.success(postId)
@@ -154,7 +154,7 @@ class PostRepositoryImpl : PostRepository {
             reason = post.reason,
             hooks = post.hooks
         )
-        starters[postId] = post.starters
+        guides[postId] = post.guides
         val nextStep = post.nextStep
         if (nextStep == null) nextSteps.remove(postId) else nextSteps[postId] = nextStep
 
@@ -171,7 +171,7 @@ class PostRepositoryImpl : PostRepository {
             return Result.failure(NoSuchElementException("내 소개 글을 찾을 수 없습니다."))
         }
 
-        starters.remove(postId)
+        guides.remove(postId)
         nextSteps.remove(postId)
         thankedPostIds.remove(postId)
         bookmarks.remove(postId)

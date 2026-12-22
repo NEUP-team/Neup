@@ -8,7 +8,7 @@ data class PostWriteDraftUiModel(
     val subjectName: String = "",
     val category: PostCategory? = null,
     val reason: String = "",
-    val starters: List<PostWriteStarterDraftUiModel> = emptyList(),
+    val guides: List<PostWriteGuideDraftUiModel> = emptyList(),
     val nextStep: String = "",
     val hooks: List<PostHook> = emptyList()
 )
@@ -17,7 +17,7 @@ fun PostDetailBoard.toPostWriteDraftUiModel(): PostWriteDraftUiModel = PostWrite
     subjectName = subjectName,
     category = PostCategory.from(category),
     reason = reason,
-    starters = starters.sortedBy { it.order }.map { it.toPostWriteStarterDraftUiModel() },
+    guides = guides.sortedBy { it.order }.map { it.toPostWriteGuideDraftUiModel() },
     nextStep = nextStep ?: "",
     hooks = hooks.map { PostHook.from(it) }
 )

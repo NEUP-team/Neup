@@ -3,8 +3,8 @@ package com.neup.data.feature.post.fake
 import com.neup.domain.feature.post.model.PostAuthorBoard
 import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
+import com.neup.domain.feature.post.model.PostGuideBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
-import com.neup.domain.feature.post.model.PostStarterBoard
 
 internal object FakePostData {
     private val mocha = PostAuthorBoard(id = 1L, nickname = "모카")
@@ -88,21 +88,21 @@ internal object FakePostData {
         )
     )
 
-    val starters: Map<Long, List<PostStarterBoard>> = mapOf(
+    val guides: Map<Long, List<PostGuideBoard>> = mapOf(
         1L to listOf(
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 1,
                 kind = "VIDEO",
                 title = "코 잡기부터 겉뜨기까지, 10분 입문",
                 url = "https://www.youtube.com/watch?v=xa0nTVffjYs"
             ),
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 2,
                 kind = "PHOTO",
                 title = "내 첫 작품, 삐뚤빼뚤한 목도리",
                 url = commonsPhotoUrl("Drop_stitch_scarf.jpg")
             ),
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 3,
                 kind = "LINK",
                 title = "처음 살 준비물 세 가지",
@@ -110,19 +110,19 @@ internal object FakePostData {
             )
         ),
         2L to listOf(
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 1,
                 kind = "VIDEO",
                 title = "첫 등장 장면, 꼴찌로 들어오는 카이",
                 url = "https://www.youtube.com/watch?v=VmYmTR49mQM"
             ),
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 2,
                 kind = "LINK",
                 title = "핵심 에피소드, 12화 결승전",
                 url = "https://ko.wikipedia.org/wiki/웹툰"
             ),
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 3,
                 kind = "PHOTO",
                 title = "명대사 모음",
@@ -130,19 +130,19 @@ internal object FakePostData {
             )
         ),
         3L to listOf(
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 1,
                 kind = "VIDEO",
                 title = "데뷔 무대 직캠",
                 url = "https://youtube.com/watch?pp=0gcJCdgAo7VqN5tD&v=B2SM-jOoICA"
             ),
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 2,
                 kind = "VIDEO",
                 title = "자체 콘텐츠 3화, 요리 대결",
                 url = "https://www.youtube.com/watch?v=Q7UPTAdSPYs"
             ),
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 3,
                 kind = "PHOTO",
                 title = "여름 페스티벌 무대 사진",
@@ -150,19 +150,19 @@ internal object FakePostData {
             )
         ),
         4L to listOf(
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 1,
                 kind = "PHOTO",
                 title = "내 책상 위 수집품",
                 url = commonsPhotoUrl("Plushies_Mexico.jpg")
             ),
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 2,
                 kind = "LINK",
                 title = "입문하기 좋은 손바닥 크기 인형",
                 url = "https://ko.wikipedia.org/wiki/봉제인형"
             ),
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 3,
                 kind = "LINK",
                 title = "구하는 곳과 고르는 법",
@@ -170,19 +170,19 @@ internal object FakePostData {
             )
         ),
         5L to listOf(
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 1,
                 kind = "LINK",
                 title = "걷기와 뛰기를 섞는 8주 계획",
                 url = "https://ko.wikipedia.org/wiki/달리기"
             ),
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 2,
                 kind = "VIDEO",
                 title = "무릎 안 아프게 뛰는 자세",
                 url = "https://www.youtube.com/watch?v=RHNOiSf_92A"
             ),
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 3,
                 kind = "PHOTO",
                 title = "내 첫 5km 기록",
@@ -190,7 +190,7 @@ internal object FakePostData {
             )
         ),
         6L to listOf(
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 1,
                 kind = "PHOTO",
                 title = "표정 모음",
@@ -198,13 +198,13 @@ internal object FakePostData {
                     "IVE_(아이브)_performing_at_the_2023_World_Scout_Jamboree_K-POP_Super_Live_Concert.jpg"
                 )
             ),
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 2,
                 kind = "VIDEO",
                 title = "주인공과 처음 만나는 장면",
                 url = "https://www.youtube.com/shorts/6KgahZqvbfA"
             ),
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 3,
                 kind = "LINK",
                 title = "미루가 주인공인 번외편",
@@ -212,7 +212,7 @@ internal object FakePostData {
             )
         ),
         7L to listOf(
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 1,
                 kind = "PHOTO",
                 title = "첫 롤에서 건진 세 장",
@@ -220,13 +220,13 @@ internal object FakePostData {
                     "Krausnickstraße_und_Sophienkirche,_Berlin-Mitte,_161127,_ako.jpg"
                 )
             ),
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 2,
                 kind = "VIDEO",
                 title = "필름 넣는 법, 3분",
                 url = "https://www.youtube.com/watch?v=KTgSLWUnh8I"
             ),
-            PostStarterBoard(
+            PostGuideBoard(
                 order = 3,
                 kind = "LINK",
                 title = "입문용 카메라 고르는 기준",

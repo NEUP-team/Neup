@@ -85,7 +85,7 @@ class PostDetailViewModel(
 
             PostDetailUiAction.BackClick -> sendEvent(PostDetailUiEvent.NavigateBack)
 
-            is PostDetailUiAction.StarterLinkClick -> uriHandler.openUri(action.url)
+            is PostDetailUiAction.GuideLinkClick -> uriHandler.openUri(action.url)
 
             PostDetailUiAction.ThanksClick -> sendThanks(state)
 
