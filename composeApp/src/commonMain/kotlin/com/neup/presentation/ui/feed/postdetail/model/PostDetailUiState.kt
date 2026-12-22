@@ -6,7 +6,7 @@ import com.neup.presentation.ui.model.loadedValue
 data class PostDetailUiState(
     val loadState: LoadState<PostDetailPage> = LoadState.Loading,
     val isCommentInputFilled: Boolean = false,
-    val isCommentDeleteDialogVisible: Boolean = false,
+    val dialog: PostDetailDialog? = null,
     val deleteTargetCommentId: Long? = null,
     val isRequesting: Boolean = false
 ) {

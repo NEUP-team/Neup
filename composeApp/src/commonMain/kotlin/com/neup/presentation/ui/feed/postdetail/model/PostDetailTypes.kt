@@ -13,3 +13,7 @@ sealed interface PostStarterOpen {
 
     data object None : PostStarterOpen
 }
+
+enum class PostDetailDialog {
+    COMMENT_DELETE
+}

@@ -43,6 +43,7 @@ import com.neup.presentation.ui.feed.postdetail.component.PostSectionTitle
 import com.neup.presentation.ui.feed.postdetail.component.PostStarterRow
 import com.neup.presentation.ui.feed.postdetail.component.PostThanksSentBox
 import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailDialog
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailPage
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiEvent
@@ -225,15 +226,19 @@ private fun PostDetailContent(
         }
     }
 
-    if (uiState.isCommentDeleteDialogVisible) {
-        NeupConfirmDialog(
-            title = stringResource(Res.string.post_detail_comment_delete_title),
-            message = stringResource(Res.string.post_detail_comment_delete_message),
-            dismissText = stringResource(Res.string.post_detail_comment_delete_dismiss),
-            confirmText = stringResource(Res.string.post_detail_comment_delete_confirm),
-            onDismiss = { onAction(PostDetailUiAction.CommentDeleteDismiss) },
-            onConfirm = { onAction(PostDetailUiAction.CommentDeleteConfirm) }
-        )
+    when (uiState.dialog) {
+        PostDetailDialog.COMMENT_DELETE -> {
+            NeupConfirmDialog(
+                title = stringResource(Res.string.post_detail_comment_delete_title),
+                message = stringResource(Res.string.post_detail_comment_delete_message),
+                dismissText = stringResource(Res.string.post_detail_comment_delete_dismiss),
+                confirmText = stringResource(Res.string.post_detail_comment_delete_confirm),
+                onDismiss = { onAction(PostDetailUiAction.CommentDeleteDismiss) },
+                onConfirm = { onAction(PostDetailUiAction.CommentDeleteConfirm) }
+            )
+        }
+
+        null -> Unit
     }
 }
 

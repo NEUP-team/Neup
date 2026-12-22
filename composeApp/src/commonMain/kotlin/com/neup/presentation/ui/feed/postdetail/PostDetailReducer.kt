@@ -1,5 +1,6 @@
 package com.neup.presentation.ui.feed.postdetail
 
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailDialog
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
@@ -32,7 +33,7 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
 
         is PostDetailUiAction.CommentDeleteClick -> {
             state.copy(
-                isCommentDeleteDialogVisible = true,
+                dialog = PostDetailDialog.COMMENT_DELETE,
                 deleteTargetCommentId = action.commentId
             )
         }
@@ -40,7 +41,7 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
         PostDetailUiAction.CommentDeleteConfirm -> {
             if (state.isCommentDeleteRequestEnabled) {
                 state.copy(
-                    isCommentDeleteDialogVisible = false,
+                    dialog = null,
                     deleteTargetCommentId = null,
                     isRequesting = true
                 )
@@ -50,7 +51,7 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
         }
 
         PostDetailUiAction.CommentDeleteDismiss -> {
-            state.copy(isCommentDeleteDialogVisible = false, deleteTargetCommentId = null)
+            state.copy(dialog = null, deleteTargetCommentId = null)
         }
     }
 
