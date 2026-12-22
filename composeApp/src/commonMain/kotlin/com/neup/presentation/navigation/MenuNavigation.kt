@@ -12,11 +12,15 @@ fun NavController.navigateToMenu(item: MenuItem) {
     }
 }
 
-fun NavController.navigateBackOrToMenu(item: MenuItem) {
+fun NavController.navigateBackOrTo(route: AppRoute) {
     if (previousBackStackEntry != null) {
         popBackStack()
     } else {
-        navigateToMenu(item)
+        navigate(route) {
+            popUpTo(graph.id) {
+                inclusive = true
+            }
+        }
     }
 }
 

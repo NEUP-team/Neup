@@ -62,14 +62,14 @@ fun AppNavigation(
                     onNavigateToPostDetail = { postId ->
                         navController.navigate(AppRoute.PostDetail(postId))
                     },
-                    onNavigateBack = { navController.navigateBackOrToMenu(MenuItem.FEED) },
+                    onNavigateBack = { navController.navigateBackOrTo(MenuItem.FEED.route) },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
                 )
                 myPageGraph(
                     onNavigateToPostDetail = { postId ->
                         navController.navigate(AppRoute.MyPagePostDetail(postId))
                     },
-                    onNavigateBack = { navController.navigateBackOrToMenu(MenuItem.MY_PAGE) },
+                    onNavigateBack = { navController.navigateBackOrTo(MenuItem.MY_PAGE.route) },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
                 )
                 postWriteGraph(
@@ -86,7 +86,7 @@ fun AppNavigation(
                     onNavigateToPostDetail = { postId ->
                         navController.navigate(AppRoute.ReactionPostDetail(postId))
                     },
-                    onNavigateBack = { navController.navigateBackOrToMenu(MenuItem.REACTION) },
+                    onNavigateBack = { navController.navigateBackOrTo(MenuItem.REACTION.route) },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
                 )
                 notFoundGraph(onFeedClick = { navController.navigateToMenu(MenuItem.FEED) })
