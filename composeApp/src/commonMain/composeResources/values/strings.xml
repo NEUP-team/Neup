@@ -5,6 +5,9 @@
     <string name="load_failed_title">불러오지 못했어요</string>
     <string name="load_failed_message">잠시 뒤 새로고침해 주세요.</string>
 
+    <!-- 목록 -->
+    <string name="list_more">더보기</string>
+
     <!-- 메뉴 -->
     <string name="menu_feed">구경하기</string>
     <string name="menu_my_page">나의 최애들</string>
