@@ -104,6 +104,10 @@ class PostDetailViewModel(
                 sendEvent(PostDetailUiEvent.NavigateToPostDetail(action.postId))
             }
 
+            PostDetailUiAction.RelatedPostsMoreClick -> {
+                sendEvent(PostDetailUiEvent.NavigateToRelatedPosts(postId))
+            }
+
             PostDetailUiAction.CommentSubmitClick -> createComment(state)
 
             PostDetailUiAction.FeedClick -> sendEvent(PostDetailUiEvent.NavigateToFeed)

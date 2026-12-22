@@ -6,6 +6,7 @@ import androidx.navigation.compose.composable
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.navigation.dropUnlessResumedWith
 import com.neup.presentation.ui.feed.postdetail.PostDetailScreen
+import com.neup.presentation.ui.feed.relatedposts.RelatedPostsScreen
 import com.neup.presentation.ui.postwrite.PostWriteScreen
 import com.neup.presentation.ui.postwrite.model.PostWriteMode
 
@@ -13,6 +14,7 @@ fun NavGraphBuilder.feedGraph(
     onNavigateToPostDetail: (Long) -> Unit,
     onNavigateBack: () -> Unit,
     onNavigateToPostEdit: (Long) -> Unit,
+    onNavigateToRelatedPosts: (Long) -> Unit,
     onNavigateToFeed: () -> Unit,
     onNavigateBackToPostDetail: (Long) -> Unit
 ) {
@@ -31,6 +33,9 @@ fun NavGraphBuilder.feedGraph(
             onNavigateToPostDetail = dropUnlessResumedWith { postId ->
                 onNavigateToPostDetail(postId)
             },
+            onNavigateToRelatedPosts = dropUnlessResumedWith { postId ->
+                onNavigateToRelatedPosts(postId)
+            },
             onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
         )
     }
@@ -39,6 +44,18 @@ fun NavGraphBuilder.feedGraph(
         PostWriteScreen(
             mode = PostWriteMode.EDIT,
             onNavigateToPostDetail = onNavigateBackToPostDetail,
+            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
+        )
+    }
+
+    composable<AppRoute.RelatedPosts> {
+        RelatedPostsScreen(
+            onNavigateBackToPostDetail = dropUnlessResumedWith { postId ->
+                onNavigateBackToPostDetail(postId)
+            },
+            onNavigateToPostDetail = dropUnlessResumedWith { postId ->
+                onNavigateToPostDetail(postId)
+            },
             onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
         )
     }

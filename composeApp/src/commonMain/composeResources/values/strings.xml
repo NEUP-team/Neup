@@ -75,6 +75,7 @@
     <string name="post_detail_action_failed">보내지 못했어요. 다시 시도해 주세요.</string>
     <string name="post_detail_bookmark_failed">담지 못했어요. 다시 시도해 주세요.</string>
     <string name="post_detail_related_posts_title">같은 포인트로 빠진 다른 최애</string>
+    <string name="post_detail_related_posts_more">더보기</string>
     <string name="post_detail_comments_title">댓글 %1$s</string>
     <string name="post_detail_comment_placeholder">이 소개에 대한 생각을 남겨 보세요</string>
     <string name="post_detail_comments_empty">아직 댓글이 없어요. 처음으로 남겨 보세요.</string>
@@ -86,6 +87,9 @@
     <string name="post_detail_comment_delete_dismiss">취소</string>
     <string name="post_detail_comment_delete_confirm">지우기</string>
     <string name="post_detail_comment_delete_failed">지우지 못했어요. 다시 시도해 주세요.</string>
+
+    <!-- 같은 포인트로 빠진 다른 최애 -->
+    <string name="related_posts_empty">같은 포인트로 빠진 다른 최애가 아직 없어요.</string>
 
     <!-- 소개하기 -->
     <string name="post_write_title">나의 최애를 소개합니다</string>

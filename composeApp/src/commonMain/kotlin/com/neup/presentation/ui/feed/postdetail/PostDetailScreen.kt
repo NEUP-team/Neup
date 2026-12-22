@@ -91,6 +91,7 @@ import com.neup.resources.post_detail_next_step_title
 import com.neup.resources.post_detail_not_found_subtitle
 import com.neup.resources.post_detail_not_found_title
 import com.neup.resources.post_detail_reason_title
+import com.neup.resources.post_detail_related_posts_more
 import com.neup.resources.post_detail_related_posts_title
 import com.neup.resources.post_detail_thanks_button
 import com.neup.resources.post_detail_thanks_count
@@ -130,6 +131,7 @@ fun PostDetailScreen(
     onNavigateBack: () -> Unit,
     onNavigateToPostEdit: (Long) -> Unit,
     onNavigateToPostDetail: (Long) -> Unit,
+    onNavigateToRelatedPosts: (Long) -> Unit,
     onNavigateToFeed: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PostDetailViewModel = LocalUriHandler.current.let { uriHandler ->
@@ -148,6 +150,10 @@ fun PostDetailScreen(
                 is PostDetailUiEvent.NavigateToPostEdit -> onNavigateToPostEdit(event.postId)
 
                 is PostDetailUiEvent.NavigateToPostDetail -> onNavigateToPostDetail(event.postId)
+
+                is PostDetailUiEvent.NavigateToRelatedPosts -> {
+                    onNavigateToRelatedPosts(event.postId)
+                }
 
                 PostDetailUiEvent.NavigateToFeed -> onNavigateToFeed()
 
@@ -241,6 +247,9 @@ private fun PostDetailContent(
                     onRelatedPostClick = { postId ->
                         onAction(PostDetailUiAction.RelatedPostClick(postId))
                     },
+                    onRelatedPostsMoreClick = {
+                        onAction(PostDetailUiAction.RelatedPostsMoreClick)
+                    },
                     onCommentSubmitClick = { onAction(PostDetailUiAction.CommentSubmitClick) },
                     onCommentDeleteClick = { commentId ->
                         onAction(PostDetailUiAction.CommentDeleteClick(commentId))
@@ -299,6 +308,7 @@ private fun PostDetailBody(
     onEditClick: () -> Unit,
     onPostDeleteClick: () -> Unit,
     onRelatedPostClick: (Long) -> Unit,
+    onRelatedPostsMoreClick: () -> Unit,
     onCommentSubmitClick: () -> Unit,
     onCommentDeleteClick: (Long) -> Unit,
     modifier: Modifier = Modifier
@@ -340,7 +350,8 @@ private fun PostDetailBody(
             if (page.relatedPosts.isNotEmpty()) {
                 PostRelatedPostsSection(
                     page = page,
-                    onPostClick = onRelatedPostClick
+                    onPostClick = onRelatedPostClick,
+                    onMoreClick = onRelatedPostsMoreClick
                 )
             }
 
@@ -367,7 +378,8 @@ private fun PostDetailBody(
                     if (page.relatedPosts.isNotEmpty()) {
                         PostRelatedPostsSection(
                             page = page,
-                            onPostClick = onRelatedPostClick
+                            onPostClick = onRelatedPostClick,
+                            onMoreClick = onRelatedPostsMoreClick
                         )
                     }
 
@@ -554,9 +566,11 @@ private fun PostNextStepSection(
 private fun PostRelatedPostsSection(
     page: PostDetailPage,
     onPostClick: (Long) -> Unit,
+    onMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val visiblePosts = page.relatedPosts.take(RELATED_POST_MAX_COUNT)
+    val hasMorePosts = page.relatedPosts.size > RELATED_POST_MAX_COUNT
 
     Column(modifier = modifier) {
         PostSectionTitle(text = stringResource(Res.string.post_detail_related_posts_title))
@@ -576,6 +590,15 @@ private fun PostRelatedPostsSection(
                         .widthIn(min = PostDetailScreenDimens.relatedPostMinWidth)
                 )
             }
+        }
+
+        if (hasMorePosts) {
+            NeupButton(
+                text = stringResource(Res.string.post_detail_related_posts_more),
+                onClick = onMoreClick,
+                modifier = Modifier.padding(top = PostDetailScreenDimens.relatedPostSpacing),
+                color = NeupButtonColor.SECONDARY
+            )
         }
     }
 }
