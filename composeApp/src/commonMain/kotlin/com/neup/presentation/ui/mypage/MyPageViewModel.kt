@@ -64,6 +64,16 @@ class MyPageViewModel(
                         )
                         _uiState.update { reduce(it, mutation) }
                     }
+
+                    is PostChange.Updated -> {
+                        val mutation = MyPageMutation.PostUpdated(change.post)
+                        _uiState.update { reduce(it, mutation) }
+                    }
+
+                    is PostChange.Deleted -> {
+                        val mutation = MyPageMutation.PostDeleted(change.postId)
+                        _uiState.update { reduce(it, mutation) }
+                    }
                 }
             }
         }

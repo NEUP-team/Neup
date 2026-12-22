@@ -23,7 +23,7 @@ data class PostDetailBoard(
     val category: String,
     val reason: String,
     val hooks: List<String>,
-    val starters: List<PostStarterBoard>,
+    val guides: List<PostGuideBoard>,
     val nextStep: String?,
     val thanksCount: Int,
     val isThanked: Boolean,
@@ -32,7 +32,7 @@ data class PostDetailBoard(
     val createdAt: String
 )
 
-data class PostStarterBoard(
+data class PostGuideBoard(
     val order: Int,
     val kind: String,
     val title: String,
@@ -60,11 +60,11 @@ data class PostReactionBoard(
     val createdAt: String
 )
 
-data class PostCreateBoard(
+data class PostWriteBoard(
     val subjectName: String,
     val category: String,
     val reason: String,
-    val starters: List<PostStarterBoard>,
+    val guides: List<PostGuideBoard>,
     val nextStep: String?,
     val hooks: List<String>
 )

@@ -1,16 +1,29 @@
 package com.neup.presentation.ui.postwrite
 
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.neup.domain.feature.post.model.PostCreateBoard
+import androidx.navigation.toRoute
+import com.neup.domain.feature.post.model.PostWriteBoard
 import com.neup.domain.feature.post.usecase.CreatePostUseCase
+import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
+import com.neup.domain.feature.post.usecase.UpdatePostUseCase
+import com.neup.presentation.navigation.AppRoute
+import com.neup.presentation.ui.feed.PostChangeBus
+import com.neup.presentation.ui.feed.model.PostChange
+import com.neup.presentation.ui.feed.postdetail.model.toUiModel
+import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.postwrite.model.PostWriteFormFieldState
+import com.neup.presentation.ui.postwrite.model.PostWriteInputUiModel
+import com.neup.presentation.ui.postwrite.model.PostWriteMode
 import com.neup.presentation.ui.postwrite.model.PostWriteMutation
 import com.neup.presentation.ui.postwrite.model.PostWriteUiAction
 import com.neup.presentation.ui.postwrite.model.PostWriteUiEvent
 import com.neup.presentation.ui.postwrite.model.PostWriteUiState
 import com.neup.presentation.ui.postwrite.model.toBoard
+import com.neup.presentation.ui.postwrite.model.toPostWriteInputUiModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,18 +34,34 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class PostWriteViewModel(
-    private val createPostUseCase: CreatePostUseCase
+    mode: PostWriteMode,
+    savedStateHandle: SavedStateHandle,
+    private val getPostDetailUseCase: GetPostDetailUseCase,
+    private val createPostUseCase: CreatePostUseCase,
+    private val updatePostUseCase: UpdatePostUseCase,
+    private val postChangeBus: PostChangeBus
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(PostWriteUiState())
+    private val editPostId: Long? = when (mode) {
+        PostWriteMode.WRITE -> null
+        PostWriteMode.EDIT -> savedStateHandle.toRoute<AppRoute.PostEdit>().postId
+    }
+
+    private val _uiState = MutableStateFlow(
+        when (mode) {
+            PostWriteMode.WRITE -> PostWriteUiState()
+            PostWriteMode.EDIT -> PostWriteUiState(mode = mode, loadState = LoadState.Loading)
+        }
+    )
     val uiState: StateFlow<PostWriteUiState> = _uiState.asStateFlow()
 
     private val _uiEvent = Channel<PostWriteUiEvent>(Channel.BUFFERED)
     val uiEvent: Flow<PostWriteUiEvent> = _uiEvent.receiveAsFlow()
 
-    val formFieldState = PostWriteFormFieldState(starterCount = _uiState.value.starterKinds.size)
+    val formFieldState = PostWriteFormFieldState(guideCount = _uiState.value.guideFormats.size)
 
     init {
         observeForm()
+        fetchPost()
     }
 
     fun onAction(action: PostWriteUiAction) {
@@ -46,6 +75,8 @@ class PostWriteViewModel(
             is PostWriteUiAction.StateOnly -> Unit
 
             PostWriteUiAction.SubmitClick -> submitPost(state)
+
+            PostWriteUiAction.FeedClick -> sendEvent(PostWriteUiEvent.NavigateToFeed)
 
             PostWriteUiAction.LeaveConfirm -> sendEvent(PostWriteUiEvent.ProceedLeave)
 
@@ -67,27 +98,68 @@ class PostWriteViewModel(
         }
     }
 
+    private fun fetchPost() {
+        val postId = editPostId ?: return
+
+        viewModelScope.launch {
+            getPostDetailUseCase(postId)
+                .onSuccess { postDetail ->
+                    if (postDetail == null || !postDetail.isMine) {
+                        _uiState.update { reduce(it, PostWriteMutation.PostNotFound) }
+                        return@onSuccess
+                    }
+
+                    val input = postDetail.toPostWriteInputUiModel()
+                    fillForm(input)
+                    val mutation = PostWriteMutation.PostLoaded(
+                        input = input,
+                        form = formFieldState.toSummary()
+                    )
+                    _uiState.update { reduce(it, mutation) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, PostWriteMutation.PostLoadFailed) }
+                    sendEvent(PostWriteUiEvent.ShowLoadFailedSnackbar)
+                }
+        }
+    }
+
+    private fun fillForm(input: PostWriteInputUiModel) {
+        formFieldState.subjectName.setTextAndPlaceCursorAtEnd(input.subjectName)
+        formFieldState.reason.setTextAndPlaceCursorAtEnd(input.reason)
+        formFieldState.guides.zip(input.guides).forEach { (fieldState, guide) ->
+            fieldState.title.setTextAndPlaceCursorAtEnd(guide.title)
+            fieldState.url.setTextAndPlaceCursorAtEnd(guide.url)
+        }
+        formFieldState.nextStep.setTextAndPlaceCursorAtEnd(input.nextStep)
+    }
+
     private fun submitPost(state: PostWriteUiState) {
         if (!state.isSubmittable) return
 
         val category = state.category ?: return
-        val starters = formFieldState.starters
-            .zip(state.starterKinds)
+        val guides = formFieldState.guides
+            .zip(state.guideFormats)
             .filter { (fieldState, _) -> fieldState.toSummary().isComplete }
-            .mapIndexed { index, (fieldState, kind) ->
+            .mapIndexed { index, (fieldState, format) ->
                 val order = index + 1
-                fieldState.toBoard(order, kind)
+                fieldState.toBoard(order, format)
             }
         val nextStep = formFieldState.nextStep.text.toString().trim()
-        val post = PostCreateBoard(
+        val post = PostWriteBoard(
             subjectName = formFieldState.subjectName.text.toString().trim(),
             category = category.name,
             reason = formFieldState.reason.text.toString().trim(),
-            starters = starters,
+            guides = guides,
             nextStep = nextStep.ifEmpty { null },
             hooks = state.hooks.map { hook -> hook.name }
         )
+        val postId = editPostId
 
+        if (postId == null) createPost(post) else updatePost(postId, post)
+    }
+
+    private fun createPost(post: PostWriteBoard) {
         viewModelScope.launch {
             createPostUseCase(post)
                 .onSuccess { postId ->
@@ -96,6 +168,21 @@ class PostWriteViewModel(
                 .onFailure {
                     _uiState.update { reduce(it, PostWriteMutation.RequestFailed) }
                     sendEvent(PostWriteUiEvent.ShowSubmitFailedSnackbar)
+                }
+        }
+    }
+
+    private fun updatePost(postId: Long, post: PostWriteBoard) {
+        viewModelScope.launch {
+            updatePostUseCase(postId, post)
+                .onSuccess { postDetail ->
+                    val postDetailUiModel = postDetail.toUiModel()
+                    postChangeBus.send(PostChange.Updated(postDetailUiModel))
+                    sendEvent(PostWriteUiEvent.NavigateToPostDetail(postId))
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, PostWriteMutation.RequestFailed) }
+                    sendEvent(PostWriteUiEvent.ShowUpdateFailedSnackbar)
                 }
         }
     }

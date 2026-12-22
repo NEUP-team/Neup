@@ -6,7 +6,7 @@ import com.neup.presentation.ui.model.loadedValue
 data class PostDetailUiState(
     val loadState: LoadState<PostDetailPage> = LoadState.Loading,
     val isCommentInputFilled: Boolean = false,
-    val isCommentDeleteDialogVisible: Boolean = false,
+    val dialog: PostDetailDialog? = null,
     val deleteTargetCommentId: Long? = null,
     val isRequesting: Boolean = false
 ) {
@@ -18,6 +18,9 @@ data class PostDetailUiState(
 
     val isCommentSubmitEnabled: Boolean
         get() = isCommentInputFilled && !isRequesting
+
+    val isPostDeleteRequestEnabled: Boolean
+        get() = loadState.loadedValue?.post?.isMine == true && !isRequesting
 
     internal val isCommentDeleteRequestEnabled: Boolean
         get() = deleteTargetCommentId != null && !isRequesting

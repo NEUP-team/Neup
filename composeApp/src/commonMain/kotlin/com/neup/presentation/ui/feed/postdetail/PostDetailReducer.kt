@@ -1,5 +1,6 @@
 package com.neup.presentation.ui.feed.postdetail
 
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailDialog
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
@@ -26,21 +27,33 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
             if (state.isBookmarkRequestEnabled) state.copy(isRequesting = true) else state
         }
 
+        PostDetailUiAction.PostDeleteClick -> state.copy(dialog = PostDetailDialog.POST_DELETE)
+
         PostDetailUiAction.CommentSubmitClick -> {
             if (state.isCommentSubmitEnabled) state.copy(isRequesting = true) else state
         }
 
         is PostDetailUiAction.CommentDeleteClick -> {
             state.copy(
-                isCommentDeleteDialogVisible = true,
+                dialog = PostDetailDialog.COMMENT_DELETE,
                 deleteTargetCommentId = action.commentId
             )
         }
 
+        PostDetailUiAction.PostDeleteConfirm -> {
+            if (state.isPostDeleteRequestEnabled) {
+                state.copy(dialog = null, isRequesting = true)
+            } else {
+                state
+            }
+        }
+
+        PostDetailUiAction.PostDeleteDismiss -> state.copy(dialog = null)
+
         PostDetailUiAction.CommentDeleteConfirm -> {
             if (state.isCommentDeleteRequestEnabled) {
                 state.copy(
-                    isCommentDeleteDialogVisible = false,
+                    dialog = null,
                     deleteTargetCommentId = null,
                     isRequesting = true
                 )
@@ -50,7 +63,7 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
         }
 
         PostDetailUiAction.CommentDeleteDismiss -> {
-            state.copy(isCommentDeleteDialogVisible = false, deleteTargetCommentId = null)
+            state.copy(dialog = null, deleteTargetCommentId = null)
         }
     }
 
@@ -124,6 +137,13 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
         is PostDetailMutation.CommentDeleted -> {
             val loadState = state.loadState.mapLoaded { page ->
                 page.copy(comments = page.comments.filterNot { it.id == mutation.commentId })
+            }
+            state.copy(loadState = loadState)
+        }
+
+        is PostDetailMutation.PostUpdated -> {
+            val loadState = state.loadState.mapLoaded { page ->
+                if (page.post.id == mutation.post.id) page.copy(post = mutation.post) else page
             }
             state.copy(loadState = loadState)
         }

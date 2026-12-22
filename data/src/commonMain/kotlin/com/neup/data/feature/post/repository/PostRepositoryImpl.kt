@@ -4,23 +4,23 @@ import com.neup.data.feature.post.fake.FakePostData
 import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
-import com.neup.domain.feature.post.model.PostCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
+import com.neup.domain.feature.post.model.PostWriteBoard
 import com.neup.domain.feature.post.repository.PostRepository
 import kotlin.time.Clock
 import kotlin.time.Instant
 
 class PostRepositoryImpl : PostRepository {
     private val posts = FakePostData.posts.toMutableList()
-    private val starters = FakePostData.starters.toMutableMap()
+    private val guides = FakePostData.guides.toMutableMap()
     private val nextSteps = FakePostData.nextSteps.toMutableMap()
     private val thankedPostIds = mutableSetOf<Long>()
     private val bookmarks = FakePostData.bookmarks.toMutableMap()
     private val comments = FakePostData.comments
         .mapValues { (_, postComments) -> postComments.toMutableList() }
         .toMutableMap()
-    private val reactions = FakePostData.reactions
+    private val reactions = FakePostData.reactions.toMutableList()
     private val readReactionIds = mutableSetOf<Long>()
     private val unseenReactionIds = reactions.filterNot { it.isRead }.map { it.id }.toMutableSet()
 
@@ -63,7 +63,7 @@ class PostRepositoryImpl : PostRepository {
             category = post.category,
             reason = post.reason,
             hooks = post.hooks,
-            starters = starters[post.id] ?: emptyList(),
+            guides = guides[post.id] ?: emptyList(),
             nextStep = nextSteps[post.id],
             thanksCount = thanksCount,
             isThanked = post.id in thankedPostIds,
@@ -95,7 +95,7 @@ class PostRepositoryImpl : PostRepository {
         return Result.success(unseenReactionIds.size)
     }
 
-    override suspend fun createPost(post: PostCreateBoard): Result<Long> {
+    override suspend fun createPost(post: PostWriteBoard): Result<Long> {
         val lastPostId = posts.maxOf { it.id }
         val postId = lastPostId + 1
         val createdPost = PostBoard(
@@ -110,7 +110,7 @@ class PostRepositoryImpl : PostRepository {
         )
 
         posts.add(0, createdPost)
-        starters[postId] = post.starters
+        guides[postId] = post.guides
         post.nextStep?.let { nextSteps[postId] = it }
 
         return Result.success(postId)
@@ -138,6 +138,51 @@ class PostRepositoryImpl : PostRepository {
         comments.getOrPut(postId) { mutableListOf() }.add(createdComment)
 
         return Result.success(createdComment)
+    }
+
+    override suspend fun updatePost(postId: Long, post: PostWriteBoard): Result<PostDetailBoard> {
+        val postIndex = posts.indexOfFirst { post ->
+            post.id == postId && post.author.id == FakePostData.myAuthorId
+        }
+        if (postIndex < 0) {
+            return Result.failure(NoSuchElementException("내 소개 글을 찾을 수 없습니다."))
+        }
+
+        posts[postIndex] = posts[postIndex].copy(
+            subjectName = post.subjectName,
+            category = post.category,
+            reason = post.reason,
+            hooks = post.hooks
+        )
+        guides[postId] = post.guides
+        val nextStep = post.nextStep
+        if (nextStep == null) nextSteps.remove(postId) else nextSteps[postId] = nextStep
+
+        return getPostDetail(postId).mapCatching { postDetail ->
+            postDetail ?: error("고친 소개 글을 찾을 수 없습니다.")
+        }
+    }
+
+    override suspend fun deletePost(postId: Long): Result<Unit> {
+        val isRemoved = posts.removeAll { post ->
+            post.id == postId && post.author.id == FakePostData.myAuthorId
+        }
+        if (!isRemoved) {
+            return Result.failure(NoSuchElementException("내 소개 글을 찾을 수 없습니다."))
+        }
+
+        guides.remove(postId)
+        nextSteps.remove(postId)
+        thankedPostIds.remove(postId)
+        bookmarks.remove(postId)
+        comments.remove(postId)
+        val deletedReactionIds = reactions
+            .filter { reaction -> reaction.postId == postId }
+            .map { reaction -> reaction.id }
+        reactions.removeAll { reaction -> reaction.id in deletedReactionIds }
+        unseenReactionIds.removeAll(deletedReactionIds)
+
+        return Result.success(Unit)
     }
 
     override suspend fun deleteComment(commentId: Long): Result<Unit> {

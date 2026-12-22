@@ -39,16 +39,17 @@ import com.neup.presentation.ui.feed.postdetail.component.PostCommentForm
 import com.neup.presentation.ui.feed.postdetail.component.PostCommentItem
 import com.neup.presentation.ui.feed.postdetail.component.PostDetailSkeleton
 import com.neup.presentation.ui.feed.postdetail.component.PostEmptyText
+import com.neup.presentation.ui.feed.postdetail.component.PostGuideRow
 import com.neup.presentation.ui.feed.postdetail.component.PostSectionTitle
-import com.neup.presentation.ui.feed.postdetail.component.PostStarterRow
 import com.neup.presentation.ui.feed.postdetail.component.PostThanksSentBox
 import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailDialog
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailPage
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiEvent
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
-import com.neup.presentation.ui.feed.postdetail.model.PostStarterUiModel
+import com.neup.presentation.ui.feed.postdetail.model.PostGuideUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
@@ -72,14 +73,22 @@ import com.neup.resources.post_detail_comment_delete_message
 import com.neup.resources.post_detail_comment_delete_title
 import com.neup.resources.post_detail_comments_empty
 import com.neup.resources.post_detail_comments_title
+import com.neup.resources.post_detail_delete_button
+import com.neup.resources.post_detail_delete_confirm
+import com.neup.resources.post_detail_delete_dismiss
+import com.neup.resources.post_detail_delete_failed
+import com.neup.resources.post_detail_delete_message
+import com.neup.resources.post_detail_delete_title
+import com.neup.resources.post_detail_deleted
+import com.neup.resources.post_detail_edit_button
+import com.neup.resources.post_detail_guides_empty
+import com.neup.resources.post_detail_guides_title
 import com.neup.resources.post_detail_load_failed
 import com.neup.resources.post_detail_next_step_empty
 import com.neup.resources.post_detail_next_step_title
 import com.neup.resources.post_detail_not_found_subtitle
 import com.neup.resources.post_detail_not_found_title
 import com.neup.resources.post_detail_reason_title
-import com.neup.resources.post_detail_starters_empty
-import com.neup.resources.post_detail_starters_title
 import com.neup.resources.post_detail_thanks_button
 import com.neup.resources.post_detail_thanks_count
 import com.neup.resources.post_title_eul
@@ -99,7 +108,7 @@ private object PostDetailScreenDimens {
     val headerSpacing = 8.dp
     val hookRowTopPadding = 16.dp
     val hookSpacing = 6.dp
-    val starterSpacing = 12.dp
+    val guideSpacing = 12.dp
     val commentSpacing = 20.dp
     val asideWidth = 300.dp
     val asideRadius = 16.dp
@@ -112,6 +121,7 @@ private object PostDetailScreenDimens {
 @Composable
 fun PostDetailScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToPostEdit: (Long) -> Unit,
     onNavigateToFeed: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PostDetailViewModel = LocalUriHandler.current.let { uriHandler ->
@@ -126,6 +136,8 @@ fun PostDetailScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 PostDetailUiEvent.NavigateBack -> onNavigateBack()
+
+                is PostDetailUiEvent.NavigateToPostEdit -> onNavigateToPostEdit(event.postId)
 
                 PostDetailUiEvent.NavigateToFeed -> onNavigateToFeed()
 
@@ -147,6 +159,14 @@ fun PostDetailScreen(
 
                 PostDetailUiEvent.ShowCommentDeleteFailedSnackbar -> {
                     snackbar.show(getString(Res.string.post_detail_comment_delete_failed))
+                }
+
+                PostDetailUiEvent.ShowPostDeletedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_detail_deleted))
+                }
+
+                PostDetailUiEvent.ShowPostDeleteFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_detail_delete_failed))
                 }
             }
         }
@@ -197,14 +217,17 @@ private fun PostDetailContent(
                     commentFieldState = commentFieldState,
                     isThanksRequestEnabled = uiState.isThanksRequestEnabled,
                     isBookmarkRequestEnabled = uiState.isBookmarkRequestEnabled,
+                    isPostDeleteRequestEnabled = uiState.isPostDeleteRequestEnabled,
                     isCommentSubmitEnabled = uiState.isCommentSubmitEnabled,
-                    onStarterLinkClick = { url ->
-                        onAction(PostDetailUiAction.StarterLinkClick(url))
+                    onGuideLinkClick = { url ->
+                        onAction(PostDetailUiAction.GuideLinkClick(url))
                     },
                     onThanksClick = { onAction(PostDetailUiAction.ThanksClick) },
                     onThanksCancelClick = { onAction(PostDetailUiAction.ThanksCancelClick) },
                     onBookmarkClick = { onAction(PostDetailUiAction.BookmarkClick) },
                     onBookmarkCancelClick = { onAction(PostDetailUiAction.BookmarkCancelClick) },
+                    onEditClick = { onAction(PostDetailUiAction.EditClick) },
+                    onPostDeleteClick = { onAction(PostDetailUiAction.PostDeleteClick) },
                     onCommentSubmitClick = { onAction(PostDetailUiAction.CommentSubmitClick) },
                     onCommentDeleteClick = { commentId ->
                         onAction(PostDetailUiAction.CommentDeleteClick(commentId))
@@ -220,15 +243,30 @@ private fun PostDetailContent(
         }
     }
 
-    if (uiState.isCommentDeleteDialogVisible) {
-        NeupConfirmDialog(
-            title = stringResource(Res.string.post_detail_comment_delete_title),
-            message = stringResource(Res.string.post_detail_comment_delete_message),
-            dismissText = stringResource(Res.string.post_detail_comment_delete_dismiss),
-            confirmText = stringResource(Res.string.post_detail_comment_delete_confirm),
-            onDismiss = { onAction(PostDetailUiAction.CommentDeleteDismiss) },
-            onConfirm = { onAction(PostDetailUiAction.CommentDeleteConfirm) }
-        )
+    when (uiState.dialog) {
+        PostDetailDialog.POST_DELETE -> {
+            NeupConfirmDialog(
+                title = stringResource(Res.string.post_detail_delete_title),
+                message = stringResource(Res.string.post_detail_delete_message),
+                dismissText = stringResource(Res.string.post_detail_delete_dismiss),
+                confirmText = stringResource(Res.string.post_detail_delete_confirm),
+                onDismiss = { onAction(PostDetailUiAction.PostDeleteDismiss) },
+                onConfirm = { onAction(PostDetailUiAction.PostDeleteConfirm) }
+            )
+        }
+
+        PostDetailDialog.COMMENT_DELETE -> {
+            NeupConfirmDialog(
+                title = stringResource(Res.string.post_detail_comment_delete_title),
+                message = stringResource(Res.string.post_detail_comment_delete_message),
+                dismissText = stringResource(Res.string.post_detail_comment_delete_dismiss),
+                confirmText = stringResource(Res.string.post_detail_comment_delete_confirm),
+                onDismiss = { onAction(PostDetailUiAction.CommentDeleteDismiss) },
+                onConfirm = { onAction(PostDetailUiAction.CommentDeleteConfirm) }
+            )
+        }
+
+        null -> Unit
     }
 }
 
@@ -238,12 +276,15 @@ private fun PostDetailBody(
     commentFieldState: TextFieldState,
     isThanksRequestEnabled: Boolean,
     isBookmarkRequestEnabled: Boolean,
+    isPostDeleteRequestEnabled: Boolean,
     isCommentSubmitEnabled: Boolean,
-    onStarterLinkClick: (String) -> Unit,
+    onGuideLinkClick: (String) -> Unit,
     onThanksClick: () -> Unit,
     onThanksCancelClick: () -> Unit,
     onBookmarkClick: () -> Unit,
     onBookmarkCancelClick: () -> Unit,
+    onEditClick: () -> Unit,
+    onPostDeleteClick: () -> Unit,
     onCommentSubmitClick: () -> Unit,
     onCommentDeleteClick: (Long) -> Unit,
     modifier: Modifier = Modifier
@@ -266,17 +307,20 @@ private fun PostDetailBody(
         if (isPhone) {
             PostMainSection(
                 post = post,
-                onStarterLinkClick = onStarterLinkClick
+                onGuideLinkClick = onGuideLinkClick
             )
 
             PostThanksSection(
                 post = post,
                 isThanksRequestEnabled = isThanksRequestEnabled,
                 isBookmarkRequestEnabled = isBookmarkRequestEnabled,
+                isPostDeleteRequestEnabled = isPostDeleteRequestEnabled,
                 onThanksClick = onThanksClick,
                 onThanksCancelClick = onThanksCancelClick,
                 onBookmarkClick = onBookmarkClick,
-                onBookmarkCancelClick = onBookmarkCancelClick
+                onBookmarkCancelClick = onBookmarkCancelClick,
+                onEditClick = onEditClick,
+                onPostDeleteClick = onPostDeleteClick
             )
 
             PostCommentsSection(
@@ -296,7 +340,7 @@ private fun PostDetailBody(
                 ) {
                     PostMainSection(
                         post = post,
-                        onStarterLinkClick = onStarterLinkClick
+                        onGuideLinkClick = onGuideLinkClick
                     )
 
                     PostCommentsSection(
@@ -312,10 +356,13 @@ private fun PostDetailBody(
                     post = post,
                     isThanksRequestEnabled = isThanksRequestEnabled,
                     isBookmarkRequestEnabled = isBookmarkRequestEnabled,
+                    isPostDeleteRequestEnabled = isPostDeleteRequestEnabled,
                     onThanksClick = onThanksClick,
                     onThanksCancelClick = onThanksCancelClick,
                     onBookmarkClick = onBookmarkClick,
                     onBookmarkCancelClick = onBookmarkCancelClick,
+                    onEditClick = onEditClick,
+                    onPostDeleteClick = onPostDeleteClick,
                     modifier = Modifier.width(PostDetailScreenDimens.asideWidth)
                 )
             }
@@ -374,7 +421,7 @@ private fun PostHeaderSection(
 @Composable
 private fun PostMainSection(
     post: PostDetailUiModel,
-    onStarterLinkClick: (String) -> Unit,
+    onGuideLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -389,9 +436,9 @@ private fun PostMainSection(
             hooks = post.hooks
         )
 
-        PostStartersSection(
-            starters = post.starters,
-            onStarterLinkClick = onStarterLinkClick
+        PostGuidesSection(
+            guides = post.guides,
+            onGuideLinkClick = onGuideLinkClick
         )
 
         PostNextStepSection(nextStep = post.nextStep)
@@ -430,24 +477,24 @@ private fun PostReasonSection(
 }
 
 @Composable
-private fun PostStartersSection(
-    starters: List<PostStarterUiModel>,
-    onStarterLinkClick: (String) -> Unit,
+private fun PostGuidesSection(
+    guides: List<PostGuideUiModel>,
+    onGuideLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
-        PostSectionTitle(text = stringResource(Res.string.post_detail_starters_title))
+        PostSectionTitle(text = stringResource(Res.string.post_detail_guides_title))
 
-        if (starters.isEmpty()) {
-            PostEmptyText(text = stringResource(Res.string.post_detail_starters_empty))
+        if (guides.isEmpty()) {
+            PostEmptyText(text = stringResource(Res.string.post_detail_guides_empty))
         } else {
             Column(
-                verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.starterSpacing)
+                verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.guideSpacing)
             ) {
-                starters.forEach { starter ->
-                    PostStarterRow(
-                        starter = starter,
-                        onLinkClick = onStarterLinkClick
+                guides.forEach { guide ->
+                    PostGuideRow(
+                        guide = guide,
+                        onLinkClick = onGuideLinkClick
                     )
                 }
             }
@@ -518,10 +565,13 @@ private fun PostThanksSection(
     post: PostDetailUiModel,
     isThanksRequestEnabled: Boolean,
     isBookmarkRequestEnabled: Boolean,
+    isPostDeleteRequestEnabled: Boolean,
     onThanksClick: () -> Unit,
     onThanksCancelClick: () -> Unit,
     onBookmarkClick: () -> Unit,
     onBookmarkCancelClick: () -> Unit,
+    onEditClick: () -> Unit,
+    onPostDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(PostDetailScreenDimens.asideRadius)
@@ -575,6 +625,20 @@ private fun PostThanksSection(
                 modifier = Modifier.fillMaxWidth(),
                 color = bookmarkButtonColor,
                 enabled = isBookmarkRequestEnabled
+            )
+        } else {
+            NeupButton(
+                text = stringResource(Res.string.post_detail_edit_button),
+                onClick = onEditClick,
+                modifier = Modifier.fillMaxWidth(),
+                color = NeupButtonColor.SECONDARY
+            )
+            NeupButton(
+                text = stringResource(Res.string.post_detail_delete_button),
+                onClick = onPostDeleteClick,
+                modifier = Modifier.fillMaxWidth(),
+                color = NeupButtonColor.SECONDARY,
+                enabled = isPostDeleteRequestEnabled
             )
         }
     }
@@ -723,7 +787,7 @@ private fun PostDetailContentEmptyPreview() {
     val commentFieldState = rememberTextFieldState()
 
     val post = DummyData.dummyPostDetail.copy(
-        starters = emptyList(),
+        guides = emptyList(),
         nextStep = null
     )
     val page = PostDetailPage(

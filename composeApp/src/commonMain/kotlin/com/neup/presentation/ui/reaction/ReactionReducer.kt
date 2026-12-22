@@ -27,4 +27,24 @@ internal fun reduce(state: ReactionUiState, mutation: ReactionMutation): Reactio
         }
 
         ReactionMutation.ReactionsLoadFailed -> state.copy(loadState = LoadState.Failed)
+
+        is ReactionMutation.PostUpdated -> {
+            val loadState = state.loadState.mapLoaded { reactions ->
+                reactions.map { reaction ->
+                    if (reaction.postId == mutation.postId) {
+                        reaction.copy(subjectName = mutation.subjectName)
+                    } else {
+                        reaction
+                    }
+                }
+            }
+            state.copy(loadState = loadState)
+        }
+
+        is ReactionMutation.PostDeleted -> {
+            val loadState = state.loadState.mapLoaded { reactions ->
+                reactions.filter { reaction -> reaction.postId != mutation.postId }
+            }
+            state.copy(loadState = loadState)
+        }
     }

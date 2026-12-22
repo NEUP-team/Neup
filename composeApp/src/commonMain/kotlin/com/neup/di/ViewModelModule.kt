@@ -28,18 +28,29 @@ val viewModelModule = module {
             removeBookmarkUseCase = get(),
             createCommentUseCase = get(),
             deleteCommentUseCase = get(),
+            deletePostUseCase = get(),
             postChangeBus = get(),
             uriHandler = params.get()
         )
     }
     viewModel { MyPageViewModel(get(), get(), get()) }
-    viewModel { PostWriteViewModel(get()) }
+    viewModel { params ->
+        PostWriteViewModel(
+            mode = params.get(),
+            savedStateHandle = get(),
+            getPostDetailUseCase = get(),
+            createPostUseCase = get(),
+            updatePostUseCase = get(),
+            postChangeBus = get()
+        )
+    }
     viewModel {
         ReactionViewModel(
             getReactionsUseCase = get(),
             readReactionUseCase = get(),
             markReactionsSeenUseCase = get(),
-            reactionChangeBus = get()
+            reactionChangeBus = get(),
+            postChangeBus = get()
         )
     }
 }

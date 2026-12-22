@@ -12,11 +12,15 @@ fun NavController.navigateToMenu(item: MenuItem) {
     }
 }
 
-fun NavController.navigateBackOrToMenu(item: MenuItem) {
+fun NavController.navigateBackOrTo(route: AppRoute) {
     if (previousBackStackEntry != null) {
         popBackStack()
     } else {
-        navigateToMenu(item)
+        navigate(route) {
+            popUpTo(graph.id) {
+                inclusive = true
+            }
+        }
     }
 }
 
@@ -24,5 +28,8 @@ fun NavDestination.menuItem(): MenuItem? = when {
     hasRoute(AppRoute.PostDetail::class) -> MenuItem.FEED
     hasRoute(AppRoute.MyPagePostDetail::class) -> MenuItem.MY_PAGE
     hasRoute(AppRoute.ReactionPostDetail::class) -> MenuItem.REACTION
+    hasRoute(AppRoute.PostEdit::class) -> MenuItem.FEED
+    hasRoute(AppRoute.MyPagePostEdit::class) -> MenuItem.MY_PAGE
+    hasRoute(AppRoute.ReactionPostEdit::class) -> MenuItem.REACTION
     else -> MenuItem.entries.firstOrNull { item -> hasRoute(item.route::class) }
 }

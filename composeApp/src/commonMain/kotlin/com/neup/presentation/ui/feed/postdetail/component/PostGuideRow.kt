@@ -25,22 +25,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.preview.DummyData
-import com.neup.presentation.ui.feed.postdetail.StarterPhotoEmbed
-import com.neup.presentation.ui.feed.postdetail.StarterVideoEmbed
-import com.neup.presentation.ui.feed.postdetail.model.PostStarterOpen
-import com.neup.presentation.ui.feed.postdetail.model.PostStarterUiModel
+import com.neup.presentation.ui.feed.postdetail.GuidePhotoEmbed
+import com.neup.presentation.ui.feed.postdetail.GuideVideoEmbed
+import com.neup.presentation.ui.feed.postdetail.model.PostGuideOpen
+import com.neup.presentation.ui.feed.postdetail.model.PostGuideUiModel
 import com.neup.presentation.ui.model.labelRes
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
-import com.neup.resources.post_starter_action_close
-import com.neup.resources.post_starter_action_new_tab
-import com.neup.resources.post_starter_action_open
-import com.neup.resources.post_starter_open_youtube
+import com.neup.resources.post_guide_action_close
+import com.neup.resources.post_guide_action_new_tab
+import com.neup.resources.post_guide_action_open
+import com.neup.resources.post_guide_open_youtube
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private object PostStarterRowDimens {
+private object PostGuideRowDimens {
     val radius = 14.dp
     val borderWidth = 1.dp
     val webPadding = 18.dp
@@ -55,41 +55,41 @@ private object PostStarterRowDimens {
 }
 
 @Composable
-fun PostStarterRow(
-    starter: PostStarterUiModel,
+fun PostGuideRow(
+    guide: PostGuideUiModel,
     onLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val shape = RoundedCornerShape(PostStarterRowDimens.radius)
+    val shape = RoundedCornerShape(PostGuideRowDimens.radius)
     val padding = if (isPhone) {
-        PostStarterRowDimens.phonePadding
+        PostGuideRowDimens.phonePadding
     } else {
-        PostStarterRowDimens.webPadding
+        PostGuideRowDimens.webPadding
     }
     val spacing = if (isPhone) {
-        PostStarterRowDimens.phoneSpacing
+        PostGuideRowDimens.phoneSpacing
     } else {
-        PostStarterRowDimens.webSpacing
+        PostGuideRowDimens.webSpacing
     }
     val titleStyle = if (isPhone) {
         NeupTheme.typography.bodyMdRegular
     } else {
         NeupTheme.typography.bodyXlRegular
     }
-    val kindLabelRes = starter.kind.labelRes()
-    val actionLabelRes = starter.open.actionLabelRes(isExpanded)
-    val onClick: (() -> Unit)? = when (val open = starter.open) {
-        is PostStarterOpen.Video, is PostStarterOpen.Photo -> {
+    val kindLabelRes = guide.format.labelRes()
+    val actionLabelRes = guide.open.actionLabelRes(isExpanded)
+    val onClick: (() -> Unit)? = when (val open = guide.open) {
+        is PostGuideOpen.Video, is PostGuideOpen.Photo -> {
             { isExpanded = !isExpanded }
         }
 
-        is PostStarterOpen.Link -> {
+        is PostGuideOpen.Link -> {
             { onLinkClick(open.url) }
         }
 
-        PostStarterOpen.None -> null
+        PostGuideOpen.None -> null
     }
 
     Column(
@@ -97,7 +97,7 @@ fun PostStarterRow(
             .fillMaxWidth()
             .clip(shape)
             .border(
-                width = PostStarterRowDimens.borderWidth,
+                width = PostGuideRowDimens.borderWidth,
                 color = NeupTheme.colors.borderDefault,
                 shape = shape
             )
@@ -112,13 +112,13 @@ fun PostStarterRow(
         ) {
             Box(
                 modifier = Modifier
-                    .size(PostStarterRowDimens.orderSize)
+                    .size(PostGuideRowDimens.orderSize)
                     .clip(CircleShape)
                     .background(NeupTheme.colors.surfaceInverse),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = starter.order.toString(),
+                    text = guide.order.toString(),
                     color = NeupTheme.colors.textInverse,
                     style = NeupTheme.typography.bodyMdExtraBold
                 )
@@ -126,7 +126,7 @@ fun PostStarterRow(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(PostStarterRowDimens.textSpacing)
+                verticalArrangement = Arrangement.spacedBy(PostGuideRowDimens.textSpacing)
             ) {
                 kindLabelRes?.let {
                     Text(
@@ -136,7 +136,7 @@ fun PostStarterRow(
                     )
                 }
                 Text(
-                    text = starter.title,
+                    text = guide.title,
                     style = titleStyle
                 )
             }
@@ -151,9 +151,9 @@ fun PostStarterRow(
         }
 
         if (isExpanded) {
-            StarterEmbedContent(
-                open = starter.open,
-                title = starter.title,
+            GuideEmbedContent(
+                open = guide.open,
+                title = guide.title,
                 onLinkClick = onLinkClick,
                 modifier = Modifier.padding(
                     start = padding,
@@ -166,27 +166,27 @@ fun PostStarterRow(
 }
 
 @Composable
-private fun StarterEmbedContent(
-    open: PostStarterOpen,
+private fun GuideEmbedContent(
+    open: PostGuideOpen,
     title: String,
     onLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     when (open) {
-        is PostStarterOpen.Video -> {
+        is PostGuideOpen.Video -> {
             Column(
                 modifier = modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(PostStarterRowDimens.embedLinkSpacing)
+                verticalArrangement = Arrangement.spacedBy(PostGuideRowDimens.embedLinkSpacing)
             ) {
-                StarterVideoEmbed(
+                GuideVideoEmbed(
                     embedUrl = open.embedUrl,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .aspectRatio(PostStarterRowDimens.VIDEO_ASPECT_RATIO)
+                        .aspectRatio(PostGuideRowDimens.VIDEO_ASPECT_RATIO)
                 )
                 Text(
-                    text = stringResource(Res.string.post_starter_open_youtube),
+                    text = stringResource(Res.string.post_guide_open_youtube),
                     modifier = Modifier.clickable { onLinkClick(open.url) },
                     color = NeupTheme.colors.textMuted,
                     style = NeupTheme.typography.captionLgExtraBold
@@ -194,40 +194,40 @@ private fun StarterEmbedContent(
             }
         }
 
-        is PostStarterOpen.Photo -> {
-            StarterPhotoEmbed(
+        is PostGuideOpen.Photo -> {
+            GuidePhotoEmbed(
                 url = open.url,
                 description = title,
                 modifier = modifier
                     .fillMaxWidth()
-                    .aspectRatio(PostStarterRowDimens.PHOTO_ASPECT_RATIO)
+                    .aspectRatio(PostGuideRowDimens.PHOTO_ASPECT_RATIO)
             )
         }
 
-        is PostStarterOpen.Link, PostStarterOpen.None -> Unit
+        is PostGuideOpen.Link, PostGuideOpen.None -> Unit
     }
 }
 
-private fun PostStarterOpen.actionLabelRes(isExpanded: Boolean): StringResource? = when (this) {
-    is PostStarterOpen.Video, is PostStarterOpen.Photo -> {
+private fun PostGuideOpen.actionLabelRes(isExpanded: Boolean): StringResource? = when (this) {
+    is PostGuideOpen.Video, is PostGuideOpen.Photo -> {
         if (isExpanded) {
-            Res.string.post_starter_action_close
+            Res.string.post_guide_action_close
         } else {
-            Res.string.post_starter_action_open
+            Res.string.post_guide_action_open
         }
     }
 
-    is PostStarterOpen.Link -> Res.string.post_starter_action_new_tab
+    is PostGuideOpen.Link -> Res.string.post_guide_action_new_tab
 
-    PostStarterOpen.None -> null
+    PostGuideOpen.None -> null
 }
 
 @Preview(name = "웹사이트")
 @Composable
-private fun PostStarterRowWebPreview() {
+private fun PostGuideRowWebPreview() {
     NeupTheme {
-        PostStarterRow(
-            starter = DummyData.dummyPostDetail.starters.first(),
+        PostGuideRow(
+            guide = DummyData.dummyPostDetail.guides.first(),
             onLinkClick = {}
         )
     }
@@ -235,10 +235,10 @@ private fun PostStarterRowWebPreview() {
 
 @Preview(name = "휴대폰")
 @Composable
-private fun PostStarterRowPhonePreview() {
+private fun PostGuideRowPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
-        PostStarterRow(
-            starter = DummyData.dummyPostDetail.starters.first(),
+        PostGuideRow(
+            guide = DummyData.dummyPostDetail.guides.first(),
             onLinkClick = {}
         )
     }

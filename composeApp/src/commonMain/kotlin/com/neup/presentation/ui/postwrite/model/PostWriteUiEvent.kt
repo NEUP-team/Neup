@@ -4,7 +4,13 @@ sealed interface PostWriteUiEvent {
 
     data class NavigateToPostDetail(val postId: Long) : PostWriteUiEvent
 
+    data object NavigateToFeed : PostWriteUiEvent
+
+    data object ShowLoadFailedSnackbar : PostWriteUiEvent
+
     data object ShowSubmitFailedSnackbar : PostWriteUiEvent
+
+    data object ShowUpdateFailedSnackbar : PostWriteUiEvent
 
     data object ProceedLeave : PostWriteUiEvent
 

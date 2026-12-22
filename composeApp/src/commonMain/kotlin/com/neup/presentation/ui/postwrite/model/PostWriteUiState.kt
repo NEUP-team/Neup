@@ -1,14 +1,18 @@
 package com.neup.presentation.ui.postwrite.model
 
+import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostCategory
+import com.neup.presentation.ui.model.PostGuideFormat
 import com.neup.presentation.ui.model.PostHook
-import com.neup.presentation.ui.model.PostStarterKind
+import com.neup.presentation.ui.model.loadedValue
 
 data class PostWriteUiState(
+    val mode: PostWriteMode = PostWriteMode.WRITE,
+    val loadState: LoadState<PostWriteInputUiModel> = LoadState.Loaded(PostWriteInputUiModel()),
     val form: PostWriteFormSummary = PostWriteFormSummary(),
     val category: PostCategory? = null,
-    val starterKinds: List<PostStarterKind> = PostStarterKind.entries
-        .filter { kind -> kind != PostStarterKind.UNKNOWN },
+    val guideFormats: List<PostGuideFormat> = PostGuideFormat.entries
+        .filter { format -> format != PostGuideFormat.UNKNOWN },
     val hooks: List<PostHook> = emptyList(),
     val isSubmitAttempted: Boolean = false,
     val isRequesting: Boolean = false,
@@ -23,22 +27,47 @@ data class PostWriteUiState(
     val isReasonErrorVisible: Boolean
         get() = isSubmitAttempted && form.isReasonBlank
 
-    val starters: List<PostWriteStarterUiModel>
-        get() = starterKinds.mapIndexed { index, kind ->
-            val isIncomplete = form.starters.getOrNull(index)?.isIncomplete ?: false
-            PostWriteStarterUiModel(kind = kind, isErrorVisible = isSubmitAttempted && isIncomplete)
+    val guides: List<PostWriteGuideUiModel>
+        get() = guideFormats.mapIndexed { index, format ->
+            val isIncomplete = form.guides.getOrNull(index)?.isIncomplete ?: false
+            PostWriteGuideUiModel(format = format, isErrorVisible = isSubmitAttempted && isIncomplete)
         }
 
     internal val isSubmittable: Boolean
         get() = form.isRequiredFilled && category != null && !isRequesting
 
-    val hasInput: Boolean
-        get() = form.hasText || category != null || hooks.isNotEmpty()
+    val isLeaveConfirmRequired: Boolean
+        get() = hasChanges && !isRequesting
+
+    private val hasChanges: Boolean
+        get() {
+            val savedInput = loadState.loadedValue ?: return false
+            return input != savedInput
+        }
+
+    private val input: PostWriteInputUiModel
+        get() = PostWriteInputUiModel(
+            subjectName = form.subjectName,
+            category = category,
+            reason = form.reason,
+            guides = form.guides
+                .zip(guideFormats)
+                .filterNot { (guide, _) -> guide.isTitleBlank && guide.isUrlBlank }
+                .map { (guide, format) ->
+                    PostWriteGuideInputUiModel(
+                        format = format,
+                        title = guide.title,
+                        url = guide.url
+                    )
+                },
+            nextStep = form.nextStep,
+            hooks = hooks
+        )
 
     companion object {
         const val SUBJECT_NAME_MAX_LENGTH = 30
         const val REASON_MAX_LENGTH = 200
-        const val STARTER_TITLE_MAX_LENGTH = 40
+        const val GUIDE_TITLE_MAX_LENGTH = 40
         const val NEXT_STEP_MAX_LENGTH = 60
         const val HOOK_MAX_COUNT = 3
     }

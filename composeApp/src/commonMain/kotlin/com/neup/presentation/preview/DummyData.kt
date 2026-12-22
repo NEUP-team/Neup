@@ -3,14 +3,14 @@ package com.neup.presentation.preview
 import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
-import com.neup.presentation.ui.feed.postdetail.model.PostStarterOpen
-import com.neup.presentation.ui.feed.postdetail.model.PostStarterUiModel
+import com.neup.presentation.ui.feed.postdetail.model.PostGuideOpen
+import com.neup.presentation.ui.feed.postdetail.model.PostGuideUiModel
 import com.neup.presentation.ui.mypage.model.MyBookmarkUiModel
 import com.neup.presentation.ui.mypage.model.MyPagePage
 import com.neup.presentation.ui.mypage.model.MyPostUiModel
 import com.neup.presentation.ui.model.PostCategory
+import com.neup.presentation.ui.model.PostGuideFormat
 import com.neup.presentation.ui.model.PostHook
-import com.neup.presentation.ui.model.PostStarterKind
 import com.neup.presentation.ui.reaction.model.ReactionKind
 import com.neup.presentation.ui.reaction.model.ReactionUiModel
 import kotlin.time.Instant
@@ -93,29 +93,29 @@ object DummyData {
         category = PostCategory.HOBBY,
         reason = "실 한 타래가 목도리가 되는 걸 보면 멈출 수가 없어요. 손은 바쁜데 머리는 조용해지는 시간이 좋아서, 퇴근하고 한 단씩 뜨다 보니 겨울이 기다려지기 시작했어요.",
         hooks = listOf(PostHook.HANDMADE_JOY, PostHook.COMFORT),
-        starters = listOf(
-            PostStarterUiModel(
+        guides = listOf(
+            PostGuideUiModel(
                 order = 1,
-                kind = PostStarterKind.VIDEO,
+                format = PostGuideFormat.VIDEO,
                 title = "코 잡기부터 겉뜨기까지, 10분 입문",
-                open = PostStarterOpen.Video(
+                open = PostGuideOpen.Video(
                     embedUrl = "https://www.youtube.com/embed/xa0nTVffjYs",
                     url = "https://www.youtube.com/watch?v=xa0nTVffjYs"
                 )
             ),
-            PostStarterUiModel(
+            PostGuideUiModel(
                 order = 2,
-                kind = PostStarterKind.PHOTO,
+                format = PostGuideFormat.PHOTO,
                 title = "내 첫 작품, 삐뚤빼뚤한 목도리",
-                open = PostStarterOpen.Photo(
+                open = PostGuideOpen.Photo(
                     "https://commons.wikimedia.org/wiki/Special:FilePath/Drop_stitch_scarf.jpg"
                 )
             ),
-            PostStarterUiModel(
+            PostGuideUiModel(
                 order = 3,
-                kind = PostStarterKind.LINK,
+                format = PostGuideFormat.LINK,
                 title = "처음 살 준비물 세 가지",
-                open = PostStarterOpen.Link("https://ko.wikipedia.org/wiki/뜨개질")
+                open = PostGuideOpen.Link("https://ko.wikipedia.org/wiki/뜨개질")
             )
         ),
         nextStep = "겉뜨기가 손에 익으면 모자 뜨기로 넘어가 보세요.",

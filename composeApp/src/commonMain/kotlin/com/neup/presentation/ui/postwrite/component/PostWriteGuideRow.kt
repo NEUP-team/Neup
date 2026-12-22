@@ -32,19 +32,19 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.component.NeupTextField
-import com.neup.presentation.ui.model.PostStarterKind
+import com.neup.presentation.ui.model.PostGuideFormat
 import com.neup.presentation.ui.model.labelRes
-import com.neup.presentation.ui.postwrite.model.PostWriteStarterFieldState
+import com.neup.presentation.ui.postwrite.model.PostWriteGuideFieldState
 import com.neup.presentation.ui.postwrite.model.PostWriteUiState
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
 import com.neup.resources.ic_arrow_drop_down
-import com.neup.resources.post_write_starter_error
-import com.neup.resources.post_write_starter_url_placeholder
+import com.neup.resources.post_write_guide_error
+import com.neup.resources.post_write_guide_url_placeholder
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private object PostWriteStarterRowDimens {
+private object PostWriteGuideRowDimens {
     val spacing = 8.dp
     val orderSize = 30.dp
     val urlStartPadding = 38.dp
@@ -57,10 +57,10 @@ private object PostWriteStarterRowDimens {
 }
 
 @Composable
-fun PostWriteStarterRow(
-    kind: PostStarterKind,
-    onKindSelect: (PostStarterKind) -> Unit,
-    fieldState: PostWriteStarterFieldState,
+fun PostWriteGuideRow(
+    format: PostGuideFormat,
+    onFormatSelect: (PostGuideFormat) -> Unit,
+    fieldState: PostWriteGuideFieldState,
     order: Int,
     titlePlaceholder: String,
     isErrorVisible: Boolean,
@@ -68,15 +68,15 @@ fun PostWriteStarterRow(
 ) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(PostWriteStarterRowDimens.spacing)
+        verticalArrangement = Arrangement.spacedBy(PostWriteGuideRowDimens.spacing)
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(PostWriteStarterRowDimens.spacing),
+            horizontalArrangement = Arrangement.spacedBy(PostWriteGuideRowDimens.spacing),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(PostWriteStarterRowDimens.orderSize)
+                    .size(PostWriteGuideRowDimens.orderSize)
                     .clip(CircleShape)
                     .background(NeupTheme.colors.surfaceInverse),
                 contentAlignment = Alignment.Center
@@ -88,28 +88,28 @@ fun PostWriteStarterRow(
                 )
             }
 
-            PostWriteStarterKindSelect(
-                kind = kind,
-                onKindSelect = onKindSelect
+            PostWriteGuideFormatSelect(
+                format = format,
+                onFormatSelect = onFormatSelect
             )
 
             NeupTextField(
                 state = fieldState.title,
                 placeholder = titlePlaceholder,
                 modifier = Modifier.weight(1f),
-                maxLength = PostWriteUiState.STARTER_TITLE_MAX_LENGTH
+                maxLength = PostWriteUiState.GUIDE_TITLE_MAX_LENGTH
             )
         }
 
-        Column(modifier = Modifier.padding(start = PostWriteStarterRowDimens.urlStartPadding)) {
+        Column(modifier = Modifier.padding(start = PostWriteGuideRowDimens.urlStartPadding)) {
             NeupTextField(
                 state = fieldState.url,
-                placeholder = stringResource(Res.string.post_write_starter_url_placeholder),
+                placeholder = stringResource(Res.string.post_write_guide_url_placeholder),
                 modifier = Modifier.fillMaxWidth()
             )
 
             PostWriteFieldError(
-                message = stringResource(Res.string.post_write_starter_error),
+                message = stringResource(Res.string.post_write_guide_error),
                 isVisible = isErrorVisible
             )
         }
@@ -117,32 +117,32 @@ fun PostWriteStarterRow(
 }
 
 @Composable
-private fun PostWriteStarterKindSelect(
-    kind: PostStarterKind,
-    onKindSelect: (PostStarterKind) -> Unit,
+private fun PostWriteGuideFormatSelect(
+    format: PostGuideFormat,
+    onFormatSelect: (PostGuideFormat) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
 
-    val shape = RoundedCornerShape(PostWriteStarterRowDimens.kindRadius)
-    val kindLabelRes = kind.labelRes()
+    val shape = RoundedCornerShape(PostWriteGuideRowDimens.kindRadius)
+    val formatLabelRes = format.labelRes()
 
     Box(modifier = modifier) {
         Row(
             modifier = Modifier
-                .heightIn(min = PostWriteStarterRowDimens.kindMinHeight)
+                .heightIn(min = PostWriteGuideRowDimens.kindMinHeight)
                 .clip(shape)
                 .border(
-                    width = PostWriteStarterRowDimens.kindBorderWidth,
+                    width = PostWriteGuideRowDimens.kindBorderWidth,
                     color = NeupTheme.colors.borderInput,
                     shape = shape
                 )
                 .clickable(role = Role.DropdownList) { isExpanded = true }
-                .padding(PostWriteStarterRowDimens.kindPadding),
-            horizontalArrangement = Arrangement.spacedBy(PostWriteStarterRowDimens.kindSpacing),
+                .padding(PostWriteGuideRowDimens.kindPadding),
+            horizontalArrangement = Arrangement.spacedBy(PostWriteGuideRowDimens.kindSpacing),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            kindLabelRes?.let {
+            formatLabelRes?.let {
                 Text(
                     text = stringResource(it),
                     style = NeupTheme.typography.bodyMdRegular
@@ -151,7 +151,7 @@ private fun PostWriteStarterKindSelect(
             Icon(
                 painter = painterResource(Res.drawable.ic_arrow_drop_down),
                 contentDescription = null,
-                modifier = Modifier.size(PostWriteStarterRowDimens.kindIconSize)
+                modifier = Modifier.size(PostWriteGuideRowDimens.kindIconSize)
             )
         }
 
@@ -159,7 +159,7 @@ private fun PostWriteStarterKindSelect(
             expanded = isExpanded,
             onDismissRequest = { isExpanded = false }
         ) {
-            PostStarterKind.entries.forEach { menuKind ->
+            PostGuideFormat.entries.forEach { menuKind ->
                 menuKind.labelRes()?.let { labelRes ->
                     DropdownMenuItem(
                         text = {
@@ -169,7 +169,7 @@ private fun PostWriteStarterKindSelect(
                             )
                         },
                         onClick = {
-                            onKindSelect(menuKind)
+                            onFormatSelect(menuKind)
                             isExpanded = false
                         }
                     )
@@ -181,27 +181,27 @@ private fun PostWriteStarterKindSelect(
 
 @Preview
 @Composable
-private fun PostWriteStarterRowPreview() {
-    val emptyFieldState = remember { PostWriteStarterFieldState() }
+private fun PostWriteGuideRowPreview() {
+    val emptyFieldState = remember { PostWriteGuideFieldState() }
     val titleOnlyFieldState = remember {
-        PostWriteStarterFieldState().apply {
+        PostWriteGuideFieldState().apply {
             title.setTextAndPlaceCursorAtEnd("뜨개질 기초 코 잡기")
         }
     }
 
     NeupTheme {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            PostWriteStarterRow(
-                kind = PostStarterKind.VIDEO,
-                onKindSelect = {},
+            PostWriteGuideRow(
+                format = PostGuideFormat.VIDEO,
+                onFormatSelect = {},
                 fieldState = emptyFieldState,
                 order = 1,
                 titlePlaceholder = "처음 볼 것의 제목",
                 isErrorVisible = false
             )
-            PostWriteStarterRow(
-                kind = PostStarterKind.LINK,
-                onKindSelect = {},
+            PostWriteGuideRow(
+                format = PostGuideFormat.LINK,
+                onFormatSelect = {},
                 fieldState = titleOnlyFieldState,
                 order = 2,
                 titlePlaceholder = "그다음에 볼 것",

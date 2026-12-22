@@ -1,10 +1,10 @@
 package com.neup.presentation.ui.feed.postdetail.model
 
 import com.neup.domain.feature.post.model.PostDetailBoard
-import com.neup.domain.feature.post.model.PostStarterBoard
+import com.neup.domain.feature.post.model.PostGuideBoard
 import com.neup.presentation.ui.model.PostCategory
+import com.neup.presentation.ui.model.PostGuideFormat
 import com.neup.presentation.ui.model.PostHook
-import com.neup.presentation.ui.model.PostStarterKind
 import com.neup.presentation.util.toYoutubeEmbedUrl
 
 data class PostDetailUiModel(
@@ -14,7 +14,7 @@ data class PostDetailUiModel(
     val category: PostCategory,
     val reason: String,
     val hooks: List<PostHook>,
-    val starters: List<PostStarterUiModel>,
+    val guides: List<PostGuideUiModel>,
     val nextStep: String?,
     val thanksCount: Int,
     val isThanked: Boolean,
@@ -22,11 +22,11 @@ data class PostDetailUiModel(
     val isMine: Boolean
 )
 
-data class PostStarterUiModel(
+data class PostGuideUiModel(
     val order: Int,
-    val kind: PostStarterKind,
+    val format: PostGuideFormat,
     val title: String,
-    val open: PostStarterOpen
+    val open: PostGuideOpen
 )
 
 fun PostDetailBoard.toUiModel(): PostDetailUiModel = PostDetailUiModel(
@@ -36,7 +36,7 @@ fun PostDetailBoard.toUiModel(): PostDetailUiModel = PostDetailUiModel(
     category = PostCategory.from(category),
     reason = reason,
     hooks = hooks.map { PostHook.from(it) },
-    starters = starters.map { it.toUiModel() },
+    guides = guides.map { it.toUiModel() },
     nextStep = nextStep,
     thanksCount = thanksCount,
     isThanked = isThanked,
@@ -44,31 +44,31 @@ fun PostDetailBoard.toUiModel(): PostDetailUiModel = PostDetailUiModel(
     isMine = isMine
 )
 
-fun PostStarterBoard.toUiModel(): PostStarterUiModel {
-    val starterKind = PostStarterKind.from(kind)
+fun PostGuideBoard.toUiModel(): PostGuideUiModel {
+    val guideFormat = PostGuideFormat.from(kind)
 
-    return PostStarterUiModel(
+    return PostGuideUiModel(
         order = order,
-        kind = starterKind,
+        format = guideFormat,
         title = title,
-        open = starterOpen(kind = starterKind, url = url.trim())
+        open = guideOpen(format = guideFormat, url = url.trim())
     )
 }
 
-private fun starterOpen(kind: PostStarterKind, url: String): PostStarterOpen {
-    if (url.isBlank()) return PostStarterOpen.None
+private fun guideOpen(format: PostGuideFormat, url: String): PostGuideOpen {
+    if (url.isBlank()) return PostGuideOpen.None
 
-    return when (kind) {
-        PostStarterKind.VIDEO -> {
+    return when (format) {
+        PostGuideFormat.VIDEO -> {
             url.toYoutubeEmbedUrl()
-                ?.let { embedUrl -> PostStarterOpen.Video(embedUrl = embedUrl, url = url) }
-                ?: PostStarterOpen.Link(url)
+                ?.let { embedUrl -> PostGuideOpen.Video(embedUrl = embedUrl, url = url) }
+                ?: PostGuideOpen.Link(url)
         }
 
-        PostStarterKind.PHOTO -> PostStarterOpen.Photo(url)
+        PostGuideFormat.PHOTO -> PostGuideOpen.Photo(url)
 
-        PostStarterKind.LINK -> PostStarterOpen.Link(url)
+        PostGuideFormat.LINK -> PostGuideOpen.Link(url)
 
-        PostStarterKind.UNKNOWN -> PostStarterOpen.None
+        PostGuideFormat.UNKNOWN -> PostGuideOpen.None
     }
 }

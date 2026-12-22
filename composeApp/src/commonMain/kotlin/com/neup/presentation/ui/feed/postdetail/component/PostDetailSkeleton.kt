@@ -24,7 +24,7 @@ private object PostDetailSkeletonDimens {
     val webBodySpacing = 40.dp
     val headerSpacing = 10.dp
     val lineSpacing = 10.dp
-    val starterSpacing = 12.dp
+    val guideSpacing = 12.dp
     val categoryBlockWidth = 48.dp
     val categoryBlockHeight = 16.dp
     val webTitleBlockHeight = 40.dp
@@ -34,7 +34,7 @@ private object PostDetailSkeletonDimens {
     val labelBlockWidth = 96.dp
     val labelBlockHeight = 16.dp
     val lineHeight = 20.dp
-    val starterBlockHeight = 72.dp
+    val guideBlockHeight = 72.dp
     val asideWidth = 300.dp
     val thanksBlockHeight = 120.dp
     val commentSpacing = 16.dp
@@ -44,7 +44,7 @@ private object PostDetailSkeletonDimens {
 
 private const val TITLE_WIDTH_FRACTION = 0.6f
 private const val LAST_LINE_WIDTH_FRACTION = 0.5f
-private const val STARTER_COUNT = 3
+private const val GUIDE_COUNT = 3
 private const val COMMENT_COUNT = 2
 
 @Composable
@@ -157,18 +157,18 @@ private fun SkeletonMain(modifier: Modifier = Modifier) {
         }
 
         Column(
-            verticalArrangement = Arrangement.spacedBy(PostDetailSkeletonDimens.starterSpacing)
+            verticalArrangement = Arrangement.spacedBy(PostDetailSkeletonDimens.guideSpacing)
         ) {
             SkeletonBlock(
                 modifier = Modifier
                     .width(PostDetailSkeletonDimens.labelBlockWidth)
                     .height(PostDetailSkeletonDimens.labelBlockHeight)
             )
-            repeat(STARTER_COUNT) {
+            repeat(GUIDE_COUNT) {
                 SkeletonBlock(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(PostDetailSkeletonDimens.starterBlockHeight)
+                        .height(PostDetailSkeletonDimens.guideBlockHeight)
                 )
             }
         }
