@@ -5,6 +5,8 @@ import com.neup.presentation.ui.model.PostHook
 
 sealed interface FeedUiAction {
 
+    sealed interface StateOnly : FeedUiAction
+
     sealed interface SideEffectOnly : FeedUiAction
 
     data class CategoryClick(val category: PostCategory?) : FeedUiAction
@@ -14,4 +16,12 @@ sealed interface FeedUiAction {
     data object ClearFiltersClick : FeedUiAction
 
     data class PostClick(val postId: Long) : SideEffectOnly
+
+    data class PageClick(val page: Int) : FeedUiAction
+
+    data object PageInputClick : StateOnly
+
+    data object PageInputSubmit : FeedUiAction
+
+    data object PageInputDismiss : FeedUiAction
 }

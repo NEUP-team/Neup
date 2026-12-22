@@ -5,6 +5,8 @@ import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostGuideBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 
 internal object FakePostData {
     private val mocha = PostAuthorBoard(id = 1L, nickname = "모카")
@@ -15,7 +17,7 @@ internal object FakePostData {
     val myAuthor: PostAuthorBoard = me
     val myAuthorId: Long = me.id
 
-    val posts: List<PostBoard> = listOf(
+    private val mainPosts: List<PostBoard> = listOf(
         PostBoard(
             id = 1L,
             author = mocha,
@@ -107,6 +109,64 @@ internal object FakePostData {
             createdAt = "2026-12-10T11:45:00+09:00"
         )
     )
+
+    private val morePostTemplates: List<PostBoard> = listOf(
+        PostBoard(
+            id = 0L,
+            author = mocha,
+            subjectName = "손글씨 쓰기",
+            category = "HOBBY",
+            reason = "같은 문장을 여러 번 써도 매번 다른 표정이 나와요.",
+            hooks = listOf("HANDMADE_JOY", "COMFORT"),
+            thanksCount = 3,
+            createdAt = ""
+        ),
+        PostBoard(
+            id = 0L,
+            author = seori,
+            subjectName = "최애 캐릭터 하루",
+            category = "CHARACTER",
+            reason = "겁이 많은데도 친구를 위해 한 걸음 나서는 장면에서 빠졌어요.",
+            hooks = listOf("GROWTH_STORY", "RELATIONSHIP"),
+            thanksCount = 11,
+            createdAt = ""
+        ),
+        PostBoard(
+            id = 0L,
+            author = dotori,
+            subjectName = "최애 그룹 루미에르",
+            category = "IDOL",
+            reason = "라이브 한 번 보고 나서 모든 무대를 찾아보게 됐어요.",
+            hooks = listOf("OVERWHELMING_SKILL", "WORLDVIEW"),
+            thanksCount = 26,
+            createdAt = ""
+        ),
+        PostBoard(
+            id = 0L,
+            author = me,
+            subjectName = "엽서 모으기",
+            category = "GOODS",
+            reason = "여행지마다 한 장씩 사 두면 벽이 작은 지도가 돼요.",
+            hooks = listOf("CUTENESS", "COMFORT"),
+            thanksCount = 2,
+            createdAt = ""
+        )
+    )
+
+    private val morePosts: List<PostBoard> = List(100) { index ->
+        val template = morePostTemplates[index % morePostTemplates.size]
+        val number = index / morePostTemplates.size + 1
+        val id = index + 10L
+        val createdAt = Instant.parse("2026-12-10T09:00:00+09:00") - index.hours
+
+        template.copy(
+            id = id,
+            subjectName = "${template.subjectName} $number",
+            createdAt = createdAt.toString()
+        )
+    }
+
+    val posts: List<PostBoard> = mainPosts + morePosts
 
     val guides: Map<Long, List<PostGuideBoard>> = mapOf(
         1L to listOf(

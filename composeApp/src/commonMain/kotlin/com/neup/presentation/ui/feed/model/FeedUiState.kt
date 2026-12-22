@@ -5,7 +5,16 @@ import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 
 data class FeedUiState(
-    val loadState: LoadState<List<PostUiModel>> = LoadState.Loading,
+    val loadState: LoadState<PostPageUiModel> = LoadState.Loading,
     val selectedCategory: PostCategory? = null,
-    val selectedHook: PostHook? = null
-)
+    val selectedHook: PostHook? = null,
+    val isListLoading: Boolean = false,
+    val isPageInputDialogVisible: Boolean = false
+) {
+    internal val isPageRequestEnabled: Boolean
+        get() = loadState is LoadState.Loaded && !isListLoading
+
+    companion object {
+        const val PAGE_INPUT_MAX_LENGTH = 5
+    }
+}

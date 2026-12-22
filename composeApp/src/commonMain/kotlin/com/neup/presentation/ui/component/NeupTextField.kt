@@ -10,17 +10,22 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.theme.NeupTheme
@@ -38,11 +43,18 @@ fun NeupTextField(
     placeholder: String,
     modifier: Modifier = Modifier,
     maxLength: Int? = null,
-    lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine,
+    isDigitsOnly: Boolean = false,
+    onKeyboardAction: KeyboardActionHandler? = null
 ) {
-    val inputTransformation = remember(maxLength) {
-        if (maxLength == null) null else MaxLengthTruncation(maxLength)
+    val inputTransformation = remember(maxLength, isDigitsOnly) {
+        val digitsOnly = if (isDigitsOnly) DigitsOnlyFilter else InputTransformation
+        if (maxLength == null) digitsOnly else digitsOnly.then(MaxLengthTruncation(maxLength))
     }
+    val keyboardOptions = KeyboardOptions(
+        keyboardType = if (isDigitsOnly) KeyboardType.Number else KeyboardType.Unspecified,
+        imeAction = if (onKeyboardAction == null) ImeAction.Unspecified else ImeAction.Go
+    )
     val contentAlignment = if (lineLimits == TextFieldLineLimits.SingleLine) {
         Alignment.CenterStart
     } else {
@@ -54,6 +66,8 @@ fun NeupTextField(
         modifier = modifier,
         inputTransformation = inputTransformation,
         textStyle = NeupTheme.typography.bodyLgRegular,
+        keyboardOptions = keyboardOptions,
+        onKeyboardAction = onKeyboardAction,
         lineLimits = lineLimits,
         decorator = TextFieldDecorator { innerTextField ->
             NeupTextFieldFrame(
@@ -96,6 +110,15 @@ private fun NeupTextFieldFrame(
             )
         }
         innerTextField()
+    }
+}
+
+private object DigitsOnlyFilter : InputTransformation {
+    override fun TextFieldBuffer.transformInput() {
+        val digits = asCharSequence().filter { char -> char in '0'..'9' }
+        if (digits.length == length) return
+
+        replace(start = 0, end = length, text = digits)
     }
 }
 

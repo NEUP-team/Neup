@@ -11,6 +11,13 @@ data class PostBoard(
     val createdAt: String
 )
 
+data class PostPageBoard(
+    val items: List<PostBoard>,
+    val page: Int,
+    val totalPages: Int,
+    val totalCount: Int
+)
+
 data class PostAuthorBoard(
     val id: Long,
     val nickname: String

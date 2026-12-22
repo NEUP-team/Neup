@@ -1,5 +1,6 @@
 package com.neup.presentation.preview
 
+import com.neup.presentation.ui.feed.model.PostPageUiModel
 import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
@@ -102,6 +103,13 @@ object DummyData {
             hooks = listOf(PostHook.CUTENESS, PostHook.HANDMADE_JOY),
             thanksCount = 6
         )
+    )
+
+    val dummyPostPage: PostPageUiModel = PostPageUiModel(
+        items = dummyPosts,
+        page = 3,
+        totalPages = 6,
+        totalCount = 109
     )
 
     val dummyRelatedPosts: List<PostUiModel> = listOf(

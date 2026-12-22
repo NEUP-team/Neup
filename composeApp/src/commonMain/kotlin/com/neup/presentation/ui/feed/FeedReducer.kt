@@ -13,42 +13,65 @@ internal fun reduce(state: FeedUiState, action: FeedUiAction): FeedUiState =
         is FeedUiAction.CategoryClick -> {
             val selectedCategory =
                 if (action.category == state.selectedCategory) null else action.category
-            state.copy(loadState = LoadState.Loading, selectedCategory = selectedCategory)
+            state.copy(
+                loadState = LoadState.Loading,
+                selectedCategory = selectedCategory,
+                isListLoading = false
+            )
         }
 
         is FeedUiAction.HookClick -> {
             val selectedHook = if (action.hook == state.selectedHook) null else action.hook
-            state.copy(loadState = LoadState.Loading, selectedHook = selectedHook)
+            state.copy(
+                loadState = LoadState.Loading,
+                selectedHook = selectedHook,
+                isListLoading = false
+            )
         }
 
         FeedUiAction.ClearFiltersClick -> {
             state.copy(
                 loadState = LoadState.Loading,
                 selectedCategory = null,
-                selectedHook = null
+                selectedHook = null,
+                isListLoading = false
             )
         }
+
+        is FeedUiAction.PageClick -> {
+            if (state.isPageRequestEnabled) state.copy(isListLoading = true) else state
+        }
+
+        FeedUiAction.PageInputClick -> state.copy(isPageInputDialogVisible = true)
+
+        FeedUiAction.PageInputSubmit -> state.copy(isPageInputDialogVisible = false)
+
+        FeedUiAction.PageInputDismiss -> state.copy(isPageInputDialogVisible = false)
     }
 
 internal fun reduce(state: FeedUiState, mutation: FeedMutation): FeedUiState =
     when (mutation) {
         is FeedMutation.PostsLoaded -> {
-            state.copy(loadState = LoadState.Loaded(mutation.posts))
+            state.copy(loadState = LoadState.Loaded(mutation.page), isListLoading = false)
         }
 
         FeedMutation.PostsLoadFailed -> {
             state.copy(loadState = LoadState.Failed)
         }
 
+        FeedMutation.PageLoadFailed -> state.copy(isListLoading = false)
+
         is FeedMutation.PostThanksChanged -> {
-            val loadState = state.loadState.mapLoaded { posts ->
-                posts.map { post ->
-                    if (post.id == mutation.postId) {
-                        post.copy(thanksCount = mutation.thanksCount)
-                    } else {
-                        post
+            val loadState = state.loadState.mapLoaded { page ->
+                page.copy(
+                    items = page.items.map { post ->
+                        if (post.id == mutation.postId) {
+                            post.copy(thanksCount = mutation.thanksCount)
+                        } else {
+                            post
+                        }
                     }
-                }
+                )
             }
             state.copy(loadState = loadState)
         }
@@ -60,8 +83,8 @@ internal fun reduce(state: FeedUiState, mutation: FeedMutation): FeedUiState =
             val isHookMatched =
                 state.selectedHook == null || state.selectedHook in updatedPost.hooks
             val isFilterMatched = isCategoryMatched && isHookMatched
-            val loadState = state.loadState.mapLoaded { posts ->
-                posts
+            val loadState = state.loadState.mapLoaded { page ->
+                val posts = page.items
                     .filter { post -> post.id != updatedPost.id || isFilterMatched }
                     .map { post ->
                         if (post.id == updatedPost.id) {
@@ -75,13 +98,17 @@ internal fun reduce(state: FeedUiState, mutation: FeedMutation): FeedUiState =
                             post
                         }
                     }
+                val removedCount = page.items.size - posts.size
+                page.copy(items = posts, totalCount = page.totalCount - removedCount)
             }
             state.copy(loadState = loadState)
         }
 
         is FeedMutation.PostDeleted -> {
-            val loadState = state.loadState.mapLoaded { posts ->
-                posts.filter { post -> post.id != mutation.postId }
+            val loadState = state.loadState.mapLoaded { page ->
+                val posts = page.items.filter { post -> post.id != mutation.postId }
+                val removedCount = page.items.size - posts.size
+                page.copy(items = posts, totalCount = page.totalCount - removedCount)
             }
             state.copy(loadState = loadState)
         }

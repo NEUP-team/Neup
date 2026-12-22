@@ -4,9 +4,11 @@ import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 
 internal sealed interface FeedMutation {
 
-    data class PostsLoaded(val posts: List<PostUiModel>) : FeedMutation
+    data class PostsLoaded(val page: PostPageUiModel) : FeedMutation
 
     data object PostsLoadFailed : FeedMutation
+
+    data object PageLoadFailed : FeedMutation
 
     data class PostThanksChanged(
         val postId: Long,

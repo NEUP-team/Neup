@@ -23,6 +23,16 @@
     <string name="feed_clear_filters">조건 지우기</string>
     <string name="feed_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>
 
+    <string name="feed_page_previous">‹</string>
+    <string name="feed_page_previous_description">이전 페이지</string>
+    <string name="feed_page_next">›</string>
+    <string name="feed_page_next_description">다음 페이지</string>
+    <string name="feed_page_position">%1$s / %2$s</string>
+    <string name="feed_page_input_placeholder">1~%1$s</string>
+    <string name="feed_page_input_submit">이동</string>
+    <string name="feed_page_input_title">몇 페이지로 갈까요?</string>
+    <string name="feed_page_input_dismiss">취소</string>
+
     <!-- 소개 글 -->
     <string name="post_title_eul">나의 %1$s을 소개합니다</string>
     <string name="post_title_reul">나의 %1$s를 소개합니다</string>

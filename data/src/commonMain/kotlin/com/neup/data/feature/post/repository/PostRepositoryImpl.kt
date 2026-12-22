@@ -5,6 +5,7 @@ import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
+import com.neup.domain.feature.post.model.PostPageBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
 import com.neup.domain.feature.post.model.PostWriteBoard
 import com.neup.domain.feature.post.repository.PostRepository
@@ -24,7 +25,12 @@ class PostRepositoryImpl : PostRepository {
     private val readReactionIds = mutableSetOf<Long>()
     private val unseenReactionIds = reactions.filterNot { it.isRead }.map { it.id }.toMutableSet()
 
-    override suspend fun getPosts(category: String?, hook: String?): Result<List<PostBoard>> {
+    override suspend fun getPosts(
+        category: String?,
+        hook: String?,
+        page: Int,
+        size: Int
+    ): Result<PostPageBoard> {
         val filteredPosts = posts.filter { post ->
             val isCategoryMatched = category == null || post.category == category
             val isHookMatched = hook == null || hook in post.hooks
@@ -35,7 +41,15 @@ class PostRepositoryImpl : PostRepository {
             post.copy(thanksCount = thanksCount)
         }
 
-        return Result.success(filteredPosts)
+        val pages = filteredPosts.chunked(size)
+        val postPage = PostPageBoard(
+            items = pages.getOrNull(page - 1) ?: emptyList(),
+            page = page,
+            totalPages = pages.size,
+            totalCount = filteredPosts.size
+        )
+
+        return Result.success(postPage)
     }
 
     override suspend fun getMyPosts(): Result<List<PostBoard>> {

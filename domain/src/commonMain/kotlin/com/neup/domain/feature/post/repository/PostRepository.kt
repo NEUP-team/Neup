@@ -4,11 +4,17 @@ import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
+import com.neup.domain.feature.post.model.PostPageBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
 import com.neup.domain.feature.post.model.PostWriteBoard
 
 interface PostRepository {
-    suspend fun getPosts(category: String?, hook: String?): Result<List<PostBoard>>
+    suspend fun getPosts(
+        category: String?,
+        hook: String?,
+        page: Int,
+        size: Int
+    ): Result<PostPageBoard>
 
     suspend fun getMyPosts(): Result<List<PostBoard>>
 
