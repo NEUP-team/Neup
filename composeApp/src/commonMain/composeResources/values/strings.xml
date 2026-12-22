@@ -61,6 +61,7 @@
     <string name="post_detail_thanks_cancel">보낸 것 취소</string>
     <string name="post_detail_bookmark_button">담아 두기</string>
     <string name="post_detail_bookmarked">담아 둠</string>
+    <string name="post_detail_edit_button">고치기</string>
     <string name="post_detail_not_found_title">글을 찾을 수 없어요</string>
     <string name="post_detail_not_found_subtitle">지워졌거나 없는 글이에요.</string>
     <string name="post_detail_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>
@@ -110,6 +111,14 @@
     <string name="post_write_leave_message">적은 내용은 저장되지 않아요.</string>
     <string name="post_write_leave_dismiss">계속 쓰기</string>
     <string name="post_write_leave_confirm">나가기</string>
+
+    <!-- 소개 고치기 -->
+    <string name="post_edit_title">소개 고치기</string>
+    <string name="post_edit_submit">고치기</string>
+    <string name="post_edit_submit_failed">고치지 못했어요. 다시 시도해 주세요.</string>
+    <string name="post_edit_leave_title">소개를 그만 고칠까요?</string>
+    <string name="post_edit_leave_message">고친 내용은 저장되지 않아요.</string>
+    <string name="post_edit_leave_dismiss">계속 고치기</string>
 
     <!-- 나의 최애들 -->
     <string name="my_page_post_count_label">소개한 최애</string>

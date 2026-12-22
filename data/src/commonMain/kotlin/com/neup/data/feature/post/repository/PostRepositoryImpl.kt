@@ -140,6 +140,29 @@ class PostRepositoryImpl : PostRepository {
         return Result.success(createdComment)
     }
 
+    override suspend fun updatePost(postId: Long, post: PostWriteBoard): Result<PostDetailBoard> {
+        val postIndex = posts.indexOfFirst { post ->
+            post.id == postId && post.author.id == FakePostData.myAuthorId
+        }
+        if (postIndex < 0) {
+            return Result.failure(NoSuchElementException("내 소개 글을 찾을 수 없습니다."))
+        }
+
+        posts[postIndex] = posts[postIndex].copy(
+            subjectName = post.subjectName,
+            category = post.category,
+            reason = post.reason,
+            hooks = post.hooks
+        )
+        starters[postId] = post.starters
+        val nextStep = post.nextStep
+        if (nextStep == null) nextSteps.remove(postId) else nextSteps[postId] = nextStep
+
+        return getPostDetail(postId).mapCatching { postDetail ->
+            postDetail ?: error("고친 소개 글을 찾을 수 없습니다.")
+        }
+    }
+
     override suspend fun deleteComment(commentId: Long): Result<Unit> {
         comments.values.forEach { postComments ->
             postComments.removeAll { comment -> comment.id == commentId }

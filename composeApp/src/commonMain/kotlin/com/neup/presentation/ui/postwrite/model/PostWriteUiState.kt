@@ -1,10 +1,14 @@
 package com.neup.presentation.ui.postwrite.model
 
+import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.PostStarterKind
+import com.neup.presentation.ui.model.loadedValue
 
 data class PostWriteUiState(
+    val mode: PostWriteMode = PostWriteMode.WRITE,
+    val loadState: LoadState<PostWriteDraftUiModel> = LoadState.Loaded(PostWriteDraftUiModel()),
     val form: PostWriteFormSummary = PostWriteFormSummary(),
     val category: PostCategory? = null,
     val starterKinds: List<PostStarterKind> = PostStarterKind.entries
@@ -32,8 +36,33 @@ data class PostWriteUiState(
     internal val isSubmittable: Boolean
         get() = form.isRequiredFilled && category != null && !isRequesting
 
-    val hasInput: Boolean
-        get() = form.hasText || category != null || hooks.isNotEmpty()
+    val isLeaveConfirmRequired: Boolean
+        get() = hasChanges && !isRequesting
+
+    private val hasChanges: Boolean
+        get() {
+            val savedDraft = loadState.loadedValue ?: return false
+            return draft != savedDraft
+        }
+
+    private val draft: PostWriteDraftUiModel
+        get() = PostWriteDraftUiModel(
+            subjectName = form.subjectName,
+            category = category,
+            reason = form.reason,
+            starters = form.starters
+                .zip(starterKinds)
+                .filterNot { (starter, _) -> starter.isTitleBlank && starter.isUrlBlank }
+                .map { (starter, kind) ->
+                    PostWriteStarterDraftUiModel(
+                        kind = kind,
+                        title = starter.title,
+                        url = starter.url
+                    )
+                },
+            nextStep = form.nextStep,
+            hooks = hooks
+        )
 
     companion object {
         const val SUBJECT_NAME_MAX_LENGTH = 30

@@ -1,5 +1,6 @@
 package com.neup.presentation.ui.postwrite
 
+import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.postwrite.model.PostWriteMutation
 import com.neup.presentation.ui.postwrite.model.PostWriteUiAction
@@ -7,6 +8,8 @@ import com.neup.presentation.ui.postwrite.model.PostWriteUiState
 
 internal fun reduce(state: PostWriteUiState, action: PostWriteUiAction): PostWriteUiState =
     when (action) {
+        is PostWriteUiAction.SideEffectOnly -> state
+
         is PostWriteUiAction.CategorySelect -> state.copy(category = action.category)
 
         is PostWriteUiAction.StarterKindSelect -> {
@@ -48,6 +51,24 @@ internal fun reduce(state: PostWriteUiState, action: PostWriteUiAction): PostWri
 internal fun reduce(state: PostWriteUiState, mutation: PostWriteMutation): PostWriteUiState {
     val reduced = when (mutation) {
         PostWriteMutation.RequestFailed -> state
+
+        is PostWriteMutation.PostLoaded -> {
+            val draft = mutation.draft
+            val starterKinds = state.starterKinds.mapIndexed { index, kind ->
+                draft.starters.getOrNull(index)?.kind ?: kind
+            }
+            state.copy(
+                loadState = LoadState.Loaded(draft),
+                form = mutation.form,
+                category = draft.category,
+                starterKinds = starterKinds,
+                hooks = draft.hooks
+            )
+        }
+
+        PostWriteMutation.PostNotFound -> state.copy(loadState = LoadState.NotFound)
+
+        PostWriteMutation.PostLoadFailed -> state.copy(loadState = LoadState.Failed)
 
         is PostWriteMutation.FormEdited -> state.copy(form = mutation.form)
     }

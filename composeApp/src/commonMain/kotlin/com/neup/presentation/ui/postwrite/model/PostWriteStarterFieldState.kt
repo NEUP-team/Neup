@@ -11,8 +11,8 @@ class PostWriteStarterFieldState {
 
     fun toSummary(): PostWriteStarterSummary =
         PostWriteStarterSummary(
-            isTitleBlank = title.text.isBlank(),
-            isUrlBlank = url.text.isBlank()
+            title = title.text.toString().trim(),
+            url = url.text.toString().trim()
         )
 }
 

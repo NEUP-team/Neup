@@ -10,9 +10,9 @@ class PostWriteFormFieldState(starterCount: Int) {
 
     fun toSummary(): PostWriteFormSummary =
         PostWriteFormSummary(
-            isSubjectNameBlank = subjectName.text.isBlank(),
-            isReasonBlank = reason.text.isBlank(),
+            subjectName = subjectName.text.toString().trim(),
+            reason = reason.text.toString().trim(),
             starters = starters.map { starter -> starter.toSummary() },
-            isNextStepBlank = nextStep.text.isBlank()
+            nextStep = nextStep.text.toString().trim()
         )
 }

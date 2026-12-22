@@ -72,6 +72,7 @@ import com.neup.resources.post_detail_comment_delete_message
 import com.neup.resources.post_detail_comment_delete_title
 import com.neup.resources.post_detail_comments_empty
 import com.neup.resources.post_detail_comments_title
+import com.neup.resources.post_detail_edit_button
 import com.neup.resources.post_detail_load_failed
 import com.neup.resources.post_detail_next_step_empty
 import com.neup.resources.post_detail_next_step_title
@@ -112,6 +113,7 @@ private object PostDetailScreenDimens {
 @Composable
 fun PostDetailScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToPostEdit: (Long) -> Unit,
     onNavigateToFeed: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PostDetailViewModel = LocalUriHandler.current.let { uriHandler ->
@@ -126,6 +128,8 @@ fun PostDetailScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 PostDetailUiEvent.NavigateBack -> onNavigateBack()
+
+                is PostDetailUiEvent.NavigateToPostEdit -> onNavigateToPostEdit(event.postId)
 
                 PostDetailUiEvent.NavigateToFeed -> onNavigateToFeed()
 
@@ -205,6 +209,7 @@ private fun PostDetailContent(
                     onThanksCancelClick = { onAction(PostDetailUiAction.ThanksCancelClick) },
                     onBookmarkClick = { onAction(PostDetailUiAction.BookmarkClick) },
                     onBookmarkCancelClick = { onAction(PostDetailUiAction.BookmarkCancelClick) },
+                    onEditClick = { onAction(PostDetailUiAction.EditClick) },
                     onCommentSubmitClick = { onAction(PostDetailUiAction.CommentSubmitClick) },
                     onCommentDeleteClick = { commentId ->
                         onAction(PostDetailUiAction.CommentDeleteClick(commentId))
@@ -244,6 +249,7 @@ private fun PostDetailBody(
     onThanksCancelClick: () -> Unit,
     onBookmarkClick: () -> Unit,
     onBookmarkCancelClick: () -> Unit,
+    onEditClick: () -> Unit,
     onCommentSubmitClick: () -> Unit,
     onCommentDeleteClick: (Long) -> Unit,
     modifier: Modifier = Modifier
@@ -276,7 +282,8 @@ private fun PostDetailBody(
                 onThanksClick = onThanksClick,
                 onThanksCancelClick = onThanksCancelClick,
                 onBookmarkClick = onBookmarkClick,
-                onBookmarkCancelClick = onBookmarkCancelClick
+                onBookmarkCancelClick = onBookmarkCancelClick,
+                onEditClick = onEditClick
             )
 
             PostCommentsSection(
@@ -316,6 +323,7 @@ private fun PostDetailBody(
                     onThanksCancelClick = onThanksCancelClick,
                     onBookmarkClick = onBookmarkClick,
                     onBookmarkCancelClick = onBookmarkCancelClick,
+                    onEditClick = onEditClick,
                     modifier = Modifier.width(PostDetailScreenDimens.asideWidth)
                 )
             }
@@ -522,6 +530,7 @@ private fun PostThanksSection(
     onThanksCancelClick: () -> Unit,
     onBookmarkClick: () -> Unit,
     onBookmarkCancelClick: () -> Unit,
+    onEditClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(PostDetailScreenDimens.asideRadius)
@@ -575,6 +584,13 @@ private fun PostThanksSection(
                 modifier = Modifier.fillMaxWidth(),
                 color = bookmarkButtonColor,
                 enabled = isBookmarkRequestEnabled
+            )
+        } else {
+            NeupButton(
+                text = stringResource(Res.string.post_detail_edit_button),
+                onClick = onEditClick,
+                modifier = Modifier.fillMaxWidth(),
+                color = NeupButtonColor.SECONDARY
             )
         }
     }

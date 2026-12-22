@@ -8,6 +8,8 @@ sealed interface PostWriteUiAction {
 
     sealed interface StateOnly : PostWriteUiAction
 
+    sealed interface SideEffectOnly : PostWriteUiAction
+
     data class CategorySelect(val category: PostCategory) : StateOnly
 
     data class StarterKindSelect(val index: Int, val kind: PostStarterKind) : StateOnly
@@ -15,6 +17,8 @@ sealed interface PostWriteUiAction {
     data class HookToggle(val hook: PostHook) : StateOnly
 
     data object SubmitClick : PostWriteUiAction
+
+    data object FeedClick : SideEffectOnly
 
     data object LeaveRequest : StateOnly
 

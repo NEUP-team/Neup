@@ -67,6 +67,7 @@ class PostDetailViewModel(
         observeThanksCount()
         observeBookmark()
         observeCommentInput()
+        observePostChange()
         fetchPostDetail()
     }
 
@@ -91,6 +92,8 @@ class PostDetailViewModel(
             PostDetailUiAction.BookmarkClick -> addBookmark(state)
 
             PostDetailUiAction.BookmarkCancelClick -> removeBookmark(state)
+
+            PostDetailUiAction.EditClick -> sendEvent(PostDetailUiEvent.NavigateToPostEdit(postId))
 
             PostDetailUiAction.CommentSubmitClick -> createComment(state)
 
@@ -141,6 +144,23 @@ class PostDetailViewModel(
                     val mutation = PostDetailMutation.CommentInputEdited(isFilled)
                     _uiState.update { reduce(it, mutation) }
                 }
+        }
+    }
+
+    private fun observePostChange() {
+        viewModelScope.launch {
+            postChangeBus.changes.collect { change ->
+                when (change) {
+                    is PostChange.ThanksChanged -> Unit
+
+                    is PostChange.BookmarkChanged -> Unit
+
+                    is PostChange.Updated -> {
+                        val mutation = PostDetailMutation.PostUpdated(change.post)
+                        _uiState.update { reduce(it, mutation) }
+                    }
+                }
+            }
         }
     }
 

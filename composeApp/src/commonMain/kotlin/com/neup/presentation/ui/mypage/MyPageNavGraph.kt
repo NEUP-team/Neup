@@ -6,11 +6,15 @@ import androidx.navigation.compose.composable
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.navigation.dropUnlessResumedWith
 import com.neup.presentation.ui.feed.postdetail.PostDetailScreen
+import com.neup.presentation.ui.postwrite.PostWriteScreen
+import com.neup.presentation.ui.postwrite.model.PostWriteMode
 
 fun NavGraphBuilder.myPageGraph(
     onNavigateToPostDetail: (Long) -> Unit,
     onNavigateBack: () -> Unit,
-    onNavigateToFeed: () -> Unit
+    onNavigateToPostEdit: (Long) -> Unit,
+    onNavigateToFeed: () -> Unit,
+    onNavigateBackToPostDetail: (Long) -> Unit
 ) {
     composable<AppRoute.MyPage> {
         MyPageScreen(
@@ -23,6 +27,15 @@ fun NavGraphBuilder.myPageGraph(
     composable<AppRoute.MyPagePostDetail> {
         PostDetailScreen(
             onNavigateBack = dropUnlessResumed { onNavigateBack() },
+            onNavigateToPostEdit = dropUnlessResumedWith { postId -> onNavigateToPostEdit(postId) },
+            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
+        )
+    }
+
+    composable<AppRoute.MyPagePostEdit> {
+        PostWriteScreen(
+            mode = PostWriteMode.EDIT,
+            onNavigateToPostDetail = onNavigateBackToPostDetail,
             onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
         )
     }

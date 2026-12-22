@@ -63,14 +63,26 @@ fun AppNavigation(
                         navController.navigate(AppRoute.PostDetail(postId))
                     },
                     onNavigateBack = { navController.navigateBackOrTo(MenuItem.FEED.route) },
-                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
+                    onNavigateToPostEdit = { postId ->
+                        navController.navigate(AppRoute.PostEdit(postId))
+                    },
+                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
+                    onNavigateBackToPostDetail = { postId ->
+                        navController.navigateBackOrTo(AppRoute.PostDetail(postId))
+                    }
                 )
                 myPageGraph(
                     onNavigateToPostDetail = { postId ->
                         navController.navigate(AppRoute.MyPagePostDetail(postId))
                     },
                     onNavigateBack = { navController.navigateBackOrTo(MenuItem.MY_PAGE.route) },
-                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
+                    onNavigateToPostEdit = { postId ->
+                        navController.navigate(AppRoute.MyPagePostEdit(postId))
+                    },
+                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
+                    onNavigateBackToPostDetail = { postId ->
+                        navController.navigateBackOrTo(AppRoute.MyPagePostDetail(postId))
+                    }
                 )
                 postWriteGraph(
                     onNavigateToPostDetail = { postId ->
@@ -80,14 +92,21 @@ fun AppNavigation(
                                 inclusive = true
                             }
                         }
-                    }
+                    },
+                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
                 )
                 reactionGraph(
                     onNavigateToPostDetail = { postId ->
                         navController.navigate(AppRoute.ReactionPostDetail(postId))
                     },
                     onNavigateBack = { navController.navigateBackOrTo(MenuItem.REACTION.route) },
-                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
+                    onNavigateToPostEdit = { postId ->
+                        navController.navigate(AppRoute.ReactionPostEdit(postId))
+                    },
+                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
+                    onNavigateBackToPostDetail = { postId ->
+                        navController.navigateBackOrTo(AppRoute.ReactionPostDetail(postId))
+                    }
                 )
                 notFoundGraph(onFeedClick = { navController.navigateToMenu(MenuItem.FEED) })
             }

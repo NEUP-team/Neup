@@ -1,27 +1,33 @@
 package com.neup.presentation.ui.postwrite.model
 
 data class PostWriteFormSummary(
-    val isSubjectNameBlank: Boolean = true,
-    val isReasonBlank: Boolean = true,
+    val subjectName: String = "",
+    val reason: String = "",
     val starters: List<PostWriteStarterSummary> = emptyList(),
-    val isNextStepBlank: Boolean = true
+    val nextStep: String = ""
 ) {
+    internal val isSubjectNameBlank: Boolean
+        get() = subjectName.isEmpty()
+
+    internal val isReasonBlank: Boolean
+        get() = reason.isEmpty()
+
     internal val isRequiredFilled: Boolean
         get() = !isSubjectNameBlank &&
             !isReasonBlank &&
             starters.none { starter -> starter.isIncomplete }
-
-    internal val hasText: Boolean
-        get() = !isSubjectNameBlank ||
-            !isReasonBlank ||
-            starters.any { starter -> !starter.isTitleBlank || !starter.isUrlBlank } ||
-            !isNextStepBlank
 }
 
 data class PostWriteStarterSummary(
-    val isTitleBlank: Boolean = true,
-    val isUrlBlank: Boolean = true
+    val title: String = "",
+    val url: String = ""
 ) {
+    internal val isTitleBlank: Boolean
+        get() = title.isEmpty()
+
+    internal val isUrlBlank: Boolean
+        get() = url.isEmpty()
+
     internal val isComplete: Boolean
         get() = !isTitleBlank && !isUrlBlank
 

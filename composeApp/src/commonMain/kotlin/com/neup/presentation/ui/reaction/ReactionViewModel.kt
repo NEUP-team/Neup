@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.neup.domain.feature.post.usecase.GetReactionsUseCase
 import com.neup.domain.feature.post.usecase.MarkReactionsSeenUseCase
 import com.neup.domain.feature.post.usecase.ReadReactionUseCase
+import com.neup.presentation.ui.feed.PostChangeBus
+import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.reaction.model.ReactionChange
 import com.neup.presentation.ui.reaction.model.ReactionMutation
 import com.neup.presentation.ui.reaction.model.ReactionUiAction
@@ -24,7 +26,8 @@ class ReactionViewModel(
     private val getReactionsUseCase: GetReactionsUseCase,
     private val readReactionUseCase: ReadReactionUseCase,
     private val markReactionsSeenUseCase: MarkReactionsSeenUseCase,
-    private val reactionChangeBus: ReactionChangeBus
+    private val reactionChangeBus: ReactionChangeBus,
+    private val postChangeBus: PostChangeBus
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ReactionUiState())
     val uiState: StateFlow<ReactionUiState> = _uiState.asStateFlow()
@@ -33,6 +36,7 @@ class ReactionViewModel(
     val uiEvent: Flow<ReactionUiEvent> = _uiEvent.receiveAsFlow()
 
     init {
+        observePostChange()
         fetchReactions()
     }
 
@@ -53,6 +57,26 @@ class ReactionViewModel(
 
     private fun sendEvent(event: ReactionUiEvent) {
         viewModelScope.launch { _uiEvent.send(event) }
+    }
+
+    private fun observePostChange() {
+        viewModelScope.launch {
+            postChangeBus.changes.collect { change ->
+                when (change) {
+                    is PostChange.ThanksChanged -> Unit
+
+                    is PostChange.BookmarkChanged -> Unit
+
+                    is PostChange.Updated -> {
+                        val mutation = ReactionMutation.PostUpdated(
+                            postId = change.post.id,
+                            subjectName = change.post.subjectName
+                        )
+                        _uiState.update { reduce(it, mutation) }
+                    }
+                }
+            }
+        }
     }
 
     private fun fetchReactions() {

@@ -29,6 +29,8 @@ interface PostRepository {
         comment: PostCommentCreateBoard
     ): Result<PostCommentBoard>
 
+    suspend fun updatePost(postId: Long, post: PostWriteBoard): Result<PostDetailBoard>
+
     suspend fun deleteComment(commentId: Long): Result<Unit>
 
     suspend fun sendThanks(postId: Long): Result<Unit>

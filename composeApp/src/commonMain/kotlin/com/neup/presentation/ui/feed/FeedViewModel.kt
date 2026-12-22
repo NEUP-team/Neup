@@ -71,6 +71,11 @@ class FeedViewModel(
                     }
 
                     is PostChange.BookmarkChanged -> Unit
+
+                    is PostChange.Updated -> {
+                        val mutation = FeedMutation.PostUpdated(change.post)
+                        _uiState.update { reduce(it, mutation) }
+                    }
                 }
             }
         }

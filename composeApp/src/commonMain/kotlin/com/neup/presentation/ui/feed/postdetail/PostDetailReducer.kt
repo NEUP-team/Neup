@@ -127,6 +127,13 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
             }
             state.copy(loadState = loadState)
         }
+
+        is PostDetailMutation.PostUpdated -> {
+            val loadState = state.loadState.mapLoaded { page ->
+                if (page.post.id == mutation.post.id) page.copy(post = mutation.post) else page
+            }
+            state.copy(loadState = loadState)
+        }
     }
 
     return if (mutation is PostDetailMutation.RequestFinished) {
