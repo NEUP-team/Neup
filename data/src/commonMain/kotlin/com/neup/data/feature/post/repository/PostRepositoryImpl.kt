@@ -52,6 +52,23 @@ class PostRepositoryImpl : PostRepository {
         return Result.success(bookmarkedPosts)
     }
 
+    override suspend fun getRelatedPosts(postId: Long): Result<List<PostBoard>?> {
+        val targetPost = posts.find { it.id == postId } ?: return Result.success(null)
+        val relatedPosts = posts
+            .filter { post -> post.id != postId && post.author.id != FakePostData.myAuthorId }
+            .filter { post -> post.matchedHookCount(targetPost) > 0 }
+            .sortedWith(
+                compareByDescending<PostBoard> { post -> post.matchedHookCount(targetPost) }
+                    .thenByDescending { post -> Instant.parse(post.createdAt) }
+            )
+            .map { post ->
+                val thanksCount = post.thanksCount + post.myThanksCount()
+                post.copy(thanksCount = thanksCount)
+            }
+
+        return Result.success(relatedPosts)
+    }
+
     override suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?> {
         val post = posts.find { it.id == postId } ?: return Result.success(null)
         val thanksCount = post.thanksCount + post.myThanksCount()
@@ -228,6 +245,9 @@ class PostRepositoryImpl : PostRepository {
 
         return Result.success(Unit)
     }
+
+    private fun PostBoard.matchedHookCount(targetPost: PostBoard): Int =
+        hooks.count { hook -> hook in targetPost.hooks }
 
     private fun PostBoard.myThanksCount(): Int = if (id in thankedPostIds) 1 else 0
 }

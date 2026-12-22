@@ -16,11 +16,13 @@ import com.neup.domain.feature.post.usecase.DeleteCommentUseCase
 import com.neup.domain.feature.post.usecase.DeletePostUseCase
 import com.neup.domain.feature.post.usecase.GetCommentsUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
+import com.neup.domain.feature.post.usecase.GetRelatedPostsUseCase
 import com.neup.domain.feature.post.usecase.RemoveBookmarkUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
+import com.neup.presentation.ui.feed.model.toUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailPage
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
@@ -44,6 +46,7 @@ import kotlinx.coroutines.launch
 class PostDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val getPostDetailUseCase: GetPostDetailUseCase,
+    private val getRelatedPostsUseCase: GetRelatedPostsUseCase,
     private val getCommentsUseCase: GetCommentsUseCase,
     private val sendThanksUseCase: SendThanksUseCase,
     private val cancelThanksUseCase: CancelThanksUseCase,
@@ -96,6 +99,10 @@ class PostDetailViewModel(
             PostDetailUiAction.BookmarkCancelClick -> removeBookmark(state)
 
             PostDetailUiAction.EditClick -> sendEvent(PostDetailUiEvent.NavigateToPostEdit(postId))
+
+            is PostDetailUiAction.RelatedPostClick -> {
+                sendEvent(PostDetailUiEvent.NavigateToPostDetail(action.postId))
+            }
 
             PostDetailUiAction.CommentSubmitClick -> createComment(state)
 
@@ -173,22 +180,26 @@ class PostDetailViewModel(
     private fun fetchPostDetail() {
         viewModelScope.launch {
             val postDetailDeferred = async { getPostDetailUseCase(postId) }
+            val relatedPostsDeferred = async { getRelatedPostsUseCase(postId) }
             val commentsDeferred = async { getCommentsUseCase(postId) }
             val postDetailResult = postDetailDeferred.await()
+            val relatedPostsResult = relatedPostsDeferred.await()
             val comments = commentsDeferred.await().getOrNull()
 
-            if (postDetailResult.isFailure || comments == null) {
+            if (postDetailResult.isFailure || relatedPostsResult.isFailure || comments == null) {
                 _uiState.update { reduce(it, PostDetailMutation.PostDetailLoadFailed) }
                 sendEvent(PostDetailUiEvent.ShowLoadFailedSnackbar)
                 return@launch
             }
 
             val postDetail = postDetailResult.getOrNull()
-            val mutation = if (postDetail == null) {
+            val relatedPosts = relatedPostsResult.getOrNull()
+            val mutation = if (postDetail == null || relatedPosts == null) {
                 PostDetailMutation.PostDetailNotFound
             } else {
                 val page = PostDetailPage(
                     post = postDetail.toUiModel(),
+                    relatedPosts = relatedPosts.map { it.toUiModel() },
                     comments = comments.map { it.toUiModel() }
                 )
                 PostDetailMutation.PostDetailLoaded(page)

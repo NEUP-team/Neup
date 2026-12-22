@@ -37,6 +37,8 @@ private object PostDetailSkeletonDimens {
     val guideBlockHeight = 72.dp
     val asideWidth = 300.dp
     val thanksBlockHeight = 120.dp
+    val relatedPostSpacing = 12.dp
+    val relatedPostBlockHeight = 104.dp
     val commentSpacing = 16.dp
     val commentInputBlockHeight = 72.dp
     val commentLineSpacing = 6.dp
@@ -45,6 +47,7 @@ private object PostDetailSkeletonDimens {
 private const val TITLE_WIDTH_FRACTION = 0.6f
 private const val LAST_LINE_WIDTH_FRACTION = 0.5f
 private const val GUIDE_COUNT = 3
+private const val RELATED_POST_COUNT = 3
 private const val COMMENT_COUNT = 2
 
 @Composable
@@ -67,6 +70,8 @@ fun PostDetailSkeleton(modifier: Modifier = Modifier) {
                     .height(PostDetailSkeletonDimens.thanksBlockHeight)
             )
 
+            SkeletonRelatedPosts()
+
             SkeletonComments()
         } else {
             Row(
@@ -79,6 +84,8 @@ fun PostDetailSkeleton(modifier: Modifier = Modifier) {
                     verticalArrangement = Arrangement.spacedBy(sectionSpacing)
                 ) {
                     SkeletonMain()
+
+                    SkeletonRelatedPosts()
 
                     SkeletonComments()
                 }
@@ -184,6 +191,46 @@ private fun SkeletonMain(modifier: Modifier = Modifier) {
                     .fillMaxWidth(LAST_LINE_WIDTH_FRACTION)
                     .height(PostDetailSkeletonDimens.lineHeight)
             )
+        }
+    }
+}
+
+@Composable
+private fun SkeletonRelatedPosts(modifier: Modifier = Modifier) {
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(PostDetailSkeletonDimens.relatedPostSpacing)
+    ) {
+        SkeletonBlock(
+            modifier = Modifier
+                .width(PostDetailSkeletonDimens.labelBlockWidth)
+                .height(PostDetailSkeletonDimens.labelBlockHeight)
+        )
+
+        if (isPhone) {
+            repeat(RELATED_POST_COUNT) {
+                SkeletonBlock(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(PostDetailSkeletonDimens.relatedPostBlockHeight)
+                )
+            }
+        } else {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(
+                    PostDetailSkeletonDimens.relatedPostSpacing
+                )
+            ) {
+                repeat(RELATED_POST_COUNT) {
+                    SkeletonBlock(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(PostDetailSkeletonDimens.relatedPostBlockHeight)
+                    )
+                }
+            }
         }
     }
 }

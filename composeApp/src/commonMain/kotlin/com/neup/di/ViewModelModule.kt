@@ -21,6 +21,7 @@ val viewModelModule = module {
         PostDetailViewModel(
             savedStateHandle = get(),
             getPostDetailUseCase = get(),
+            getRelatedPostsUseCase = get(),
             getCommentsUseCase = get(),
             sendThanksUseCase = get(),
             cancelThanksUseCase = get(),

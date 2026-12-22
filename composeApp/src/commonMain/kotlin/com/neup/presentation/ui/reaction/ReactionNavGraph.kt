@@ -28,6 +28,9 @@ fun NavGraphBuilder.reactionGraph(
         PostDetailScreen(
             onNavigateBack = dropUnlessResumed { onNavigateBack() },
             onNavigateToPostEdit = dropUnlessResumedWith { postId -> onNavigateToPostEdit(postId) },
+            onNavigateToPostDetail = dropUnlessResumedWith { postId ->
+                onNavigateToPostDetail(postId)
+            },
             onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
         )
     }

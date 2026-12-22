@@ -83,7 +83,32 @@ object DummyData {
             reason = "서른여섯 장밖에 못 찍으니까 한 장을 오래 보게 돼요. 현상을 기다리는 일주일까지가 사진이라는 걸 알았습니다.",
             hooks = listOf(PostHook.HANDMADE_JOY, PostHook.COMFORT),
             thanksCount = 5
+        ),
+        PostUiModel(
+            id = 8L,
+            authorNickname = "도토리",
+            subjectName = "도자기 빚기",
+            category = PostCategory.HOBBY,
+            reason = "흙을 만지는 동안은 휴대폰을 볼 수가 없어요. 삐뚤어진 컵 하나가 가마에서 나오던 날, 그 컵으로 마신 커피가 제일 맛있었습니다.",
+            hooks = listOf(PostHook.HANDMADE_JOY, PostHook.COMFORT),
+            thanksCount = 14
+        ),
+        PostUiModel(
+            id = 9L,
+            authorNickname = "서리",
+            subjectName = "스티커 모으기",
+            category = PostCategory.GOODS,
+            reason = "다이어리 한 쪽을 꾸미고 나면 별일 없던 하루도 기억에 남아요. 고르고 붙이는 순서까지 재미있습니다.",
+            hooks = listOf(PostHook.CUTENESS, PostHook.HANDMADE_JOY),
+            thanksCount = 6
         )
+    )
+
+    val dummyRelatedPosts: List<PostUiModel> = listOf(
+        dummyPosts[7],
+        dummyPosts[3],
+        dummyPosts[4],
+        dummyPosts[8]
     )
 
     val dummyPostDetail: PostDetailUiModel = PostDetailUiModel(

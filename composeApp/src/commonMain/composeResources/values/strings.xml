@@ -74,6 +74,7 @@
     <string name="post_detail_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>
     <string name="post_detail_action_failed">보내지 못했어요. 다시 시도해 주세요.</string>
     <string name="post_detail_bookmark_failed">담지 못했어요. 다시 시도해 주세요.</string>
+    <string name="post_detail_related_posts_title">같은 포인트로 빠진 다른 최애</string>
     <string name="post_detail_comments_title">댓글 %1$s</string>
     <string name="post_detail_comment_placeholder">이 소개에 대한 생각을 남겨 보세요</string>
     <string name="post_detail_comments_empty">아직 댓글이 없어요. 처음으로 남겨 보세요.</string>
