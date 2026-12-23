@@ -143,7 +143,7 @@ private fun RelatedPostsContent(
                     onPostClick = { postId -> onAction(RelatedPostsUiAction.PostClick(postId)) },
                     onFeedClick = { onAction(RelatedPostsUiAction.FeedClick) },
                     onEndReach = { onAction(RelatedPostsUiAction.EndReach) },
-                    onMoreClick = { onAction(RelatedPostsUiAction.MoreClick) },
+                    onLoadMoreClick = { onAction(RelatedPostsUiAction.LoadMoreClick) },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -170,7 +170,7 @@ private fun RelatedPostsListSection(
     onPostClick: (Long) -> Unit,
     onFeedClick: () -> Unit,
     onEndReach: () -> Unit,
-    onMoreClick: () -> Unit,
+    onLoadMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -210,7 +210,7 @@ private fun RelatedPostsListSection(
 
                 NeupListFooter(
                     isLoading = !isListLoadFailed,
-                    onMoreClick = onMoreClick
+                    onLoadMoreClick = onLoadMoreClick
                 )
             }
         }

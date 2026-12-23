@@ -19,9 +19,9 @@ data class MyPageUiState(
             return data.stats.bookmarkCount - removedCount
         }
 
-    internal val isPostsMoreEnabled: Boolean
+    internal val isPostsLoadMoreEnabled: Boolean
         get() = loadState.loadedValue?.posts?.hasNext == true && !isPostListLoading
 
-    internal val isBookmarksMoreEnabled: Boolean
+    internal val isBookmarksLoadMoreEnabled: Boolean
         get() = loadState.loadedValue?.bookmarks?.hasNext == true && !isBookmarkListLoading
 }

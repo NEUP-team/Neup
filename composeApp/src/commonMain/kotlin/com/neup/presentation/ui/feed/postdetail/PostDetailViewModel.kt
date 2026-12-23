@@ -104,13 +104,13 @@ class PostDetailViewModel(
                 sendEvent(PostDetailUiEvent.NavigateToPostDetail(action.postId))
             }
 
-            PostDetailUiAction.RelatedPostsMoreClick -> {
+            PostDetailUiAction.RelatedPostsViewAllClick -> {
                 sendEvent(PostDetailUiEvent.NavigateToRelatedPosts(postId))
             }
 
             PostDetailUiAction.CommentSubmitClick -> createComment(state)
 
-            PostDetailUiAction.CommentsMoreClick -> fetchNextComments(state)
+            PostDetailUiAction.CommentsLoadMoreClick -> fetchNextComments(state)
 
             PostDetailUiAction.FeedClick -> sendEvent(PostDetailUiEvent.NavigateToFeed)
 
@@ -240,7 +240,7 @@ class PostDetailViewModel(
     }
 
     private fun fetchNextComments(state: PostDetailUiState) {
-        if (!state.isCommentsMoreEnabled) return
+        if (!state.isCommentsLoadMoreEnabled) return
 
         val cursor = state.loadState.loadedValue?.comments?.nextCursor ?: return
 

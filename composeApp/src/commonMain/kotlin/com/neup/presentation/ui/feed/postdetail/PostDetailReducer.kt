@@ -41,8 +41,8 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
             )
         }
 
-        PostDetailUiAction.CommentsMoreClick -> {
-            if (state.isCommentsMoreEnabled) state.copy(isCommentListLoading = true) else state
+        PostDetailUiAction.CommentsLoadMoreClick -> {
+            if (state.isCommentsLoadMoreEnabled) state.copy(isCommentListLoading = true) else state
         }
 
         PostDetailUiAction.PostDeleteConfirm -> {

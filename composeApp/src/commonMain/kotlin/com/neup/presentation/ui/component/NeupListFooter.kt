@@ -26,7 +26,7 @@ private object NeupListFooterDimens {
 @Composable
 fun NeupListFooter(
     isLoading: Boolean,
-    onMoreClick: () -> Unit,
+    onLoadMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -44,7 +44,7 @@ fun NeupListFooter(
         } else {
             NeupButton(
                 text = stringResource(Res.string.list_more),
-                onClick = onMoreClick,
+                onClick = onLoadMoreClick,
                 color = NeupButtonColor.SECONDARY
             )
         }
@@ -58,11 +58,11 @@ private fun NeupListFooterPreview() {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             NeupListFooter(
                 isLoading = false,
-                onMoreClick = {}
+                onLoadMoreClick = {}
             )
             NeupListFooter(
                 isLoading = true,
-                onMoreClick = {}
+                onLoadMoreClick = {}
             )
         }
     }

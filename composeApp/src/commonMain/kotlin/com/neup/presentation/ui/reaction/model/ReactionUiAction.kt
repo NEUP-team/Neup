@@ -6,5 +6,5 @@ sealed interface ReactionUiAction {
 
     data object EndReach : ReactionUiAction
 
-    data object MoreClick : ReactionUiAction
+    data object LoadMoreClick : ReactionUiAction
 }

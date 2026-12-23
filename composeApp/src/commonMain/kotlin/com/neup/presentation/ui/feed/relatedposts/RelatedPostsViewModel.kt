@@ -61,7 +61,7 @@ class RelatedPostsViewModel(
 
             RelatedPostsUiAction.EndReach -> fetchNextRelatedPostsAtEnd(state)
 
-            RelatedPostsUiAction.MoreClick -> fetchNextRelatedPosts(state)
+            RelatedPostsUiAction.LoadMoreClick -> fetchNextRelatedPosts(state)
         }
     }
 
@@ -116,7 +116,7 @@ class RelatedPostsViewModel(
     }
 
     private fun fetchNextRelatedPosts(state: RelatedPostsUiState) {
-        if (!state.isMoreEnabled) return
+        if (!state.isLoadMoreEnabled) return
 
         val cursor = state.loadState.loadedValue?.nextCursor ?: return
 

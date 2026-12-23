@@ -55,9 +55,9 @@ class MyPageViewModel(
                 sendEvent(MyPageUiEvent.NavigateToPostDetail(action.postId))
             }
 
-            MyPageUiAction.PostsMoreClick -> fetchNextPosts(state)
+            MyPageUiAction.PostsLoadMoreClick -> fetchNextPosts(state)
 
-            MyPageUiAction.BookmarksMoreClick -> fetchNextBookmarks(state)
+            MyPageUiAction.BookmarksLoadMoreClick -> fetchNextBookmarks(state)
         }
     }
 
@@ -118,7 +118,7 @@ class MyPageViewModel(
     }
 
     private fun fetchNextPosts(state: MyPageUiState) {
-        if (!state.isPostsMoreEnabled) return
+        if (!state.isPostsLoadMoreEnabled) return
 
         val cursor = state.loadState.loadedValue?.posts?.nextCursor ?: return
 
@@ -136,7 +136,7 @@ class MyPageViewModel(
     }
 
     private fun fetchNextBookmarks(state: MyPageUiState) {
-        if (!state.isBookmarksMoreEnabled) return
+        if (!state.isBookmarksLoadMoreEnabled) return
 
         val cursor = state.loadState.loadedValue?.bookmarks?.nextCursor ?: return
 

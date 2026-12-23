@@ -26,7 +26,7 @@ data class PostDetailUiState(
     internal val isCommentDeleteRequestEnabled: Boolean
         get() = deleteTargetCommentId != null && !isRequesting
 
-    internal val isCommentsMoreEnabled: Boolean
+    internal val isCommentsLoadMoreEnabled: Boolean
         get() = loadState.loadedValue?.comments?.hasNext == true && !isCommentListLoading
 
     companion object {

@@ -56,7 +56,7 @@ class ReactionViewModel(
 
             ReactionUiAction.EndReach -> fetchNextReactionsAtEnd(state)
 
-            ReactionUiAction.MoreClick -> fetchNextReactions(state)
+            ReactionUiAction.LoadMoreClick -> fetchNextReactions(state)
         }
     }
 
@@ -111,7 +111,7 @@ class ReactionViewModel(
     }
 
     private fun fetchNextReactions(state: ReactionUiState) {
-        if (!state.isMoreEnabled) return
+        if (!state.isLoadMoreEnabled) return
 
         val cursor = state.loadState.loadedValue?.nextCursor ?: return
 

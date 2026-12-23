@@ -161,8 +161,8 @@ private fun MyPageContent(
                     isPostListLoading = uiState.isPostListLoading,
                     isBookmarkListLoading = uiState.isBookmarkListLoading,
                     onPostClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
-                    onPostsMoreClick = { onAction(MyPageUiAction.PostsMoreClick) },
-                    onBookmarksMoreClick = { onAction(MyPageUiAction.BookmarksMoreClick) },
+                    onPostsLoadMoreClick = { onAction(MyPageUiAction.PostsLoadMoreClick) },
+                    onBookmarksLoadMoreClick = { onAction(MyPageUiAction.BookmarksLoadMoreClick) },
                     modifier = Modifier
                         .weight(1f)
                         .padding(sectionPadding)
@@ -226,8 +226,8 @@ private fun MyPageListSection(
     isPostListLoading: Boolean,
     isBookmarkListLoading: Boolean,
     onPostClick: (Long) -> Unit,
-    onPostsMoreClick: () -> Unit,
-    onBookmarksMoreClick: () -> Unit,
+    onPostsLoadMoreClick: () -> Unit,
+    onBookmarksLoadMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -274,7 +274,7 @@ private fun MyPageListSection(
                 emptyStyle = emptyStyle,
                 emptyMessage = postsEmptyMessageRes,
                 onPostClick = onPostClick,
-                onMoreClick = onPostsMoreClick
+                onLoadMoreClick = onPostsLoadMoreClick
             )
 
             bookmarkItems(
@@ -284,7 +284,7 @@ private fun MyPageListSection(
                 titleStyle = titleStyle,
                 emptyStyle = emptyStyle,
                 onBookmarkClick = onPostClick,
-                onMoreClick = onBookmarksMoreClick,
+                onLoadMoreClick = onBookmarksLoadMoreClick,
                 titleModifier = Modifier.padding(top = bookmarksTitleTopPadding)
             )
         }
@@ -305,7 +305,7 @@ private fun MyPageListSection(
                     emptyStyle = emptyStyle,
                     emptyMessage = postsEmptyMessageRes,
                     onPostClick = onPostClick,
-                    onMoreClick = onPostsMoreClick
+                    onLoadMoreClick = onPostsLoadMoreClick
                 )
             }
 
@@ -321,7 +321,7 @@ private fun MyPageListSection(
                     titleStyle = titleStyle,
                     emptyStyle = emptyStyle,
                     onBookmarkClick = onPostClick,
-                    onMoreClick = onBookmarksMoreClick
+                    onLoadMoreClick = onBookmarksLoadMoreClick
                 )
             }
         }
@@ -335,7 +335,7 @@ private fun LazyListScope.myPostItems(
     emptyStyle: TextStyle,
     emptyMessage: StringResource,
     onPostClick: (Long) -> Unit,
-    onMoreClick: () -> Unit
+    onLoadMoreClick: () -> Unit
 ) {
     item {
         Text(
@@ -366,7 +366,7 @@ private fun LazyListScope.myPostItems(
         item {
             NeupListFooter(
                 isLoading = isListLoading,
-                onMoreClick = onMoreClick
+                onLoadMoreClick = onLoadMoreClick
             )
         }
     }
@@ -379,7 +379,7 @@ private fun LazyListScope.bookmarkItems(
     titleStyle: TextStyle,
     emptyStyle: TextStyle,
     onBookmarkClick: (Long) -> Unit,
-    onMoreClick: () -> Unit,
+    onLoadMoreClick: () -> Unit,
     titleModifier: Modifier = Modifier
 ) {
     item {
@@ -412,7 +412,7 @@ private fun LazyListScope.bookmarkItems(
         item {
             NeupListFooter(
                 isLoading = isListLoading,
-                onMoreClick = onMoreClick
+                onLoadMoreClick = onLoadMoreClick
             )
         }
     }

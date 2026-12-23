@@ -12,5 +12,5 @@ sealed interface RelatedPostsUiAction {
 
     data object EndReach : RelatedPostsUiAction
 
-    data object MoreClick : RelatedPostsUiAction
+    data object LoadMoreClick : RelatedPostsUiAction
 }

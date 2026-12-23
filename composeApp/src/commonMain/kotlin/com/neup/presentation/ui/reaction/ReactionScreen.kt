@@ -133,7 +133,7 @@ private fun ReactionContent(
                         onAction(ReactionUiAction.ReactionClick(reaction.id, reaction.postId))
                     },
                     onEndReach = { onAction(ReactionUiAction.EndReach) },
-                    onMoreClick = { onAction(ReactionUiAction.MoreClick) },
+                    onLoadMoreClick = { onAction(ReactionUiAction.LoadMoreClick) },
                     modifier = Modifier
                         .weight(1f)
                         .padding(sectionPadding)
@@ -155,7 +155,7 @@ private fun ReactionListSection(
     isListLoadFailed: Boolean,
     onReactionClick: (ReactionUiModel) -> Unit,
     onEndReach: () -> Unit,
-    onMoreClick: () -> Unit,
+    onLoadMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -207,7 +207,7 @@ private fun ReactionListSection(
 
                     NeupListFooter(
                         isLoading = !isListLoadFailed,
-                        onMoreClick = onMoreClick
+                        onLoadMoreClick = onLoadMoreClick
                     )
                 }
             }

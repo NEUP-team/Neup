@@ -24,13 +24,13 @@ sealed interface PostDetailUiAction {
 
     data class RelatedPostClick(val postId: Long) : SideEffectOnly
 
-    data object RelatedPostsMoreClick : SideEffectOnly
+    data object RelatedPostsViewAllClick : SideEffectOnly
 
     data object CommentSubmitClick : PostDetailUiAction
 
     data class CommentDeleteClick(val commentId: Long) : StateOnly
 
-    data object CommentsMoreClick : PostDetailUiAction
+    data object CommentsLoadMoreClick : PostDetailUiAction
 
     data object FeedClick : SideEffectOnly
 

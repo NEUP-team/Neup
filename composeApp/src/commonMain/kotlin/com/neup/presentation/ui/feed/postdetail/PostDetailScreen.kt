@@ -248,14 +248,14 @@ private fun PostDetailContent(
                     onRelatedPostClick = { postId ->
                         onAction(PostDetailUiAction.RelatedPostClick(postId))
                     },
-                    onRelatedPostsMoreClick = {
-                        onAction(PostDetailUiAction.RelatedPostsMoreClick)
+                    onRelatedPostsViewAllClick = {
+                        onAction(PostDetailUiAction.RelatedPostsViewAllClick)
                     },
                     onCommentSubmitClick = { onAction(PostDetailUiAction.CommentSubmitClick) },
                     onCommentDeleteClick = { commentId ->
                         onAction(PostDetailUiAction.CommentDeleteClick(commentId))
                     },
-                    onCommentsMoreClick = { onAction(PostDetailUiAction.CommentsMoreClick) }
+                    onCommentsLoadMoreClick = { onAction(PostDetailUiAction.CommentsLoadMoreClick) }
                 )
             }
 
@@ -311,10 +311,10 @@ private fun PostDetailBody(
     onEditClick: () -> Unit,
     onPostDeleteClick: () -> Unit,
     onRelatedPostClick: (Long) -> Unit,
-    onRelatedPostsMoreClick: () -> Unit,
+    onRelatedPostsViewAllClick: () -> Unit,
     onCommentSubmitClick: () -> Unit,
     onCommentDeleteClick: (Long) -> Unit,
-    onCommentsMoreClick: () -> Unit,
+    onCommentsLoadMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -355,7 +355,7 @@ private fun PostDetailBody(
                 PostRelatedPostsSection(
                     data = data,
                     onPostClick = onRelatedPostClick,
-                    onMoreClick = onRelatedPostsMoreClick
+                    onViewAllClick = onRelatedPostsViewAllClick
                 )
             }
 
@@ -367,7 +367,7 @@ private fun PostDetailBody(
                 isListLoading = isCommentListLoading,
                 onSubmitClick = onCommentSubmitClick,
                 onDeleteClick = onCommentDeleteClick,
-                onMoreClick = onCommentsMoreClick
+                onLoadMoreClick = onCommentsLoadMoreClick
             )
         } else {
             Row(
@@ -386,7 +386,7 @@ private fun PostDetailBody(
                         PostRelatedPostsSection(
                             data = data,
                             onPostClick = onRelatedPostClick,
-                            onMoreClick = onRelatedPostsMoreClick
+                            onViewAllClick = onRelatedPostsViewAllClick
                         )
                     }
 
@@ -398,7 +398,7 @@ private fun PostDetailBody(
                         isListLoading = isCommentListLoading,
                         onSubmitClick = onCommentSubmitClick,
                         onDeleteClick = onCommentDeleteClick,
-                        onMoreClick = onCommentsMoreClick
+                        onLoadMoreClick = onCommentsLoadMoreClick
                     )
                 }
 
@@ -576,7 +576,7 @@ private fun PostNextStepSection(
 private fun PostRelatedPostsSection(
     data: PostDetailData,
     onPostClick: (Long) -> Unit,
-    onMoreClick: () -> Unit,
+    onViewAllClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
@@ -602,7 +602,7 @@ private fun PostRelatedPostsSection(
         if (data.relatedPosts.hasNext) {
             NeupButton(
                 text = stringResource(Res.string.post_detail_related_posts_more),
-                onClick = onMoreClick,
+                onClick = onViewAllClick,
                 modifier = Modifier.padding(top = PostDetailScreenDimens.relatedPostSpacing),
                 color = NeupButtonColor.SECONDARY
             )
@@ -619,7 +619,7 @@ private fun PostCommentsSection(
     isListLoading: Boolean,
     onSubmitClick: () -> Unit,
     onDeleteClick: (Long) -> Unit,
-    onMoreClick: () -> Unit,
+    onLoadMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val commentCountText = formatCount(commentCount)
@@ -652,7 +652,7 @@ private fun PostCommentsSection(
             if (comments.hasNext) {
                 NeupListFooter(
                     isLoading = isListLoading,
-                    onMoreClick = onMoreClick
+                    onLoadMoreClick = onLoadMoreClick
                 )
             }
         }

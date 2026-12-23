@@ -11,12 +11,16 @@ internal fun reduce(state: MyPageUiState, action: MyPageUiAction): MyPageUiState
     when (action) {
         is MyPageUiAction.SideEffectOnly -> state
 
-        MyPageUiAction.PostsMoreClick -> {
-            if (state.isPostsMoreEnabled) state.copy(isPostListLoading = true) else state
+        MyPageUiAction.PostsLoadMoreClick -> {
+            if (state.isPostsLoadMoreEnabled) state.copy(isPostListLoading = true) else state
         }
 
-        MyPageUiAction.BookmarksMoreClick -> {
-            if (state.isBookmarksMoreEnabled) state.copy(isBookmarkListLoading = true) else state
+        MyPageUiAction.BookmarksLoadMoreClick -> {
+            if (state.isBookmarksLoadMoreEnabled) {
+                state.copy(isBookmarkListLoading = true)
+            } else {
+                state
+            }
         }
     }
 

@@ -24,8 +24,8 @@ internal fun reduce(state: ReactionUiState, action: ReactionUiAction): ReactionU
             if (state.isEndReachEnabled) state.copy(isListLoading = true) else state
         }
 
-        ReactionUiAction.MoreClick -> {
-            if (state.isMoreEnabled) {
+        ReactionUiAction.LoadMoreClick -> {
+            if (state.isLoadMoreEnabled) {
                 state.copy(isListLoading = true, isListLoadFailed = false)
             } else {
                 state

@@ -11,8 +11,8 @@ data class RelatedPostsUiState(
     val isListLoadFailed: Boolean = false
 ) {
     internal val isEndReachEnabled: Boolean
-        get() = isMoreEnabled && !isListLoadFailed
+        get() = isLoadMoreEnabled && !isListLoadFailed
 
-    internal val isMoreEnabled: Boolean
+    internal val isLoadMoreEnabled: Boolean
         get() = loadState.loadedValue?.hasNext == true && !isListLoading
 }

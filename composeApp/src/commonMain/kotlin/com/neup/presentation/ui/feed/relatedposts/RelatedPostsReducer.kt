@@ -15,8 +15,8 @@ internal fun reduce(state: RelatedPostsUiState, action: RelatedPostsUiAction): R
             if (state.isEndReachEnabled) state.copy(isListLoading = true) else state
         }
 
-        RelatedPostsUiAction.MoreClick -> {
-            if (state.isMoreEnabled) {
+        RelatedPostsUiAction.LoadMoreClick -> {
+            if (state.isLoadMoreEnabled) {
                 state.copy(isListLoading = true, isListLoadFailed = false)
             } else {
                 state
