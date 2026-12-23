@@ -23,12 +23,10 @@ import com.neup.presentation.ui.feed.component.textColor
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.labelRes
+import com.neup.presentation.ui.model.postTitleRes
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
-import com.neup.presentation.util.hasFinalConsonant
 import com.neup.resources.Res
-import com.neup.resources.post_title_eul
-import com.neup.resources.post_title_reul
 import com.neup.resources.post_write_preview_reason_empty
 import com.neup.resources.post_write_preview_subject_name_empty
 import org.jetbrains.compose.resources.stringResource
@@ -102,11 +100,7 @@ fun PostWritePreviewCard(
     }
     val previewCategory = category ?: PostCategory.UNKNOWN
     val categoryLabelRes = previewCategory.labelRes()
-    val titleRes = if (subjectName.hasFinalConsonant()) {
-        Res.string.post_title_eul
-    } else {
-        Res.string.post_title_reul
-    }
+    val titleRes = postTitleRes(subjectName)
     val titleText = if (subjectName.isBlank()) {
         stringResource(Res.string.post_write_preview_subject_name_empty)
     } else {

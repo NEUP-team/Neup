@@ -18,15 +18,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.preview.DummyData
+import com.neup.presentation.ui.model.postTitleRes
 import com.neup.presentation.ui.reaction.model.ReactionKind
 import com.neup.presentation.ui.reaction.model.ReactionUiModel
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.presentation.util.formatRelativeTime
-import com.neup.presentation.util.hasFinalConsonant
 import com.neup.resources.Res
-import com.neup.resources.post_title_eul
-import com.neup.resources.post_title_reul
 import com.neup.resources.reaction_comment
 import com.neup.resources.reaction_thanks
 import org.jetbrains.compose.resources.stringResource
@@ -62,11 +60,7 @@ fun ReactionItem(
     } else {
         NeupTheme.typography.captionLgRegular
     }
-    val titleRes = if (reaction.subjectName.hasFinalConsonant()) {
-        Res.string.post_title_eul
-    } else {
-        Res.string.post_title_reul
-    }
+    val titleRes = postTitleRes(reaction.subjectName)
     val postTitle = stringResource(titleRes, reaction.subjectName)
     val message = when (val kind = reaction.kind) {
         ReactionKind.Thanks -> {

@@ -1,5 +1,6 @@
 package com.neup.presentation.ui.model
 
+import com.neup.presentation.util.hasFinalConsonant
 import com.neup.resources.Res
 import com.neup.resources.post_category_character
 import com.neup.resources.post_category_goods
@@ -16,6 +17,8 @@ import com.neup.resources.post_hook_overwhelming_skill
 import com.neup.resources.post_hook_relationship
 import com.neup.resources.post_hook_twist_charm
 import com.neup.resources.post_hook_worldview
+import com.neup.resources.post_title_eul
+import com.neup.resources.post_title_reul
 import org.jetbrains.compose.resources.StringResource
 
 enum class PostCategory {
@@ -83,3 +86,6 @@ fun PostGuideFormat.labelRes(): StringResource? = when (this) {
     PostGuideFormat.LINK -> Res.string.post_guide_format_link
     PostGuideFormat.UNKNOWN -> null
 }
+
+fun postTitleRes(subjectName: String): StringResource =
+    if (subjectName.hasFinalConsonant()) Res.string.post_title_eul else Res.string.post_title_reul

@@ -59,10 +59,10 @@ import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.labelRes
+import com.neup.presentation.ui.model.postTitleRes
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.presentation.util.formatCount
-import com.neup.presentation.util.hasFinalConsonant
 import com.neup.resources.Res
 import com.neup.resources.ic_arrow_back
 import com.neup.resources.not_found_feed_button
@@ -99,8 +99,6 @@ import com.neup.resources.post_detail_related_posts_more
 import com.neup.resources.post_detail_related_posts_title
 import com.neup.resources.post_detail_thanks_button
 import com.neup.resources.post_detail_thanks_count
-import com.neup.resources.post_title_eul
-import com.neup.resources.post_title_reul
 import com.neup.resources.post_write_submit_failed
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -441,11 +439,7 @@ private fun PostHeaderSection(
         NeupTheme.typography.bodyMdRegular
     }
     val categoryLabelRes = category.labelRes()
-    val titleRes = if (subjectName.hasFinalConsonant()) {
-        Res.string.post_title_eul
-    } else {
-        Res.string.post_title_reul
-    }
+    val titleRes = postTitleRes(subjectName)
 
     Column(
         modifier = modifier,

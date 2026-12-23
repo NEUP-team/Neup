@@ -20,12 +20,9 @@ import com.neup.presentation.ui.feed.component.textColor
 import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.labelRes
+import com.neup.presentation.ui.model.postTitleRes
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
-import com.neup.presentation.util.hasFinalConsonant
-import com.neup.resources.Res
-import com.neup.resources.post_title_eul
-import com.neup.resources.post_title_reul
 import org.jetbrains.compose.resources.stringResource
 
 private object RelatedPostCardDimens {
@@ -66,11 +63,7 @@ fun RelatedPostCard(
         NeupTheme.typography.captionLgRegular
     }
     val categoryLabelRes = post.category.labelRes()
-    val titleRes = if (post.subjectName.hasFinalConsonant()) {
-        Res.string.post_title_eul
-    } else {
-        Res.string.post_title_reul
-    }
+    val titleRes = postTitleRes(post.subjectName)
     val hookLabels = matchedHooks.mapNotNull { it.labelRes() }.map { stringResource(it) }
 
     Column(

@@ -39,6 +39,20 @@ fun NeupButton(
 ) {
     val shape = RoundedCornerShape(NeupButtonDimens.radius)
     val contentPadding = PaddingValues(horizontal = NeupButtonDimens.horizontalPadding)
+    val contentColor = when (color) {
+        NeupButtonColor.PRIMARY -> NeupTheme.colors.textOnPrimary
+        NeupButtonColor.SECONDARY, NeupButtonColor.SELECTED -> NeupTheme.colors.textDefault
+    }
+    val border = when (color) {
+        NeupButtonColor.PRIMARY -> null
+
+        NeupButtonColor.SECONDARY, NeupButtonColor.SELECTED -> {
+            BorderStroke(
+                width = NeupButtonDimens.borderWidth,
+                color = NeupTheme.colors.borderStrong
+            )
+        }
+    }
 
     Button(
         onClick = onClick,
@@ -47,11 +61,11 @@ fun NeupButton(
         shape = shape,
         colors = ButtonDefaults.buttonColors(
             containerColor = color.containerColor(),
-            contentColor = color.contentColor(),
+            contentColor = contentColor,
             disabledContainerColor = color.containerColor(),
-            disabledContentColor = color.contentColor().copy(alpha = DISABLED_CONTENT_ALPHA)
+            disabledContentColor = contentColor.copy(alpha = DISABLED_CONTENT_ALPHA)
         ),
-        border = color.border(),
+        border = border,
         contentPadding = contentPadding
     ) {
         Text(
@@ -66,23 +80,6 @@ private fun NeupButtonColor.containerColor(): Color = when (this) {
     NeupButtonColor.PRIMARY -> NeupTheme.colors.primaryDefault
     NeupButtonColor.SECONDARY -> NeupTheme.colors.surfaceDefault
     NeupButtonColor.SELECTED -> NeupTheme.colors.surfaceSelected
-}
-
-@Composable
-private fun NeupButtonColor.contentColor(): Color = when (this) {
-    NeupButtonColor.PRIMARY -> NeupTheme.colors.textOnPrimary
-    NeupButtonColor.SECONDARY, NeupButtonColor.SELECTED -> NeupTheme.colors.textDefault
-}
-
-@Composable
-private fun NeupButtonColor.border(): BorderStroke? = when (this) {
-    NeupButtonColor.PRIMARY -> null
-    NeupButtonColor.SECONDARY, NeupButtonColor.SELECTED -> {
-        BorderStroke(
-            width = NeupButtonDimens.borderWidth,
-            color = NeupTheme.colors.borderStrong
-        )
-    }
 }
 
 @Preview(name = "기본")

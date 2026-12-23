@@ -23,14 +23,12 @@ import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.labelRes
+import com.neup.presentation.ui.model.postTitleRes
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.presentation.util.formatCount
-import com.neup.presentation.util.hasFinalConsonant
 import com.neup.resources.Res
 import com.neup.resources.post_thanks_count
-import com.neup.resources.post_title_eul
-import com.neup.resources.post_title_reul
 import org.jetbrains.compose.resources.stringResource
 
 private object PostCardDimens {
@@ -108,11 +106,7 @@ fun PostCard(
         NeupTheme.typography.captionLgRegular
     }
     val categoryLabelRes = post.category.labelRes()
-    val titleRes = if (post.subjectName.hasFinalConsonant()) {
-        Res.string.post_title_eul
-    } else {
-        Res.string.post_title_reul
-    }
+    val titleRes = postTitleRes(post.subjectName)
     val hookLabelResList = post.hooks.mapNotNull { it.labelRes() }
     val thanksCountText = formatCount(post.thanksCount)
 

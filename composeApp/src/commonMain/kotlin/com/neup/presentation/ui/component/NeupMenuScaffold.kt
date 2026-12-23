@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -238,7 +239,7 @@ private fun NeupMenuReactionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val iconColor = if (selected) NeupTheme.colors.primaryDefault else NeupTheme.colors.textSubtle
+    val iconColor = menuItemColor(selected)
 
     Box(
         modifier = modifier
@@ -276,10 +277,7 @@ private fun NeupMenuTopBarItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = NeupTheme.colors
-    val typography = NeupTheme.typography
-
-    val labelColor = if (selected) colors.primaryDefault else colors.textSubtle
+    val labelColor = menuItemColor(selected)
 
     Box(
         modifier = modifier
@@ -297,7 +295,7 @@ private fun NeupMenuTopBarItem(
         Text(
             text = label,
             color = labelColor,
-            style = typography.bodyMdBold
+            style = NeupTheme.typography.bodyMdBold
         )
     }
 }
@@ -336,10 +334,7 @@ private fun NeupMenuBottomBarItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = NeupTheme.colors
-    val typography = NeupTheme.typography
-
-    val itemColor = if (selected) colors.primaryDefault else colors.textSubtle
+    val itemColor = menuItemColor(selected)
 
     Column(
         modifier = modifier
@@ -365,10 +360,14 @@ private fun NeupMenuBottomBarItem(
         Text(
             text = stringResource(item.bottomBarLabelRes()),
             color = itemColor,
-            style = typography.captionMdBold
+            style = NeupTheme.typography.captionMdBold
         )
     }
 }
+
+@Composable
+private fun menuItemColor(selected: Boolean): Color =
+    if (selected) NeupTheme.colors.primaryDefault else NeupTheme.colors.textSubtle
 
 private fun MenuItem.topBarLabelRes(): StringResource = when (this) {
     MenuItem.FEED -> Res.string.menu_feed
