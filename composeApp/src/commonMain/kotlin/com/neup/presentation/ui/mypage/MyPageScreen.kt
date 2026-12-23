@@ -24,12 +24,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
-import com.neup.presentation.ui.component.NeupListFooter
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.mypage.component.MyBookmarkCard
+import com.neup.presentation.ui.mypage.component.MyPageListHeader
 import com.neup.presentation.ui.mypage.component.MyPageSkeleton
 import com.neup.presentation.ui.mypage.component.MyPageStatCard
 import com.neup.presentation.ui.mypage.component.MyPostCard
@@ -80,6 +80,8 @@ private object MyPageScreenDimens {
 @Composable
 fun MyPageScreen(
     onNavigateToPostDetail: (Long) -> Unit,
+    onNavigateToMyPosts: () -> Unit,
+    onNavigateToMyBookmarks: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MyPageViewModel = koinViewModel()
 ) {
@@ -90,7 +92,11 @@ fun MyPageScreen(
     LaunchedEffect(viewModel) {
         viewModel.uiEvent.collect { event ->
             when (event) {
+                MyPageUiEvent.NavigateToMyPosts -> onNavigateToMyPosts()
+
                 is MyPageUiEvent.NavigateToPostDetail -> onNavigateToPostDetail(event.postId)
+
+                MyPageUiEvent.NavigateToMyBookmarks -> onNavigateToMyBookmarks()
 
                 MyPageUiEvent.ShowLoadFailedSnackbar -> {
                     snackbar.show(getString(Res.string.my_page_load_failed))
@@ -140,28 +146,23 @@ private fun MyPageContent(
                 is LoadState.Loaded -> {
                     item {
                         MyPageStatsSection(
-                            postCount = loadState.value.stats.postCount,
-                            thanksCount = loadState.value.stats.thanksCount,
-                            bookmarkCount = uiState.bookmarkCount,
+                            stats = loadState.value.stats,
                             modifier = Modifier.padding(bottom = sectionPadding)
                         )
                     }
 
                     myPostItems(
-                        posts = loadState.value.posts,
-                        isListLoading = uiState.isPostListLoading,
+                        posts = uiState.posts,
                         emptyMessage = Res.string.my_page_posts_empty_phone,
                         onPostClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
-                        onLoadMoreClick = { onAction(MyPageUiAction.PostsLoadMoreClick) }
+                        onViewAllClick = { onAction(MyPageUiAction.PostsViewAllClick) }
                     )
 
                     bookmarkItems(
                         bookmarks = uiState.bookmarks,
-                        hasNext = loadState.value.bookmarks.hasNext,
-                        isListLoading = uiState.isBookmarkListLoading,
                         onBookmarkClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
-                        onLoadMoreClick = { onAction(MyPageUiAction.BookmarksLoadMoreClick) },
-                        titleModifier = Modifier.padding(top = sectionPadding)
+                        onViewAllClick = { onAction(MyPageUiAction.BookmarksViewAllClick) },
+                        headerModifier = Modifier.padding(top = sectionPadding)
                     )
                 }
 
@@ -190,21 +191,17 @@ private fun MyPageContent(
 
                 is LoadState.Loaded -> {
                     MyPageStatsSection(
-                        postCount = loadState.value.stats.postCount,
-                        thanksCount = loadState.value.stats.thanksCount,
-                        bookmarkCount = uiState.bookmarkCount,
+                        stats = loadState.value.stats,
                         modifier = Modifier.padding(sectionPadding)
                     )
 
                     MyPageWebListSection(
-                        data = loadState.value,
+                        posts = uiState.posts,
                         bookmarks = uiState.bookmarks,
-                        isPostListLoading = uiState.isPostListLoading,
-                        isBookmarkListLoading = uiState.isBookmarkListLoading,
                         onPostClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
-                        onPostsLoadMoreClick = { onAction(MyPageUiAction.PostsLoadMoreClick) },
-                        onBookmarksLoadMoreClick = {
-                            onAction(MyPageUiAction.BookmarksLoadMoreClick)
+                        onPostsViewAllClick = { onAction(MyPageUiAction.PostsViewAllClick) },
+                        onBookmarksViewAllClick = {
+                            onAction(MyPageUiAction.BookmarksViewAllClick)
                         },
                         modifier = Modifier
                             .weight(1f)
@@ -226,14 +223,12 @@ private fun MyPageContent(
 
 @Composable
 private fun MyPageStatsSection(
-    postCount: Int,
-    thanksCount: Int,
-    bookmarkCount: Int,
+    stats: MyPageStatsUiModel,
     modifier: Modifier = Modifier
 ) {
-    val postCountText = formatCount(postCount)
-    val thanksCountText = formatCount(thanksCount)
-    val bookmarkCountText = formatCount(bookmarkCount)
+    val postCountText = formatCount(stats.postCount)
+    val thanksCountText = formatCount(stats.thanksCount)
+    val bookmarkCountText = formatCount(stats.bookmarkCount)
 
     Row(
         modifier = modifier
@@ -267,13 +262,11 @@ private fun MyPageStatsSection(
 
 @Composable
 private fun MyPageWebListSection(
-    data: MyPageData,
+    posts: List<MyPostUiModel>,
     bookmarks: List<MyBookmarkUiModel>,
-    isPostListLoading: Boolean,
-    isBookmarkListLoading: Boolean,
     onPostClick: (Long) -> Unit,
-    onPostsLoadMoreClick: () -> Unit,
-    onBookmarksLoadMoreClick: () -> Unit,
+    onPostsViewAllClick: () -> Unit,
+    onBookmarksViewAllClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val contentPadding = PaddingValues(bottom = MyPageScreenDimens.webBottomPadding)
@@ -288,11 +281,10 @@ private fun MyPageWebListSection(
             verticalArrangement = Arrangement.spacedBy(MyPageScreenDimens.webItemSpacing)
         ) {
             myPostItems(
-                posts = data.posts,
-                isListLoading = isPostListLoading,
+                posts = posts,
                 emptyMessage = Res.string.my_page_posts_empty_web,
                 onPostClick = onPostClick,
-                onLoadMoreClick = onPostsLoadMoreClick
+                onViewAllClick = onPostsViewAllClick
             )
         }
 
@@ -303,31 +295,27 @@ private fun MyPageWebListSection(
         ) {
             bookmarkItems(
                 bookmarks = bookmarks,
-                hasNext = data.bookmarks.hasNext,
-                isListLoading = isBookmarkListLoading,
                 onBookmarkClick = onPostClick,
-                onLoadMoreClick = onBookmarksLoadMoreClick
+                onViewAllClick = onBookmarksViewAllClick
             )
         }
     }
 }
 
 private fun LazyListScope.myPostItems(
-    posts: CursorPageUiModel<MyPostUiModel>,
-    isListLoading: Boolean,
+    posts: List<MyPostUiModel>,
     emptyMessage: StringResource,
     onPostClick: (Long) -> Unit,
-    onLoadMoreClick: () -> Unit
+    onViewAllClick: () -> Unit
 ) {
     item {
-        Text(
-            text = stringResource(Res.string.my_page_posts_title),
-            color = NeupTheme.colors.textMuted,
-            style = myPageTitleStyle()
+        MyPageListHeader(
+            title = stringResource(Res.string.my_page_posts_title),
+            onViewAllClick = onViewAllClick
         )
     }
 
-    if (posts.items.isEmpty() && !posts.hasNext) {
+    if (posts.isEmpty()) {
         item {
             Text(
                 text = stringResource(emptyMessage),
@@ -336,19 +324,10 @@ private fun LazyListScope.myPostItems(
             )
         }
     } else {
-        items(items = posts.items, key = { post -> post.id }) { post ->
+        items(items = posts, key = { post -> post.id }) { post ->
             MyPostCard(
                 post = post,
                 onClick = { onPostClick(post.id) }
-            )
-        }
-    }
-
-    if (posts.hasNext) {
-        item {
-            NeupListFooter(
-                isLoading = isListLoading,
-                onLoadMoreClick = onLoadMoreClick
             )
         }
     }
@@ -356,22 +335,19 @@ private fun LazyListScope.myPostItems(
 
 private fun LazyListScope.bookmarkItems(
     bookmarks: List<MyBookmarkUiModel>,
-    hasNext: Boolean,
-    isListLoading: Boolean,
     onBookmarkClick: (Long) -> Unit,
-    onLoadMoreClick: () -> Unit,
-    titleModifier: Modifier = Modifier
+    onViewAllClick: () -> Unit,
+    headerModifier: Modifier = Modifier
 ) {
     item {
-        Text(
-            text = stringResource(Res.string.my_page_bookmarks_title),
-            modifier = titleModifier,
-            color = NeupTheme.colors.textMuted,
-            style = myPageTitleStyle()
+        MyPageListHeader(
+            title = stringResource(Res.string.my_page_bookmarks_title),
+            onViewAllClick = onViewAllClick,
+            modifier = headerModifier
         )
     }
 
-    if (bookmarks.isEmpty() && !hasNext) {
+    if (bookmarks.isEmpty()) {
         item {
             Text(
                 text = stringResource(Res.string.my_page_bookmarks_empty),
@@ -387,24 +363,7 @@ private fun LazyListScope.bookmarkItems(
             )
         }
     }
-
-    if (hasNext) {
-        item {
-            NeupListFooter(
-                isLoading = isListLoading,
-                onLoadMoreClick = onLoadMoreClick
-            )
-        }
-    }
 }
-
-@Composable
-private fun myPageTitleStyle(): TextStyle =
-    if (NeupTheme.layoutType == NeupLayoutType.PHONE) {
-        NeupTheme.typography.captionLgExtraBold
-    } else {
-        NeupTheme.typography.bodySmExtraBold
-    }
 
 @Composable
 private fun myPageEmptyStyle(): TextStyle =

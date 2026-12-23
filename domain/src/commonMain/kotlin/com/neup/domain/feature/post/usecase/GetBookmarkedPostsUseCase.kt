@@ -7,6 +7,6 @@ import com.neup.domain.feature.post.repository.PostRepository
 class GetBookmarkedPostsUseCase(private val postRepository: PostRepository) {
     suspend operator fun invoke(
         cursor: String? = null,
-        size: Int = 20
+        size: Int = 24
     ): Result<CursorPageBoard<PostBoard>> = postRepository.getBookmarkedPosts(cursor, size)
 }

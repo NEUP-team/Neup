@@ -70,7 +70,6 @@ class PostDetailViewModel(
 
     init {
         observeThanksCount()
-        observeBookmark()
         observeCommentInput()
         observePostChange()
         fetchPostDetail()
@@ -132,21 +131,6 @@ class PostDetailViewModel(
                     PostChange.ThanksChanged(
                         postId = post.id,
                         thanksCount = post.thanksCount
-                    )
-                }
-                .distinctUntilChanged()
-                .collect { change -> postChangeBus.send(change) }
-        }
-    }
-
-    private fun observeBookmark() {
-        viewModelScope.launch {
-            _uiState
-                .mapNotNull { state -> state.loadState.loadedValue?.post }
-                .map { post ->
-                    PostChange.BookmarkChanged(
-                        postId = post.id,
-                        isBookmarked = post.isBookmarked
                     )
                 }
                 .distinctUntilChanged()
@@ -290,10 +274,14 @@ class PostDetailViewModel(
     private fun addBookmark(state: PostDetailUiState) {
         if (!state.isBookmarkRequestEnabled) return
 
+        val post = state.loadState.loadedValue?.post ?: return
+
         viewModelScope.launch {
             addBookmarkUseCase(postId)
                 .onSuccess {
+                    val updatedPost = post.copy(isBookmarked = true)
                     _uiState.update { reduce(it, PostDetailMutation.BookmarkAdded) }
+                    postChangeBus.send(PostChange.BookmarkChanged(updatedPost))
                 }
                 .onFailure {
                     _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
@@ -305,10 +293,14 @@ class PostDetailViewModel(
     private fun removeBookmark(state: PostDetailUiState) {
         if (!state.isBookmarkRequestEnabled) return
 
+        val post = state.loadState.loadedValue?.post ?: return
+
         viewModelScope.launch {
             removeBookmarkUseCase(postId)
                 .onSuccess {
+                    val updatedPost = post.copy(isBookmarked = false)
                     _uiState.update { reduce(it, PostDetailMutation.BookmarkRemoved) }
+                    postChangeBus.send(PostChange.BookmarkChanged(updatedPost))
                 }
                 .onFailure {
                     _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
@@ -340,10 +332,12 @@ class PostDetailViewModel(
     private fun deletePost(state: PostDetailUiState) {
         if (!state.isPostDeleteRequestEnabled) return
 
+        val post = state.loadState.loadedValue?.post ?: return
+
         viewModelScope.launch {
             deletePostUseCase(postId)
                 .onSuccess {
-                    postChangeBus.send(PostChange.Deleted(postId))
+                    postChangeBus.send(PostChange.Deleted(postId, post.thanksCount))
                     sendEvent(PostDetailUiEvent.ShowPostDeletedSnackbar)
                     sendEvent(PostDetailUiEvent.NavigateBack)
                 }

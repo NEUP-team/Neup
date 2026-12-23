@@ -1,28 +1,10 @@
 package com.neup.presentation.ui.mypage
 
 import com.neup.presentation.ui.model.LoadState
-import com.neup.presentation.ui.model.append
 import com.neup.presentation.ui.model.mapLoaded
 import com.neup.presentation.ui.mypage.model.MyPageMutation
-import com.neup.presentation.ui.mypage.model.MyPageUiAction
 import com.neup.presentation.ui.mypage.model.MyPageUiState
-
-internal fun reduce(state: MyPageUiState, action: MyPageUiAction): MyPageUiState =
-    when (action) {
-        is MyPageUiAction.SideEffectOnly -> state
-
-        MyPageUiAction.PostsLoadMoreClick -> {
-            if (state.isPostsLoadMoreEnabled) state.copy(isPostListLoading = true) else state
-        }
-
-        MyPageUiAction.BookmarksLoadMoreClick -> {
-            if (state.isBookmarksLoadMoreEnabled) {
-                state.copy(isBookmarkListLoading = true)
-            } else {
-                state
-            }
-        }
-    }
+import com.neup.presentation.ui.mypage.model.updateBookmark
 
 internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiState =
     when (mutation) {
@@ -30,37 +12,15 @@ internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiSta
 
         MyPageMutation.MyPageLoadFailed -> state.copy(loadState = LoadState.Failed)
 
-        is MyPageMutation.NextPostsLoaded -> {
-            val loadState = state.loadState.mapLoaded { data ->
-                val posts = data.posts.append(mutation.posts) { post -> post.id }
-                data.copy(posts = posts)
-            }
-            state.copy(loadState = loadState, isPostListLoading = false)
-        }
-
-        MyPageMutation.NextPostsLoadFailed -> state.copy(isPostListLoading = false)
-
-        is MyPageMutation.NextBookmarksLoaded -> {
-            val loadState = state.loadState.mapLoaded { data ->
-                val bookmarks =
-                    data.bookmarks.append(mutation.bookmarks) { bookmark -> bookmark.id }
-                data.copy(bookmarks = bookmarks)
-            }
-            state.copy(loadState = loadState, isBookmarkListLoading = false)
-        }
-
-        MyPageMutation.NextBookmarksLoadFailed -> state.copy(isBookmarkListLoading = false)
-
         is MyPageMutation.BookmarkChanged -> {
             val loadState = state.loadState.mapLoaded { data ->
-                val bookmarks = data.bookmarks.items.map { bookmark ->
-                    if (bookmark.id == mutation.postId) {
-                        bookmark.copy(isBookmarked = mutation.isBookmarked)
-                    } else {
-                        bookmark
-                    }
-                }
-                data.copy(bookmarks = data.bookmarks.copy(items = bookmarks))
+                val countChange = if (mutation.post.isBookmarked) 1 else -1
+                val bookmarkCount = data.stats.bookmarkCount + countChange
+                val bookmarks = data.bookmarks.updateBookmark(mutation.post)
+                data.copy(
+                    stats = data.stats.copy(bookmarkCount = bookmarkCount),
+                    bookmarks = bookmarks
+                )
             }
             state.copy(loadState = loadState)
         }
@@ -85,11 +45,11 @@ internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiSta
 
         is MyPageMutation.PostDeleted -> {
             val loadState = state.loadState.mapLoaded { data ->
-                val deletedPosts = data.posts.items.filter { post -> post.id == mutation.postId }
-                val posts = data.posts.items - deletedPosts.toSet()
-                val postCount = data.stats.postCount - deletedPosts.size
-                val thanksCount =
-                    data.stats.thanksCount - deletedPosts.sumOf { post -> post.thanksCount }
+                val deletedPost = data.posts.items.find { post -> post.id == mutation.postId }
+                val posts = data.posts.items.filter { post -> post.id != mutation.postId }
+                val postCount = data.stats.postCount - 1
+                val deletedThanksCount = deletedPost?.thanksCount ?: mutation.thanksCount
+                val thanksCount = data.stats.thanksCount - deletedThanksCount
                 data.copy(
                     stats = data.stats.copy(postCount = postCount, thanksCount = thanksCount),
                     posts = data.posts.copy(items = posts)

@@ -19,9 +19,9 @@ private object NeupEmptyPlaceholderDimens {
 @Composable
 fun NeupEmptyPlaceholder(
     message: String,
-    actionText: String,
-    onActionClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    actionText: String? = null,
+    onActionClick: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -34,15 +34,17 @@ fun NeupEmptyPlaceholder(
             style = NeupTheme.typography.bodyMdRegular
         )
 
-        NeupButton(
-            text = actionText,
-            onClick = onActionClick,
-            color = NeupButtonColor.SECONDARY
-        )
+        if (actionText != null) {
+            NeupButton(
+                text = actionText,
+                onClick = onActionClick,
+                color = NeupButtonColor.SECONDARY
+            )
+        }
     }
 }
 
-@Preview
+@Preview(name = "버튼 있음")
 @Composable
 private fun NeupEmptyPlaceholderPreview() {
     NeupTheme {
@@ -51,5 +53,13 @@ private fun NeupEmptyPlaceholderPreview() {
             actionText = "조건 지우기",
             onActionClick = {}
         )
+    }
+}
+
+@Preview(name = "버튼 없음")
+@Composable
+private fun NeupEmptyPlaceholderNoActionPreview() {
+    NeupTheme {
+        NeupEmptyPlaceholder(message = "아직 소개한 최애가 없어요.")
     }
 }

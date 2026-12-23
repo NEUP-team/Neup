@@ -8,6 +8,6 @@ class GetRelatedPostsUseCase(private val postRepository: PostRepository) {
     suspend operator fun invoke(
         postId: Long,
         cursor: String? = null,
-        size: Int = 20
+        size: Int = 24
     ): Result<CursorPageBoard<PostBoard>?> = postRepository.getRelatedPosts(postId, cursor, size)
 }

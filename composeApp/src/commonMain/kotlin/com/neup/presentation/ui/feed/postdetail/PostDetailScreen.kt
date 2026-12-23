@@ -31,6 +31,7 @@ import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupButton
 import com.neup.presentation.ui.component.NeupButtonColor
+import com.neup.presentation.ui.component.NeupIconButton
 import com.neup.presentation.ui.component.NeupListFooter
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
@@ -63,6 +64,7 @@ import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.presentation.util.formatCount
 import com.neup.presentation.util.hasFinalConsonant
 import com.neup.resources.Res
+import com.neup.resources.ic_arrow_back
 import com.neup.resources.not_found_feed_button
 import com.neup.resources.post_detail_action_failed
 import com.neup.resources.post_detail_author
@@ -218,10 +220,10 @@ private fun PostDetailContent(
             .padding(contentPadding),
         verticalArrangement = Arrangement.spacedBy(sectionSpacing)
     ) {
-        NeupButton(
-            text = stringResource(Res.string.post_detail_back),
-            onClick = { onAction(PostDetailUiAction.BackClick) },
-            color = NeupButtonColor.SECONDARY
+        NeupIconButton(
+            icon = Res.drawable.ic_arrow_back,
+            contentDescription = stringResource(Res.string.post_detail_back),
+            onClick = { onAction(PostDetailUiAction.BackClick) }
         )
 
         when (val loadState = uiState.loadState) {

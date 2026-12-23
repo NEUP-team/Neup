@@ -9,12 +9,12 @@ sealed interface PostChange {
         val thanksCount: Int
     ) : PostChange
 
-    data class BookmarkChanged(
-        val postId: Long,
-        val isBookmarked: Boolean
-    ) : PostChange
+    data class BookmarkChanged(val post: PostDetailUiModel) : PostChange
 
     data class Updated(val post: PostDetailUiModel) : PostChange
 
-    data class Deleted(val postId: Long) : PostChange
+    data class Deleted(
+        val postId: Long,
+        val thanksCount: Int
+    ) : PostChange
 }
