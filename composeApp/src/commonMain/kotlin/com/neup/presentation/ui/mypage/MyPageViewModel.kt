@@ -7,7 +7,6 @@ import com.neup.domain.feature.post.usecase.GetMyPostsUseCase
 import com.neup.domain.feature.post.usecase.GetMyStatsUseCase
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
-import com.neup.presentation.ui.model.loadedValue
 import com.neup.presentation.ui.mypage.model.MyPageData
 import com.neup.presentation.ui.mypage.model.MyPageMutation
 import com.neup.presentation.ui.mypage.model.MyPageUiAction
@@ -40,6 +39,7 @@ class MyPageViewModel(
     val uiEvent: Flow<MyPageUiEvent> = _uiEvent.receiveAsFlow()
 
     private var fetchMyPostsJob: Job? = null
+    private var fetchMyBookmarksJob: Job? = null
 
     init {
         observePostChange()
@@ -47,12 +47,6 @@ class MyPageViewModel(
     }
 
     fun onAction(action: MyPageUiAction) {
-        val previousState = _uiState.value
-        _uiState.update { reduce(it, action) }
-        handleSideEffect(previousState, action)
-    }
-
-    private fun handleSideEffect(state: MyPageUiState, action: MyPageUiAction) {
         when (action) {
             MyPageUiAction.PostsViewAllClick -> sendEvent(MyPageUiEvent.NavigateToMyPosts)
 
@@ -60,7 +54,7 @@ class MyPageViewModel(
                 sendEvent(MyPageUiEvent.NavigateToPostDetail(action.postId))
             }
 
-            MyPageUiAction.BookmarksLoadMoreClick -> fetchNextBookmarks(state)
+            MyPageUiAction.BookmarksViewAllClick -> sendEvent(MyPageUiEvent.NavigateToMyBookmarks)
         }
     }
 
@@ -80,6 +74,7 @@ class MyPageViewModel(
                             isBookmarked = change.isBookmarked
                         )
                         _uiState.update { reduce(it, mutation) }
+                        fetchMyBookmarks()
                     }
 
                     is PostChange.Updated -> {
@@ -101,7 +96,9 @@ class MyPageViewModel(
         viewModelScope.launch {
             val statsDeferred = async { getMyStatsUseCase() }
             val postsDeferred = async { getMyPostsUseCase(size = MyPageUiState.PREVIEW_COUNT) }
-            val bookmarksDeferred = async { getBookmarkedPostsUseCase() }
+            val bookmarksDeferred = async {
+                getBookmarkedPostsUseCase(size = MyPageUiState.PREVIEW_COUNT)
+            }
             val stats = statsDeferred.await().getOrNull()
             val posts = postsDeferred.await().getOrNull()
             val bookmarks = bookmarksDeferred.await().getOrNull()
@@ -142,22 +139,26 @@ class MyPageViewModel(
         }
     }
 
-    private fun fetchNextBookmarks(state: MyPageUiState) {
-        if (!state.isBookmarksLoadMoreEnabled) return
+    private fun fetchMyBookmarks() {
+        fetchMyBookmarksJob?.cancel()
+        fetchMyBookmarksJob = viewModelScope.launch {
+            val statsDeferred = async { getMyStatsUseCase() }
+            val bookmarksDeferred = async {
+                getBookmarkedPostsUseCase(size = MyPageUiState.PREVIEW_COUNT)
+            }
+            val stats = statsDeferred.await().getOrNull()
+            val bookmarks = bookmarksDeferred.await().getOrNull()
 
-        val cursor = state.loadState.loadedValue?.bookmarks?.nextCursor ?: return
+            if (stats == null || bookmarks == null) {
+                sendEvent(MyPageUiEvent.ShowLoadFailedSnackbar)
+                return@launch
+            }
 
-        viewModelScope.launch {
-            getBookmarkedPostsUseCase(cursor)
-                .onSuccess { bookmarks ->
-                    val nextBookmarks = bookmarks.toMyBookmarksUiModel()
-                    val mutation = MyPageMutation.NextBookmarksLoaded(nextBookmarks)
-                    _uiState.update { reduce(it, mutation) }
-                }
-                .onFailure {
-                    _uiState.update { reduce(it, MyPageMutation.NextBookmarksLoadFailed) }
-                    sendEvent(MyPageUiEvent.ShowLoadFailedSnackbar)
-                }
+            val mutation = MyPageMutation.MyBookmarksLoaded(
+                stats = stats.toUiModel(),
+                bookmarks = bookmarks.toMyBookmarksUiModel()
+            )
+            _uiState.update { reduce(it, mutation) }
         }
     }
 }

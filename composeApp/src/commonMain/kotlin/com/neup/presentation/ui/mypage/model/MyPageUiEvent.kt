@@ -6,5 +6,7 @@ sealed interface MyPageUiEvent {
 
     data class NavigateToPostDetail(val postId: Long) : MyPageUiEvent
 
+    data object NavigateToMyBookmarks : MyPageUiEvent
+
     data object ShowLoadFailedSnackbar : MyPageUiEvent
 }

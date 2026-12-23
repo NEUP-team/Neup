@@ -14,11 +14,10 @@ internal sealed interface MyPageMutation {
         val posts: CursorPageUiModel<MyPostUiModel>
     ) : MyPageMutation
 
-    data class NextBookmarksLoaded(
+    data class MyBookmarksLoaded(
+        val stats: MyPageStatsUiModel,
         val bookmarks: CursorPageUiModel<MyBookmarkUiModel>
     ) : MyPageMutation
-
-    data object NextBookmarksLoadFailed : MyPageMutation
 
     data class BookmarkChanged(
         val postId: Long,

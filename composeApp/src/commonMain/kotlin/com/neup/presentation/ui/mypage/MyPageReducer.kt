@@ -1,24 +1,9 @@
 package com.neup.presentation.ui.mypage
 
 import com.neup.presentation.ui.model.LoadState
-import com.neup.presentation.ui.model.append
 import com.neup.presentation.ui.model.mapLoaded
 import com.neup.presentation.ui.mypage.model.MyPageMutation
-import com.neup.presentation.ui.mypage.model.MyPageUiAction
 import com.neup.presentation.ui.mypage.model.MyPageUiState
-
-internal fun reduce(state: MyPageUiState, action: MyPageUiAction): MyPageUiState =
-    when (action) {
-        is MyPageUiAction.SideEffectOnly -> state
-
-        MyPageUiAction.BookmarksLoadMoreClick -> {
-            if (state.isBookmarksLoadMoreEnabled) {
-                state.copy(isBookmarkListLoading = true)
-            } else {
-                state
-            }
-        }
-    }
 
 internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiState =
     when (mutation) {
@@ -37,16 +22,13 @@ internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiSta
             state.copy(loadState = loadState)
         }
 
-        is MyPageMutation.NextBookmarksLoaded -> {
+        is MyPageMutation.MyBookmarksLoaded -> {
             val loadState = state.loadState.mapLoaded { data ->
-                val bookmarks =
-                    data.bookmarks.append(mutation.bookmarks) { bookmark -> bookmark.id }
-                data.copy(bookmarks = bookmarks)
+                val stats = data.stats.copy(bookmarkCount = mutation.stats.bookmarkCount)
+                data.copy(stats = stats, bookmarks = mutation.bookmarks)
             }
-            state.copy(loadState = loadState, isBookmarkListLoading = false)
+            state.copy(loadState = loadState)
         }
-
-        MyPageMutation.NextBookmarksLoadFailed -> state.copy(isBookmarkListLoading = false)
 
         is MyPageMutation.BookmarkChanged -> {
             val loadState = state.loadState.mapLoaded { data ->

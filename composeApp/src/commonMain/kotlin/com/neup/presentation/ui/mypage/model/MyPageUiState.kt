@@ -4,8 +4,7 @@ import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.loadedValue
 
 data class MyPageUiState(
-    val loadState: LoadState<MyPageData> = LoadState.Loading,
-    val isBookmarkListLoading: Boolean = false
+    val loadState: LoadState<MyPageData> = LoadState.Loading
 ) {
     val bookmarks: List<MyBookmarkUiModel>
         get() = loadState.loadedValue?.bookmarks?.items?.filter { it.isBookmarked } ?: emptyList()
@@ -17,9 +16,6 @@ data class MyPageUiState(
 
             return data.stats.bookmarkCount - removedCount
         }
-
-    internal val isBookmarksLoadMoreEnabled: Boolean
-        get() = loadState.loadedValue?.bookmarks?.hasNext == true && !isBookmarkListLoading
 
     companion object {
         const val PREVIEW_COUNT = 3

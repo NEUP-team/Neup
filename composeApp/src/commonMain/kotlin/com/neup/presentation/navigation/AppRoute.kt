@@ -17,6 +17,10 @@ sealed interface AppRoute {
     data object MyPosts : AppRoute
 
     @Serializable
+    @SerialName("my-page/bookmarks")
+    data object MyBookmarks : AppRoute
+
+    @Serializable
     @SerialName("post-write")
     data object PostWrite : AppRoute
 

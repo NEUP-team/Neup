@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
-import com.neup.presentation.ui.component.NeupListFooter
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.model.CursorPageUiModel
@@ -82,6 +81,7 @@ private object MyPageScreenDimens {
 fun MyPageScreen(
     onNavigateToPostDetail: (Long) -> Unit,
     onNavigateToMyPosts: () -> Unit,
+    onNavigateToMyBookmarks: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MyPageViewModel = koinViewModel()
 ) {
@@ -95,6 +95,8 @@ fun MyPageScreen(
                 MyPageUiEvent.NavigateToMyPosts -> onNavigateToMyPosts()
 
                 is MyPageUiEvent.NavigateToPostDetail -> onNavigateToPostDetail(event.postId)
+
+                MyPageUiEvent.NavigateToMyBookmarks -> onNavigateToMyBookmarks()
 
                 MyPageUiEvent.ShowLoadFailedSnackbar -> {
                     snackbar.show(getString(Res.string.my_page_load_failed))
@@ -161,10 +163,9 @@ private fun MyPageContent(
                     bookmarkItems(
                         bookmarks = uiState.bookmarks,
                         hasNext = loadState.value.bookmarks.hasNext,
-                        isListLoading = uiState.isBookmarkListLoading,
                         onBookmarkClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
-                        onLoadMoreClick = { onAction(MyPageUiAction.BookmarksLoadMoreClick) },
-                        titleModifier = Modifier.padding(top = sectionPadding)
+                        onViewAllClick = { onAction(MyPageUiAction.BookmarksViewAllClick) },
+                        headerModifier = Modifier.padding(top = sectionPadding)
                     )
                 }
 
@@ -202,11 +203,10 @@ private fun MyPageContent(
                     MyPageWebListSection(
                         data = loadState.value,
                         bookmarks = uiState.bookmarks,
-                        isBookmarkListLoading = uiState.isBookmarkListLoading,
                         onPostClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
                         onPostsViewAllClick = { onAction(MyPageUiAction.PostsViewAllClick) },
-                        onBookmarksLoadMoreClick = {
-                            onAction(MyPageUiAction.BookmarksLoadMoreClick)
+                        onBookmarksViewAllClick = {
+                            onAction(MyPageUiAction.BookmarksViewAllClick)
                         },
                         modifier = Modifier
                             .weight(1f)
@@ -271,10 +271,9 @@ private fun MyPageStatsSection(
 private fun MyPageWebListSection(
     data: MyPageData,
     bookmarks: List<MyBookmarkUiModel>,
-    isBookmarkListLoading: Boolean,
     onPostClick: (Long) -> Unit,
     onPostsViewAllClick: () -> Unit,
-    onBookmarksLoadMoreClick: () -> Unit,
+    onBookmarksViewAllClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val contentPadding = PaddingValues(bottom = MyPageScreenDimens.webBottomPadding)
@@ -304,9 +303,8 @@ private fun MyPageWebListSection(
             bookmarkItems(
                 bookmarks = bookmarks,
                 hasNext = data.bookmarks.hasNext,
-                isListLoading = isBookmarkListLoading,
                 onBookmarkClick = onPostClick,
-                onLoadMoreClick = onBookmarksLoadMoreClick
+                onViewAllClick = onBookmarksViewAllClick
             )
         }
     }
@@ -347,17 +345,16 @@ private fun LazyListScope.myPostItems(
 private fun LazyListScope.bookmarkItems(
     bookmarks: List<MyBookmarkUiModel>,
     hasNext: Boolean,
-    isListLoading: Boolean,
     onBookmarkClick: (Long) -> Unit,
-    onLoadMoreClick: () -> Unit,
-    titleModifier: Modifier = Modifier
+    onViewAllClick: () -> Unit,
+    headerModifier: Modifier = Modifier
 ) {
     item {
-        Text(
-            text = stringResource(Res.string.my_page_bookmarks_title),
-            modifier = titleModifier,
-            color = NeupTheme.colors.textMuted,
-            style = myPageTitleStyle()
+        MyPageListHeader(
+            title = stringResource(Res.string.my_page_bookmarks_title),
+            isViewAllVisible = hasNext,
+            onViewAllClick = onViewAllClick,
+            modifier = headerModifier
         )
     }
 
@@ -377,24 +374,7 @@ private fun LazyListScope.bookmarkItems(
             )
         }
     }
-
-    if (hasNext) {
-        item {
-            NeupListFooter(
-                isLoading = isListLoading,
-                onLoadMoreClick = onLoadMoreClick
-            )
-        }
-    }
 }
-
-@Composable
-private fun myPageTitleStyle(): TextStyle =
-    if (NeupTheme.layoutType == NeupLayoutType.PHONE) {
-        NeupTheme.typography.captionLgExtraBold
-    } else {
-        NeupTheme.typography.bodySmExtraBold
-    }
 
 @Composable
 private fun myPageEmptyStyle(): TextStyle =
