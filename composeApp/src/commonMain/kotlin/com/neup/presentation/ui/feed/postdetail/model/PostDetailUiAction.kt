@@ -30,6 +30,8 @@ sealed interface PostDetailUiAction {
 
     data class CommentDeleteClick(val commentId: Long) : StateOnly
 
+    data object CommentsMoreClick : PostDetailUiAction
+
     data object FeedClick : SideEffectOnly
 
     data object PostDeleteConfirm : PostDetailUiAction

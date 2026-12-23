@@ -8,7 +8,8 @@ data class PostDetailUiState(
     val isCommentInputFilled: Boolean = false,
     val dialog: PostDetailDialog? = null,
     val deleteTargetCommentId: Long? = null,
-    val isRequesting: Boolean = false
+    val isRequesting: Boolean = false,
+    val isCommentListLoading: Boolean = false
 ) {
     val isThanksRequestEnabled: Boolean
         get() = loadState.loadedValue?.post?.isMine == false && !isRequesting
@@ -24,6 +25,9 @@ data class PostDetailUiState(
 
     internal val isCommentDeleteRequestEnabled: Boolean
         get() = deleteTargetCommentId != null && !isRequesting
+
+    internal val isCommentsMoreEnabled: Boolean
+        get() = loadState.loadedValue?.comments?.hasNext == true && !isCommentListLoading
 
     companion object {
         const val RELATED_POST_COUNT = 3

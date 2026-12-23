@@ -36,7 +36,11 @@ interface PostRepository {
 
     suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?>
 
-    suspend fun getComments(postId: Long): Result<List<PostCommentBoard>>
+    suspend fun getComments(
+        postId: Long,
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostCommentBoard>>
 
     suspend fun getReactions(
         cursor: String?,

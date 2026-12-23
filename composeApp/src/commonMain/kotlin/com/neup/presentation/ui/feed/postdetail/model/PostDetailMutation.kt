@@ -19,6 +19,12 @@ internal sealed interface PostDetailMutation {
         val relatedPosts: CursorPageUiModel<PostUiModel>
     ) : PostDetailMutation
 
+    data class NextCommentsLoaded(
+        val comments: CursorPageUiModel<PostCommentUiModel>
+    ) : PostDetailMutation
+
+    data object NextCommentsLoadFailed : PostDetailMutation
+
     data object ThanksSent : RequestFinished
 
     data object ThanksCanceled : RequestFinished

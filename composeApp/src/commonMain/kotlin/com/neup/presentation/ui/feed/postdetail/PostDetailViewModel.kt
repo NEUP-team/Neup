@@ -110,6 +110,8 @@ class PostDetailViewModel(
 
             PostDetailUiAction.CommentSubmitClick -> createComment(state)
 
+            PostDetailUiAction.CommentsMoreClick -> fetchNextComments(state)
+
             PostDetailUiAction.FeedClick -> sendEvent(PostDetailUiEvent.NavigateToFeed)
 
             PostDetailUiAction.PostDeleteConfirm -> deletePost(state)
@@ -212,7 +214,7 @@ class PostDetailViewModel(
                 val data = PostDetailData(
                     post = postDetail.toUiModel(),
                     relatedPosts = relatedPosts.toUiModel(),
-                    comments = comments.map { it.toUiModel() }
+                    comments = comments.toUiModel()
                 )
                 PostDetailMutation.PostDetailLoaded(data)
             }
@@ -234,6 +236,24 @@ class PostDetailViewModel(
 
             val mutation = PostDetailMutation.RelatedPostsLoaded(relatedPosts.toUiModel())
             _uiState.update { reduce(it, mutation) }
+        }
+    }
+
+    private fun fetchNextComments(state: PostDetailUiState) {
+        if (!state.isCommentsMoreEnabled) return
+
+        val cursor = state.loadState.loadedValue?.comments?.nextCursor ?: return
+
+        viewModelScope.launch {
+            getCommentsUseCase(postId, cursor)
+                .onSuccess { comments ->
+                    val mutation = PostDetailMutation.NextCommentsLoaded(comments.toUiModel())
+                    _uiState.update { reduce(it, mutation) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, PostDetailMutation.NextCommentsLoadFailed) }
+                    sendEvent(PostDetailUiEvent.ShowLoadFailedSnackbar)
+                }
         }
     }
 

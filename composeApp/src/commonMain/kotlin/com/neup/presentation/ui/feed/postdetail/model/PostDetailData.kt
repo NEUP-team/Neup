@@ -6,5 +6,5 @@ import com.neup.presentation.ui.model.CursorPageUiModel
 data class PostDetailData(
     val post: PostDetailUiModel,
     val relatedPosts: CursorPageUiModel<PostUiModel>,
-    val comments: List<PostCommentUiModel>
+    val comments: CursorPageUiModel<PostCommentUiModel>
 )

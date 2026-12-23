@@ -5,6 +5,7 @@ import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
 import com.neup.presentation.ui.model.LoadState
+import com.neup.presentation.ui.model.append
 import com.neup.presentation.ui.model.mapLoaded
 
 internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostDetailUiState =
@@ -38,6 +39,10 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
                 dialog = PostDetailDialog.COMMENT_DELETE,
                 deleteTargetCommentId = action.commentId
             )
+        }
+
+        PostDetailUiAction.CommentsMoreClick -> {
+            if (state.isCommentsMoreEnabled) state.copy(isCommentListLoading = true) else state
         }
 
         PostDetailUiAction.PostDeleteConfirm -> {
@@ -90,14 +95,26 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
             state.copy(loadState = loadState)
         }
 
+        is PostDetailMutation.NextCommentsLoaded -> {
+            val loadState = state.loadState.mapLoaded { data ->
+                val comments = data.comments.append(mutation.comments) { comment -> comment.id }
+                val sortedComments = comments.items.sortedBy { comment -> comment.createdAt }
+                data.copy(comments = comments.copy(items = sortedComments))
+            }
+            state.copy(loadState = loadState, isCommentListLoading = false)
+        }
+
+        PostDetailMutation.NextCommentsLoadFailed -> state.copy(isCommentListLoading = false)
+
         PostDetailMutation.ThanksSent -> {
             val loadState = state.loadState.mapLoaded { data ->
                 val thanksCount = data.post.thanksCount + 1
+                val comments = data.comments.items.map { comment ->
+                    if (comment.isMine) comment.copy(hasSentThanks = true) else comment
+                }
                 data.copy(
                     post = data.post.copy(thanksCount = thanksCount, isThanked = true),
-                    comments = data.comments.map { comment ->
-                        if (comment.isMine) comment.copy(hasSentThanks = true) else comment
-                    }
+                    comments = data.comments.copy(items = comments)
                 )
             }
             state.copy(loadState = loadState)
@@ -106,11 +123,12 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
         PostDetailMutation.ThanksCanceled -> {
             val loadState = state.loadState.mapLoaded { data ->
                 val thanksCount = data.post.thanksCount - 1
+                val comments = data.comments.items.map { comment ->
+                    if (comment.isMine) comment.copy(hasSentThanks = false) else comment
+                }
                 data.copy(
                     post = data.post.copy(thanksCount = thanksCount, isThanked = false),
-                    comments = data.comments.map { comment ->
-                        if (comment.isMine) comment.copy(hasSentThanks = false) else comment
-                    }
+                    comments = data.comments.copy(items = comments)
                 )
             }
             state.copy(loadState = loadState)
@@ -136,14 +154,24 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
 
         is PostDetailMutation.CommentCreated -> {
             val loadState = state.loadState.mapLoaded { data ->
-                data.copy(comments = data.comments + mutation.comment)
+                val commentCount = data.post.commentCount + 1
+                val comments = data.comments.items + mutation.comment
+                data.copy(
+                    post = data.post.copy(commentCount = commentCount),
+                    comments = data.comments.copy(items = comments)
+                )
             }
             state.copy(loadState = loadState)
         }
 
         is PostDetailMutation.CommentDeleted -> {
             val loadState = state.loadState.mapLoaded { data ->
-                data.copy(comments = data.comments.filterNot { it.id == mutation.commentId })
+                val commentCount = data.post.commentCount - 1
+                val comments = data.comments.items.filterNot { it.id == mutation.commentId }
+                data.copy(
+                    post = data.post.copy(commentCount = commentCount),
+                    comments = data.comments.copy(items = comments)
+                )
             }
             state.copy(loadState = loadState)
         }

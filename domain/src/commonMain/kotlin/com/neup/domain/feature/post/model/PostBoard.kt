@@ -33,6 +33,7 @@ data class PostDetailBoard(
     val guides: List<PostGuideBoard>,
     val nextStep: String?,
     val thanksCount: Int,
+    val commentCount: Int,
     val isThanked: Boolean,
     val isBookmarked: Boolean,
     val isMine: Boolean,

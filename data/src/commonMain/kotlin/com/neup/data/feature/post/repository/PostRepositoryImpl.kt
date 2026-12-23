@@ -109,6 +109,7 @@ class PostRepositoryImpl : PostRepository {
             guides = guides[post.id] ?: emptyList(),
             nextStep = nextSteps[post.id],
             thanksCount = thanksCount,
+            commentCount = comments[postId]?.size ?: 0,
             isThanked = post.id in thankedPostIds,
             isBookmarked = post.id in bookmarks,
             isMine = post.author.id == FakePostData.myAuthorId,
@@ -118,12 +119,21 @@ class PostRepositoryImpl : PostRepository {
         return Result.success(postDetail)
     }
 
-    override suspend fun getComments(postId: Long): Result<List<PostCommentBoard>> {
+    override suspend fun getComments(
+        postId: Long,
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostCommentBoard>> {
         val postComments = (comments[postId] ?: emptyList()).map { comment ->
             if (comment.isMine) comment.copy(hasSentThanks = postId in thankedPostIds) else comment
         }
 
-        return Result.success(postComments)
+        val lastCommentId = cursor?.toLong() ?: 0L
+        val nextComments = postComments.filter { comment -> comment.id > lastCommentId }
+        val items = nextComments.take(size)
+        val nextCursor = if (nextComments.size > size) items.last().id.toString() else null
+
+        return Result.success(CursorPageBoard(items = items, nextCursor = nextCursor))
     }
 
     override suspend fun getReactions(

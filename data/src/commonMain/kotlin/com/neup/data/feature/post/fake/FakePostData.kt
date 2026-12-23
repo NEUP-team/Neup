@@ -325,6 +325,22 @@ internal object FakePostData {
         7L to "첫 롤을 현상했다면 흑백 필름을 써 보세요."
     )
 
+    private val moreComments: List<PostCommentBoard> = List(25) { index ->
+        val id = index + 6L
+        val author = listOf(seori, dotori, mocha)[index % 3]
+        val createdAt = Instant.parse("2026-12-19T23:00:00+09:00") + index.hours
+
+        PostCommentBoard(
+            id = id,
+            author = author,
+            content = "이 글 보고 시작했어요. 오늘로 ${index + 1}일째예요.",
+            isPostAuthor = author == mocha,
+            hasSentThanks = false,
+            isMine = false,
+            createdAt = createdAt.toString()
+        )
+    }
+
     val comments: Map<Long, List<PostCommentBoard>> = mapOf(
         1L to listOf(
             PostCommentBoard(
@@ -354,7 +370,7 @@ internal object FakePostData {
                 isMine = false,
                 createdAt = "2026-12-19T22:40:00+09:00"
             )
-        ),
+        ) + moreComments,
         3L to listOf(
             PostCommentBoard(
                 id = 4L,
