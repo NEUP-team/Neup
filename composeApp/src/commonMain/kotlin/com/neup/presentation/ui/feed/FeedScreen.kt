@@ -129,7 +129,8 @@ private fun FeedContent(
     val itemSpacing = feedItemSpacing(isPhone)
     val page = uiState.loadState.loadedValue?.page ?: FIRST_PAGE
     val initialItemIndex = if (isPhone && page > FIRST_PAGE) PHONE_LIST_START_INDEX else 0
-    val gridState = key(page, uiState.selectedCategory, uiState.selectedHook) {
+    val webFilter = if (isPhone) null else uiState.selectedCategory to uiState.selectedHook
+    val gridState = key(uiState.pageMoveCount, webFilter) {
         rememberLazyGridState(initialFirstVisibleItemIndex = initialItemIndex)
     }
 
