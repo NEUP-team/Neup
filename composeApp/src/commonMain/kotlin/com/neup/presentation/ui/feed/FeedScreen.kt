@@ -127,6 +127,22 @@ private fun FeedContent(
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
     val itemSpacing = feedItemSpacing(isPhone)
+    val columns = if (isPhone) GridCells.Fixed(PHONE_COLUMN_COUNT) else NeupCardGridCells
+    val contentPadding = if (isPhone) {
+        PaddingValues(
+            start = FeedScreenDimens.phoneHorizontalPadding,
+            top = FeedScreenDimens.phoneItemSpacing,
+            end = FeedScreenDimens.phoneHorizontalPadding,
+            bottom = FeedScreenDimens.phoneBottomPadding
+        )
+    } else {
+        PaddingValues(
+            start = FeedScreenDimens.webHorizontalPadding,
+            top = FeedScreenDimens.webItemSpacing,
+            end = FeedScreenDimens.webHorizontalPadding,
+            bottom = FeedScreenDimens.webBottomPadding
+        )
+    }
     val headerTopPadding = if (isPhone) {
         FeedScreenDimens.phoneTopPadding - FeedScreenDimens.phoneItemSpacing
     } else {
@@ -139,10 +155,10 @@ private fun FeedContent(
     }
 
     LazyVerticalGrid(
-        columns = feedGridColumns(isPhone),
+        columns = columns,
         modifier = modifier.fillMaxSize(),
         state = gridState,
-        contentPadding = feedListPadding(isPhone),
+        contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(itemSpacing),
         horizontalArrangement = Arrangement.spacedBy(itemSpacing),
         userScrollEnabled = uiState.loadState !is LoadState.Loading
@@ -340,30 +356,6 @@ private fun LazyGridScope.postItems(
 
 private fun feedItemSpacing(isPhone: Boolean): Dp =
     if (isPhone) FeedScreenDimens.phoneItemSpacing else FeedScreenDimens.webItemSpacing
-
-private fun feedGridColumns(isPhone: Boolean): GridCells =
-    if (isPhone) {
-        GridCells.Fixed(PHONE_COLUMN_COUNT)
-    } else {
-        NeupCardGridCells
-    }
-
-private fun feedListPadding(isPhone: Boolean): PaddingValues =
-    if (isPhone) {
-        PaddingValues(
-            start = FeedScreenDimens.phoneHorizontalPadding,
-            top = FeedScreenDimens.phoneItemSpacing,
-            end = FeedScreenDimens.phoneHorizontalPadding,
-            bottom = FeedScreenDimens.phoneBottomPadding
-        )
-    } else {
-        PaddingValues(
-            start = FeedScreenDimens.webHorizontalPadding,
-            top = FeedScreenDimens.webItemSpacing,
-            end = FeedScreenDimens.webHorizontalPadding,
-            bottom = FeedScreenDimens.webBottomPadding
-        )
-    }
 
 @Preview(name = "웹사이트")
 @Composable
