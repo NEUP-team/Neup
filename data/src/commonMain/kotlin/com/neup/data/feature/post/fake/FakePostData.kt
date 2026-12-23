@@ -379,7 +379,7 @@ internal object FakePostData {
         )
     )
 
-    val reactions: List<PostReactionBoard> = listOf(
+    private val mainReactions: List<PostReactionBoard> = listOf(
         PostReactionBoard(
             id = 4L,
             type = "THANKS",
@@ -421,6 +421,25 @@ internal object FakePostData {
             createdAt = "2026-12-15T19:20:00+09:00"
         )
     )
+
+    private val moreReactions: List<PostReactionBoard> = List(41) { index ->
+        val id = index + 5L
+        val author = listOf(mocha, seori, dotori)[index % 3]
+        val createdAt = Instant.parse("2026-12-14T09:00:00+09:00") - index.hours
+
+        PostReactionBoard(
+            id = id,
+            type = "THANKS",
+            postId = 7L,
+            subjectName = "필름 카메라",
+            author = author,
+            content = null,
+            isRead = true,
+            createdAt = createdAt.toString()
+        )
+    }
+
+    val reactions: List<PostReactionBoard> = mainReactions + moreReactions
 
     val bookmarks: Map<Long, String> = mapOf(
         2L to "2026-12-20T22:30:00+09:00",

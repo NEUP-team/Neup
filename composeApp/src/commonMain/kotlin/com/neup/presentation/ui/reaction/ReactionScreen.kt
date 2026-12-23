@@ -20,8 +20,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
+import com.neup.presentation.ui.component.NeupListFooter
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
+import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.reaction.component.ReactionItem
 import com.neup.presentation.ui.reaction.component.ReactionSkeleton
@@ -126,9 +128,12 @@ private fun ReactionContent(
             is LoadState.Loaded -> {
                 ReactionListSection(
                     reactions = loadState.value,
+                    isListLoadFailed = uiState.isListLoadFailed,
                     onReactionClick = { reaction ->
                         onAction(ReactionUiAction.ReactionClick(reaction.id, reaction.postId))
                     },
+                    onEndReach = { onAction(ReactionUiAction.EndReach) },
+                    onMoreClick = { onAction(ReactionUiAction.MoreClick) },
                     modifier = Modifier
                         .weight(1f)
                         .padding(sectionPadding)
@@ -146,8 +151,11 @@ private fun ReactionContent(
 
 @Composable
 private fun ReactionListSection(
-    reactions: List<ReactionUiModel>,
+    reactions: CursorPageUiModel<ReactionUiModel>,
+    isListLoadFailed: Boolean,
     onReactionClick: (ReactionUiModel) -> Unit,
+    onEndReach: () -> Unit,
+    onMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -176,7 +184,7 @@ private fun ReactionListSection(
             contentPadding = PaddingValues(bottom = bottomPadding),
             verticalArrangement = Arrangement.spacedBy(itemSpacing)
         ) {
-            if (reactions.isEmpty()) {
+            if (reactions.items.isEmpty() && !reactions.hasNext) {
                 item {
                     Text(
                         text = stringResource(Res.string.reaction_empty),
@@ -185,10 +193,21 @@ private fun ReactionListSection(
                     )
                 }
             } else {
-                items(items = reactions, key = { reaction -> reaction.id }) { reaction ->
+                items(items = reactions.items, key = { reaction -> reaction.id }) { reaction ->
                     ReactionItem(
                         reaction = reaction,
                         onClick = { onReactionClick(reaction) }
+                    )
+                }
+            }
+
+            if (reactions.hasNext) {
+                item {
+                    LaunchedEffect(reactions.nextCursor) { onEndReach() }
+
+                    NeupListFooter(
+                        isLoading = !isListLoadFailed,
+                        onMoreClick = onMoreClick
                     )
                 }
             }
@@ -225,9 +244,11 @@ private fun ReactionContentPhonePreview() {
 @Preview(name = "새 소식 없음")
 @Composable
 private fun ReactionContentEmptyPreview() {
+    val emptyReactions = CursorPageUiModel<ReactionUiModel>(items = emptyList(), nextCursor = null)
+
     NeupTheme {
         ReactionContent(
-            uiState = ReactionUiState(loadState = LoadState.Loaded(emptyList())),
+            uiState = ReactionUiState(loadState = LoadState.Loaded(emptyReactions)),
             onAction = {}
         )
     }

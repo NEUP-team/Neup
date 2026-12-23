@@ -1,6 +1,8 @@
 package com.neup.presentation.ui.reaction.model
 
+import com.neup.domain.common.model.CursorPageBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
+import com.neup.presentation.ui.model.CursorPageUiModel
 import kotlin.time.Instant
 
 data class ReactionUiModel(
@@ -30,3 +32,9 @@ fun PostReactionBoard.toUiModel(): ReactionUiModel? {
         createdAt = Instant.parse(createdAt)
     )
 }
+
+fun CursorPageBoard<PostReactionBoard>.toUiModel(): CursorPageUiModel<ReactionUiModel> =
+    CursorPageUiModel(
+        items = items.mapNotNull { it.toUiModel() },
+        nextCursor = nextCursor
+    )

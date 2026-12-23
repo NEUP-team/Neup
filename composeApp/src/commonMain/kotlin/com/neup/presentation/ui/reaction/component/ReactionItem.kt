@@ -122,7 +122,7 @@ fun ReactionItem(
 private fun ReactionItemWebPreview() {
     NeupTheme {
         ReactionItem(
-            reaction = DummyData.dummyReactions.first(),
+            reaction = DummyData.dummyReactions.items.first(),
             onClick = {}
         )
     }
@@ -133,7 +133,7 @@ private fun ReactionItemWebPreview() {
 private fun ReactionItemPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         ReactionItem(
-            reaction = DummyData.dummyReactions.first(),
+            reaction = DummyData.dummyReactions.items.first(),
             onClick = {}
         )
     }
@@ -144,7 +144,7 @@ private fun ReactionItemPhonePreview() {
 private fun ReactionItemReadPreview() {
     NeupTheme {
         ReactionItem(
-            reaction = DummyData.dummyReactions.last(),
+            reaction = DummyData.dummyReactions.items.last(),
             onClick = {}
         )
     }
@@ -155,7 +155,7 @@ private fun ReactionItemReadPreview() {
 private fun ReactionItemCommentPreview() {
     NeupTheme {
         ReactionItem(
-            reaction = DummyData.dummyReactions[1],
+            reaction = DummyData.dummyReactions.items[1],
             onClick = {}
         )
     }

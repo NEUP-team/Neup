@@ -7,6 +7,7 @@ import com.neup.domain.feature.post.usecase.MarkReactionsSeenUseCase
 import com.neup.domain.feature.post.usecase.ReadReactionUseCase
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
+import com.neup.presentation.ui.model.loadedValue
 import com.neup.presentation.ui.reaction.model.ReactionChange
 import com.neup.presentation.ui.reaction.model.ReactionMutation
 import com.neup.presentation.ui.reaction.model.ReactionUiAction
@@ -52,6 +53,10 @@ class ReactionViewModel(
                 readReaction(action.reactionId)
                 sendEvent(ReactionUiEvent.NavigateToPostDetail(action.postId))
             }
+
+            ReactionUiAction.EndReach -> fetchNextReactionsAtEnd(state)
+
+            ReactionUiAction.MoreClick -> fetchNextReactions(state)
         }
     }
 
@@ -88,13 +93,36 @@ class ReactionViewModel(
         viewModelScope.launch {
             getReactionsUseCase()
                 .onSuccess { reactions ->
-                    val reactionUiModels = reactions.mapNotNull { it.toUiModel() }
-                    val mutation = ReactionMutation.ReactionsLoaded(reactionUiModels)
+                    val mutation = ReactionMutation.ReactionsLoaded(reactions.toUiModel())
                     _uiState.update { reduce(it, mutation) }
                     markReactionsSeen()
                 }
                 .onFailure {
                     _uiState.update { reduce(it, ReactionMutation.ReactionsLoadFailed) }
+                    sendEvent(ReactionUiEvent.ShowLoadFailedSnackbar)
+                }
+        }
+    }
+
+    private fun fetchNextReactionsAtEnd(state: ReactionUiState) {
+        if (!state.isEndReachEnabled) return
+
+        fetchNextReactions(state)
+    }
+
+    private fun fetchNextReactions(state: ReactionUiState) {
+        if (!state.isMoreEnabled) return
+
+        val cursor = state.loadState.loadedValue?.nextCursor ?: return
+
+        viewModelScope.launch {
+            getReactionsUseCase(cursor)
+                .onSuccess { reactions ->
+                    val mutation = ReactionMutation.NextReactionsLoaded(reactions.toUiModel())
+                    _uiState.update { reduce(it, mutation) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, ReactionMutation.NextReactionsLoadFailed) }
                     sendEvent(ReactionUiEvent.ShowLoadFailedSnackbar)
                 }
         }

@@ -119,12 +119,15 @@ class PostRepositoryImpl : PostRepository {
         return Result.success(postComments)
     }
 
-    override suspend fun getReactions(): Result<List<PostReactionBoard>> {
+    override suspend fun getReactions(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostReactionBoard>> {
         val readReactions = reactions.map { reaction ->
             if (reaction.id in readReactionIds) reaction.copy(isRead = true) else reaction
         }
 
-        return Result.success(readReactions)
+        return Result.success(readReactions.toCursorPage(cursor, size) { reaction -> reaction.id })
     }
 
     override suspend fun getUnseenReactionCount(): Result<Int> {

@@ -31,7 +31,10 @@ interface PostRepository {
 
     suspend fun getComments(postId: Long): Result<List<PostCommentBoard>>
 
-    suspend fun getReactions(): Result<List<PostReactionBoard>>
+    suspend fun getReactions(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostReactionBoard>>
 
     suspend fun getUnseenReactionCount(): Result<Int>
 
