@@ -46,6 +46,13 @@ data class PostGuideBoard(
     val url: String
 )
 
+data class PostStatsBoard(
+    val postCount: Int,
+    val thanksCount: Int,
+    val bookmarkCount: Int,
+    val topHooks: List<String>
+)
+
 data class PostCommentBoard(
     val id: Long,
     val author: PostAuthorBoard,

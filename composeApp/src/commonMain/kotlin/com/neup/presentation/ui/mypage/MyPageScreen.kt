@@ -33,6 +33,7 @@ import com.neup.presentation.ui.mypage.component.MyPageStatCard
 import com.neup.presentation.ui.mypage.component.MyPostCard
 import com.neup.presentation.ui.mypage.model.MyBookmarkUiModel
 import com.neup.presentation.ui.mypage.model.MyPageData
+import com.neup.presentation.ui.mypage.model.MyPageStatsUiModel
 import com.neup.presentation.ui.mypage.model.MyPageUiAction
 import com.neup.presentation.ui.mypage.model.MyPageUiEvent
 import com.neup.presentation.ui.mypage.model.MyPageUiState
@@ -146,8 +147,8 @@ private fun MyPageContent(
 
             is LoadState.Loaded -> {
                 MyPageStatsSection(
-                    postCount = uiState.postCount,
-                    thanksCount = uiState.thanksCount,
+                    postCount = loadState.value.stats.postCount,
+                    thanksCount = loadState.value.stats.thanksCount,
                     bookmarkCount = uiState.bookmarkCount,
                     modifier = Modifier.padding(sectionPadding)
                 )
@@ -399,7 +400,13 @@ private fun MyPageContentPhonePreview() {
 @Preview(name = "소개한 글·담아 둔 글 없음")
 @Composable
 private fun MyPageContentEmptyPreview() {
+    val stats = MyPageStatsUiModel(
+        postCount = 0,
+        thanksCount = 0,
+        bookmarkCount = 0
+    )
     val data = MyPageData(
+        stats = stats,
         posts = emptyList(),
         bookmarks = emptyList()
     )

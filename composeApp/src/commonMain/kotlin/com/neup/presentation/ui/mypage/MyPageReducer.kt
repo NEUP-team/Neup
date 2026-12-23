@@ -47,7 +47,14 @@ internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiSta
 
         is MyPageMutation.PostDeleted -> {
             val loadState = state.loadState.mapLoaded { data ->
-                data.copy(posts = data.posts.filter { post -> post.id != mutation.postId })
+                val deletedPosts = data.posts.filter { post -> post.id == mutation.postId }
+                val postCount = data.stats.postCount - deletedPosts.size
+                val thanksCount =
+                    data.stats.thanksCount - deletedPosts.sumOf { post -> post.thanksCount }
+                data.copy(
+                    stats = data.stats.copy(postCount = postCount, thanksCount = thanksCount),
+                    posts = data.posts - deletedPosts.toSet()
+                )
             }
             state.copy(loadState = loadState)
         }

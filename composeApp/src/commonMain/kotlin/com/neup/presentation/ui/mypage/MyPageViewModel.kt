@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neup.domain.feature.post.usecase.GetBookmarkedPostsUseCase
 import com.neup.domain.feature.post.usecase.GetMyPostsUseCase
+import com.neup.domain.feature.post.usecase.GetMyStatsUseCase
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.mypage.model.MyPageData
@@ -13,6 +14,7 @@ import com.neup.presentation.ui.mypage.model.MyPageUiEvent
 import com.neup.presentation.ui.mypage.model.MyPageUiState
 import com.neup.presentation.ui.mypage.model.toMyBookmarkUiModel
 import com.neup.presentation.ui.mypage.model.toMyPostUiModel
+import com.neup.presentation.ui.mypage.model.toUiModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +26,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class MyPageViewModel(
+    private val getMyStatsUseCase: GetMyStatsUseCase,
     private val getMyPostsUseCase: GetMyPostsUseCase,
     private val getBookmarkedPostsUseCase: GetBookmarkedPostsUseCase,
     private val postChangeBus: PostChangeBus
@@ -81,18 +84,21 @@ class MyPageViewModel(
 
     private fun fetchMyPage() {
         viewModelScope.launch {
+            val statsDeferred = async { getMyStatsUseCase() }
             val postsDeferred = async { getMyPostsUseCase() }
             val bookmarksDeferred = async { getBookmarkedPostsUseCase() }
+            val stats = statsDeferred.await().getOrNull()
             val posts = postsDeferred.await().getOrNull()
             val bookmarks = bookmarksDeferred.await().getOrNull()
 
-            if (posts == null || bookmarks == null) {
+            if (stats == null || posts == null || bookmarks == null) {
                 _uiState.update { reduce(it, MyPageMutation.MyPageLoadFailed) }
                 sendEvent(MyPageUiEvent.ShowLoadFailedSnackbar)
                 return@launch
             }
 
             val data = MyPageData(
+                stats = stats.toUiModel(),
                 posts = posts.map { it.toMyPostUiModel() },
                 bookmarks = bookmarks.map { it.toMyBookmarkUiModel() }
             )

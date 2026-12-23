@@ -7,6 +7,7 @@ import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.model.PostPageBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
+import com.neup.domain.feature.post.model.PostStatsBoard
 import com.neup.domain.feature.post.model.PostWriteBoard
 
 interface PostRepository {
@@ -35,6 +36,8 @@ interface PostRepository {
         cursor: String?,
         size: Int
     ): Result<CursorPageBoard<PostReactionBoard>>
+
+    suspend fun getMyStats(): Result<PostStatsBoard>
 
     suspend fun getUnseenReactionCount(): Result<Int>
 

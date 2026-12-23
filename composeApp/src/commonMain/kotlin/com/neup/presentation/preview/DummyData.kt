@@ -8,6 +8,7 @@ import com.neup.presentation.ui.feed.postdetail.model.PostGuideOpen
 import com.neup.presentation.ui.feed.postdetail.model.PostGuideUiModel
 import com.neup.presentation.ui.mypage.model.MyBookmarkUiModel
 import com.neup.presentation.ui.mypage.model.MyPageData
+import com.neup.presentation.ui.mypage.model.MyPageStatsUiModel
 import com.neup.presentation.ui.mypage.model.MyPostUiModel
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.PostCategory
@@ -218,6 +219,11 @@ object DummyData {
     )
 
     val dummyMyPage: MyPageData = MyPageData(
+        stats = MyPageStatsUiModel(
+            postCount = 1,
+            thanksCount = 5,
+            bookmarkCount = 2
+        ),
         posts = dummyMyPosts,
         bookmarks = dummyMyBookmarks
     )

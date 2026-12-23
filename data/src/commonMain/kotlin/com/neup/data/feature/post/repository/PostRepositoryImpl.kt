@@ -8,6 +8,7 @@ import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.model.PostPageBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
+import com.neup.domain.feature.post.model.PostStatsBoard
 import com.neup.domain.feature.post.model.PostWriteBoard
 import com.neup.domain.feature.post.repository.PostRepository
 import kotlin.time.Clock
@@ -128,6 +129,18 @@ class PostRepositoryImpl : PostRepository {
         }
 
         return Result.success(readReactions.toCursorPage(cursor, size) { reaction -> reaction.id })
+    }
+
+    override suspend fun getMyStats(): Result<PostStatsBoard> {
+        val myPosts = posts.filter { post -> post.author.id == FakePostData.myAuthorId }
+        val myStats = PostStatsBoard(
+            postCount = myPosts.size,
+            thanksCount = myPosts.sumOf { post -> post.thanksCount },
+            bookmarkCount = posts.count { post -> post.id in bookmarks },
+            topHooks = emptyList()
+        )
+
+        return Result.success(myStats)
     }
 
     override suspend fun getUnseenReactionCount(): Result<Int> {
