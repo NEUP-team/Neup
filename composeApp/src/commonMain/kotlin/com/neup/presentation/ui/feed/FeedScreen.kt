@@ -85,7 +85,7 @@ private object FeedScreenDimens {
 
 private const val PHONE_COLUMN_COUNT = 1
 private const val FIRST_PAGE = 1
-private const val PHONE_LIST_START_INDEX = 1
+private const val LIST_START_INDEX = 1
 private const val SKELETON_CARD_COUNT = 6
 
 @Composable
@@ -127,77 +127,54 @@ private fun FeedContent(
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
     val itemSpacing = feedItemSpacing(isPhone)
+    val headerTopPadding = if (isPhone) {
+        FeedScreenDimens.phoneTopPadding - FeedScreenDimens.phoneItemSpacing
+    } else {
+        FeedScreenDimens.webTopPadding - FeedScreenDimens.webItemSpacing
+    }
     val page = uiState.loadState.loadedValue?.page ?: FIRST_PAGE
-    val initialItemIndex = if (isPhone && page > FIRST_PAGE) PHONE_LIST_START_INDEX else 0
-    val webFilter = if (isPhone) null else uiState.selectedCategory to uiState.selectedHook
-    val gridState = key(uiState.pageMoveCount, webFilter) {
+    val initialItemIndex = if (page > FIRST_PAGE) LIST_START_INDEX else 0
+    val gridState = key(uiState.pageMoveCount) {
         rememberLazyGridState(initialFirstVisibleItemIndex = initialItemIndex)
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
-        if (!isPhone) {
+    LazyVerticalGrid(
+        columns = feedGridColumns(isPhone),
+        modifier = modifier.fillMaxSize(),
+        state = gridState,
+        contentPadding = feedListPadding(isPhone),
+        verticalArrangement = Arrangement.spacedBy(itemSpacing),
+        horizontalArrangement = Arrangement.spacedBy(itemSpacing),
+        userScrollEnabled = uiState.loadState !is LoadState.Loading
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
             FeedHeaderSection(
                 selectedCategory = uiState.selectedCategory,
                 onCategoryClick = { category -> onAction(FeedUiAction.CategoryClick(category)) },
                 selectedHook = uiState.selectedHook,
                 onHookClick = { hook -> onAction(FeedUiAction.HookClick(hook)) },
-                modifier = Modifier.padding(
-                    start = FeedScreenDimens.webHorizontalPadding,
-                    top = FeedScreenDimens.webTopPadding,
-                    end = FeedScreenDimens.webHorizontalPadding
-                )
+                modifier = Modifier.padding(top = headerTopPadding)
             )
         }
 
-        LazyVerticalGrid(
-            columns = feedGridColumns(isPhone),
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            state = gridState,
-            contentPadding = feedListPadding(isPhone),
-            verticalArrangement = Arrangement.spacedBy(itemSpacing),
-            horizontalArrangement = Arrangement.spacedBy(itemSpacing),
-            userScrollEnabled = uiState.loadState !is LoadState.Loading
-        ) {
-            if (isPhone) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    val headerTopPadding =
-                        FeedScreenDimens.phoneTopPadding - FeedScreenDimens.phoneItemSpacing
+        when (val loadState = uiState.loadState) {
+            LoadState.Loading -> items(count = SKELETON_CARD_COUNT) { PostCardSkeleton() }
 
-                    FeedHeaderSection(
-                        selectedCategory = uiState.selectedCategory,
-                        onCategoryClick = { category ->
-                            onAction(FeedUiAction.CategoryClick(category))
-                        },
-                        selectedHook = uiState.selectedHook,
-                        onHookClick = { hook -> onAction(FeedUiAction.HookClick(hook)) },
-                        modifier = Modifier.padding(top = headerTopPadding)
-                    )
-                }
+            is LoadState.Loaded -> {
+                postItems(
+                    postPage = loadState.value,
+                    pageInputFieldState = pageInputFieldState,
+                    isListLoading = uiState.isListLoading,
+                    onClearFiltersClick = { onAction(FeedUiAction.ClearFiltersClick) },
+                    onPostClick = { postId -> onAction(FeedUiAction.PostClick(postId)) },
+                    onPageClick = { targetPage -> onAction(FeedUiAction.PageClick(targetPage)) },
+                    onPageInputClick = { onAction(FeedUiAction.PageInputClick) },
+                    onPageInputSubmit = { onAction(FeedUiAction.PageInputSubmit) }
+                )
             }
 
-            when (val loadState = uiState.loadState) {
-                LoadState.Loading -> items(count = SKELETON_CARD_COUNT) { PostCardSkeleton() }
-
-                is LoadState.Loaded -> {
-                    postItems(
-                        postPage = loadState.value,
-                        pageInputFieldState = pageInputFieldState,
-                        isListLoading = uiState.isListLoading,
-                        onClearFiltersClick = { onAction(FeedUiAction.ClearFiltersClick) },
-                        onPostClick = { postId -> onAction(FeedUiAction.PostClick(postId)) },
-                        onPageClick = { targetPage ->
-                            onAction(FeedUiAction.PageClick(targetPage))
-                        },
-                        onPageInputClick = { onAction(FeedUiAction.PageInputClick) },
-                        onPageInputSubmit = { onAction(FeedUiAction.PageInputSubmit) }
-                    )
-                }
-
-                LoadState.NotFound, LoadState.Failed -> {
-                    item(span = { GridItemSpan(maxLineSpan) }) { NeupLoadFailedPlaceholder() }
-                }
+            LoadState.NotFound, LoadState.Failed -> {
+                item(span = { GridItemSpan(maxLineSpan) }) { NeupLoadFailedPlaceholder() }
             }
         }
     }
