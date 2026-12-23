@@ -36,7 +36,7 @@ val viewModelModule = module {
         )
     }
     viewModel { RelatedPostsViewModel(get(), get(), get()) }
-    viewModel { MyPageViewModel(get(), get(), get()) }
+    viewModel { MyPageViewModel(get(), get(), get(), get()) }
     viewModel { params ->
         PostWriteViewModel(
             mode = params.get(),

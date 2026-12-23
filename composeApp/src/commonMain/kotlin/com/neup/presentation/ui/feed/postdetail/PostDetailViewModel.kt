@@ -23,8 +23,8 @@ import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.feed.model.toUiModel
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailData
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
-import com.neup.presentation.ui.feed.postdetail.model.PostDetailPage
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiEvent
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
@@ -104,11 +104,13 @@ class PostDetailViewModel(
                 sendEvent(PostDetailUiEvent.NavigateToPostDetail(action.postId))
             }
 
-            PostDetailUiAction.RelatedPostsMoreClick -> {
+            PostDetailUiAction.RelatedPostsViewAllClick -> {
                 sendEvent(PostDetailUiEvent.NavigateToRelatedPosts(postId))
             }
 
             PostDetailUiAction.CommentSubmitClick -> createComment(state)
+
+            PostDetailUiAction.CommentsLoadMoreClick -> fetchNextComments(state)
 
             PostDetailUiAction.FeedClick -> sendEvent(PostDetailUiEvent.NavigateToFeed)
 
@@ -171,8 +173,14 @@ class PostDetailViewModel(
                     is PostChange.BookmarkChanged -> Unit
 
                     is PostChange.Updated -> {
+                        val previousPost = _uiState.value.loadState.loadedValue?.post
                         val mutation = PostDetailMutation.PostUpdated(change.post)
                         _uiState.update { reduce(it, mutation) }
+
+                        val isPostUpdated = previousPost?.id == change.post.id
+                        if (isPostUpdated && previousPost.hooks != change.post.hooks) {
+                            fetchRelatedPosts()
+                        }
                     }
 
                     is PostChange.Deleted -> Unit
@@ -184,7 +192,9 @@ class PostDetailViewModel(
     private fun fetchPostDetail() {
         viewModelScope.launch {
             val postDetailDeferred = async { getPostDetailUseCase(postId) }
-            val relatedPostsDeferred = async { getRelatedPostsUseCase(postId) }
+            val relatedPostsDeferred = async {
+                getRelatedPostsUseCase(postId = postId, size = PostDetailUiState.RELATED_POST_COUNT)
+            }
             val commentsDeferred = async { getCommentsUseCase(postId) }
             val postDetailResult = postDetailDeferred.await()
             val relatedPostsResult = relatedPostsDeferred.await()
@@ -201,14 +211,49 @@ class PostDetailViewModel(
             val mutation = if (postDetail == null || relatedPosts == null) {
                 PostDetailMutation.PostDetailNotFound
             } else {
-                val page = PostDetailPage(
+                val data = PostDetailData(
                     post = postDetail.toUiModel(),
-                    relatedPosts = relatedPosts.map { it.toUiModel() },
-                    comments = comments.map { it.toUiModel() }
+                    relatedPosts = relatedPosts.toUiModel(),
+                    comments = comments.toUiModel()
                 )
-                PostDetailMutation.PostDetailLoaded(page)
+                PostDetailMutation.PostDetailLoaded(data)
             }
             _uiState.update { reduce(it, mutation) }
+        }
+    }
+
+    private fun fetchRelatedPosts() {
+        viewModelScope.launch {
+            val relatedPosts = getRelatedPostsUseCase(
+                postId = postId,
+                size = PostDetailUiState.RELATED_POST_COUNT
+            ).getOrNull()
+
+            if (relatedPosts == null) {
+                sendEvent(PostDetailUiEvent.ShowLoadFailedSnackbar)
+                return@launch
+            }
+
+            val mutation = PostDetailMutation.RelatedPostsLoaded(relatedPosts.toUiModel())
+            _uiState.update { reduce(it, mutation) }
+        }
+    }
+
+    private fun fetchNextComments(state: PostDetailUiState) {
+        if (!state.isCommentsLoadMoreEnabled) return
+
+        val cursor = state.loadState.loadedValue?.comments?.nextCursor ?: return
+
+        viewModelScope.launch {
+            getCommentsUseCase(postId, cursor)
+                .onSuccess { comments ->
+                    val mutation = PostDetailMutation.NextCommentsLoaded(comments.toUiModel())
+                    _uiState.update { reduce(it, mutation) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, PostDetailMutation.NextCommentsLoadFailed) }
+                    sendEvent(PostDetailUiEvent.ShowLoadFailedSnackbar)
+                }
         }
     }
 

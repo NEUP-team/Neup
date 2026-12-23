@@ -1,5 +1,7 @@
 package com.neup.presentation.ui.feed
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neup.domain.feature.post.usecase.GetPostsUseCase
@@ -9,6 +11,7 @@ import com.neup.presentation.ui.feed.model.FeedUiEvent
 import com.neup.presentation.ui.feed.model.FeedUiState
 import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.feed.model.toUiModel
+import com.neup.presentation.ui.model.loadedValue
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -29,6 +32,8 @@ class FeedViewModel(
     private val _uiEvent = Channel<FeedUiEvent>(Channel.BUFFERED)
     val uiEvent: Flow<FeedUiEvent> = _uiEvent.receiveAsFlow()
 
+    val pageInputFieldState = TextFieldState()
+
     private var fetchPostsJob: Job? = null
 
     init {
@@ -44,6 +49,8 @@ class FeedViewModel(
 
     private fun handleSideEffect(state: FeedUiState, action: FeedUiAction) {
         when (action) {
+            is FeedUiAction.StateOnly -> Unit
+
             is FeedUiAction.CategoryClick -> fetchPosts()
 
             is FeedUiAction.HookClick -> fetchPosts()
@@ -51,6 +58,12 @@ class FeedViewModel(
             FeedUiAction.ClearFiltersClick -> fetchPosts()
 
             is FeedUiAction.PostClick -> sendEvent(FeedUiEvent.NavigateToPostDetail(action.postId))
+
+            is FeedUiAction.PageClick -> movePage(state, action.page)
+
+            FeedUiAction.PageInputSubmit -> submitPageInput(state)
+
+            FeedUiAction.PageInputDismiss -> pageInputFieldState.clearText()
         }
     }
 
@@ -75,11 +88,13 @@ class FeedViewModel(
                     is PostChange.Updated -> {
                         val mutation = FeedMutation.PostUpdated(change.post)
                         _uiState.update { reduce(it, mutation) }
+                        refillEmptyPage()
                     }
 
                     is PostChange.Deleted -> {
                         val mutation = FeedMutation.PostDeleted(change.postId)
                         _uiState.update { reduce(it, mutation) }
+                        refillEmptyPage()
                     }
                 }
             }
@@ -93,15 +108,58 @@ class FeedViewModel(
 
         fetchPostsJob?.cancel()
         fetchPostsJob = viewModelScope.launch {
-            getPostsUseCase(category, hook)
-                .onSuccess { posts ->
-                    val postUiModels = posts.map { it.toUiModel() }
-                    _uiState.update { reduce(it, FeedMutation.PostsLoaded(postUiModels)) }
+            getPostsUseCase(category = category, hook = hook)
+                .onSuccess { postPage ->
+                    _uiState.update { reduce(it, FeedMutation.PostsLoaded(postPage.toUiModel())) }
                 }
                 .onFailure {
                     _uiState.update { reduce(it, FeedMutation.PostsLoadFailed) }
                     sendEvent(FeedUiEvent.ShowLoadFailedSnackbar)
                 }
         }
+    }
+
+    private fun fetchPage(page: Int) {
+        val state = _uiState.value
+        val category = state.selectedCategory?.name
+        val hook = state.selectedHook?.name
+
+        fetchPostsJob?.cancel()
+        fetchPostsJob = viewModelScope.launch {
+            getPostsUseCase(category = category, hook = hook, page = page)
+                .onSuccess { postPage ->
+                    if (postPage.items.isEmpty() && postPage.totalPages > 0) {
+                        fetchPage(postPage.totalPages)
+                        return@launch
+                    }
+                    _uiState.update { reduce(it, FeedMutation.PostsLoaded(postPage.toUiModel())) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, FeedMutation.PageLoadFailed) }
+                    sendEvent(FeedUiEvent.ShowLoadFailedSnackbar)
+                }
+        }
+    }
+
+    private fun movePage(state: FeedUiState, page: Int) {
+        if (!state.isPageRequestEnabled) return
+
+        fetchPage(page)
+    }
+
+    private fun submitPageInput(state: FeedUiState) {
+        val totalPages = state.loadState.loadedValue?.totalPages ?: return
+        val inputPage = pageInputFieldState.text.toString().toIntOrNull() ?: return
+
+        pageInputFieldState.clearText()
+        val targetPage = inputPage.coerceIn(minimumValue = 1, maximumValue = totalPages)
+        onAction(FeedUiAction.PageClick(targetPage))
+    }
+
+    private fun refillEmptyPage() {
+        val postPage = _uiState.value.loadState.loadedValue ?: return
+        if (postPage.items.isNotEmpty() || postPage.totalCount == 0) return
+
+        onAction(FeedUiAction.PageClick(postPage.page))
     }
 }

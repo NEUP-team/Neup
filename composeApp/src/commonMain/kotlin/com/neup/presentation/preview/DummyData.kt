@@ -1,13 +1,16 @@
 package com.neup.presentation.preview
 
+import com.neup.presentation.ui.feed.model.PostPageUiModel
 import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostGuideOpen
 import com.neup.presentation.ui.feed.postdetail.model.PostGuideUiModel
 import com.neup.presentation.ui.mypage.model.MyBookmarkUiModel
-import com.neup.presentation.ui.mypage.model.MyPagePage
+import com.neup.presentation.ui.mypage.model.MyPageData
+import com.neup.presentation.ui.mypage.model.MyPageStatsUiModel
 import com.neup.presentation.ui.mypage.model.MyPostUiModel
+import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostGuideFormat
 import com.neup.presentation.ui.model.PostHook
@@ -104,11 +107,20 @@ object DummyData {
         )
     )
 
-    val dummyRelatedPosts: List<PostUiModel> = listOf(
-        dummyPosts[7],
-        dummyPosts[3],
-        dummyPosts[4],
-        dummyPosts[8]
+    val dummyPostPage: PostPageUiModel = PostPageUiModel(
+        items = dummyPosts,
+        page = 3,
+        totalPages = 6,
+        totalCount = 109
+    )
+
+    val dummyRelatedPosts: CursorPageUiModel<PostUiModel> = CursorPageUiModel(
+        items = listOf(
+            dummyPosts[7],
+            dummyPosts[3],
+            dummyPosts[4]
+        ),
+        nextCursor = "5"
     )
 
     val dummyPostDetail: PostDetailUiModel = PostDetailUiModel(
@@ -145,39 +157,43 @@ object DummyData {
         ),
         nextStep = "겉뜨기가 손에 익으면 모자 뜨기로 넘어가 보세요.",
         thanksCount = 12,
+        commentCount = 3,
         isThanked = false,
         isBookmarked = false,
         isMine = false
     )
 
-    val dummyPostComments: List<PostCommentUiModel> = listOf(
-        PostCommentUiModel(
-            id = 1L,
-            authorNickname = "서리",
-            content = "영상 보면서 코 잡기를 따라 해 봤어요. 생각보다 어렵지 않네요!",
-            isPostAuthor = false,
-            hasSentThanks = true,
-            isMine = false,
-            createdAt = Instant.parse("2026-12-17T09:20:00+09:00")
+    val dummyPostComments: CursorPageUiModel<PostCommentUiModel> = CursorPageUiModel(
+        items = listOf(
+            PostCommentUiModel(
+                id = 1L,
+                authorNickname = "서리",
+                content = "영상 보면서 코 잡기를 따라 해 봤어요. 생각보다 어렵지 않네요!",
+                isPostAuthor = false,
+                hasSentThanks = true,
+                isMine = false,
+                createdAt = Instant.parse("2026-12-17T09:20:00+09:00")
+            ),
+            PostCommentUiModel(
+                id = 2L,
+                authorNickname = "모카",
+                content = "처음엔 다들 삐뚤빼뚤해요. 목도리까지 꼭 가 보세요!",
+                isPostAuthor = true,
+                hasSentThanks = false,
+                isMine = false,
+                createdAt = Instant.parse("2026-12-17T12:05:00+09:00")
+            ),
+            PostCommentUiModel(
+                id = 3L,
+                authorNickname = "도토리",
+                content = "실은 어디서 사는 게 좋아요? 종류가 너무 많아서 고르기 어려워요.",
+                isPostAuthor = false,
+                hasSentThanks = false,
+                isMine = false,
+                createdAt = Instant.parse("2026-12-19T22:40:00+09:00")
+            )
         ),
-        PostCommentUiModel(
-            id = 2L,
-            authorNickname = "모카",
-            content = "처음엔 다들 삐뚤빼뚤해요. 목도리까지 꼭 가 보세요!",
-            isPostAuthor = true,
-            hasSentThanks = false,
-            isMine = false,
-            createdAt = Instant.parse("2026-12-17T12:05:00+09:00")
-        ),
-        PostCommentUiModel(
-            id = 3L,
-            authorNickname = "도토리",
-            content = "실은 어디서 사는 게 좋아요? 종류가 너무 많아서 고르기 어려워요.",
-            isPostAuthor = false,
-            hasSentThanks = false,
-            isMine = false,
-            createdAt = Instant.parse("2026-12-19T22:40:00+09:00")
-        )
+        nextCursor = null
     )
 
     val dummyMyPosts: List<MyPostUiModel> = listOf(
@@ -206,49 +222,57 @@ object DummyData {
         )
     )
 
-    val dummyMyPage: MyPagePage = MyPagePage(
-        posts = dummyMyPosts,
-        bookmarks = dummyMyBookmarks
+    val dummyMyPage: MyPageData = MyPageData(
+        stats = MyPageStatsUiModel(
+            postCount = 1,
+            thanksCount = 5,
+            bookmarkCount = 2
+        ),
+        posts = CursorPageUiModel(items = dummyMyPosts, nextCursor = null),
+        bookmarks = CursorPageUiModel(items = dummyMyBookmarks, nextCursor = "6")
     )
 
-    val dummyReactions: List<ReactionUiModel> = listOf(
-        ReactionUiModel(
-            id = 4L,
-            kind = ReactionKind.Thanks,
-            postId = 7L,
-            subjectName = "필름 카메라",
-            authorNickname = "도토리",
-            isRead = false,
-            createdAt = Instant.parse("2026-12-21T08:40:00+09:00")
-        ),
-        ReactionUiModel(
-            id = 3L,
-            kind = ReactionKind.Comment(
-                content = "필름 넣는 영상 덕분에 첫 롤을 끼웠어요. 현상 맡기는 곳도 알려 주실 수 있나요?"
+    val dummyReactions: CursorPageUiModel<ReactionUiModel> = CursorPageUiModel(
+        items = listOf(
+            ReactionUiModel(
+                id = 4L,
+                kind = ReactionKind.Thanks,
+                postId = 7L,
+                subjectName = "필름 카메라",
+                authorNickname = "도토리",
+                isRead = false,
+                createdAt = Instant.parse("2026-12-21T08:40:00+09:00")
             ),
-            postId = 7L,
-            subjectName = "필름 카메라",
-            authorNickname = "서리",
-            isRead = false,
-            createdAt = Instant.parse("2026-12-20T15:30:00+09:00")
+            ReactionUiModel(
+                id = 3L,
+                kind = ReactionKind.Comment(
+                    content = "필름 넣는 영상 덕분에 첫 롤을 끼웠어요. 현상 맡기는 곳도 알려 주실 수 있나요?"
+                ),
+                postId = 7L,
+                subjectName = "필름 카메라",
+                authorNickname = "서리",
+                isRead = false,
+                createdAt = Instant.parse("2026-12-20T15:30:00+09:00")
+            ),
+            ReactionUiModel(
+                id = 2L,
+                kind = ReactionKind.Thanks,
+                postId = 7L,
+                subjectName = "필름 카메라",
+                authorNickname = "서리",
+                isRead = false,
+                createdAt = Instant.parse("2026-12-20T15:10:00+09:00")
+            ),
+            ReactionUiModel(
+                id = 1L,
+                kind = ReactionKind.Thanks,
+                postId = 7L,
+                subjectName = "필름 카메라",
+                authorNickname = "모카",
+                isRead = true,
+                createdAt = Instant.parse("2026-12-15T19:20:00+09:00")
+            )
         ),
-        ReactionUiModel(
-            id = 2L,
-            kind = ReactionKind.Thanks,
-            postId = 7L,
-            subjectName = "필름 카메라",
-            authorNickname = "서리",
-            isRead = false,
-            createdAt = Instant.parse("2026-12-20T15:10:00+09:00")
-        ),
-        ReactionUiModel(
-            id = 1L,
-            kind = ReactionKind.Thanks,
-            postId = 7L,
-            subjectName = "필름 카메라",
-            authorNickname = "모카",
-            isRead = true,
-            createdAt = Instant.parse("2026-12-15T19:20:00+09:00")
-        )
+        nextCursor = null
     )
 }

@@ -11,6 +11,13 @@ data class PostBoard(
     val createdAt: String
 )
 
+data class PostPageBoard(
+    val items: List<PostBoard>,
+    val page: Int,
+    val totalPages: Int,
+    val totalCount: Int
+)
+
 data class PostAuthorBoard(
     val id: Long,
     val nickname: String
@@ -26,6 +33,7 @@ data class PostDetailBoard(
     val guides: List<PostGuideBoard>,
     val nextStep: String?,
     val thanksCount: Int,
+    val commentCount: Int,
     val isThanked: Boolean,
     val isBookmarked: Boolean,
     val isMine: Boolean,
@@ -37,6 +45,13 @@ data class PostGuideBoard(
     val kind: String,
     val title: String,
     val url: String
+)
+
+data class PostStatsBoard(
+    val postCount: Int,
+    val thanksCount: Int,
+    val bookmarkCount: Int,
+    val topHooks: List<String>
 )
 
 data class PostCommentBoard(

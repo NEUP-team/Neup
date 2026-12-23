@@ -1,16 +1,29 @@
 package com.neup.presentation.ui.feed.postdetail.model
 
+import com.neup.presentation.ui.feed.model.PostUiModel
+import com.neup.presentation.ui.model.CursorPageUiModel
+
 internal sealed interface PostDetailMutation {
 
     sealed interface RequestFinished : PostDetailMutation
 
     data object RequestFailed : RequestFinished
 
-    data class PostDetailLoaded(val page: PostDetailPage) : PostDetailMutation
+    data class PostDetailLoaded(val data: PostDetailData) : PostDetailMutation
 
     data object PostDetailNotFound : PostDetailMutation
 
     data object PostDetailLoadFailed : PostDetailMutation
+
+    data class RelatedPostsLoaded(
+        val relatedPosts: CursorPageUiModel<PostUiModel>
+    ) : PostDetailMutation
+
+    data class NextCommentsLoaded(
+        val comments: CursorPageUiModel<PostCommentUiModel>
+    ) : PostDetailMutation
+
+    data object NextCommentsLoadFailed : PostDetailMutation
 
     data object ThanksSent : RequestFinished
 

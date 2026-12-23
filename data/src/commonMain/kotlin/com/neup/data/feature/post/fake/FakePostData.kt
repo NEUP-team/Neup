@@ -5,6 +5,8 @@ import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostGuideBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 
 internal object FakePostData {
     private val mocha = PostAuthorBoard(id = 1L, nickname = "모카")
@@ -15,7 +17,7 @@ internal object FakePostData {
     val myAuthor: PostAuthorBoard = me
     val myAuthorId: Long = me.id
 
-    val posts: List<PostBoard> = listOf(
+    private val mainPosts: List<PostBoard> = listOf(
         PostBoard(
             id = 1L,
             author = mocha,
@@ -107,6 +109,64 @@ internal object FakePostData {
             createdAt = "2026-12-10T11:45:00+09:00"
         )
     )
+
+    private val morePostTemplates: List<PostBoard> = listOf(
+        PostBoard(
+            id = 0L,
+            author = mocha,
+            subjectName = "손글씨 쓰기",
+            category = "HOBBY",
+            reason = "같은 문장을 여러 번 써도 매번 다른 표정이 나와요.",
+            hooks = listOf("HANDMADE_JOY", "COMFORT"),
+            thanksCount = 3,
+            createdAt = ""
+        ),
+        PostBoard(
+            id = 0L,
+            author = seori,
+            subjectName = "최애 캐릭터 하루",
+            category = "CHARACTER",
+            reason = "겁이 많은데도 친구를 위해 한 걸음 나서는 장면에서 빠졌어요.",
+            hooks = listOf("GROWTH_STORY", "RELATIONSHIP"),
+            thanksCount = 11,
+            createdAt = ""
+        ),
+        PostBoard(
+            id = 0L,
+            author = dotori,
+            subjectName = "최애 그룹 루미에르",
+            category = "IDOL",
+            reason = "라이브 한 번 보고 나서 모든 무대를 찾아보게 됐어요.",
+            hooks = listOf("OVERWHELMING_SKILL", "WORLDVIEW"),
+            thanksCount = 26,
+            createdAt = ""
+        ),
+        PostBoard(
+            id = 0L,
+            author = me,
+            subjectName = "엽서 모으기",
+            category = "GOODS",
+            reason = "여행지마다 한 장씩 사 두면 벽이 작은 지도가 돼요.",
+            hooks = listOf("CUTENESS", "COMFORT"),
+            thanksCount = 2,
+            createdAt = ""
+        )
+    )
+
+    private val morePosts: List<PostBoard> = List(100) { index ->
+        val template = morePostTemplates[index % morePostTemplates.size]
+        val number = index / morePostTemplates.size + 1
+        val id = index + 10L
+        val createdAt = Instant.parse("2026-12-10T09:00:00+09:00") - index.hours
+
+        template.copy(
+            id = id,
+            subjectName = "${template.subjectName} $number",
+            createdAt = createdAt.toString()
+        )
+    }
+
+    val posts: List<PostBoard> = mainPosts + morePosts
 
     val guides: Map<Long, List<PostGuideBoard>> = mapOf(
         1L to listOf(
@@ -265,6 +325,22 @@ internal object FakePostData {
         7L to "첫 롤을 현상했다면 흑백 필름을 써 보세요."
     )
 
+    private val moreComments: List<PostCommentBoard> = List(25) { index ->
+        val id = index + 6L
+        val author = listOf(seori, dotori, mocha)[index % 3]
+        val createdAt = Instant.parse("2026-12-19T23:00:00+09:00") + index.hours
+
+        PostCommentBoard(
+            id = id,
+            author = author,
+            content = "이 글 보고 시작했어요. 오늘로 ${index + 1}일째예요.",
+            isPostAuthor = author == mocha,
+            hasSentThanks = false,
+            isMine = false,
+            createdAt = createdAt.toString()
+        )
+    }
+
     val comments: Map<Long, List<PostCommentBoard>> = mapOf(
         1L to listOf(
             PostCommentBoard(
@@ -294,7 +370,7 @@ internal object FakePostData {
                 isMine = false,
                 createdAt = "2026-12-19T22:40:00+09:00"
             )
-        ),
+        ) + moreComments,
         3L to listOf(
             PostCommentBoard(
                 id = 4L,
@@ -319,7 +395,7 @@ internal object FakePostData {
         )
     )
 
-    val reactions: List<PostReactionBoard> = listOf(
+    private val mainReactions: List<PostReactionBoard> = listOf(
         PostReactionBoard(
             id = 4L,
             type = "THANKS",
@@ -362,10 +438,36 @@ internal object FakePostData {
         )
     )
 
-    val bookmarks: Map<Long, String> = mapOf(
+    private val moreReactions: List<PostReactionBoard> = List(41) { index ->
+        val id = index + 5L
+        val author = listOf(mocha, seori, dotori)[index % 3]
+        val createdAt = Instant.parse("2026-12-14T09:00:00+09:00") - index.hours
+
+        PostReactionBoard(
+            id = id,
+            type = "THANKS",
+            postId = 7L,
+            subjectName = "필름 카메라",
+            author = author,
+            content = null,
+            isRead = true,
+            createdAt = createdAt.toString()
+        )
+    }
+
+    val reactions: List<PostReactionBoard> = mainReactions + moreReactions
+
+    private val mainBookmarks: Map<Long, String> = mapOf(
         2L to "2026-12-20T22:30:00+09:00",
         6L to "2026-12-19T13:10:00+09:00"
     )
+
+    private val moreBookmarks: Map<Long, String> = morePosts
+        .filter { post -> post.author != me }
+        .take(23)
+        .associate { post -> post.id to post.createdAt }
+
+    val bookmarks: Map<Long, String> = mainBookmarks + moreBookmarks
 
     private fun commonsPhotoUrl(fileName: String): String =
         "https://commons.wikimedia.org/wiki/Special:FilePath/$fileName?width=1200"

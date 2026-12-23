@@ -24,6 +24,7 @@ import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupButton
 import com.neup.presentation.ui.component.NeupButtonColor
 import com.neup.presentation.ui.component.NeupEmptyPlaceholder
+import com.neup.presentation.ui.component.NeupListFooter
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.feed.component.PostCard
@@ -32,6 +33,7 @@ import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.feed.relatedposts.model.RelatedPostsUiAction
 import com.neup.presentation.ui.feed.relatedposts.model.RelatedPostsUiEvent
 import com.neup.presentation.ui.feed.relatedposts.model.RelatedPostsUiState
+import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
@@ -137,8 +139,11 @@ private fun RelatedPostsContent(
             is LoadState.Loaded -> {
                 RelatedPostsListSection(
                     posts = loadState.value,
+                    isListLoadFailed = uiState.isListLoadFailed,
                     onPostClick = { postId -> onAction(RelatedPostsUiAction.PostClick(postId)) },
                     onFeedClick = { onAction(RelatedPostsUiAction.FeedClick) },
+                    onEndReach = { onAction(RelatedPostsUiAction.EndReach) },
+                    onLoadMoreClick = { onAction(RelatedPostsUiAction.LoadMoreClick) },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -160,9 +165,12 @@ private fun RelatedPostsContent(
 
 @Composable
 private fun RelatedPostsListSection(
-    posts: List<PostUiModel>,
+    posts: CursorPageUiModel<PostUiModel>,
+    isListLoadFailed: Boolean,
     onPostClick: (Long) -> Unit,
     onFeedClick: () -> Unit,
+    onEndReach: () -> Unit,
+    onLoadMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -179,7 +187,7 @@ private fun RelatedPostsListSection(
             NeupPageHeader(title = stringResource(Res.string.post_detail_related_posts_title))
         }
 
-        if (posts.isEmpty()) {
+        if (posts.items.isEmpty() && !posts.hasNext) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 NeupEmptyPlaceholder(
                     message = stringResource(Res.string.related_posts_empty),
@@ -188,10 +196,21 @@ private fun RelatedPostsListSection(
                 )
             }
         } else {
-            items(items = posts, key = { post -> post.id }) { post ->
+            items(items = posts.items, key = { post -> post.id }) { post ->
                 PostCard(
                     post = post,
                     onClick = { onPostClick(post.id) }
+                )
+            }
+        }
+
+        if (posts.hasNext) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                LaunchedEffect(posts.nextCursor) { onEndReach() }
+
+                NeupListFooter(
+                    isLoading = !isListLoadFailed,
+                    onLoadMoreClick = onLoadMoreClick
                 )
             }
         }
@@ -306,9 +325,11 @@ private fun RelatedPostsContentPhonePreview() {
 @Preview(name = "겹치는 글 없음")
 @Composable
 private fun RelatedPostsContentEmptyPreview() {
+    val emptyPosts = CursorPageUiModel<PostUiModel>(items = emptyList(), nextCursor = null)
+
     NeupTheme {
         RelatedPostsContent(
-            uiState = RelatedPostsUiState(loadState = LoadState.Loaded(emptyList())),
+            uiState = RelatedPostsUiState(loadState = LoadState.Loaded(emptyPosts)),
             onAction = {}
         )
     }

@@ -5,6 +5,7 @@ import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
 import com.neup.presentation.ui.model.LoadState
+import com.neup.presentation.ui.model.append
 import com.neup.presentation.ui.model.mapLoaded
 
 internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostDetailUiState =
@@ -40,6 +41,10 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
             )
         }
 
+        PostDetailUiAction.CommentsLoadMoreClick -> {
+            if (state.isCommentsLoadMoreEnabled) state.copy(isCommentListLoading = true) else state
+        }
+
         PostDetailUiAction.PostDeleteConfirm -> {
             if (state.isPostDeleteRequestEnabled) {
                 state.copy(dialog = null, isRequesting = true)
@@ -72,7 +77,7 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
         PostDetailMutation.RequestFailed -> state
 
         is PostDetailMutation.PostDetailLoaded -> {
-            state.copy(loadState = LoadState.Loaded(mutation.page))
+            state.copy(loadState = LoadState.Loaded(mutation.data))
         }
 
         PostDetailMutation.PostDetailNotFound -> {
@@ -83,42 +88,62 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
             state.copy(loadState = LoadState.Failed)
         }
 
+        is PostDetailMutation.RelatedPostsLoaded -> {
+            val loadState = state.loadState.mapLoaded { data ->
+                data.copy(relatedPosts = mutation.relatedPosts)
+            }
+            state.copy(loadState = loadState)
+        }
+
+        is PostDetailMutation.NextCommentsLoaded -> {
+            val loadState = state.loadState.mapLoaded { data ->
+                val comments = data.comments.append(mutation.comments) { comment -> comment.id }
+                val sortedComments = comments.items.sortedBy { comment -> comment.createdAt }
+                data.copy(comments = comments.copy(items = sortedComments))
+            }
+            state.copy(loadState = loadState, isCommentListLoading = false)
+        }
+
+        PostDetailMutation.NextCommentsLoadFailed -> state.copy(isCommentListLoading = false)
+
         PostDetailMutation.ThanksSent -> {
-            val loadState = state.loadState.mapLoaded { page ->
-                val thanksCount = page.post.thanksCount + 1
-                page.copy(
-                    post = page.post.copy(thanksCount = thanksCount, isThanked = true),
-                    comments = page.comments.map { comment ->
-                        if (comment.isMine) comment.copy(hasSentThanks = true) else comment
-                    }
+            val loadState = state.loadState.mapLoaded { data ->
+                val thanksCount = data.post.thanksCount + 1
+                val comments = data.comments.items.map { comment ->
+                    if (comment.isMine) comment.copy(hasSentThanks = true) else comment
+                }
+                data.copy(
+                    post = data.post.copy(thanksCount = thanksCount, isThanked = true),
+                    comments = data.comments.copy(items = comments)
                 )
             }
             state.copy(loadState = loadState)
         }
 
         PostDetailMutation.ThanksCanceled -> {
-            val loadState = state.loadState.mapLoaded { page ->
-                val thanksCount = page.post.thanksCount - 1
-                page.copy(
-                    post = page.post.copy(thanksCount = thanksCount, isThanked = false),
-                    comments = page.comments.map { comment ->
-                        if (comment.isMine) comment.copy(hasSentThanks = false) else comment
-                    }
+            val loadState = state.loadState.mapLoaded { data ->
+                val thanksCount = data.post.thanksCount - 1
+                val comments = data.comments.items.map { comment ->
+                    if (comment.isMine) comment.copy(hasSentThanks = false) else comment
+                }
+                data.copy(
+                    post = data.post.copy(thanksCount = thanksCount, isThanked = false),
+                    comments = data.comments.copy(items = comments)
                 )
             }
             state.copy(loadState = loadState)
         }
 
         PostDetailMutation.BookmarkAdded -> {
-            val loadState = state.loadState.mapLoaded { page ->
-                page.copy(post = page.post.copy(isBookmarked = true))
+            val loadState = state.loadState.mapLoaded { data ->
+                data.copy(post = data.post.copy(isBookmarked = true))
             }
             state.copy(loadState = loadState)
         }
 
         PostDetailMutation.BookmarkRemoved -> {
-            val loadState = state.loadState.mapLoaded { page ->
-                page.copy(post = page.post.copy(isBookmarked = false))
+            val loadState = state.loadState.mapLoaded { data ->
+                data.copy(post = data.post.copy(isBookmarked = false))
             }
             state.copy(loadState = loadState)
         }
@@ -128,30 +153,41 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
         }
 
         is PostDetailMutation.CommentCreated -> {
-            val loadState = state.loadState.mapLoaded { page ->
-                page.copy(comments = page.comments + mutation.comment)
+            val loadState = state.loadState.mapLoaded { data ->
+                val commentCount = data.post.commentCount + 1
+                val comments = data.comments.items + mutation.comment
+                data.copy(
+                    post = data.post.copy(commentCount = commentCount),
+                    comments = data.comments.copy(items = comments)
+                )
             }
             state.copy(loadState = loadState)
         }
 
         is PostDetailMutation.CommentDeleted -> {
-            val loadState = state.loadState.mapLoaded { page ->
-                page.copy(comments = page.comments.filterNot { it.id == mutation.commentId })
+            val loadState = state.loadState.mapLoaded { data ->
+                val commentCount = data.post.commentCount - 1
+                val comments = data.comments.items.filterNot { it.id == mutation.commentId }
+                data.copy(
+                    post = data.post.copy(commentCount = commentCount),
+                    comments = data.comments.copy(items = comments)
+                )
             }
             state.copy(loadState = loadState)
         }
 
         is PostDetailMutation.PostUpdated -> {
-            val loadState = state.loadState.mapLoaded { page ->
-                if (page.post.id == mutation.post.id) {
-                    page.copy(
+            val loadState = state.loadState.mapLoaded { data ->
+                if (data.post.id == mutation.post.id) {
+                    val relatedPosts = data.relatedPosts.items.filter { relatedPost ->
+                        relatedPost.hooks.any { hook -> hook in mutation.post.hooks }
+                    }
+                    data.copy(
                         post = mutation.post,
-                        relatedPosts = page.relatedPosts.filter { relatedPost ->
-                            relatedPost.hooks.any { hook -> hook in mutation.post.hooks }
-                        }
+                        relatedPosts = data.relatedPosts.copy(items = relatedPosts)
                     )
                 } else {
-                    page
+                    data
                 }
             }
             state.copy(loadState = loadState)

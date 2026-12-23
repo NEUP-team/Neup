@@ -120,7 +120,7 @@ private fun PostCommentBadge(
 private fun PostCommentItemWebPreview() {
     NeupTheme {
         PostCommentItem(
-            comment = DummyData.dummyPostComments.first(),
+            comment = DummyData.dummyPostComments.items.first(),
             onDeleteClick = {}
         )
     }
@@ -131,7 +131,7 @@ private fun PostCommentItemWebPreview() {
 private fun PostCommentItemPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         PostCommentItem(
-            comment = DummyData.dummyPostComments.first(),
+            comment = DummyData.dummyPostComments.items.first(),
             onDeleteClick = {}
         )
     }
@@ -140,7 +140,7 @@ private fun PostCommentItemPhonePreview() {
 @Preview(name = "내 댓글")
 @Composable
 private fun PostCommentItemMinePreview() {
-    val comment = DummyData.dummyPostComments.first().copy(
+    val comment = DummyData.dummyPostComments.items.first().copy(
         authorNickname = "나",
         isMine = true
     )

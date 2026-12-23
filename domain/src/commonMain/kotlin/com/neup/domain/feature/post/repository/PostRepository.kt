@@ -1,26 +1,53 @@
 package com.neup.domain.feature.post.repository
 
+import com.neup.domain.common.model.CursorPageBoard
 import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
+import com.neup.domain.feature.post.model.PostPageBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
+import com.neup.domain.feature.post.model.PostStatsBoard
 import com.neup.domain.feature.post.model.PostWriteBoard
 
 interface PostRepository {
-    suspend fun getPosts(category: String?, hook: String?): Result<List<PostBoard>>
+    suspend fun getPosts(
+        category: String?,
+        hook: String?,
+        page: Int,
+        size: Int
+    ): Result<PostPageBoard>
 
-    suspend fun getMyPosts(): Result<List<PostBoard>>
+    suspend fun getMyPosts(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostBoard>>
 
-    suspend fun getBookmarkedPosts(): Result<List<PostBoard>>
+    suspend fun getBookmarkedPosts(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostBoard>>
 
-    suspend fun getRelatedPosts(postId: Long): Result<List<PostBoard>?>
+    suspend fun getRelatedPosts(
+        postId: Long,
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostBoard>?>
 
     suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?>
 
-    suspend fun getComments(postId: Long): Result<List<PostCommentBoard>>
+    suspend fun getComments(
+        postId: Long,
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostCommentBoard>>
 
-    suspend fun getReactions(): Result<List<PostReactionBoard>>
+    suspend fun getReactions(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostReactionBoard>>
+
+    suspend fun getMyStats(): Result<PostStatsBoard>
 
     suspend fun getUnseenReactionCount(): Result<Int>
 

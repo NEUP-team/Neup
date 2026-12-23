@@ -13,6 +13,7 @@ import com.neup.presentation.ui.feed.relatedposts.model.RelatedPostsMutation
 import com.neup.presentation.ui.feed.relatedposts.model.RelatedPostsUiAction
 import com.neup.presentation.ui.feed.relatedposts.model.RelatedPostsUiEvent
 import com.neup.presentation.ui.feed.relatedposts.model.RelatedPostsUiState
+import com.neup.presentation.ui.model.loadedValue
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,6 +42,12 @@ class RelatedPostsViewModel(
     }
 
     fun onAction(action: RelatedPostsUiAction) {
+        val previousState = _uiState.value
+        _uiState.update { reduce(it, action) }
+        handleSideEffect(previousState, action)
+    }
+
+    private fun handleSideEffect(state: RelatedPostsUiState, action: RelatedPostsUiAction) {
         when (action) {
             RelatedPostsUiAction.BackClick -> {
                 sendEvent(RelatedPostsUiEvent.NavigateBackToPostDetail(postId))
@@ -51,6 +58,10 @@ class RelatedPostsViewModel(
             }
 
             RelatedPostsUiAction.FeedClick -> sendEvent(RelatedPostsUiEvent.NavigateToFeed)
+
+            RelatedPostsUiAction.EndReach -> fetchNextRelatedPostsAtEnd(state)
+
+            RelatedPostsUiAction.LoadMoreClick -> fetchNextRelatedPosts(state)
         }
     }
 
@@ -87,8 +98,7 @@ class RelatedPostsViewModel(
                     val mutation = if (relatedPosts == null) {
                         RelatedPostsMutation.RelatedPostsNotFound
                     } else {
-                        val postUiModels = relatedPosts.map { it.toUiModel() }
-                        RelatedPostsMutation.RelatedPostsLoaded(postUiModels)
+                        RelatedPostsMutation.RelatedPostsLoaded(relatedPosts.toUiModel())
                     }
                     _uiState.update { reduce(it, mutation) }
                 }
@@ -96,6 +106,31 @@ class RelatedPostsViewModel(
                     _uiState.update { reduce(it, RelatedPostsMutation.RelatedPostsLoadFailed) }
                     sendEvent(RelatedPostsUiEvent.ShowLoadFailedSnackbar)
                 }
+        }
+    }
+
+    private fun fetchNextRelatedPostsAtEnd(state: RelatedPostsUiState) {
+        if (!state.isEndReachEnabled) return
+
+        fetchNextRelatedPosts(state)
+    }
+
+    private fun fetchNextRelatedPosts(state: RelatedPostsUiState) {
+        if (!state.isLoadMoreEnabled) return
+
+        val cursor = state.loadState.loadedValue?.nextCursor ?: return
+
+        viewModelScope.launch {
+            val nextPosts = getRelatedPostsUseCase(postId, cursor).getOrNull()
+
+            if (nextPosts == null) {
+                _uiState.update { reduce(it, RelatedPostsMutation.NextRelatedPostsLoadFailed) }
+                sendEvent(RelatedPostsUiEvent.ShowLoadFailedSnackbar)
+                return@launch
+            }
+
+            val mutation = RelatedPostsMutation.NextRelatedPostsLoaded(nextPosts.toUiModel())
+            _uiState.update { reduce(it, mutation) }
         }
     }
 }

@@ -31,6 +31,7 @@ import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupButton
 import com.neup.presentation.ui.component.NeupButtonColor
+import com.neup.presentation.ui.component.NeupListFooter
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
@@ -45,13 +46,14 @@ import com.neup.presentation.ui.feed.postdetail.component.PostSectionTitle
 import com.neup.presentation.ui.feed.postdetail.component.PostThanksSentBox
 import com.neup.presentation.ui.feed.postdetail.component.RelatedPostCard
 import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailData
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailDialog
-import com.neup.presentation.ui.feed.postdetail.model.PostDetailPage
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiEvent
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
 import com.neup.presentation.ui.feed.postdetail.model.PostGuideUiModel
+import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
@@ -123,8 +125,6 @@ private object PostDetailScreenDimens {
     val asideSpacing = 16.dp
     val notFoundSpacing = 24.dp
 }
-
-private const val RELATED_POST_MAX_COUNT = 3
 
 @Composable
 fun PostDetailScreen(
@@ -229,12 +229,13 @@ private fun PostDetailContent(
 
             is LoadState.Loaded -> {
                 PostDetailBody(
-                    page = loadState.value,
+                    data = loadState.value,
                     commentFieldState = commentFieldState,
                     isThanksRequestEnabled = uiState.isThanksRequestEnabled,
                     isBookmarkRequestEnabled = uiState.isBookmarkRequestEnabled,
                     isPostDeleteRequestEnabled = uiState.isPostDeleteRequestEnabled,
                     isCommentSubmitEnabled = uiState.isCommentSubmitEnabled,
+                    isCommentListLoading = uiState.isCommentListLoading,
                     onGuideLinkClick = { url ->
                         onAction(PostDetailUiAction.GuideLinkClick(url))
                     },
@@ -247,13 +248,14 @@ private fun PostDetailContent(
                     onRelatedPostClick = { postId ->
                         onAction(PostDetailUiAction.RelatedPostClick(postId))
                     },
-                    onRelatedPostsMoreClick = {
-                        onAction(PostDetailUiAction.RelatedPostsMoreClick)
+                    onRelatedPostsViewAllClick = {
+                        onAction(PostDetailUiAction.RelatedPostsViewAllClick)
                     },
                     onCommentSubmitClick = { onAction(PostDetailUiAction.CommentSubmitClick) },
                     onCommentDeleteClick = { commentId ->
                         onAction(PostDetailUiAction.CommentDeleteClick(commentId))
-                    }
+                    },
+                    onCommentsLoadMoreClick = { onAction(PostDetailUiAction.CommentsLoadMoreClick) }
                 )
             }
 
@@ -294,12 +296,13 @@ private fun PostDetailContent(
 
 @Composable
 private fun PostDetailBody(
-    page: PostDetailPage,
+    data: PostDetailData,
     commentFieldState: TextFieldState,
     isThanksRequestEnabled: Boolean,
     isBookmarkRequestEnabled: Boolean,
     isPostDeleteRequestEnabled: Boolean,
     isCommentSubmitEnabled: Boolean,
+    isCommentListLoading: Boolean,
     onGuideLinkClick: (String) -> Unit,
     onThanksClick: () -> Unit,
     onThanksCancelClick: () -> Unit,
@@ -308,15 +311,16 @@ private fun PostDetailBody(
     onEditClick: () -> Unit,
     onPostDeleteClick: () -> Unit,
     onRelatedPostClick: (Long) -> Unit,
-    onRelatedPostsMoreClick: () -> Unit,
+    onRelatedPostsViewAllClick: () -> Unit,
     onCommentSubmitClick: () -> Unit,
     onCommentDeleteClick: (Long) -> Unit,
+    onCommentsLoadMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
     val sectionSpacing = postDetailSectionSpacing(isPhone)
-    val post = page.post
-    val comments = page.comments
+    val post = data.post
+    val comments = data.comments
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -347,20 +351,23 @@ private fun PostDetailBody(
                 onPostDeleteClick = onPostDeleteClick
             )
 
-            if (page.relatedPosts.isNotEmpty()) {
+            if (data.relatedPosts.items.isNotEmpty()) {
                 PostRelatedPostsSection(
-                    page = page,
+                    data = data,
                     onPostClick = onRelatedPostClick,
-                    onMoreClick = onRelatedPostsMoreClick
+                    onViewAllClick = onRelatedPostsViewAllClick
                 )
             }
 
             PostCommentsSection(
                 comments = comments,
+                commentCount = post.commentCount,
                 commentFieldState = commentFieldState,
                 isSubmitEnabled = isCommentSubmitEnabled,
+                isListLoading = isCommentListLoading,
                 onSubmitClick = onCommentSubmitClick,
-                onDeleteClick = onCommentDeleteClick
+                onDeleteClick = onCommentDeleteClick,
+                onLoadMoreClick = onCommentsLoadMoreClick
             )
         } else {
             Row(
@@ -375,20 +382,23 @@ private fun PostDetailBody(
                         onGuideLinkClick = onGuideLinkClick
                     )
 
-                    if (page.relatedPosts.isNotEmpty()) {
+                    if (data.relatedPosts.items.isNotEmpty()) {
                         PostRelatedPostsSection(
-                            page = page,
+                            data = data,
                             onPostClick = onRelatedPostClick,
-                            onMoreClick = onRelatedPostsMoreClick
+                            onViewAllClick = onRelatedPostsViewAllClick
                         )
                     }
 
                     PostCommentsSection(
                         comments = comments,
+                        commentCount = post.commentCount,
                         commentFieldState = commentFieldState,
                         isSubmitEnabled = isCommentSubmitEnabled,
+                        isListLoading = isCommentListLoading,
                         onSubmitClick = onCommentSubmitClick,
-                        onDeleteClick = onCommentDeleteClick
+                        onDeleteClick = onCommentDeleteClick,
+                        onLoadMoreClick = onCommentsLoadMoreClick
                     )
                 }
 
@@ -564,14 +574,11 @@ private fun PostNextStepSection(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PostRelatedPostsSection(
-    page: PostDetailPage,
+    data: PostDetailData,
     onPostClick: (Long) -> Unit,
-    onMoreClick: () -> Unit,
+    onViewAllClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val visiblePosts = page.relatedPosts.take(RELATED_POST_MAX_COUNT)
-    val hasMorePosts = page.relatedPosts.size > RELATED_POST_MAX_COUNT
-
     Column(modifier = modifier) {
         PostSectionTitle(text = stringResource(Res.string.post_detail_related_posts_title))
 
@@ -580,10 +587,10 @@ private fun PostRelatedPostsSection(
             horizontalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.relatedPostSpacing),
             verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.relatedPostSpacing)
         ) {
-            visiblePosts.forEach { relatedPost ->
+            data.relatedPosts.items.forEach { relatedPost ->
                 RelatedPostCard(
                     post = relatedPost,
-                    matchedHooks = relatedPost.hooks.filter { hook -> hook in page.post.hooks },
+                    matchedHooks = relatedPost.hooks.filter { hook -> hook in data.post.hooks },
                     onClick = { onPostClick(relatedPost.id) },
                     modifier = Modifier
                         .weight(1f)
@@ -592,10 +599,10 @@ private fun PostRelatedPostsSection(
             }
         }
 
-        if (hasMorePosts) {
+        if (data.relatedPosts.hasNext) {
             NeupButton(
                 text = stringResource(Res.string.post_detail_related_posts_more),
-                onClick = onMoreClick,
+                onClick = onViewAllClick,
                 modifier = Modifier.padding(top = PostDetailScreenDimens.relatedPostSpacing),
                 color = NeupButtonColor.SECONDARY
             )
@@ -605,14 +612,17 @@ private fun PostRelatedPostsSection(
 
 @Composable
 private fun PostCommentsSection(
-    comments: List<PostCommentUiModel>,
+    comments: CursorPageUiModel<PostCommentUiModel>,
+    commentCount: Int,
     commentFieldState: TextFieldState,
     isSubmitEnabled: Boolean,
+    isListLoading: Boolean,
     onSubmitClick: () -> Unit,
     onDeleteClick: (Long) -> Unit,
+    onLoadMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val commentCountText = formatCount(comments.size)
+    val commentCountText = formatCount(commentCount)
 
     Column(modifier = modifier) {
         PostSectionTitle(
@@ -628,15 +638,22 @@ private fun PostCommentsSection(
                 onSubmitClick = onSubmitClick
             )
 
-            if (comments.isEmpty()) {
+            if (comments.items.isEmpty() && !comments.hasNext) {
                 PostEmptyText(text = stringResource(Res.string.post_detail_comments_empty))
             } else {
-                comments.forEach { comment ->
+                comments.items.forEach { comment ->
                     PostCommentItem(
                         comment = comment,
                         onDeleteClick = { onDeleteClick(comment.id) }
                     )
                 }
+            }
+
+            if (comments.hasNext) {
+                NeupListFooter(
+                    isLoading = isListLoading,
+                    onLoadMoreClick = onLoadMoreClick
+                )
             }
         }
     }
@@ -767,7 +784,7 @@ private fun postDetailSectionSpacing(isPhone: Boolean) = if (isPhone) {
 private fun PostDetailContentWebPreview() {
     val commentFieldState = rememberTextFieldState()
 
-    val page = PostDetailPage(
+    val data = PostDetailData(
         post = DummyData.dummyPostDetail,
         relatedPosts = DummyData.dummyRelatedPosts,
         comments = DummyData.dummyPostComments
@@ -775,7 +792,7 @@ private fun PostDetailContentWebPreview() {
 
     NeupTheme {
         PostDetailContent(
-            uiState = PostDetailUiState(loadState = LoadState.Loaded(page)),
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
             commentFieldState = commentFieldState,
             onAction = {}
         )
@@ -787,7 +804,7 @@ private fun PostDetailContentWebPreview() {
 private fun PostDetailContentPhonePreview() {
     val commentFieldState = rememberTextFieldState()
 
-    val page = PostDetailPage(
+    val data = PostDetailData(
         post = DummyData.dummyPostDetail,
         relatedPosts = DummyData.dummyRelatedPosts,
         comments = DummyData.dummyPostComments
@@ -795,7 +812,7 @@ private fun PostDetailContentPhonePreview() {
 
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         PostDetailContent(
-            uiState = PostDetailUiState(loadState = LoadState.Loaded(page)),
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
             commentFieldState = commentFieldState,
             onAction = {}
         )
@@ -811,7 +828,7 @@ private fun PostDetailContentThankedPreview() {
         thanksCount = 13,
         isThanked = true
     )
-    val page = PostDetailPage(
+    val data = PostDetailData(
         post = post,
         relatedPosts = DummyData.dummyRelatedPosts,
         comments = DummyData.dummyPostComments
@@ -819,7 +836,7 @@ private fun PostDetailContentThankedPreview() {
 
     NeupTheme {
         PostDetailContent(
-            uiState = PostDetailUiState(loadState = LoadState.Loaded(page)),
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
             commentFieldState = commentFieldState,
             onAction = {}
         )
@@ -832,7 +849,7 @@ private fun PostDetailContentBookmarkedPreview() {
     val commentFieldState = rememberTextFieldState()
 
     val post = DummyData.dummyPostDetail.copy(isBookmarked = true)
-    val page = PostDetailPage(
+    val data = PostDetailData(
         post = post,
         relatedPosts = DummyData.dummyRelatedPosts,
         comments = DummyData.dummyPostComments
@@ -840,7 +857,7 @@ private fun PostDetailContentBookmarkedPreview() {
 
     NeupTheme {
         PostDetailContent(
-            uiState = PostDetailUiState(loadState = LoadState.Loaded(page)),
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
             commentFieldState = commentFieldState,
             onAction = {}
         )
@@ -853,7 +870,7 @@ private fun PostDetailContentMinePreview() {
     val commentFieldState = rememberTextFieldState()
 
     val post = DummyData.dummyPostDetail.copy(isMine = true)
-    val page = PostDetailPage(
+    val data = PostDetailData(
         post = post,
         relatedPosts = DummyData.dummyRelatedPosts,
         comments = DummyData.dummyPostComments
@@ -861,7 +878,7 @@ private fun PostDetailContentMinePreview() {
 
     NeupTheme {
         PostDetailContent(
-            uiState = PostDetailUiState(loadState = LoadState.Loaded(page)),
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
             commentFieldState = commentFieldState,
             onAction = {}
         )
@@ -875,17 +892,18 @@ private fun PostDetailContentEmptyPreview() {
 
     val post = DummyData.dummyPostDetail.copy(
         guides = emptyList(),
-        nextStep = null
+        nextStep = null,
+        commentCount = 0
     )
-    val page = PostDetailPage(
+    val data = PostDetailData(
         post = post,
-        relatedPosts = emptyList(),
-        comments = emptyList()
+        relatedPosts = CursorPageUiModel(items = emptyList(), nextCursor = null),
+        comments = CursorPageUiModel(items = emptyList(), nextCursor = null)
     )
 
     NeupTheme {
         PostDetailContent(
-            uiState = PostDetailUiState(loadState = LoadState.Loaded(page)),
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
             commentFieldState = commentFieldState,
             onAction = {}
         )

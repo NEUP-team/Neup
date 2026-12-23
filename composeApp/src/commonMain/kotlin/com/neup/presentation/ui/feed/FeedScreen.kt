@@ -12,10 +12,13 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -30,16 +33,19 @@ import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.component.NeupPageHeaderSize
 import com.neup.presentation.ui.feed.component.FeedFilterRow
+import com.neup.presentation.ui.feed.component.FeedPageBar
+import com.neup.presentation.ui.feed.component.FeedPageInputDialog
 import com.neup.presentation.ui.feed.component.PostCard
 import com.neup.presentation.ui.feed.component.PostCardSkeleton
 import com.neup.presentation.ui.feed.model.FeedUiAction
 import com.neup.presentation.ui.feed.model.FeedUiEvent
 import com.neup.presentation.ui.feed.model.FeedUiState
-import com.neup.presentation.ui.feed.model.PostUiModel
+import com.neup.presentation.ui.feed.model.PostPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.labelRes
+import com.neup.presentation.ui.model.loadedValue
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.presentation.util.formatCount
@@ -102,6 +108,7 @@ fun FeedScreen(
 
     FeedContent(
         uiState = uiState,
+        pageInputFieldState = viewModel.pageInputFieldState,
         onAction = viewModel::onAction,
         modifier = modifier
     )
@@ -110,6 +117,7 @@ fun FeedScreen(
 @Composable
 private fun FeedContent(
     uiState: FeedUiState,
+    pageInputFieldState: TextFieldState,
     onAction: (FeedUiAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -154,17 +162,35 @@ private fun FeedContent(
             LoadState.Loading -> PostSkeletonSection(modifier = Modifier.weight(1f))
 
             is LoadState.Loaded -> {
-                PostListSection(
-                    posts = loadState.value,
-                    onClearFiltersClick = { onAction(FeedUiAction.ClearFiltersClick) },
-                    onPostClick = { postId -> onAction(FeedUiAction.PostClick(postId)) },
-                    modifier = Modifier.weight(1f)
-                )
+                key(loadState.value.page) {
+                    PostListSection(
+                        postPage = loadState.value,
+                        pageInputFieldState = pageInputFieldState,
+                        isListLoading = uiState.isListLoading,
+                        onClearFiltersClick = { onAction(FeedUiAction.ClearFiltersClick) },
+                        onPostClick = { postId -> onAction(FeedUiAction.PostClick(postId)) },
+                        onPageClick = { page -> onAction(FeedUiAction.PageClick(page)) },
+                        onPageInputClick = { onAction(FeedUiAction.PageInputClick) },
+                        onPageInputSubmit = { onAction(FeedUiAction.PageInputSubmit) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
 
             LoadState.NotFound, LoadState.Failed -> {
                 NeupLoadFailedPlaceholder(modifier = Modifier.padding(feedListPadding(isPhone)))
             }
+        }
+    }
+
+    if (uiState.isPageInputDialogVisible) {
+        uiState.loadState.loadedValue?.let { postPage ->
+            FeedPageInputDialog(
+                totalPages = postPage.totalPages,
+                inputFieldState = pageInputFieldState,
+                onDismiss = { onAction(FeedUiAction.PageInputDismiss) },
+                onSubmit = { onAction(FeedUiAction.PageInputSubmit) }
+            )
         }
     }
 }
@@ -236,14 +262,19 @@ private fun FeedFilterSection(
 
 @Composable
 private fun PostListSection(
-    posts: List<PostUiModel>,
+    postPage: PostPageUiModel,
+    pageInputFieldState: TextFieldState,
+    isListLoading: Boolean,
     onClearFiltersClick: () -> Unit,
     onPostClick: (Long) -> Unit,
+    onPageClick: (Int) -> Unit,
+    onPageInputClick: () -> Unit,
+    onPageInputSubmit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
     val itemSpacing = feedItemSpacing(isPhone)
-    val postCountText = formatCount(posts.size)
+    val postCountText = formatCount(postPage.totalCount)
 
     LazyVerticalGrid(
         columns = feedGridColumns(isPhone),
@@ -260,7 +291,7 @@ private fun PostListSection(
             )
         }
 
-        if (posts.isEmpty()) {
+        if (postPage.totalCount == 0) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 NeupEmptyPlaceholder(
                     message = stringResource(Res.string.feed_empty_message),
@@ -269,10 +300,24 @@ private fun PostListSection(
                 )
             }
         } else {
-            items(items = posts, key = { post -> post.id }) { post ->
+            items(items = postPage.items, key = { post -> post.id }) { post ->
                 PostCard(
                     post = post,
                     onClick = { onPostClick(post.id) }
+                )
+            }
+        }
+
+        if (postPage.totalPages > 1) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                FeedPageBar(
+                    page = postPage.page,
+                    totalPages = postPage.totalPages,
+                    inputFieldState = pageInputFieldState,
+                    enabled = !isListLoading,
+                    onPageClick = onPageClick,
+                    onInputClick = onPageInputClick,
+                    onInputSubmit = onPageInputSubmit
                 )
             }
         }
@@ -328,7 +373,8 @@ private fun feedListPadding(isPhone: Boolean): PaddingValues =
 private fun FeedContentWebPreview() {
     NeupTheme {
         FeedContent(
-            uiState = FeedUiState(loadState = LoadState.Loaded(DummyData.dummyPosts)),
+            uiState = FeedUiState(loadState = LoadState.Loaded(DummyData.dummyPostPage)),
+            pageInputFieldState = rememberTextFieldState(),
             onAction = {}
         )
     }
@@ -339,7 +385,8 @@ private fun FeedContentWebPreview() {
 private fun FeedContentPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         FeedContent(
-            uiState = FeedUiState(loadState = LoadState.Loaded(DummyData.dummyPosts)),
+            uiState = FeedUiState(loadState = LoadState.Loaded(DummyData.dummyPostPage)),
+            pageInputFieldState = rememberTextFieldState(),
             onAction = {}
         )
     }
@@ -351,6 +398,7 @@ private fun FeedContentLoadingPreview() {
     NeupTheme {
         FeedContent(
             uiState = FeedUiState(),
+            pageInputFieldState = rememberTextFieldState(),
             onAction = {}
         )
     }
@@ -362,6 +410,7 @@ private fun FeedContentLoadFailedPreview() {
     NeupTheme {
         FeedContent(
             uiState = FeedUiState(loadState = LoadState.Failed),
+            pageInputFieldState = rememberTextFieldState(),
             onAction = {}
         )
     }
@@ -370,12 +419,19 @@ private fun FeedContentLoadFailedPreview() {
 @Preview(name = "조건에 맞는 글 없음")
 @Composable
 private fun FeedContentEmptyPreview() {
+    val emptyPostPage = DummyData.dummyPostPage.copy(
+        items = emptyList(),
+        totalPages = 0,
+        totalCount = 0
+    )
+
     NeupTheme {
         FeedContent(
             uiState = FeedUiState(
-                loadState = LoadState.Loaded(emptyList()),
+                loadState = LoadState.Loaded(emptyPostPage),
                 selectedHook = PostHook.WORLDVIEW
             ),
+            pageInputFieldState = rememberTextFieldState(),
             onAction = {}
         )
     }

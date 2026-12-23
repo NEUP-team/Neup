@@ -5,6 +5,9 @@
     <string name="load_failed_title">불러오지 못했어요</string>
     <string name="load_failed_message">잠시 뒤 새로고침해 주세요.</string>
 
+    <!-- 목록 -->
+    <string name="list_more">더보기</string>
+
     <!-- 메뉴 -->
     <string name="menu_feed">구경하기</string>
     <string name="menu_my_page">나의 최애들</string>
@@ -22,6 +25,16 @@
     <string name="feed_empty_message">이 조건에 맞는 소개 글이 아직 없어요.</string>
     <string name="feed_clear_filters">조건 지우기</string>
     <string name="feed_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>
+
+    <string name="feed_page_previous">‹</string>
+    <string name="feed_page_previous_description">이전 페이지</string>
+    <string name="feed_page_next">›</string>
+    <string name="feed_page_next_description">다음 페이지</string>
+    <string name="feed_page_position">%1$s / %2$s</string>
+    <string name="feed_page_input_placeholder">1~%1$s</string>
+    <string name="feed_page_input_submit">이동</string>
+    <string name="feed_page_input_title">몇 페이지로 갈까요?</string>
+    <string name="feed_page_input_dismiss">취소</string>
 
     <!-- 소개 글 -->
     <string name="post_title_eul">나의 %1$s을 소개합니다</string>
