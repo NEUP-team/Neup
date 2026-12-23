@@ -26,7 +26,6 @@ private object MyPageListHeaderDimens {
 @Composable
 fun MyPageListHeader(
     title: String,
-    isViewAllVisible: Boolean,
     onViewAllClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -49,23 +48,21 @@ fun MyPageListHeader(
             style = textStyle
         )
 
-        if (isViewAllVisible) {
-            Box(
-                modifier = Modifier
-                    .heightIn(min = MyPageListHeaderDimens.minHeight)
-                    .clickable(
-                        interactionSource = null,
-                        indication = null,
-                        onClick = onViewAllClick
-                    )
-                    .padding(start = MyPageListHeaderDimens.viewAllStartPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = stringResource(Res.string.post_detail_related_posts_more),
-                    style = textStyle
+        Box(
+            modifier = Modifier
+                .heightIn(min = MyPageListHeaderDimens.minHeight)
+                .clickable(
+                    interactionSource = null,
+                    indication = null,
+                    onClick = onViewAllClick
                 )
-            }
+                .padding(start = MyPageListHeaderDimens.viewAllStartPadding),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = stringResource(Res.string.post_detail_related_posts_more),
+                style = textStyle
+            )
         }
     }
 }
@@ -76,7 +73,6 @@ private fun MyPageListHeaderWebPreview() {
     NeupTheme {
         MyPageListHeader(
             title = "내가 소개한 것",
-            isViewAllVisible = true,
             onViewAllClick = {}
         )
     }
@@ -88,19 +84,6 @@ private fun MyPageListHeaderPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         MyPageListHeader(
             title = "내가 소개한 것",
-            isViewAllVisible = true,
-            onViewAllClick = {}
-        )
-    }
-}
-
-@Preview(name = "더보기 없음")
-@Composable
-private fun MyPageListHeaderNoViewAllPreview() {
-    NeupTheme {
-        MyPageListHeader(
-            title = "내가 소개한 것",
-            isViewAllVisible = false,
             onViewAllClick = {}
         )
     }

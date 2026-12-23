@@ -162,7 +162,6 @@ private fun MyPageContent(
 
                     bookmarkItems(
                         bookmarks = uiState.bookmarks,
-                        hasNext = loadState.value.bookmarks.hasNext,
                         onBookmarkClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
                         onViewAllClick = { onAction(MyPageUiAction.BookmarksViewAllClick) },
                         headerModifier = Modifier.padding(top = sectionPadding)
@@ -302,7 +301,6 @@ private fun MyPageWebListSection(
         ) {
             bookmarkItems(
                 bookmarks = bookmarks,
-                hasNext = data.bookmarks.hasNext,
                 onBookmarkClick = onPostClick,
                 onViewAllClick = onBookmarksViewAllClick
             )
@@ -319,12 +317,11 @@ private fun LazyListScope.myPostItems(
     item {
         MyPageListHeader(
             title = stringResource(Res.string.my_page_posts_title),
-            isViewAllVisible = posts.hasNext,
             onViewAllClick = onViewAllClick
         )
     }
 
-    if (posts.items.isEmpty() && !posts.hasNext) {
+    if (posts.items.isEmpty()) {
         item {
             Text(
                 text = stringResource(emptyMessage),
@@ -344,7 +341,6 @@ private fun LazyListScope.myPostItems(
 
 private fun LazyListScope.bookmarkItems(
     bookmarks: List<MyBookmarkUiModel>,
-    hasNext: Boolean,
     onBookmarkClick: (Long) -> Unit,
     onViewAllClick: () -> Unit,
     headerModifier: Modifier = Modifier
@@ -352,13 +348,12 @@ private fun LazyListScope.bookmarkItems(
     item {
         MyPageListHeader(
             title = stringResource(Res.string.my_page_bookmarks_title),
-            isViewAllVisible = hasNext,
             onViewAllClick = onViewAllClick,
             modifier = headerModifier
         )
     }
 
-    if (bookmarks.isEmpty() && !hasNext) {
+    if (bookmarks.isEmpty()) {
         item {
             Text(
                 text = stringResource(Res.string.my_page_bookmarks_empty),
