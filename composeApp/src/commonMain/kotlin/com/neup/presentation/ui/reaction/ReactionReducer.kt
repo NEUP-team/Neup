@@ -10,16 +10,14 @@ import com.neup.presentation.ui.reaction.model.ReactionUiState
 internal fun reduce(state: ReactionUiState, action: ReactionUiAction): ReactionUiState =
     when (action) {
         is ReactionUiAction.ReactionClick -> {
-            state.copy(
-                loadState = state.loadState.mapLoaded { reactions ->
-                    reactions.copy(
-                        items = reactions.items.map { reaction ->
-                            val isClicked = reaction.id == action.reactionId
-                            if (isClicked) reaction.copy(isRead = true) else reaction
-                        }
-                    )
+            val loadState = state.loadState.mapLoaded { reactions ->
+                val updatedReactions = reactions.items.map { reaction ->
+                    val isClicked = reaction.id == action.reactionId
+                    if (isClicked) reaction.copy(isRead = true) else reaction
                 }
-            )
+                reactions.copy(items = updatedReactions)
+            }
+            state.copy(loadState = loadState)
         }
 
         ReactionUiAction.EndReach -> {
@@ -56,26 +54,24 @@ internal fun reduce(state: ReactionUiState, mutation: ReactionMutation): Reactio
 
         is ReactionMutation.PostUpdated -> {
             val loadState = state.loadState.mapLoaded { reactions ->
-                reactions.copy(
-                    items = reactions.items.map { reaction ->
-                        if (reaction.postId == mutation.postId) {
-                            reaction.copy(subjectName = mutation.subjectName)
-                        } else {
-                            reaction
-                        }
+                val updatedReactions = reactions.items.map { reaction ->
+                    if (reaction.postId == mutation.postId) {
+                        reaction.copy(subjectName = mutation.subjectName)
+                    } else {
+                        reaction
                     }
-                )
+                }
+                reactions.copy(items = updatedReactions)
             }
             state.copy(loadState = loadState)
         }
 
         is ReactionMutation.PostDeleted -> {
             val loadState = state.loadState.mapLoaded { reactions ->
-                reactions.copy(
-                    items = reactions.items.filter { reaction ->
-                        reaction.postId != mutation.postId
-                    }
-                )
+                val remainingReactions = reactions.items.filter { reaction ->
+                    reaction.postId != mutation.postId
+                }
+                reactions.copy(items = remainingReactions)
             }
             state.copy(loadState = loadState)
         }

@@ -54,15 +54,14 @@ internal fun reduce(
 
         is RelatedPostsMutation.PostThanksChanged -> {
             val loadState = state.loadState.mapLoaded { posts ->
-                posts.copy(
-                    items = posts.items.map { post ->
-                        if (post.id == mutation.postId) {
-                            post.copy(thanksCount = mutation.thanksCount)
-                        } else {
-                            post
-                        }
+                val updatedPosts = posts.items.map { post ->
+                    if (post.id == mutation.postId) {
+                        post.copy(thanksCount = mutation.thanksCount)
+                    } else {
+                        post
                     }
-                )
+                }
+                posts.copy(items = updatedPosts)
             }
             state.copy(loadState = loadState)
         }

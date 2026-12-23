@@ -63,15 +63,14 @@ internal fun reduce(state: FeedUiState, mutation: FeedMutation): FeedUiState =
 
         is FeedMutation.PostThanksChanged -> {
             val loadState = state.loadState.mapLoaded { postPage ->
-                postPage.copy(
-                    items = postPage.items.map { post ->
-                        if (post.id == mutation.postId) {
-                            post.copy(thanksCount = mutation.thanksCount)
-                        } else {
-                            post
-                        }
+                val posts = postPage.items.map { post ->
+                    if (post.id == mutation.postId) {
+                        post.copy(thanksCount = mutation.thanksCount)
+                    } else {
+                        post
                     }
-                )
+                }
+                postPage.copy(items = posts)
             }
             state.copy(loadState = loadState)
         }
