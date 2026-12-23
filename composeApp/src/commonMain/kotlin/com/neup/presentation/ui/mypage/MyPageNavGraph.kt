@@ -7,11 +7,13 @@ import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.navigation.dropUnlessResumedWith
 import com.neup.presentation.ui.feed.postdetail.PostDetailScreen
 import com.neup.presentation.ui.feed.relatedposts.RelatedPostsScreen
+import com.neup.presentation.ui.mypage.myposts.MyPostsScreen
 import com.neup.presentation.ui.postwrite.PostWriteScreen
 import com.neup.presentation.ui.postwrite.model.PostWriteMode
 
 fun NavGraphBuilder.myPageGraph(
     onNavigateToPostDetail: (Long) -> Unit,
+    onNavigateToMyPosts: () -> Unit,
     onNavigateBack: () -> Unit,
     onNavigateToPostEdit: (Long) -> Unit,
     onNavigateToRelatedPosts: (Long) -> Unit,
@@ -20,6 +22,16 @@ fun NavGraphBuilder.myPageGraph(
 ) {
     composable<AppRoute.MyPage> {
         MyPageScreen(
+            onNavigateToPostDetail = dropUnlessResumedWith { postId ->
+                onNavigateToPostDetail(postId)
+            },
+            onNavigateToMyPosts = dropUnlessResumed { onNavigateToMyPosts() }
+        )
+    }
+
+    composable<AppRoute.MyPosts> {
+        MyPostsScreen(
+            onNavigateBack = dropUnlessResumed { onNavigateBack() },
             onNavigateToPostDetail = dropUnlessResumedWith { postId ->
                 onNavigateToPostDetail(postId)
             }

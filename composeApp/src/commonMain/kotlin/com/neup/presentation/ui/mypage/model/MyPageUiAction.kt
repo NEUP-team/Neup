@@ -4,9 +4,9 @@ sealed interface MyPageUiAction {
 
     sealed interface SideEffectOnly : MyPageUiAction
 
-    data class PostClick(val postId: Long) : SideEffectOnly
+    data object PostsViewAllClick : SideEffectOnly
 
-    data object PostsLoadMoreClick : MyPageUiAction
+    data class PostClick(val postId: Long) : SideEffectOnly
 
     data object BookmarksLoadMoreClick : MyPageUiAction
 }

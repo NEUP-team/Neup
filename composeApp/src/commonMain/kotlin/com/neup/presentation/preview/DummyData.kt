@@ -202,6 +202,12 @@ object DummyData {
             subjectName = "필름 카메라",
             category = PostCategory.HOBBY,
             thanksCount = 5
+        ),
+        MyPostUiModel(
+            id = 13L,
+            subjectName = "엽서 모으기 1",
+            category = PostCategory.GOODS,
+            thanksCount = 2
         )
     )
 
@@ -228,7 +234,7 @@ object DummyData {
             thanksCount = 5,
             bookmarkCount = 2
         ),
-        posts = CursorPageUiModel(items = dummyMyPosts, nextCursor = null),
+        posts = CursorPageUiModel(items = dummyMyPosts, nextCursor = "13"),
         bookmarks = CursorPageUiModel(items = dummyMyBookmarks, nextCursor = "6")
     )
 

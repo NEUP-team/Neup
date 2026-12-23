@@ -30,6 +30,7 @@ import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.mypage.component.MyBookmarkCard
+import com.neup.presentation.ui.mypage.component.MyPageListHeader
 import com.neup.presentation.ui.mypage.component.MyPageSkeleton
 import com.neup.presentation.ui.mypage.component.MyPageStatCard
 import com.neup.presentation.ui.mypage.component.MyPostCard
@@ -80,6 +81,7 @@ private object MyPageScreenDimens {
 @Composable
 fun MyPageScreen(
     onNavigateToPostDetail: (Long) -> Unit,
+    onNavigateToMyPosts: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MyPageViewModel = koinViewModel()
 ) {
@@ -90,6 +92,8 @@ fun MyPageScreen(
     LaunchedEffect(viewModel) {
         viewModel.uiEvent.collect { event ->
             when (event) {
+                MyPageUiEvent.NavigateToMyPosts -> onNavigateToMyPosts()
+
                 is MyPageUiEvent.NavigateToPostDetail -> onNavigateToPostDetail(event.postId)
 
                 MyPageUiEvent.ShowLoadFailedSnackbar -> {
@@ -149,10 +153,9 @@ private fun MyPageContent(
 
                     myPostItems(
                         posts = loadState.value.posts,
-                        isListLoading = uiState.isPostListLoading,
                         emptyMessage = Res.string.my_page_posts_empty_phone,
                         onPostClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
-                        onLoadMoreClick = { onAction(MyPageUiAction.PostsLoadMoreClick) }
+                        onViewAllClick = { onAction(MyPageUiAction.PostsViewAllClick) }
                     )
 
                     bookmarkItems(
@@ -199,10 +202,9 @@ private fun MyPageContent(
                     MyPageWebListSection(
                         data = loadState.value,
                         bookmarks = uiState.bookmarks,
-                        isPostListLoading = uiState.isPostListLoading,
                         isBookmarkListLoading = uiState.isBookmarkListLoading,
                         onPostClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
-                        onPostsLoadMoreClick = { onAction(MyPageUiAction.PostsLoadMoreClick) },
+                        onPostsViewAllClick = { onAction(MyPageUiAction.PostsViewAllClick) },
                         onBookmarksLoadMoreClick = {
                             onAction(MyPageUiAction.BookmarksLoadMoreClick)
                         },
@@ -269,10 +271,9 @@ private fun MyPageStatsSection(
 private fun MyPageWebListSection(
     data: MyPageData,
     bookmarks: List<MyBookmarkUiModel>,
-    isPostListLoading: Boolean,
     isBookmarkListLoading: Boolean,
     onPostClick: (Long) -> Unit,
-    onPostsLoadMoreClick: () -> Unit,
+    onPostsViewAllClick: () -> Unit,
     onBookmarksLoadMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -289,10 +290,9 @@ private fun MyPageWebListSection(
         ) {
             myPostItems(
                 posts = data.posts,
-                isListLoading = isPostListLoading,
                 emptyMessage = Res.string.my_page_posts_empty_web,
                 onPostClick = onPostClick,
-                onLoadMoreClick = onPostsLoadMoreClick
+                onViewAllClick = onPostsViewAllClick
             )
         }
 
@@ -314,16 +314,15 @@ private fun MyPageWebListSection(
 
 private fun LazyListScope.myPostItems(
     posts: CursorPageUiModel<MyPostUiModel>,
-    isListLoading: Boolean,
     emptyMessage: StringResource,
     onPostClick: (Long) -> Unit,
-    onLoadMoreClick: () -> Unit
+    onViewAllClick: () -> Unit
 ) {
     item {
-        Text(
-            text = stringResource(Res.string.my_page_posts_title),
-            color = NeupTheme.colors.textMuted,
-            style = myPageTitleStyle()
+        MyPageListHeader(
+            title = stringResource(Res.string.my_page_posts_title),
+            isViewAllVisible = posts.hasNext,
+            onViewAllClick = onViewAllClick
         )
     }
 
@@ -340,15 +339,6 @@ private fun LazyListScope.myPostItems(
             MyPostCard(
                 post = post,
                 onClick = { onPostClick(post.id) }
-            )
-        }
-    }
-
-    if (posts.hasNext) {
-        item {
-            NeupListFooter(
-                isLoading = isListLoading,
-                onLoadMoreClick = onLoadMoreClick
             )
         }
     }

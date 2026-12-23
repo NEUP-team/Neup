@@ -9,11 +9,10 @@ internal sealed interface MyPageMutation {
 
     data object MyPageLoadFailed : MyPageMutation
 
-    data class NextPostsLoaded(
+    data class MyPostsLoaded(
+        val stats: MyPageStatsUiModel,
         val posts: CursorPageUiModel<MyPostUiModel>
     ) : MyPageMutation
-
-    data object NextPostsLoadFailed : MyPageMutation
 
     data class NextBookmarksLoaded(
         val bookmarks: CursorPageUiModel<MyBookmarkUiModel>

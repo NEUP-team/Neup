@@ -11,10 +11,6 @@ internal fun reduce(state: MyPageUiState, action: MyPageUiAction): MyPageUiState
     when (action) {
         is MyPageUiAction.SideEffectOnly -> state
 
-        MyPageUiAction.PostsLoadMoreClick -> {
-            if (state.isPostsLoadMoreEnabled) state.copy(isPostListLoading = true) else state
-        }
-
         MyPageUiAction.BookmarksLoadMoreClick -> {
             if (state.isBookmarksLoadMoreEnabled) {
                 state.copy(isBookmarkListLoading = true)
@@ -30,15 +26,16 @@ internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiSta
 
         MyPageMutation.MyPageLoadFailed -> state.copy(loadState = LoadState.Failed)
 
-        is MyPageMutation.NextPostsLoaded -> {
+        is MyPageMutation.MyPostsLoaded -> {
             val loadState = state.loadState.mapLoaded { data ->
-                val posts = data.posts.append(mutation.posts) { post -> post.id }
-                data.copy(posts = posts)
+                val stats = data.stats.copy(
+                    postCount = mutation.stats.postCount,
+                    thanksCount = mutation.stats.thanksCount
+                )
+                data.copy(stats = stats, posts = mutation.posts)
             }
-            state.copy(loadState = loadState, isPostListLoading = false)
+            state.copy(loadState = loadState)
         }
-
-        MyPageMutation.NextPostsLoadFailed -> state.copy(isPostListLoading = false)
 
         is MyPageMutation.NextBookmarksLoaded -> {
             val loadState = state.loadState.mapLoaded { data ->

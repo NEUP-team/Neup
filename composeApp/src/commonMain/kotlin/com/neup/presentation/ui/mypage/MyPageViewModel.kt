@@ -16,6 +16,7 @@ import com.neup.presentation.ui.mypage.model.MyPageUiState
 import com.neup.presentation.ui.mypage.model.toMyBookmarksUiModel
 import com.neup.presentation.ui.mypage.model.toMyPostsUiModel
 import com.neup.presentation.ui.mypage.model.toUiModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -38,6 +39,8 @@ class MyPageViewModel(
     private val _uiEvent = Channel<MyPageUiEvent>(Channel.BUFFERED)
     val uiEvent: Flow<MyPageUiEvent> = _uiEvent.receiveAsFlow()
 
+    private var fetchMyPostsJob: Job? = null
+
     init {
         observePostChange()
         fetchMyPage()
@@ -51,11 +54,11 @@ class MyPageViewModel(
 
     private fun handleSideEffect(state: MyPageUiState, action: MyPageUiAction) {
         when (action) {
+            MyPageUiAction.PostsViewAllClick -> sendEvent(MyPageUiEvent.NavigateToMyPosts)
+
             is MyPageUiAction.PostClick -> {
                 sendEvent(MyPageUiEvent.NavigateToPostDetail(action.postId))
             }
-
-            MyPageUiAction.PostsLoadMoreClick -> fetchNextPosts(state)
 
             MyPageUiAction.BookmarksLoadMoreClick -> fetchNextBookmarks(state)
         }
@@ -87,6 +90,7 @@ class MyPageViewModel(
                     is PostChange.Deleted -> {
                         val mutation = MyPageMutation.PostDeleted(change.postId)
                         _uiState.update { reduce(it, mutation) }
+                        fetchMyPosts()
                     }
                 }
             }
@@ -96,7 +100,7 @@ class MyPageViewModel(
     private fun fetchMyPage() {
         viewModelScope.launch {
             val statsDeferred = async { getMyStatsUseCase() }
-            val postsDeferred = async { getMyPostsUseCase() }
+            val postsDeferred = async { getMyPostsUseCase(size = MyPageUiState.PREVIEW_COUNT) }
             val bookmarksDeferred = async { getBookmarkedPostsUseCase() }
             val stats = statsDeferred.await().getOrNull()
             val posts = postsDeferred.await().getOrNull()
@@ -117,21 +121,24 @@ class MyPageViewModel(
         }
     }
 
-    private fun fetchNextPosts(state: MyPageUiState) {
-        if (!state.isPostsLoadMoreEnabled) return
+    private fun fetchMyPosts() {
+        fetchMyPostsJob?.cancel()
+        fetchMyPostsJob = viewModelScope.launch {
+            val statsDeferred = async { getMyStatsUseCase() }
+            val postsDeferred = async { getMyPostsUseCase(size = MyPageUiState.PREVIEW_COUNT) }
+            val stats = statsDeferred.await().getOrNull()
+            val posts = postsDeferred.await().getOrNull()
 
-        val cursor = state.loadState.loadedValue?.posts?.nextCursor ?: return
+            if (stats == null || posts == null) {
+                sendEvent(MyPageUiEvent.ShowLoadFailedSnackbar)
+                return@launch
+            }
 
-        viewModelScope.launch {
-            getMyPostsUseCase(cursor)
-                .onSuccess { posts ->
-                    val mutation = MyPageMutation.NextPostsLoaded(posts.toMyPostsUiModel())
-                    _uiState.update { reduce(it, mutation) }
-                }
-                .onFailure {
-                    _uiState.update { reduce(it, MyPageMutation.NextPostsLoadFailed) }
-                    sendEvent(MyPageUiEvent.ShowLoadFailedSnackbar)
-                }
+            val mutation = MyPageMutation.MyPostsLoaded(
+                stats = stats.toUiModel(),
+                posts = posts.toMyPostsUiModel()
+            )
+            _uiState.update { reduce(it, mutation) }
         }
     }
 

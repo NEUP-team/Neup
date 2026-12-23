@@ -8,13 +8,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.theme.NeupLayoutType
@@ -35,12 +36,11 @@ private object MyPageSkeletonDimens {
     val phoneItemSpacing = 10.dp
     val titleBlockWidth = 96.dp
     val titleBlockHeight = 16.dp
-    val webCardHeight = 110.dp
-    val phoneCardHeight = 96.dp
+    val titleMinHeight = 44.dp
 }
 
 private const val STAT_COUNT = 3
-private const val SKELETON_CARD_COUNT = 2
+private const val SKELETON_CARD_COUNT = 3
 
 @Composable
 fun MyPageSkeleton(modifier: Modifier = Modifier) {
@@ -65,11 +65,6 @@ fun MyPageSkeleton(modifier: Modifier = Modifier) {
     } else {
         MyPageSkeletonDimens.webItemSpacing
     }
-    val cardHeight = if (isPhone) {
-        MyPageSkeletonDimens.phoneCardHeight
-    } else {
-        MyPageSkeletonDimens.webCardHeight
-    }
     val cardShape = RoundedCornerShape(cardRadius)
 
     Column(
@@ -93,16 +88,12 @@ fun MyPageSkeleton(modifier: Modifier = Modifier) {
 
         Row(horizontalArrangement = Arrangement.spacedBy(MyPageSkeletonDimens.webColumnSpacing)) {
             SkeletonListColumn(
-                cardShape = cardShape,
-                cardHeight = cardHeight,
                 itemSpacing = itemSpacing,
                 modifier = Modifier.weight(1f)
             )
 
             if (!isPhone) {
                 SkeletonListColumn(
-                    cardShape = cardShape,
-                    cardHeight = cardHeight,
                     itemSpacing = itemSpacing,
                     modifier = Modifier.weight(1f)
                 )
@@ -113,8 +104,6 @@ fun MyPageSkeleton(modifier: Modifier = Modifier) {
 
 @Composable
 private fun SkeletonListColumn(
-    cardShape: Shape,
-    cardHeight: Dp,
     itemSpacing: Dp,
     modifier: Modifier = Modifier
 ) {
@@ -122,20 +111,18 @@ private fun SkeletonListColumn(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(itemSpacing)
     ) {
-        SkeletonBlock(
-            modifier = Modifier
-                .width(MyPageSkeletonDimens.titleBlockWidth)
-                .height(MyPageSkeletonDimens.titleBlockHeight)
-        )
-        repeat(SKELETON_CARD_COUNT) {
-            Box(
+        Box(
+            modifier = Modifier.heightIn(min = MyPageSkeletonDimens.titleMinHeight),
+            contentAlignment = Alignment.Center
+        ) {
+            SkeletonBlock(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(cardHeight)
-                    .clip(cardShape)
-                    .background(NeupTheme.colors.surfaceSubtle)
+                    .width(MyPageSkeletonDimens.titleBlockWidth)
+                    .height(MyPageSkeletonDimens.titleBlockHeight)
             )
         }
+
+        repeat(SKELETON_CARD_COUNT) { MyPageCardSkeleton() }
     }
 }
 

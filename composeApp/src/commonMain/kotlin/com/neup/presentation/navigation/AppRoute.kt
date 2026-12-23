@@ -13,6 +13,10 @@ sealed interface AppRoute {
     data object MyPage : AppRoute
 
     @Serializable
+    @SerialName("my-page/posts")
+    data object MyPosts : AppRoute
+
+    @Serializable
     @SerialName("post-write")
     data object PostWrite : AppRoute
 

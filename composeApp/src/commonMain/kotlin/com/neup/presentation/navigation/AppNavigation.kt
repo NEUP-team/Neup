@@ -78,6 +78,7 @@ fun AppNavigation(
                     onNavigateToPostDetail = { postId ->
                         navController.navigate(AppRoute.MyPagePostDetail(postId))
                     },
+                    onNavigateToMyPosts = { navController.navigate(AppRoute.MyPosts) },
                     onNavigateBack = { navController.navigateBackOrTo(MenuItem.MY_PAGE.route) },
                     onNavigateToPostEdit = { postId ->
                         navController.navigate(AppRoute.MyPagePostEdit(postId))
