@@ -2,34 +2,23 @@ package com.neup.presentation.ui.feed.relatedposts
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyGridScope
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupButton
 import com.neup.presentation.ui.component.NeupEmptyPlaceholder
-import com.neup.presentation.ui.component.NeupListFooter
-import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
+import com.neup.presentation.ui.component.NeupPagingGrid
 import com.neup.presentation.ui.feed.component.PostCard
 import com.neup.presentation.ui.feed.component.PostCardSkeleton
-import com.neup.presentation.ui.feed.component.PostGridCells
 import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.feed.relatedposts.model.RelatedPostsUiAction
 import com.neup.presentation.ui.feed.relatedposts.model.RelatedPostsUiEvent
@@ -50,20 +39,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 private object RelatedPostsScreenDimens {
-    val webHorizontalPadding = 24.dp
-    val webTopPadding = 24.dp
-    val webBottomPadding = 64.dp
-    val phoneHorizontalPadding = 16.dp
-    val phoneBottomPadding = 24.dp
-    val webHeaderSpacing = 24.dp
-    val phoneTopPadding = 16.dp
-    val webItemSpacing = 20.dp
-    val phoneItemSpacing = 12.dp
     val notFoundSpacing = 24.dp
 }
-
-private const val PHONE_COLUMN_COUNT = 1
-private const val SKELETON_CARD_COUNT = 6
 
 @Composable
 fun RelatedPostsScreen(
@@ -108,107 +85,33 @@ private fun RelatedPostsContent(
     onAction: (RelatedPostsUiAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val itemSpacing = relatedPostsItemSpacing(isPhone)
-
-    Column(modifier = modifier.fillMaxSize()) {
-        if (!isPhone) {
-            NeupPageHeader(
-                title = stringResource(Res.string.post_detail_related_posts_title),
-                modifier = Modifier.padding(
-                    start = RelatedPostsScreenDimens.webHorizontalPadding,
-                    top = RelatedPostsScreenDimens.webTopPadding,
-                    end = RelatedPostsScreenDimens.webHorizontalPadding
-                ),
-                onBackClick = { onAction(RelatedPostsUiAction.BackClick) }
+    NeupPagingGrid(
+        title = stringResource(Res.string.post_detail_related_posts_title),
+        loadState = uiState.loadState,
+        isListLoadFailed = uiState.isListLoadFailed,
+        itemKey = { post -> post.id },
+        onBackClick = { onAction(RelatedPostsUiAction.BackClick) },
+        onEndReach = { onAction(RelatedPostsUiAction.EndReach) },
+        onLoadMoreClick = { onAction(RelatedPostsUiAction.LoadMoreClick) },
+        modifier = modifier,
+        notFoundContent = {
+            RelatedPostsNotFoundSection(
+                onFeedClick = { onAction(RelatedPostsUiAction.FeedClick) }
             )
-        }
-
-        LazyVerticalGrid(
-            columns = relatedPostsGridColumns(isPhone),
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            contentPadding = relatedPostsContentPadding(isPhone),
-            verticalArrangement = Arrangement.spacedBy(itemSpacing),
-            horizontalArrangement = Arrangement.spacedBy(itemSpacing),
-            userScrollEnabled = uiState.loadState !is LoadState.Loading
-        ) {
-            if (isPhone) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    NeupPageHeader(
-                        title = stringResource(Res.string.post_detail_related_posts_title),
-                        onBackClick = { onAction(RelatedPostsUiAction.BackClick) }
-                    )
-                }
-            }
-
-            when (val loadState = uiState.loadState) {
-                LoadState.Loading -> items(count = SKELETON_CARD_COUNT) { PostCardSkeleton() }
-
-                is LoadState.Loaded -> {
-                    relatedPostItems(
-                        posts = loadState.value,
-                        isListLoadFailed = uiState.isListLoadFailed,
-                        onPostClick = { postId ->
-                            onAction(RelatedPostsUiAction.PostClick(postId))
-                        },
-                        onFeedClick = { onAction(RelatedPostsUiAction.FeedClick) },
-                        onEndReach = { onAction(RelatedPostsUiAction.EndReach) },
-                        onLoadMoreClick = { onAction(RelatedPostsUiAction.LoadMoreClick) }
-                    )
-                }
-
-                LoadState.NotFound -> {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        RelatedPostsNotFoundSection(
-                            onFeedClick = { onAction(RelatedPostsUiAction.FeedClick) }
-                        )
-                    }
-                }
-
-                LoadState.Failed -> {
-                    item(span = { GridItemSpan(maxLineSpan) }) { NeupLoadFailedPlaceholder() }
-                }
-            }
-        }
-    }
-}
-
-private fun LazyGridScope.relatedPostItems(
-    posts: CursorPageUiModel<PostUiModel>,
-    isListLoadFailed: Boolean,
-    onPostClick: (Long) -> Unit,
-    onFeedClick: () -> Unit,
-    onEndReach: () -> Unit,
-    onLoadMoreClick: () -> Unit
-) {
-    if (posts.items.isEmpty() && !posts.hasNext) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
+        },
+        skeletonContent = { PostCardSkeleton() },
+        emptyContent = {
             NeupEmptyPlaceholder(
                 message = stringResource(Res.string.related_posts_empty),
                 actionText = stringResource(Res.string.not_found_feed_button),
-                onActionClick = onFeedClick
+                onActionClick = { onAction(RelatedPostsUiAction.FeedClick) }
             )
         }
-    } else {
-        items(items = posts.items, key = { post -> post.id }) { post ->
-            PostCard(
-                post = post,
-                onClick = { onPostClick(post.id) }
-            )
-        }
-    }
-
-    if (posts.hasNext) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            LaunchedEffect(posts.nextCursor) { onEndReach() }
-
-            NeupListFooter(
-                isLoading = !isListLoadFailed,
-                onLoadMoreClick = onLoadMoreClick
-            )
-        }
+    ) { post ->
+        PostCard(
+            post = post,
+            onClick = { onAction(RelatedPostsUiAction.PostClick(post.id)) }
+        )
     }
 }
 
@@ -234,37 +137,6 @@ private fun RelatedPostsNotFoundSection(
         )
     }
 }
-
-private fun relatedPostsItemSpacing(isPhone: Boolean): Dp =
-    if (isPhone) {
-        RelatedPostsScreenDimens.phoneItemSpacing
-    } else {
-        RelatedPostsScreenDimens.webItemSpacing
-    }
-
-private fun relatedPostsGridColumns(isPhone: Boolean): GridCells =
-    if (isPhone) {
-        GridCells.Fixed(PHONE_COLUMN_COUNT)
-    } else {
-        PostGridCells
-    }
-
-private fun relatedPostsContentPadding(isPhone: Boolean): PaddingValues =
-    if (isPhone) {
-        PaddingValues(
-            start = RelatedPostsScreenDimens.phoneHorizontalPadding,
-            top = RelatedPostsScreenDimens.phoneTopPadding,
-            end = RelatedPostsScreenDimens.phoneHorizontalPadding,
-            bottom = RelatedPostsScreenDimens.phoneBottomPadding
-        )
-    } else {
-        PaddingValues(
-            start = RelatedPostsScreenDimens.webHorizontalPadding,
-            top = RelatedPostsScreenDimens.webHeaderSpacing,
-            end = RelatedPostsScreenDimens.webHorizontalPadding,
-            bottom = RelatedPostsScreenDimens.webBottomPadding
-        )
-    }
 
 @Preview(name = "웹사이트")
 @Composable

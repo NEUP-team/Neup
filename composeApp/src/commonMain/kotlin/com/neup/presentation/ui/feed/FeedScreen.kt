@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
+import com.neup.presentation.ui.component.NeupCardGridCells
 import com.neup.presentation.ui.component.NeupEmptyPlaceholder
 import com.neup.presentation.ui.component.NeupFilterChip
 import com.neup.presentation.ui.component.NeupFilterChipType
@@ -39,7 +40,6 @@ import com.neup.presentation.ui.feed.component.FeedPageBar
 import com.neup.presentation.ui.feed.component.FeedPageInputDialog
 import com.neup.presentation.ui.feed.component.PostCard
 import com.neup.presentation.ui.feed.component.PostCardSkeleton
-import com.neup.presentation.ui.feed.component.PostGridCells
 import com.neup.presentation.ui.feed.model.FeedUiAction
 import com.neup.presentation.ui.feed.model.FeedUiEvent
 import com.neup.presentation.ui.feed.model.FeedUiState
@@ -368,7 +368,7 @@ private fun feedGridColumns(isPhone: Boolean): GridCells =
     if (isPhone) {
         GridCells.Fixed(PHONE_COLUMN_COUNT)
     } else {
-        PostGridCells
+        NeupCardGridCells
     }
 
 private fun feedListPadding(isPhone: Boolean): PaddingValues =
