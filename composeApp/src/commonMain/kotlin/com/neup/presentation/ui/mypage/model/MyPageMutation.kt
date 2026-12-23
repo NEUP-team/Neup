@@ -1,7 +1,6 @@
 package com.neup.presentation.ui.mypage.model
 
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
-import com.neup.presentation.ui.model.CursorPageUiModel
 
 internal sealed interface MyPageMutation {
 
@@ -9,22 +8,12 @@ internal sealed interface MyPageMutation {
 
     data object MyPageLoadFailed : MyPageMutation
 
-    data class MyPostsLoaded(
-        val stats: MyPageStatsUiModel,
-        val posts: CursorPageUiModel<MyPostUiModel>
-    ) : MyPageMutation
-
-    data class MyBookmarksLoaded(
-        val stats: MyPageStatsUiModel,
-        val bookmarks: CursorPageUiModel<MyBookmarkUiModel>
-    ) : MyPageMutation
-
-    data class BookmarkChanged(
-        val postId: Long,
-        val isBookmarked: Boolean
-    ) : MyPageMutation
+    data class BookmarkChanged(val post: PostDetailUiModel) : MyPageMutation
 
     data class PostUpdated(val post: PostDetailUiModel) : MyPageMutation
 
-    data class PostDeleted(val postId: Long) : MyPageMutation
+    data class PostDeleted(
+        val postId: Long,
+        val thanksCount: Int
+    ) : MyPageMutation
 }

@@ -3,21 +3,14 @@ package com.neup.presentation.ui.mypage.model
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.loadedValue
 
+private const val PREVIEW_COUNT = 3
+
 data class MyPageUiState(
     val loadState: LoadState<MyPageData> = LoadState.Loading
 ) {
+    val posts: List<MyPostUiModel>
+        get() = loadState.loadedValue?.posts?.items?.take(PREVIEW_COUNT) ?: emptyList()
+
     val bookmarks: List<MyBookmarkUiModel>
-        get() = loadState.loadedValue?.bookmarks?.items?.filter { it.isBookmarked } ?: emptyList()
-
-    val bookmarkCount: Int
-        get() {
-            val data = loadState.loadedValue ?: return 0
-            val removedCount = data.bookmarks.items.count { bookmark -> !bookmark.isBookmarked }
-
-            return data.stats.bookmarkCount - removedCount
-        }
-
-    companion object {
-        const val PREVIEW_COUNT = 3
-    }
+        get() = loadState.loadedValue?.bookmarks?.items?.take(PREVIEW_COUNT) ?: emptyList()
 }

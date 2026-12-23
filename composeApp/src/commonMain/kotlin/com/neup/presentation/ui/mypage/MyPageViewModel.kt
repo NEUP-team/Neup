@@ -15,7 +15,6 @@ import com.neup.presentation.ui.mypage.model.MyPageUiState
 import com.neup.presentation.ui.mypage.model.toMyBookmarksUiModel
 import com.neup.presentation.ui.mypage.model.toMyPostsUiModel
 import com.neup.presentation.ui.mypage.model.toUiModel
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -37,9 +36,6 @@ class MyPageViewModel(
 
     private val _uiEvent = Channel<MyPageUiEvent>(Channel.BUFFERED)
     val uiEvent: Flow<MyPageUiEvent> = _uiEvent.receiveAsFlow()
-
-    private var fetchMyPostsJob: Job? = null
-    private var fetchMyBookmarksJob: Job? = null
 
     init {
         observePostChange()
@@ -69,12 +65,8 @@ class MyPageViewModel(
                     is PostChange.ThanksChanged -> Unit
 
                     is PostChange.BookmarkChanged -> {
-                        val mutation = MyPageMutation.BookmarkChanged(
-                            postId = change.postId,
-                            isBookmarked = change.isBookmarked
-                        )
+                        val mutation = MyPageMutation.BookmarkChanged(change.post)
                         _uiState.update { reduce(it, mutation) }
-                        fetchMyBookmarks()
                     }
 
                     is PostChange.Updated -> {
@@ -83,9 +75,11 @@ class MyPageViewModel(
                     }
 
                     is PostChange.Deleted -> {
-                        val mutation = MyPageMutation.PostDeleted(change.postId)
+                        val mutation = MyPageMutation.PostDeleted(
+                            postId = change.postId,
+                            thanksCount = change.thanksCount
+                        )
                         _uiState.update { reduce(it, mutation) }
-                        fetchMyPosts()
                     }
                 }
             }
@@ -95,10 +89,8 @@ class MyPageViewModel(
     private fun fetchMyPage() {
         viewModelScope.launch {
             val statsDeferred = async { getMyStatsUseCase() }
-            val postsDeferred = async { getMyPostsUseCase(size = MyPageUiState.PREVIEW_COUNT) }
-            val bookmarksDeferred = async {
-                getBookmarkedPostsUseCase(size = MyPageUiState.PREVIEW_COUNT)
-            }
+            val postsDeferred = async { getMyPostsUseCase() }
+            val bookmarksDeferred = async { getBookmarkedPostsUseCase() }
             val stats = statsDeferred.await().getOrNull()
             val posts = postsDeferred.await().getOrNull()
             val bookmarks = bookmarksDeferred.await().getOrNull()
@@ -115,50 +107,6 @@ class MyPageViewModel(
                 bookmarks = bookmarks.toMyBookmarksUiModel()
             )
             _uiState.update { reduce(it, MyPageMutation.MyPageLoaded(data)) }
-        }
-    }
-
-    private fun fetchMyPosts() {
-        fetchMyPostsJob?.cancel()
-        fetchMyPostsJob = viewModelScope.launch {
-            val statsDeferred = async { getMyStatsUseCase() }
-            val postsDeferred = async { getMyPostsUseCase(size = MyPageUiState.PREVIEW_COUNT) }
-            val stats = statsDeferred.await().getOrNull()
-            val posts = postsDeferred.await().getOrNull()
-
-            if (stats == null || posts == null) {
-                sendEvent(MyPageUiEvent.ShowLoadFailedSnackbar)
-                return@launch
-            }
-
-            val mutation = MyPageMutation.MyPostsLoaded(
-                stats = stats.toUiModel(),
-                posts = posts.toMyPostsUiModel()
-            )
-            _uiState.update { reduce(it, mutation) }
-        }
-    }
-
-    private fun fetchMyBookmarks() {
-        fetchMyBookmarksJob?.cancel()
-        fetchMyBookmarksJob = viewModelScope.launch {
-            val statsDeferred = async { getMyStatsUseCase() }
-            val bookmarksDeferred = async {
-                getBookmarkedPostsUseCase(size = MyPageUiState.PREVIEW_COUNT)
-            }
-            val stats = statsDeferred.await().getOrNull()
-            val bookmarks = bookmarksDeferred.await().getOrNull()
-
-            if (stats == null || bookmarks == null) {
-                sendEvent(MyPageUiEvent.ShowLoadFailedSnackbar)
-                return@launch
-            }
-
-            val mutation = MyPageMutation.MyBookmarksLoaded(
-                stats = stats.toUiModel(),
-                bookmarks = bookmarks.toMyBookmarksUiModel()
-            )
-            _uiState.update { reduce(it, mutation) }
         }
     }
 }

@@ -3,6 +3,7 @@ package com.neup.presentation.ui.mypage.mybookmarks
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.append
 import com.neup.presentation.ui.model.mapLoaded
+import com.neup.presentation.ui.mypage.model.updateBookmark
 import com.neup.presentation.ui.mypage.mybookmarks.model.MyBookmarksMutation
 import com.neup.presentation.ui.mypage.mybookmarks.model.MyBookmarksUiAction
 import com.neup.presentation.ui.mypage.mybookmarks.model.MyBookmarksUiState
@@ -45,14 +46,7 @@ internal fun reduce(state: MyBookmarksUiState, mutation: MyBookmarksMutation): M
 
         is MyBookmarksMutation.BookmarkChanged -> {
             val loadState = state.loadState.mapLoaded { bookmarks ->
-                val updatedBookmarks = bookmarks.items.map { bookmark ->
-                    if (bookmark.id == mutation.postId) {
-                        bookmark.copy(isBookmarked = mutation.isBookmarked)
-                    } else {
-                        bookmark
-                    }
-                }
-                bookmarks.copy(items = updatedBookmarks)
+                bookmarks.updateBookmark(mutation.post)
             }
             state.copy(loadState = loadState)
         }

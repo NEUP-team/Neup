@@ -68,7 +68,7 @@ private fun MyBookmarksContent(
 ) {
     NeupPagingGrid(
         title = stringResource(Res.string.my_page_bookmarks_title),
-        loadState = uiState.visibleLoadState,
+        loadState = uiState.loadState,
         isListLoadFailed = uiState.isListLoadFailed,
         itemKey = { bookmark -> bookmark.id },
         onBackClick = { onAction(MyBookmarksUiAction.BackClick) },

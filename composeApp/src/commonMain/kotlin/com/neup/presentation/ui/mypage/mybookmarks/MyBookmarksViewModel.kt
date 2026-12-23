@@ -66,10 +66,7 @@ class MyBookmarksViewModel(
                     is PostChange.ThanksChanged -> Unit
 
                     is PostChange.BookmarkChanged -> {
-                        val mutation = MyBookmarksMutation.BookmarkChanged(
-                            postId = change.postId,
-                            isBookmarked = change.isBookmarked
-                        )
+                        val mutation = MyBookmarksMutation.BookmarkChanged(change.post)
                         _uiState.update { reduce(it, mutation) }
                     }
 

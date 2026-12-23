@@ -146,15 +146,13 @@ private fun MyPageContent(
                 is LoadState.Loaded -> {
                     item {
                         MyPageStatsSection(
-                            postCount = loadState.value.stats.postCount,
-                            thanksCount = loadState.value.stats.thanksCount,
-                            bookmarkCount = uiState.bookmarkCount,
+                            stats = loadState.value.stats,
                             modifier = Modifier.padding(bottom = sectionPadding)
                         )
                     }
 
                     myPostItems(
-                        posts = loadState.value.posts,
+                        posts = uiState.posts,
                         emptyMessage = Res.string.my_page_posts_empty_phone,
                         onPostClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
                         onViewAllClick = { onAction(MyPageUiAction.PostsViewAllClick) }
@@ -193,14 +191,12 @@ private fun MyPageContent(
 
                 is LoadState.Loaded -> {
                     MyPageStatsSection(
-                        postCount = loadState.value.stats.postCount,
-                        thanksCount = loadState.value.stats.thanksCount,
-                        bookmarkCount = uiState.bookmarkCount,
+                        stats = loadState.value.stats,
                         modifier = Modifier.padding(sectionPadding)
                     )
 
                     MyPageWebListSection(
-                        data = loadState.value,
+                        posts = uiState.posts,
                         bookmarks = uiState.bookmarks,
                         onPostClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
                         onPostsViewAllClick = { onAction(MyPageUiAction.PostsViewAllClick) },
@@ -227,14 +223,12 @@ private fun MyPageContent(
 
 @Composable
 private fun MyPageStatsSection(
-    postCount: Int,
-    thanksCount: Int,
-    bookmarkCount: Int,
+    stats: MyPageStatsUiModel,
     modifier: Modifier = Modifier
 ) {
-    val postCountText = formatCount(postCount)
-    val thanksCountText = formatCount(thanksCount)
-    val bookmarkCountText = formatCount(bookmarkCount)
+    val postCountText = formatCount(stats.postCount)
+    val thanksCountText = formatCount(stats.thanksCount)
+    val bookmarkCountText = formatCount(stats.bookmarkCount)
 
     Row(
         modifier = modifier
@@ -268,7 +262,7 @@ private fun MyPageStatsSection(
 
 @Composable
 private fun MyPageWebListSection(
-    data: MyPageData,
+    posts: List<MyPostUiModel>,
     bookmarks: List<MyBookmarkUiModel>,
     onPostClick: (Long) -> Unit,
     onPostsViewAllClick: () -> Unit,
@@ -287,7 +281,7 @@ private fun MyPageWebListSection(
             verticalArrangement = Arrangement.spacedBy(MyPageScreenDimens.webItemSpacing)
         ) {
             myPostItems(
-                posts = data.posts,
+                posts = posts,
                 emptyMessage = Res.string.my_page_posts_empty_web,
                 onPostClick = onPostClick,
                 onViewAllClick = onPostsViewAllClick
@@ -309,7 +303,7 @@ private fun MyPageWebListSection(
 }
 
 private fun LazyListScope.myPostItems(
-    posts: CursorPageUiModel<MyPostUiModel>,
+    posts: List<MyPostUiModel>,
     emptyMessage: StringResource,
     onPostClick: (Long) -> Unit,
     onViewAllClick: () -> Unit
@@ -321,7 +315,7 @@ private fun LazyListScope.myPostItems(
         )
     }
 
-    if (posts.items.isEmpty()) {
+    if (posts.isEmpty()) {
         item {
             Text(
                 text = stringResource(emptyMessage),
@@ -330,7 +324,7 @@ private fun LazyListScope.myPostItems(
             )
         }
     } else {
-        items(items = posts.items, key = { post -> post.id }) { post ->
+        items(items = posts, key = { post -> post.id }) { post ->
             MyPostCard(
                 post = post,
                 onClick = { onPostClick(post.id) }

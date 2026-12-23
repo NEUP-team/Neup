@@ -216,15 +216,13 @@ object DummyData {
             id = 2L,
             subjectName = "최애 캐릭터 카이",
             category = PostCategory.CHARACTER,
-            authorNickname = "서리",
-            isBookmarked = true
+            authorNickname = "서리"
         ),
         MyBookmarkUiModel(
             id = 6L,
             subjectName = "최애 캐릭터 미루",
             category = PostCategory.CHARACTER,
-            authorNickname = "도토리",
-            isBookmarked = true
+            authorNickname = "도토리"
         )
     )
 
