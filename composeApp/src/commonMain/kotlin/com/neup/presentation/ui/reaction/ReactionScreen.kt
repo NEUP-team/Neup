@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +45,7 @@ import org.koin.compose.viewmodel.koinViewModel
 private object ReactionScreenDimens {
     val webHorizontalPadding = 24.dp
     val webTopPadding = 40.dp
+    val webListTopPadding = 0.dp
     val webBottomPadding = 64.dp
     val phoneHorizontalPadding = 16.dp
     val phoneTopPadding = 20.dp
@@ -101,120 +103,123 @@ private fun ReactionContent(
     } else {
         ReactionScreenDimens.webTopPadding
     }
-    val sectionSpacing = if (isPhone) {
-        ReactionScreenDimens.phoneSectionSpacing
+    val bottomPadding = if (isPhone) {
+        ReactionScreenDimens.phoneBottomPadding
     } else {
-        ReactionScreenDimens.webSectionSpacing
-    }
-    val sectionPadding = PaddingValues(
-        start = horizontalPadding,
-        top = sectionSpacing,
-        end = horizontalPadding
-    )
-
-    Column(modifier = modifier.fillMaxSize()) {
-        NeupPageHeader(
-            title = stringResource(Res.string.menu_reaction),
-            modifier = Modifier.padding(
-                start = horizontalPadding,
-                top = topPadding,
-                end = horizontalPadding
-            )
-        )
-
-        when (val loadState = uiState.loadState) {
-            LoadState.Loading -> ReactionSkeleton(modifier = Modifier.padding(sectionPadding))
-
-            is LoadState.Loaded -> {
-                ReactionListSection(
-                    reactions = loadState.value,
-                    isListLoadFailed = uiState.isListLoadFailed,
-                    onReactionClick = { reaction ->
-                        onAction(ReactionUiAction.ReactionClick(reaction.id, reaction.postId))
-                    },
-                    onEndReach = { onAction(ReactionUiAction.EndReach) },
-                    onLoadMoreClick = { onAction(ReactionUiAction.LoadMoreClick) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(sectionPadding)
-                )
-            }
-
-            LoadState.NotFound, LoadState.Failed -> {
-                NeupLoadFailedPlaceholder(
-                    modifier = Modifier.padding(horizontal = horizontalPadding)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ReactionListSection(
-    reactions: CursorPageUiModel<ReactionUiModel>,
-    isListLoadFailed: Boolean,
-    onReactionClick: (ReactionUiModel) -> Unit,
-    onEndReach: () -> Unit,
-    onLoadMoreClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val emptyStyle = if (isPhone) {
-        NeupTheme.typography.bodySmRegular
-    } else {
-        NeupTheme.typography.bodyMdRegular
+        ReactionScreenDimens.webBottomPadding
     }
     val itemSpacing = if (isPhone) {
         ReactionScreenDimens.phoneItemSpacing
     } else {
         ReactionScreenDimens.webItemSpacing
     }
-    val bottomPadding = if (isPhone) {
-        ReactionScreenDimens.phoneBottomPadding
-    } else {
-        ReactionScreenDimens.webBottomPadding
-    }
+    val listTopPadding = if (isPhone) topPadding else ReactionScreenDimens.webListTopPadding
+    val isListHalfWidth = !isPhone && uiState.loadState is LoadState.Loaded
 
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(ReactionScreenDimens.webColumnSpacing)
-    ) {
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(bottom = bottomPadding),
-            verticalArrangement = Arrangement.spacedBy(itemSpacing)
-        ) {
-            if (reactions.items.isEmpty() && !reactions.hasNext) {
-                item {
-                    Text(
-                        text = stringResource(Res.string.reaction_empty),
-                        color = NeupTheme.colors.textMuted,
-                        style = emptyStyle
-                    )
-                }
-            } else {
-                items(items = reactions.items, key = { reaction -> reaction.id }) { reaction ->
-                    ReactionItem(
-                        reaction = reaction,
-                        onClick = { onReactionClick(reaction) }
-                    )
-                }
-            }
-
-            if (reactions.hasNext) {
-                item {
-                    LaunchedEffect(reactions.nextCursor) { onEndReach() }
-
-                    NeupListFooter(
-                        isLoading = !isListLoadFailed,
-                        onLoadMoreClick = onLoadMoreClick
-                    )
-                }
-            }
+    Column(modifier = modifier.fillMaxSize()) {
+        if (!isPhone) {
+            NeupPageHeader(
+                title = stringResource(Res.string.menu_reaction),
+                modifier = Modifier.padding(
+                    start = horizontalPadding,
+                    top = topPadding,
+                    end = horizontalPadding,
+                    bottom = ReactionScreenDimens.webSectionSpacing
+                )
+            )
         }
 
-        if (!isPhone) {
-            Spacer(modifier = Modifier.weight(1f))
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = horizontalPadding),
+            horizontalArrangement = Arrangement.spacedBy(ReactionScreenDimens.webColumnSpacing)
+        ) {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(top = listTopPadding, bottom = bottomPadding),
+                verticalArrangement = Arrangement.spacedBy(itemSpacing),
+                userScrollEnabled = uiState.loadState !is LoadState.Loading
+            ) {
+                if (isPhone) {
+                    item {
+                        val headerBottomPadding = ReactionScreenDimens.phoneSectionSpacing -
+                            ReactionScreenDimens.phoneItemSpacing
+
+                        NeupPageHeader(
+                            title = stringResource(Res.string.menu_reaction),
+                            modifier = Modifier.padding(bottom = headerBottomPadding)
+                        )
+                    }
+                }
+
+                when (val loadState = uiState.loadState) {
+                    LoadState.Loading -> item { ReactionSkeleton() }
+
+                    is LoadState.Loaded -> {
+                        reactionItems(
+                            reactions = loadState.value,
+                            isListLoadFailed = uiState.isListLoadFailed,
+                            onReactionClick = { reaction ->
+                                onAction(
+                                    ReactionUiAction.ReactionClick(reaction.id, reaction.postId)
+                                )
+                            },
+                            onEndReach = { onAction(ReactionUiAction.EndReach) },
+                            onLoadMoreClick = { onAction(ReactionUiAction.LoadMoreClick) }
+                        )
+                    }
+
+                    LoadState.NotFound, LoadState.Failed -> item { NeupLoadFailedPlaceholder() }
+                }
+            }
+
+            if (isListHalfWidth) {
+                Spacer(modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+private fun LazyListScope.reactionItems(
+    reactions: CursorPageUiModel<ReactionUiModel>,
+    isListLoadFailed: Boolean,
+    onReactionClick: (ReactionUiModel) -> Unit,
+    onEndReach: () -> Unit,
+    onLoadMoreClick: () -> Unit
+) {
+    if (reactions.items.isEmpty() && !reactions.hasNext) {
+        item {
+            val emptyStyle = if (NeupTheme.layoutType == NeupLayoutType.PHONE) {
+                NeupTheme.typography.bodySmRegular
+            } else {
+                NeupTheme.typography.bodyMdRegular
+            }
+
+            Text(
+                text = stringResource(Res.string.reaction_empty),
+                color = NeupTheme.colors.textMuted,
+                style = emptyStyle
+            )
+        }
+    } else {
+        items(items = reactions.items, key = { reaction -> reaction.id }) { reaction ->
+            ReactionItem(
+                reaction = reaction,
+                onClick = { onReactionClick(reaction) }
+            )
+        }
+    }
+
+    if (reactions.hasNext) {
+        item {
+            LaunchedEffect(reactions.nextCursor) { onEndReach() }
+
+            NeupListFooter(
+                isLoading = !isListLoadFailed,
+                onLoadMoreClick = onLoadMoreClick
+            )
         }
     }
 }

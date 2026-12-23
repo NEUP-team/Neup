@@ -9,6 +9,7 @@ data class FeedUiState(
     val selectedCategory: PostCategory? = null,
     val selectedHook: PostHook? = null,
     val isListLoading: Boolean = false,
+    val pageMoveCount: Int = 0,
     val isPageInputDialogVisible: Boolean = false
 ) {
     internal val isPageRequestEnabled: Boolean

@@ -4,6 +4,7 @@ import com.neup.presentation.ui.feed.model.FeedMutation
 import com.neup.presentation.ui.feed.model.FeedUiAction
 import com.neup.presentation.ui.feed.model.FeedUiState
 import com.neup.presentation.ui.model.LoadState
+import com.neup.presentation.ui.model.loadedValue
 import com.neup.presentation.ui.model.mapLoaded
 
 internal fun reduce(state: FeedUiState, action: FeedUiAction): FeedUiState =
@@ -52,7 +53,15 @@ internal fun reduce(state: FeedUiState, action: FeedUiAction): FeedUiState =
 internal fun reduce(state: FeedUiState, mutation: FeedMutation): FeedUiState =
     when (mutation) {
         is FeedMutation.PostsLoaded -> {
-            state.copy(loadState = LoadState.Loaded(mutation.postPage), isListLoading = false)
+            val displayedPage = state.loadState.loadedValue?.page
+            val isPageMoved = displayedPage != null && displayedPage != mutation.postPage.page
+            val pageMoveCount =
+                if (isPageMoved) state.pageMoveCount + 1 else state.pageMoveCount
+            state.copy(
+                loadState = LoadState.Loaded(mutation.postPage),
+                isListLoading = false,
+                pageMoveCount = pageMoveCount
+            )
         }
 
         FeedMutation.PostsLoadFailed -> {
