@@ -39,6 +39,7 @@ import com.neup.presentation.ui.feed.component.FeedPageBar
 import com.neup.presentation.ui.feed.component.FeedPageInputDialog
 import com.neup.presentation.ui.feed.component.PostCard
 import com.neup.presentation.ui.feed.component.PostCardSkeleton
+import com.neup.presentation.ui.feed.component.PostGridCells
 import com.neup.presentation.ui.feed.model.FeedUiAction
 import com.neup.presentation.ui.feed.model.FeedUiEvent
 import com.neup.presentation.ui.feed.model.FeedUiState
@@ -72,7 +73,6 @@ private object FeedScreenDimens {
     val phoneHorizontalPadding = 16.dp
     val phoneTopPadding = 20.dp
     val phoneBottomPadding = 24.dp
-    val webPostMinWidth = 300.dp
     val webItemSpacing = 20.dp
     val phoneItemSpacing = 12.dp
     val filterRadius = 16.dp
@@ -368,7 +368,7 @@ private fun feedGridColumns(isPhone: Boolean): GridCells =
     if (isPhone) {
         GridCells.Fixed(PHONE_COLUMN_COUNT)
     } else {
-        GridCells.Adaptive(minSize = FeedScreenDimens.webPostMinWidth)
+        PostGridCells
     }
 
 private fun feedListPadding(isPhone: Boolean): PaddingValues =

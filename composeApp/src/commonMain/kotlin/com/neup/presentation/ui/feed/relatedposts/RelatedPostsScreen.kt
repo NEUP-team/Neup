@@ -31,6 +31,7 @@ import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.feed.component.PostCard
 import com.neup.presentation.ui.feed.component.PostCardSkeleton
+import com.neup.presentation.ui.feed.component.PostGridCells
 import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.feed.relatedposts.model.RelatedPostsUiAction
 import com.neup.presentation.ui.feed.relatedposts.model.RelatedPostsUiEvent
@@ -59,7 +60,6 @@ private object RelatedPostsScreenDimens {
     val phoneBottomPadding = 24.dp
     val webHeaderSpacing = 24.dp
     val phoneHeaderSpacing = 16.dp
-    val webPostMinWidth = 300.dp
     val webItemSpacing = 20.dp
     val phoneItemSpacing = 12.dp
     val notFoundSpacing = 24.dp
@@ -268,7 +268,7 @@ private fun relatedPostsGridColumns(isPhone: Boolean): GridCells =
     if (isPhone) {
         GridCells.Fixed(PHONE_COLUMN_COUNT)
     } else {
-        GridCells.Adaptive(minSize = RelatedPostsScreenDimens.webPostMinWidth)
+        PostGridCells
     }
 
 private fun relatedPostsContentPadding(isPhone: Boolean): PaddingValues =

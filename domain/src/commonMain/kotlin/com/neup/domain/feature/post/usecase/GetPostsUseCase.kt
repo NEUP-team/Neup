@@ -8,7 +8,7 @@ class GetPostsUseCase(private val postRepository: PostRepository) {
         category: String?,
         hook: String?,
         page: Int = 1,
-        size: Int = 20
+        size: Int = 24
     ): Result<PostPageBoard> = postRepository.getPosts(
         category = category,
         hook = hook,
