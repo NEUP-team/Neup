@@ -70,7 +70,6 @@ class PostDetailViewModel(
 
     init {
         observeThanksCount()
-        observeBookmark()
         observeCommentInput()
         observePostChange()
         fetchPostDetail()
@@ -132,21 +131,6 @@ class PostDetailViewModel(
                     PostChange.ThanksChanged(
                         postId = post.id,
                         thanksCount = post.thanksCount
-                    )
-                }
-                .distinctUntilChanged()
-                .collect { change -> postChangeBus.send(change) }
-        }
-    }
-
-    private fun observeBookmark() {
-        viewModelScope.launch {
-            _uiState
-                .mapNotNull { state -> state.loadState.loadedValue?.post }
-                .map { post ->
-                    PostChange.BookmarkChanged(
-                        postId = post.id,
-                        isBookmarked = post.isBookmarked
                     )
                 }
                 .distinctUntilChanged()
@@ -294,6 +278,9 @@ class PostDetailViewModel(
             addBookmarkUseCase(postId)
                 .onSuccess {
                     _uiState.update { reduce(it, PostDetailMutation.BookmarkAdded) }
+                    postChangeBus.send(
+                        PostChange.BookmarkChanged(postId = postId, isBookmarked = true)
+                    )
                 }
                 .onFailure {
                     _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
@@ -309,6 +296,9 @@ class PostDetailViewModel(
             removeBookmarkUseCase(postId)
                 .onSuccess {
                     _uiState.update { reduce(it, PostDetailMutation.BookmarkRemoved) }
+                    postChangeBus.send(
+                        PostChange.BookmarkChanged(postId = postId, isBookmarked = false)
+                    )
                 }
                 .onFailure {
                     _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
