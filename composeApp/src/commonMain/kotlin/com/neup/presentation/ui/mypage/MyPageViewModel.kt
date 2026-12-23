@@ -7,13 +7,14 @@ import com.neup.domain.feature.post.usecase.GetMyPostsUseCase
 import com.neup.domain.feature.post.usecase.GetMyStatsUseCase
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
+import com.neup.presentation.ui.model.loadedValue
 import com.neup.presentation.ui.mypage.model.MyPageData
 import com.neup.presentation.ui.mypage.model.MyPageMutation
 import com.neup.presentation.ui.mypage.model.MyPageUiAction
 import com.neup.presentation.ui.mypage.model.MyPageUiEvent
 import com.neup.presentation.ui.mypage.model.MyPageUiState
-import com.neup.presentation.ui.mypage.model.toMyBookmarkUiModel
-import com.neup.presentation.ui.mypage.model.toMyPostUiModel
+import com.neup.presentation.ui.mypage.model.toMyBookmarksUiModel
+import com.neup.presentation.ui.mypage.model.toMyPostsUiModel
 import com.neup.presentation.ui.mypage.model.toUiModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -43,10 +44,20 @@ class MyPageViewModel(
     }
 
     fun onAction(action: MyPageUiAction) {
+        val previousState = _uiState.value
+        _uiState.update { reduce(it, action) }
+        handleSideEffect(previousState, action)
+    }
+
+    private fun handleSideEffect(state: MyPageUiState, action: MyPageUiAction) {
         when (action) {
             is MyPageUiAction.PostClick -> {
                 sendEvent(MyPageUiEvent.NavigateToPostDetail(action.postId))
             }
+
+            MyPageUiAction.PostsMoreClick -> fetchNextPosts(state)
+
+            MyPageUiAction.BookmarksMoreClick -> fetchNextBookmarks(state)
         }
     }
 
@@ -99,10 +110,47 @@ class MyPageViewModel(
 
             val data = MyPageData(
                 stats = stats.toUiModel(),
-                posts = posts.map { it.toMyPostUiModel() },
-                bookmarks = bookmarks.map { it.toMyBookmarkUiModel() }
+                posts = posts.toMyPostsUiModel(),
+                bookmarks = bookmarks.toMyBookmarksUiModel()
             )
             _uiState.update { reduce(it, MyPageMutation.MyPageLoaded(data)) }
+        }
+    }
+
+    private fun fetchNextPosts(state: MyPageUiState) {
+        if (!state.isPostsMoreEnabled) return
+
+        val cursor = state.loadState.loadedValue?.posts?.nextCursor ?: return
+
+        viewModelScope.launch {
+            getMyPostsUseCase(cursor)
+                .onSuccess { posts ->
+                    val mutation = MyPageMutation.NextPostsLoaded(posts.toMyPostsUiModel())
+                    _uiState.update { reduce(it, mutation) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, MyPageMutation.NextPostsLoadFailed) }
+                    sendEvent(MyPageUiEvent.ShowLoadFailedSnackbar)
+                }
+        }
+    }
+
+    private fun fetchNextBookmarks(state: MyPageUiState) {
+        if (!state.isBookmarksMoreEnabled) return
+
+        val cursor = state.loadState.loadedValue?.bookmarks?.nextCursor ?: return
+
+        viewModelScope.launch {
+            getBookmarkedPostsUseCase(cursor)
+                .onSuccess { bookmarks ->
+                    val nextBookmarks = bookmarks.toMyBookmarksUiModel()
+                    val mutation = MyPageMutation.NextBookmarksLoaded(nextBookmarks)
+                    _uiState.update { reduce(it, mutation) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, MyPageMutation.NextBookmarksLoadFailed) }
+                    sendEvent(MyPageUiEvent.ShowLoadFailedSnackbar)
+                }
         }
     }
 }

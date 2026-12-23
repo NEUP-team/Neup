@@ -441,10 +441,17 @@ internal object FakePostData {
 
     val reactions: List<PostReactionBoard> = mainReactions + moreReactions
 
-    val bookmarks: Map<Long, String> = mapOf(
+    private val mainBookmarks: Map<Long, String> = mapOf(
         2L to "2026-12-20T22:30:00+09:00",
         6L to "2026-12-19T13:10:00+09:00"
     )
+
+    private val moreBookmarks: Map<Long, String> = morePosts
+        .filter { post -> post.author != me }
+        .take(23)
+        .associate { post -> post.id to post.createdAt }
+
+    val bookmarks: Map<Long, String> = mainBookmarks + moreBookmarks
 
     private fun commonsPhotoUrl(fileName: String): String =
         "https://commons.wikimedia.org/wiki/Special:FilePath/$fileName?width=1200"

@@ -24,8 +24,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
+import com.neup.presentation.ui.component.NeupListFooter
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
+import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.mypage.component.MyBookmarkCard
 import com.neup.presentation.ui.mypage.component.MyPageSkeleton
@@ -154,9 +156,13 @@ private fun MyPageContent(
                 )
 
                 MyPageListSection(
-                    posts = loadState.value.posts,
+                    data = loadState.value,
                     bookmarks = uiState.bookmarks,
+                    isPostListLoading = uiState.isPostListLoading,
+                    isBookmarkListLoading = uiState.isBookmarkListLoading,
                     onPostClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
+                    onPostsMoreClick = { onAction(MyPageUiAction.PostsMoreClick) },
+                    onBookmarksMoreClick = { onAction(MyPageUiAction.BookmarksMoreClick) },
                     modifier = Modifier
                         .weight(1f)
                         .padding(sectionPadding)
@@ -215,9 +221,13 @@ private fun MyPageStatsSection(
 
 @Composable
 private fun MyPageListSection(
-    posts: List<MyPostUiModel>,
+    data: MyPageData,
     bookmarks: List<MyBookmarkUiModel>,
+    isPostListLoading: Boolean,
+    isBookmarkListLoading: Boolean,
     onPostClick: (Long) -> Unit,
+    onPostsMoreClick: () -> Unit,
+    onBookmarksMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -258,18 +268,23 @@ private fun MyPageListSection(
             verticalArrangement = Arrangement.spacedBy(itemSpacing)
         ) {
             myPostItems(
-                posts = posts,
+                posts = data.posts,
+                isListLoading = isPostListLoading,
                 titleStyle = titleStyle,
                 emptyStyle = emptyStyle,
                 emptyMessage = postsEmptyMessageRes,
-                onPostClick = onPostClick
+                onPostClick = onPostClick,
+                onMoreClick = onPostsMoreClick
             )
 
             bookmarkItems(
                 bookmarks = bookmarks,
+                hasNext = data.bookmarks.hasNext,
+                isListLoading = isBookmarkListLoading,
                 titleStyle = titleStyle,
                 emptyStyle = emptyStyle,
                 onBookmarkClick = onPostClick,
+                onMoreClick = onBookmarksMoreClick,
                 titleModifier = Modifier.padding(top = bookmarksTitleTopPadding)
             )
         }
@@ -284,11 +299,13 @@ private fun MyPageListSection(
                 verticalArrangement = Arrangement.spacedBy(itemSpacing)
             ) {
                 myPostItems(
-                    posts = posts,
+                    posts = data.posts,
+                    isListLoading = isPostListLoading,
                     titleStyle = titleStyle,
                     emptyStyle = emptyStyle,
                     emptyMessage = postsEmptyMessageRes,
-                    onPostClick = onPostClick
+                    onPostClick = onPostClick,
+                    onMoreClick = onPostsMoreClick
                 )
             }
 
@@ -299,9 +316,12 @@ private fun MyPageListSection(
             ) {
                 bookmarkItems(
                     bookmarks = bookmarks,
+                    hasNext = data.bookmarks.hasNext,
+                    isListLoading = isBookmarkListLoading,
                     titleStyle = titleStyle,
                     emptyStyle = emptyStyle,
-                    onBookmarkClick = onPostClick
+                    onBookmarkClick = onPostClick,
+                    onMoreClick = onBookmarksMoreClick
                 )
             }
         }
@@ -309,11 +329,13 @@ private fun MyPageListSection(
 }
 
 private fun LazyListScope.myPostItems(
-    posts: List<MyPostUiModel>,
+    posts: CursorPageUiModel<MyPostUiModel>,
+    isListLoading: Boolean,
     titleStyle: TextStyle,
     emptyStyle: TextStyle,
     emptyMessage: StringResource,
-    onPostClick: (Long) -> Unit
+    onPostClick: (Long) -> Unit,
+    onMoreClick: () -> Unit
 ) {
     item {
         Text(
@@ -323,7 +345,7 @@ private fun LazyListScope.myPostItems(
         )
     }
 
-    if (posts.isEmpty()) {
+    if (posts.items.isEmpty() && !posts.hasNext) {
         item {
             Text(
                 text = stringResource(emptyMessage),
@@ -332,10 +354,19 @@ private fun LazyListScope.myPostItems(
             )
         }
     } else {
-        items(items = posts, key = { post -> post.id }) { post ->
+        items(items = posts.items, key = { post -> post.id }) { post ->
             MyPostCard(
                 post = post,
                 onClick = { onPostClick(post.id) }
+            )
+        }
+    }
+
+    if (posts.hasNext) {
+        item {
+            NeupListFooter(
+                isLoading = isListLoading,
+                onMoreClick = onMoreClick
             )
         }
     }
@@ -343,9 +374,12 @@ private fun LazyListScope.myPostItems(
 
 private fun LazyListScope.bookmarkItems(
     bookmarks: List<MyBookmarkUiModel>,
+    hasNext: Boolean,
+    isListLoading: Boolean,
     titleStyle: TextStyle,
     emptyStyle: TextStyle,
     onBookmarkClick: (Long) -> Unit,
+    onMoreClick: () -> Unit,
     titleModifier: Modifier = Modifier
 ) {
     item {
@@ -357,7 +391,7 @@ private fun LazyListScope.bookmarkItems(
         )
     }
 
-    if (bookmarks.isEmpty()) {
+    if (bookmarks.isEmpty() && !hasNext) {
         item {
             Text(
                 text = stringResource(Res.string.my_page_bookmarks_empty),
@@ -370,6 +404,15 @@ private fun LazyListScope.bookmarkItems(
             MyBookmarkCard(
                 bookmark = bookmark,
                 onClick = { onBookmarkClick(bookmark.id) }
+            )
+        }
+    }
+
+    if (hasNext) {
+        item {
+            NeupListFooter(
+                isLoading = isListLoading,
+                onMoreClick = onMoreClick
             )
         }
     }
@@ -407,8 +450,8 @@ private fun MyPageContentEmptyPreview() {
     )
     val data = MyPageData(
         stats = stats,
-        posts = emptyList(),
-        bookmarks = emptyList()
+        posts = CursorPageUiModel(items = emptyList(), nextCursor = null),
+        bookmarks = CursorPageUiModel(items = emptyList(), nextCursor = null)
     )
 
     NeupTheme {

@@ -1,6 +1,8 @@
 package com.neup.presentation.ui.mypage.model
 
+import com.neup.domain.common.model.CursorPageBoard
 import com.neup.domain.feature.post.model.PostBoard
+import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.PostCategory
 
 data class MyPostUiModel(
@@ -16,3 +18,9 @@ fun PostBoard.toMyPostUiModel(): MyPostUiModel = MyPostUiModel(
     category = PostCategory.from(category),
     thanksCount = thanksCount
 )
+
+fun CursorPageBoard<PostBoard>.toMyPostsUiModel(): CursorPageUiModel<MyPostUiModel> =
+    CursorPageUiModel(
+        items = items.map { it.toMyPostUiModel() },
+        nextCursor = nextCursor
+    )

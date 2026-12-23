@@ -224,8 +224,8 @@ object DummyData {
             thanksCount = 5,
             bookmarkCount = 2
         ),
-        posts = dummyMyPosts,
-        bookmarks = dummyMyBookmarks
+        posts = CursorPageUiModel(items = dummyMyPosts, nextCursor = null),
+        bookmarks = CursorPageUiModel(items = dummyMyBookmarks, nextCursor = "6")
     )
 
     val dummyReactions: CursorPageUiModel<ReactionUiModel> = CursorPageUiModel(

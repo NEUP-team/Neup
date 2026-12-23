@@ -54,18 +54,24 @@ class PostRepositoryImpl : PostRepository {
         return Result.success(postPage)
     }
 
-    override suspend fun getMyPosts(): Result<List<PostBoard>> {
+    override suspend fun getMyPosts(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostBoard>> {
         val myPosts = posts.filter { post -> post.author.id == FakePostData.myAuthorId }
 
-        return Result.success(myPosts)
+        return Result.success(myPosts.toCursorPage(cursor, size) { post -> post.id })
     }
 
-    override suspend fun getBookmarkedPosts(): Result<List<PostBoard>> {
+    override suspend fun getBookmarkedPosts(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostBoard>> {
         val bookmarkedPosts = posts
             .filter { post -> post.id in bookmarks }
             .sortedByDescending { post -> Instant.parse(bookmarks.getValue(post.id)) }
 
-        return Result.success(bookmarkedPosts)
+        return Result.success(bookmarkedPosts.toCursorPage(cursor, size) { post -> post.id })
     }
 
     override suspend fun getRelatedPosts(

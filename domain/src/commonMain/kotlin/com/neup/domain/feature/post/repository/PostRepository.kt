@@ -18,9 +18,15 @@ interface PostRepository {
         size: Int
     ): Result<PostPageBoard>
 
-    suspend fun getMyPosts(): Result<List<PostBoard>>
+    suspend fun getMyPosts(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostBoard>>
 
-    suspend fun getBookmarkedPosts(): Result<List<PostBoard>>
+    suspend fun getBookmarkedPosts(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostBoard>>
 
     suspend fun getRelatedPosts(
         postId: Long,
