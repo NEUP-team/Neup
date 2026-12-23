@@ -1,7 +1,6 @@
 package com.neup.presentation.ui.feed.relatedposts
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,7 +23,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupButton
-import com.neup.presentation.ui.component.NeupButtonColor
 import com.neup.presentation.ui.component.NeupEmptyPlaceholder
 import com.neup.presentation.ui.component.NeupListFooter
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
@@ -43,7 +41,6 @@ import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
 import com.neup.resources.feed_load_failed
 import com.neup.resources.not_found_feed_button
-import com.neup.resources.post_detail_back
 import com.neup.resources.post_detail_not_found_subtitle
 import com.neup.resources.post_detail_not_found_title
 import com.neup.resources.post_detail_related_posts_title
@@ -59,7 +56,7 @@ private object RelatedPostsScreenDimens {
     val phoneHorizontalPadding = 16.dp
     val phoneBottomPadding = 24.dp
     val webHeaderSpacing = 24.dp
-    val phoneHeaderSpacing = 16.dp
+    val phoneTopPadding = 16.dp
     val webItemSpacing = 20.dp
     val phoneItemSpacing = 12.dp
     val notFoundSpacing = 24.dp
@@ -116,15 +113,14 @@ private fun RelatedPostsContent(
 
     Column(modifier = modifier.fillMaxSize()) {
         if (!isPhone) {
-            NeupButton(
-                text = stringResource(Res.string.post_detail_back),
-                onClick = { onAction(RelatedPostsUiAction.BackClick) },
+            NeupPageHeader(
+                title = stringResource(Res.string.post_detail_related_posts_title),
                 modifier = Modifier.padding(
                     start = RelatedPostsScreenDimens.webHorizontalPadding,
                     top = RelatedPostsScreenDimens.webTopPadding,
                     end = RelatedPostsScreenDimens.webHorizontalPadding
                 ),
-                color = NeupButtonColor.SECONDARY
+                onBackClick = { onAction(RelatedPostsUiAction.BackClick) }
             )
         }
 
@@ -140,29 +136,15 @@ private fun RelatedPostsContent(
         ) {
             if (isPhone) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    val backBottomPadding = RelatedPostsScreenDimens.phoneHeaderSpacing -
-                        RelatedPostsScreenDimens.phoneItemSpacing
-
-                    Box(modifier = Modifier.padding(bottom = backBottomPadding)) {
-                        NeupButton(
-                            text = stringResource(Res.string.post_detail_back),
-                            onClick = { onAction(RelatedPostsUiAction.BackClick) },
-                            color = NeupButtonColor.SECONDARY
-                        )
-                    }
+                    NeupPageHeader(
+                        title = stringResource(Res.string.post_detail_related_posts_title),
+                        onBackClick = { onAction(RelatedPostsUiAction.BackClick) }
+                    )
                 }
             }
 
             when (val loadState = uiState.loadState) {
-                LoadState.Loading -> {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        NeupPageHeader(
-                            title = stringResource(Res.string.post_detail_related_posts_title)
-                        )
-                    }
-
-                    items(count = SKELETON_CARD_COUNT) { PostCardSkeleton() }
-                }
+                LoadState.Loading -> items(count = SKELETON_CARD_COUNT) { PostCardSkeleton() }
 
                 is LoadState.Loaded -> {
                     relatedPostItems(
@@ -201,10 +183,6 @@ private fun LazyGridScope.relatedPostItems(
     onEndReach: () -> Unit,
     onLoadMoreClick: () -> Unit
 ) {
-    item(span = { GridItemSpan(maxLineSpan) }) {
-        NeupPageHeader(title = stringResource(Res.string.post_detail_related_posts_title))
-    }
-
     if (posts.items.isEmpty() && !posts.hasNext) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             NeupEmptyPlaceholder(
@@ -275,7 +253,7 @@ private fun relatedPostsContentPadding(isPhone: Boolean): PaddingValues =
     if (isPhone) {
         PaddingValues(
             start = RelatedPostsScreenDimens.phoneHorizontalPadding,
-            top = RelatedPostsScreenDimens.phoneHeaderSpacing,
+            top = RelatedPostsScreenDimens.phoneTopPadding,
             end = RelatedPostsScreenDimens.phoneHorizontalPadding,
             bottom = RelatedPostsScreenDimens.phoneBottomPadding
         )
