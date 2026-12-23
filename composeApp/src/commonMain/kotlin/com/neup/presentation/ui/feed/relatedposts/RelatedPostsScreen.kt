@@ -1,6 +1,7 @@
 package com.neup.presentation.ui.feed.relatedposts
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
@@ -54,7 +56,6 @@ private object RelatedPostsScreenDimens {
     val webTopPadding = 24.dp
     val webBottomPadding = 64.dp
     val phoneHorizontalPadding = 16.dp
-    val phoneTopPadding = 16.dp
     val phoneBottomPadding = 24.dp
     val webHeaderSpacing = 24.dp
     val phoneHeaderSpacing = 16.dp
@@ -111,130 +112,125 @@ private fun RelatedPostsContent(
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val backPadding = if (isPhone) {
-        PaddingValues(
-            start = RelatedPostsScreenDimens.phoneHorizontalPadding,
-            top = RelatedPostsScreenDimens.phoneTopPadding,
-            end = RelatedPostsScreenDimens.phoneHorizontalPadding
-        )
-    } else {
-        PaddingValues(
-            start = RelatedPostsScreenDimens.webHorizontalPadding,
-            top = RelatedPostsScreenDimens.webTopPadding,
-            end = RelatedPostsScreenDimens.webHorizontalPadding
-        )
-    }
+    val itemSpacing = relatedPostsItemSpacing(isPhone)
 
     Column(modifier = modifier.fillMaxSize()) {
-        NeupButton(
-            text = stringResource(Res.string.post_detail_back),
-            onClick = { onAction(RelatedPostsUiAction.BackClick) },
-            modifier = Modifier.padding(backPadding),
-            color = NeupButtonColor.SECONDARY
-        )
+        if (!isPhone) {
+            NeupButton(
+                text = stringResource(Res.string.post_detail_back),
+                onClick = { onAction(RelatedPostsUiAction.BackClick) },
+                modifier = Modifier.padding(
+                    start = RelatedPostsScreenDimens.webHorizontalPadding,
+                    top = RelatedPostsScreenDimens.webTopPadding,
+                    end = RelatedPostsScreenDimens.webHorizontalPadding
+                ),
+                color = NeupButtonColor.SECONDARY
+            )
+        }
 
-        when (val loadState = uiState.loadState) {
-            LoadState.Loading -> RelatedPostsSkeletonSection(modifier = Modifier.weight(1f))
+        LazyVerticalGrid(
+            columns = relatedPostsGridColumns(isPhone),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentPadding = relatedPostsContentPadding(isPhone),
+            verticalArrangement = Arrangement.spacedBy(itemSpacing),
+            horizontalArrangement = Arrangement.spacedBy(itemSpacing),
+            userScrollEnabled = uiState.loadState !is LoadState.Loading
+        ) {
+            if (isPhone) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    val backBottomPadding = RelatedPostsScreenDimens.phoneHeaderSpacing -
+                        RelatedPostsScreenDimens.phoneItemSpacing
 
-            is LoadState.Loaded -> {
-                RelatedPostsListSection(
-                    posts = loadState.value,
-                    isListLoadFailed = uiState.isListLoadFailed,
-                    onPostClick = { postId -> onAction(RelatedPostsUiAction.PostClick(postId)) },
-                    onFeedClick = { onAction(RelatedPostsUiAction.FeedClick) },
-                    onEndReach = { onAction(RelatedPostsUiAction.EndReach) },
-                    onLoadMoreClick = { onAction(RelatedPostsUiAction.LoadMoreClick) },
-                    modifier = Modifier.weight(1f)
-                )
+                    Box(modifier = Modifier.padding(bottom = backBottomPadding)) {
+                        NeupButton(
+                            text = stringResource(Res.string.post_detail_back),
+                            onClick = { onAction(RelatedPostsUiAction.BackClick) },
+                            color = NeupButtonColor.SECONDARY
+                        )
+                    }
+                }
             }
 
-            LoadState.NotFound -> {
-                RelatedPostsNotFoundSection(
-                    onFeedClick = { onAction(RelatedPostsUiAction.FeedClick) }
-                )
-            }
+            when (val loadState = uiState.loadState) {
+                LoadState.Loading -> {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        NeupPageHeader(
+                            title = stringResource(Res.string.post_detail_related_posts_title)
+                        )
+                    }
 
-            LoadState.Failed -> {
-                NeupLoadFailedPlaceholder(
-                    modifier = Modifier.padding(relatedPostsContentPadding(isPhone))
-                )
+                    items(count = SKELETON_CARD_COUNT) { PostCardSkeleton() }
+                }
+
+                is LoadState.Loaded -> {
+                    relatedPostItems(
+                        posts = loadState.value,
+                        isListLoadFailed = uiState.isListLoadFailed,
+                        onPostClick = { postId ->
+                            onAction(RelatedPostsUiAction.PostClick(postId))
+                        },
+                        onFeedClick = { onAction(RelatedPostsUiAction.FeedClick) },
+                        onEndReach = { onAction(RelatedPostsUiAction.EndReach) },
+                        onLoadMoreClick = { onAction(RelatedPostsUiAction.LoadMoreClick) }
+                    )
+                }
+
+                LoadState.NotFound -> {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        RelatedPostsNotFoundSection(
+                            onFeedClick = { onAction(RelatedPostsUiAction.FeedClick) }
+                        )
+                    }
+                }
+
+                LoadState.Failed -> {
+                    item(span = { GridItemSpan(maxLineSpan) }) { NeupLoadFailedPlaceholder() }
+                }
             }
         }
     }
 }
 
-@Composable
-private fun RelatedPostsListSection(
+private fun LazyGridScope.relatedPostItems(
     posts: CursorPageUiModel<PostUiModel>,
     isListLoadFailed: Boolean,
     onPostClick: (Long) -> Unit,
     onFeedClick: () -> Unit,
     onEndReach: () -> Unit,
-    onLoadMoreClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onLoadMoreClick: () -> Unit
 ) {
-    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val itemSpacing = relatedPostsItemSpacing(isPhone)
+    item(span = { GridItemSpan(maxLineSpan) }) {
+        NeupPageHeader(title = stringResource(Res.string.post_detail_related_posts_title))
+    }
 
-    LazyVerticalGrid(
-        columns = relatedPostsGridColumns(isPhone),
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = relatedPostsContentPadding(isPhone),
-        verticalArrangement = Arrangement.spacedBy(itemSpacing),
-        horizontalArrangement = Arrangement.spacedBy(itemSpacing)
-    ) {
+    if (posts.items.isEmpty() && !posts.hasNext) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            NeupPageHeader(title = stringResource(Res.string.post_detail_related_posts_title))
+            NeupEmptyPlaceholder(
+                message = stringResource(Res.string.related_posts_empty),
+                actionText = stringResource(Res.string.not_found_feed_button),
+                onActionClick = onFeedClick
+            )
         }
-
-        if (posts.items.isEmpty() && !posts.hasNext) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                NeupEmptyPlaceholder(
-                    message = stringResource(Res.string.related_posts_empty),
-                    actionText = stringResource(Res.string.not_found_feed_button),
-                    onActionClick = onFeedClick
-                )
-            }
-        } else {
-            items(items = posts.items, key = { post -> post.id }) { post ->
-                PostCard(
-                    post = post,
-                    onClick = { onPostClick(post.id) }
-                )
-            }
-        }
-
-        if (posts.hasNext) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                LaunchedEffect(posts.nextCursor) { onEndReach() }
-
-                NeupListFooter(
-                    isLoading = !isListLoadFailed,
-                    onLoadMoreClick = onLoadMoreClick
-                )
-            }
+    } else {
+        items(items = posts.items, key = { post -> post.id }) { post ->
+            PostCard(
+                post = post,
+                onClick = { onPostClick(post.id) }
+            )
         }
     }
-}
 
-@Composable
-private fun RelatedPostsSkeletonSection(modifier: Modifier = Modifier) {
-    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val itemSpacing = relatedPostsItemSpacing(isPhone)
-
-    LazyVerticalGrid(
-        columns = relatedPostsGridColumns(isPhone),
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = relatedPostsContentPadding(isPhone),
-        verticalArrangement = Arrangement.spacedBy(itemSpacing),
-        horizontalArrangement = Arrangement.spacedBy(itemSpacing),
-        userScrollEnabled = false
-    ) {
+    if (posts.hasNext) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            NeupPageHeader(title = stringResource(Res.string.post_detail_related_posts_title))
-        }
+            LaunchedEffect(posts.nextCursor) { onEndReach() }
 
-        items(count = SKELETON_CARD_COUNT) { PostCardSkeleton() }
+            NeupListFooter(
+                isLoading = !isListLoadFailed,
+                onLoadMoreClick = onLoadMoreClick
+            )
+        }
     }
 }
 
@@ -243,12 +239,8 @@ private fun RelatedPostsNotFoundSection(
     onFeedClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(relatedPostsContentPadding(isPhone)),
+        modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(RelatedPostsScreenDimens.notFoundSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
