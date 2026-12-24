@@ -65,13 +65,5 @@ val viewModelModule = module {
             postChangeBus = get()
         )
     }
-    viewModel {
-        ReactionViewModel(
-            getReactionsUseCase = get(),
-            readReactionUseCase = get(),
-            markReactionsSeenUseCase = get(),
-            reactionChangeBus = get(),
-            postChangeBus = get()
-        )
-    }
+    viewModel { ReactionViewModel(get(), get(), get(), get(), get()) }
 }
