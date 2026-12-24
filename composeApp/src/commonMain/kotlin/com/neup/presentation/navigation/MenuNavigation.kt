@@ -45,6 +45,20 @@ fun NavController.navigateBackOrTo(
     }
 }
 
+fun NavController.replaceCurrentWith(
+    route: AppRoute,
+    browserNavigation: BrowserNavigation
+) {
+    browserNavigation.replaceCurrentEntryOnNextNavigation()
+    navigate(route) {
+        currentDestination?.let { destination ->
+            popUpTo(destination.id) {
+                inclusive = true
+            }
+        }
+    }
+}
+
 fun NavDestination.menuItem(): MenuItem? = when {
     hasRoute(AppRoute.MyPosts::class) -> MenuItem.MY_PAGE
     hasRoute(AppRoute.MyBookmarks::class) -> MenuItem.MY_PAGE
@@ -59,3 +73,6 @@ fun NavDestination.menuItem(): MenuItem? = when {
     hasRoute(AppRoute.ReactionRelatedPosts::class) -> MenuItem.REACTION
     else -> MenuItem.entries.firstOrNull { item -> hasRoute(item.route::class) }
 }
+
+fun NavDestination.isLoginRoute(): Boolean =
+    hasRoute(AppRoute.Login::class) || hasRoute(AppRoute.LoginCallback::class)

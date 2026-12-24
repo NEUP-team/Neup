@@ -38,6 +38,7 @@ import com.neup.resources.ic_menu_feed
 import com.neup.resources.ic_menu_my_page
 import com.neup.resources.ic_menu_post_write
 import com.neup.resources.ic_menu_reaction
+import com.neup.resources.login_title
 import com.neup.resources.menu_feed
 import com.neup.resources.menu_my_page
 import com.neup.resources.menu_post_write
@@ -58,6 +59,7 @@ private object NeupMenuScaffoldDimens {
     val topBarIconSize = 24.dp
     val phoneTopBarMinHeight = 56.dp
     val phoneTopBarHorizontalPadding = 16.dp
+    val phoneTopBarSpacing = 8.dp
     val bottomBarMinHeight = 64.dp
     val bottomBarIconSize = 24.dp
     val bottomBarIconLabelSpacing = 4.dp
@@ -70,7 +72,9 @@ private val bottomBarMenus = listOf(MenuItem.FEED, MenuItem.POST_WRITE, MenuItem
 fun NeupMenuScaffold(
     selectedMenu: MenuItem?,
     hasNewReaction: Boolean,
+    isLoginVisible: Boolean,
     onMenuClick: (MenuItem) -> Unit,
+    onLoginClick: () -> Unit,
     snackbarHostState: SnackbarHostState,
     onLogoClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -85,14 +89,18 @@ fun NeupMenuScaffold(
             NeupMenuTopBar(
                 selectedMenu = selectedMenu,
                 hasNewReaction = hasNewReaction,
+                isLoginVisible = isLoginVisible,
                 onMenuClick = onMenuClick,
+                onLoginClick = onLoginClick,
                 onLogoClick = onLogoClick
             )
         } else {
             NeupMenuPhoneTopBar(
                 selectedMenu = selectedMenu,
                 hasNewReaction = hasNewReaction,
+                isLoginVisible = isLoginVisible,
                 onMenuClick = onMenuClick,
+                onLoginClick = onLoginClick,
                 onLogoClick = onLogoClick
             )
         }
@@ -125,7 +133,9 @@ fun NeupMenuScaffold(
 private fun NeupMenuTopBar(
     selectedMenu: MenuItem?,
     hasNewReaction: Boolean,
+    isLoginVisible: Boolean,
     onMenuClick: (MenuItem) -> Unit,
+    onLoginClick: () -> Unit,
     onLogoClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -165,6 +175,15 @@ private fun NeupMenuTopBar(
                 hasNewReaction = hasNewReaction,
                 onClick = { onMenuClick(MenuItem.REACTION) }
             )
+
+            if (isLoginVisible) {
+                NeupButton(
+                    text = stringResource(Res.string.login_title),
+                    onClick = onLoginClick,
+                    color = NeupButtonColor.SECONDARY
+                )
+            }
+
             NeupButton(
                 text = stringResource(MenuItem.POST_WRITE.topBarLabelRes()),
                 onClick = { onMenuClick(MenuItem.POST_WRITE) }
@@ -182,7 +201,9 @@ private fun NeupMenuTopBar(
 private fun NeupMenuPhoneTopBar(
     selectedMenu: MenuItem?,
     hasNewReaction: Boolean,
+    isLoginVisible: Boolean,
     onMenuClick: (MenuItem) -> Unit,
+    onLoginClick: () -> Unit,
     onLogoClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -196,11 +217,27 @@ private fun NeupMenuPhoneTopBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             NeupMenuLogo(onClick = onLogoClick)
-            NeupMenuReactionButton(
-                selected = selectedMenu == MenuItem.REACTION,
-                hasNewReaction = hasNewReaction,
-                onClick = { onMenuClick(MenuItem.REACTION) }
-            )
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(
+                    NeupMenuScaffoldDimens.phoneTopBarSpacing
+                ),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                NeupMenuReactionButton(
+                    selected = selectedMenu == MenuItem.REACTION,
+                    hasNewReaction = hasNewReaction,
+                    onClick = { onMenuClick(MenuItem.REACTION) }
+                )
+
+                if (isLoginVisible) {
+                    NeupButton(
+                        text = stringResource(Res.string.login_title),
+                        onClick = onLoginClick,
+                        color = NeupButtonColor.SECONDARY
+                    )
+                }
+            }
         }
 
         HorizontalDivider(
@@ -399,7 +436,9 @@ private fun NeupMenuScaffoldWebPreview() {
         NeupMenuScaffold(
             selectedMenu = MenuItem.FEED,
             hasNewReaction = true,
+            isLoginVisible = true,
             onMenuClick = {},
+            onLoginClick = {},
             snackbarHostState = snackbarHostState,
             onLogoClick = {}
         ) {
@@ -417,7 +456,9 @@ private fun NeupMenuScaffoldPhonePreview() {
         NeupMenuScaffold(
             selectedMenu = MenuItem.FEED,
             hasNewReaction = true,
+            isLoginVisible = true,
             onMenuClick = {},
+            onLoginClick = {},
             snackbarHostState = snackbarHostState,
             onLogoClick = {}
         ) {

@@ -8,6 +8,8 @@ interface BrowserNavigation {
 
     val canNavigateBack: Boolean?
 
+    val isLoginFailed: Boolean
+
     suspend fun bind(
         navController: NavController,
         leaveConfirmation: LeaveConfirmation
@@ -16,6 +18,10 @@ interface BrowserNavigation {
     fun navigateBack()
 
     fun replaceCurrentEntryOnNextNavigation()
+
+    fun saveReturnRoute()
+
+    fun navigateToReturnRoute(navController: NavController): Boolean
 }
 
 @Composable

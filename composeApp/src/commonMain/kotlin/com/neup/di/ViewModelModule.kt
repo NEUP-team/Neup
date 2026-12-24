@@ -1,10 +1,13 @@
 package com.neup.di
 
 import com.neup.presentation.AppViewModel
+import com.neup.presentation.LoginSession
 import com.neup.presentation.ui.feed.FeedViewModel
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.postdetail.PostDetailViewModel
 import com.neup.presentation.ui.feed.relatedposts.RelatedPostsViewModel
+import com.neup.presentation.ui.login.LoginViewModel
+import com.neup.presentation.ui.login.logincallback.LoginCallbackViewModel
 import com.neup.presentation.ui.mypage.MyPageViewModel
 import com.neup.presentation.ui.mypage.mybookmarks.MyBookmarksViewModel
 import com.neup.presentation.ui.mypage.myposts.MyPostsViewModel
@@ -15,10 +18,19 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val viewModelModule = module {
+    single { LoginSession() }
     single { PostChangeBus() }
     single { ReactionChangeBus() }
 
-    viewModel { AppViewModel(get(), get()) }
+    viewModel { AppViewModel(get(), get(), get(), get()) }
+    viewModel { LoginViewModel() }
+    viewModel { params ->
+        LoginCallbackViewModel(
+            isLoginFailed = params.get(),
+            getMyInfoUseCase = get(),
+            loginSession = get()
+        )
+    }
     viewModel { FeedViewModel(get(), get()) }
     viewModel { params ->
         PostDetailViewModel(

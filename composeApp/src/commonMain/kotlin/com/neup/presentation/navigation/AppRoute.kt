@@ -69,6 +69,14 @@ sealed interface AppRoute {
     data class ReactionRelatedPosts(val postId: Long) : AppRoute
 
     @Serializable
+    @SerialName("login")
+    data object Login : AppRoute
+
+    @Serializable
+    @SerialName("login/callback")
+    data object LoginCallback : AppRoute
+
+    @Serializable
     @SerialName("not-found")
     data object NotFound : AppRoute
 }

@@ -1,0 +1,10 @@
+package com.neup.presentation.ui.login.logincallback.model
+
+sealed interface LoginCallbackUiEvent {
+
+    data object NavigateToReturnRoute : LoginCallbackUiEvent
+
+    data object NavigateToLogin : LoginCallbackUiEvent
+
+    data object ShowLoginFailedSnackbar : LoginCallbackUiEvent
+}
