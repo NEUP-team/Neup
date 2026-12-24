@@ -40,9 +40,12 @@ private class WebBrowserNavigation : BrowserNavigation {
         leaveConfirmation: LeaveConfirmation
     ) {
         val addressRoute = window.location.pathname.removePrefix(APP_BASE_PATH)
+        val savedRoutes = window.history.state?.toString()?.lines().orEmpty()
         window.history.replaceState(data = null, title = "", url = APP_BASE_PATH)
         if (addressRoute.isNotEmpty()) {
-            navController.navigateToAddressRoute(addressRoute)
+            val isSavedStack = savedRoutes.lastOrNull() == addressRoute
+            val routes = if (isSavedStack) savedRoutes else listOf(addressRoute)
+            navController.navigateToRoutes(routes)
         }
 
         val popStateListener: (Event) -> Unit = { event ->
@@ -139,7 +142,7 @@ private class BrowserHistoryEntry(
     val url: String
 )
 
-private fun NavController.navigateToAddressRoute(route: String) {
+private fun NavController.navigateToRoutes(routes: List<String>) {
     val clearStackOptions = navOptions {
         popUpTo(graph.id) {
             inclusive = true
@@ -147,7 +150,8 @@ private fun NavController.navigateToAddressRoute(route: String) {
     }
 
     try {
-        navigate(route, clearStackOptions)
+        navigate(routes.first(), clearStackOptions)
+        routes.drop(1).forEach { route -> navigate(route) }
     } catch (_: IllegalArgumentException) {
         navigate(AppRoute.NotFound, clearStackOptions)
     }
