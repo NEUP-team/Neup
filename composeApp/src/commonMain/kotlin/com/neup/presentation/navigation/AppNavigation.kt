@@ -14,6 +14,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.neup.presentation.AppViewModel
+import com.neup.presentation.model.LoginState
 import com.neup.presentation.ui.component.NeupMenuScaffold
 import com.neup.presentation.ui.feed.feedGraph
 import com.neup.presentation.ui.login.loginGraph
@@ -38,7 +39,7 @@ fun AppNavigation(
 
     val selectedMenu = currentBackStackEntry?.destination?.menuItem()
     val isLoginRoute = currentBackStackEntry?.destination?.isLoginRoute() == true
-    val isLoginVisible = uiState.isLoggedOut && !isLoginRoute
+    val isLoginVisible = uiState.loginState == LoginState.LoggedOut && !isLoginRoute
     val navigateTo: (AppRoute) -> Unit = { route ->
         navController.navigateWithinLimit(route, browserNavigation)
     }
@@ -115,10 +116,12 @@ fun AppNavigation(
                     }
                 )
                 myPageGraph(
+                    loginState = { uiState.loginState },
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.MyPagePostDetail(postId))
                     },
                     onNavigateToNickname = navigateToNickname,
+                    onNavigateToLogin = navigateToLogin,
                     onNavigateToMyPosts = { navigateTo(AppRoute.MyPosts) },
                     onNavigateToMyBookmarks = { navigateTo(AppRoute.MyBookmarks) },
                     onNavigateBack = { navigateBackOrTo(MenuItem.MY_PAGE.route) },
@@ -140,6 +143,8 @@ fun AppNavigation(
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
                 )
                 reactionGraph(
+                    loginState = { uiState.loginState },
+                    onNavigateToLogin = navigateToLogin,
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.ReactionPostDetail(postId))
                     },

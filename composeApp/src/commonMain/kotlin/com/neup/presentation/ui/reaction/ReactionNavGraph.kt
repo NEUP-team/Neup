@@ -3,14 +3,22 @@ package com.neup.presentation.ui.reaction
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.neup.presentation.model.LoginState
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.navigation.dropUnlessResumedWith
+import com.neup.presentation.ui.component.NeupLoginRequired
 import com.neup.presentation.ui.feed.postdetail.PostDetailScreen
 import com.neup.presentation.ui.feed.relatedposts.RelatedPostsScreen
 import com.neup.presentation.ui.postwrite.PostWriteScreen
 import com.neup.presentation.ui.postwrite.model.PostWriteMode
+import com.neup.resources.Res
+import com.neup.resources.menu_reaction
+import com.neup.resources.reaction_login_guide
+import org.jetbrains.compose.resources.stringResource
 
 fun NavGraphBuilder.reactionGraph(
+    loginState: () -> LoginState,
+    onNavigateToLogin: () -> Unit,
     onNavigateToPostDetail: (Long) -> Unit,
     onNavigateBack: () -> Unit,
     onNavigateToPostEdit: (Long) -> Unit,
@@ -19,11 +27,18 @@ fun NavGraphBuilder.reactionGraph(
     onNavigateBackToPostDetail: (Long) -> Unit
 ) {
     composable<AppRoute.Reaction> {
-        ReactionScreen(
-            onNavigateToPostDetail = dropUnlessResumedWith { postId ->
-                onNavigateToPostDetail(postId)
-            }
-        )
+        NeupLoginRequired(
+            loginState = loginState(),
+            title = stringResource(Res.string.menu_reaction),
+            guideMessage = stringResource(Res.string.reaction_login_guide),
+            onLoginClick = dropUnlessResumed { onNavigateToLogin() }
+        ) {
+            ReactionScreen(
+                onNavigateToPostDetail = dropUnlessResumedWith { postId ->
+                    onNavigateToPostDetail(postId)
+                }
+            )
+        }
     }
 
     composable<AppRoute.ReactionPostDetail> {

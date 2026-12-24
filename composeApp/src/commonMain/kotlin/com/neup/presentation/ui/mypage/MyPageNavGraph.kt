@@ -3,18 +3,28 @@ package com.neup.presentation.ui.mypage
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.neup.presentation.model.LoginState
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.navigation.dropUnlessResumedWith
+import com.neup.presentation.ui.component.NeupLoginRequired
 import com.neup.presentation.ui.feed.postdetail.PostDetailScreen
 import com.neup.presentation.ui.feed.relatedposts.RelatedPostsScreen
 import com.neup.presentation.ui.mypage.mybookmarks.MyBookmarksScreen
 import com.neup.presentation.ui.mypage.myposts.MyPostsScreen
 import com.neup.presentation.ui.postwrite.PostWriteScreen
 import com.neup.presentation.ui.postwrite.model.PostWriteMode
+import com.neup.resources.Res
+import com.neup.resources.menu_my_page
+import com.neup.resources.my_page_bookmarks_title
+import com.neup.resources.my_page_login_guide
+import com.neup.resources.my_page_posts_title
+import org.jetbrains.compose.resources.stringResource
 
 fun NavGraphBuilder.myPageGraph(
+    loginState: () -> LoginState,
     onNavigateToPostDetail: (Long) -> Unit,
     onNavigateToNickname: () -> Unit,
+    onNavigateToLogin: () -> Unit,
     onNavigateToMyPosts: () -> Unit,
     onNavigateToMyBookmarks: () -> Unit,
     onNavigateBack: () -> Unit,
@@ -24,32 +34,55 @@ fun NavGraphBuilder.myPageGraph(
     onNavigateBackToPostDetail: (Long) -> Unit
 ) {
     composable<AppRoute.MyPage> {
-        MyPageScreen(
-            onNavigateToPostDetail = dropUnlessResumedWith { postId ->
-                onNavigateToPostDetail(postId)
-            },
-            onNavigateToNickname = dropUnlessResumed { onNavigateToNickname() },
-            onNavigateToMyPosts = dropUnlessResumed { onNavigateToMyPosts() },
-            onNavigateToMyBookmarks = dropUnlessResumed { onNavigateToMyBookmarks() }
-        )
+        NeupLoginRequired(
+            loginState = loginState(),
+            title = stringResource(Res.string.menu_my_page),
+            guideMessage = stringResource(Res.string.my_page_login_guide),
+            onLoginClick = dropUnlessResumed { onNavigateToLogin() }
+        ) {
+            MyPageScreen(
+                onNavigateToPostDetail = dropUnlessResumedWith { postId ->
+                    onNavigateToPostDetail(postId)
+                },
+                onNavigateToNickname = dropUnlessResumed { onNavigateToNickname() },
+                onNavigateToMyPosts = dropUnlessResumed { onNavigateToMyPosts() },
+                onNavigateToMyBookmarks = dropUnlessResumed { onNavigateToMyBookmarks() }
+            )
+        }
     }
 
     composable<AppRoute.MyPosts> {
-        MyPostsScreen(
-            onNavigateBack = dropUnlessResumed { onNavigateBack() },
-            onNavigateToPostDetail = dropUnlessResumedWith { postId ->
-                onNavigateToPostDetail(postId)
-            }
-        )
+        NeupLoginRequired(
+            loginState = loginState(),
+            title = stringResource(Res.string.my_page_posts_title),
+            guideMessage = stringResource(Res.string.my_page_login_guide),
+            onLoginClick = dropUnlessResumed { onNavigateToLogin() },
+            onBackClick = dropUnlessResumed { onNavigateBack() }
+        ) {
+            MyPostsScreen(
+                onNavigateBack = dropUnlessResumed { onNavigateBack() },
+                onNavigateToPostDetail = dropUnlessResumedWith { postId ->
+                    onNavigateToPostDetail(postId)
+                }
+            )
+        }
     }
 
     composable<AppRoute.MyBookmarks> {
-        MyBookmarksScreen(
-            onNavigateBack = dropUnlessResumed { onNavigateBack() },
-            onNavigateToPostDetail = dropUnlessResumedWith { postId ->
-                onNavigateToPostDetail(postId)
-            }
-        )
+        NeupLoginRequired(
+            loginState = loginState(),
+            title = stringResource(Res.string.my_page_bookmarks_title),
+            guideMessage = stringResource(Res.string.my_page_login_guide),
+            onLoginClick = dropUnlessResumed { onNavigateToLogin() },
+            onBackClick = dropUnlessResumed { onNavigateBack() }
+        ) {
+            MyBookmarksScreen(
+                onNavigateBack = dropUnlessResumed { onNavigateBack() },
+                onNavigateToPostDetail = dropUnlessResumedWith { postId ->
+                    onNavigateToPostDetail(postId)
+                }
+            )
+        }
     }
 
     composable<AppRoute.MyPagePostDetail> {

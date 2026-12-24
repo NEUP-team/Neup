@@ -1,6 +1,6 @@
 package com.neup.presentation.model
 
 data class AppUiState(
-    val isLoggedOut: Boolean = false,
+    val loginState: LoginState = LoginState.Checking,
     val hasNewReaction: Boolean = false
 )

@@ -160,12 +160,14 @@
     <string name="my_page_posts_empty_phone">아직 소개한 최애가 없어요. 아래 ‘소개하기’에서 첫 소개를 올려 보세요.</string>
     <string name="my_page_bookmarks_title">빠질 뻔한 것</string>
     <string name="my_page_bookmarks_empty">끌리는 글에서 ‘담아 두기’를 누르면 여기에 모여요.</string>
+    <string name="my_page_login_guide">로그인하면 내가 소개한 최애와 담아 둔 최애를 볼 수 있어요.</string>
     <string name="my_page_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>
 
     <!-- 새 소식 -->
     <string name="reaction_thanks">%1$s님이 ‘%2$s’ 덕분에 빠졌어요</string>
     <string name="reaction_comment">%1$s님이 댓글을 남겼어요: %2$s</string>
     <string name="reaction_empty">아직 새 소식이 없어요</string>
+    <string name="reaction_login_guide">로그인하면 내 소개에 온 새 소식을 볼 수 있어요.</string>
     <string name="reaction_load_failed">새 소식을 불러오지 못했어요. 다시 시도해 주세요.</string>
 
     <!-- 로그인 -->
