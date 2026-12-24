@@ -16,6 +16,7 @@ import androidx.navigation.compose.rememberNavController
 import com.neup.presentation.AppViewModel
 import com.neup.presentation.ui.component.NeupMenuScaffold
 import com.neup.presentation.ui.feed.feedGraph
+import com.neup.presentation.ui.login.loginGraph
 import com.neup.presentation.ui.mypage.myPageGraph
 import com.neup.presentation.ui.notfound.notFoundGraph
 import com.neup.presentation.ui.postwrite.postWriteGraph
@@ -36,11 +37,16 @@ fun AppNavigation(
     val leaveConfirmation = remember { LeaveConfirmation() }
 
     val selectedMenu = currentBackStackEntry?.destination?.menuItem()
+    val isLoginRoute = currentBackStackEntry?.destination?.isLoginRoute() == true
+    val isLoginVisible = uiState.isLoggedOut && !isLoginRoute
     val navigateTo: (AppRoute) -> Unit = { route ->
         navController.navigateWithinLimit(route, browserNavigation)
     }
     val navigateBackOrTo: (AppRoute) -> Unit = { route ->
         navController.navigateBackOrTo(route, browserNavigation)
+    }
+    val replaceCurrentWith: (AppRoute) -> Unit = { route ->
+        navController.replaceCurrentWith(route, browserNavigation)
     }
 
     LaunchedEffect(navController, browserNavigation, leaveConfirmation) {
@@ -51,8 +57,15 @@ fun AppNavigation(
         NeupMenuScaffold(
             selectedMenu = selectedMenu,
             hasNewReaction = uiState.hasNewReaction,
+            isLoginVisible = isLoginVisible,
             onMenuClick = { item ->
                 leaveConfirmation.requestLeave { navController.navigateToMenu(item) }
+            },
+            onLoginClick = {
+                leaveConfirmation.requestLeave {
+                    browserNavigation.saveReturnRoute()
+                    navigateTo(AppRoute.Login)
+                }
             },
             snackbarHostState = snackbarHostState,
             onLogoClick = {
@@ -66,6 +79,22 @@ fun AppNavigation(
                 modifier = Modifier.fillMaxSize()
             ) {
                 composable<AppRoute.Start> { }
+                loginGraph(
+                    isLoginFailed = { browserNavigation.isLoginFailed },
+                    onNavigateToReturnRouteOrFeed = {
+                        if (!browserNavigation.navigateToReturnRoute(navController)) {
+                            browserNavigation.replaceCurrentEntryOnNextNavigation()
+                            navController.navigateToMenu(MenuItem.FEED)
+                        }
+                    },
+                    onNavigateToNickname = { replaceCurrentWith(AppRoute.Nickname) },
+                    onNavigateToLogin = { replaceCurrentWith(AppRoute.Login) },
+                    onNavigateToReturnRouteOrMyPage = {
+                        if (!browserNavigation.navigateToReturnRoute(navController)) {
+                            navigateBackOrTo(MenuItem.MY_PAGE.route)
+                        }
+                    }
+                )
                 feedGraph(
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.PostDetail(postId))
@@ -86,6 +115,10 @@ fun AppNavigation(
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.MyPagePostDetail(postId))
                     },
+                    onNavigateToNickname = {
+                        browserNavigation.clearReturnRoute()
+                        navigateTo(AppRoute.Nickname)
+                    },
                     onNavigateToMyPosts = { navigateTo(AppRoute.MyPosts) },
                     onNavigateToMyBookmarks = { navigateTo(AppRoute.MyBookmarks) },
                     onNavigateBack = { navigateBackOrTo(MenuItem.MY_PAGE.route) },
@@ -102,12 +135,7 @@ fun AppNavigation(
                 )
                 postWriteGraph(
                     onNavigateToPostDetail = { postId ->
-                        browserNavigation.replaceCurrentEntryOnNextNavigation()
-                        navController.navigate(AppRoute.PostDetail(postId)) {
-                            popUpTo(AppRoute.PostWrite) {
-                                inclusive = true
-                            }
-                        }
+                        replaceCurrentWith(AppRoute.PostDetail(postId))
                     },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
                 )

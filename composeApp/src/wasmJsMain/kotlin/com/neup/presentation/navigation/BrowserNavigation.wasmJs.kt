@@ -18,9 +18,12 @@ import kotlinx.coroutines.launch
 import org.w3c.dom.PopStateEvent
 import org.w3c.dom.PopStateEventInit
 import org.w3c.dom.events.Event
+import org.w3c.dom.url.URLSearchParams
 import kotlin.js.ExperimentalWasmJsInterop
 
 private const val APP_BASE_PATH = "/"
+private const val LOGIN_ERROR_PARAMETER = "error"
+private const val RETURN_ROUTE_KEY = "neup.returnRoute"
 private const val MAX_BACK_STACK_SIZE = 50
 private const val POP_STATE_EVENT = "popstate"
 private const val BEFORE_UNLOAD_EVENT = "beforeunload"
@@ -41,6 +44,9 @@ private class WebBrowserNavigation : BrowserNavigation {
     override val canNavigateBack: Boolean?
         get() = canGoBackInBrowser()?.toBoolean()
 
+    override var isLoginFailed = false
+        private set
+
     @OptIn(ExperimentalBrowserHistoryApi::class, ExperimentalWasmJsInterop::class)
     override suspend fun bind(
         navController: NavController,
@@ -48,6 +54,8 @@ private class WebBrowserNavigation : BrowserNavigation {
     ) {
         val addressRoute = window.location.pathname.removePrefix(APP_BASE_PATH)
         val savedRoutes = savedRoutes()
+        val addressParameters = URLSearchParams(window.location.search.toJsString())
+        isLoginFailed = addressParameters.has(LOGIN_ERROR_PARAMETER)
         window.history.replaceState(data = null, title = "", url = APP_BASE_PATH)
         if (addressRoute.isEmpty()) {
             navController.navigateToMenu(MenuItem.FEED)
@@ -103,6 +111,24 @@ private class WebBrowserNavigation : BrowserNavigation {
     @OptIn(ExperimentalWasmJsInterop::class)
     override fun replaceCurrentEntryOnNextNavigation() {
         window.history.replaceState(data = null, title = "", url = window.location.href)
+    }
+
+    override fun saveReturnRoute() {
+        val addressRoute = window.location.pathname.removePrefix(APP_BASE_PATH)
+        window.sessionStorage.setItem(RETURN_ROUTE_KEY, addressRoute)
+    }
+
+    override fun clearReturnRoute() {
+        window.sessionStorage.removeItem(RETURN_ROUTE_KEY)
+    }
+
+    override fun navigateToReturnRoute(navController: NavController): Boolean {
+        val returnRoute = window.sessionStorage.getItem(RETURN_ROUTE_KEY) ?: return false
+
+        clearReturnRoute()
+        replaceCurrentEntryOnNextNavigation()
+        navController.navigateToRoutes(listOf(returnRoute))
+        return true
     }
 
     @OptIn(ExperimentalWasmJsInterop::class)

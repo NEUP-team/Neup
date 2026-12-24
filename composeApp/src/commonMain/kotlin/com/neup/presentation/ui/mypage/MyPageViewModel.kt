@@ -2,9 +2,12 @@ package com.neup.presentation.ui.mypage
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.neup.domain.feature.auth.usecase.LogoutUseCase
 import com.neup.domain.feature.post.usecase.GetBookmarkedPostsUseCase
 import com.neup.domain.feature.post.usecase.GetMyPostsUseCase
 import com.neup.domain.feature.post.usecase.GetMyStatsUseCase
+import com.neup.presentation.LoginSession
+import com.neup.presentation.model.LoginState
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.mypage.model.MyPageData
@@ -29,6 +32,8 @@ class MyPageViewModel(
     private val getMyStatsUseCase: GetMyStatsUseCase,
     private val getMyPostsUseCase: GetMyPostsUseCase,
     private val getBookmarkedPostsUseCase: GetBookmarkedPostsUseCase,
+    private val logoutUseCase: LogoutUseCase,
+    private val loginSession: LoginSession,
     private val postChangeBus: PostChangeBus
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(MyPageUiState())
@@ -38,12 +43,23 @@ class MyPageViewModel(
     val uiEvent: Flow<MyPageUiEvent> = _uiEvent.receiveAsFlow()
 
     init {
+        observeLoginState()
         observePostChange()
         fetchMyPage()
     }
 
     fun onAction(action: MyPageUiAction) {
+        val previousState = _uiState.value
+        _uiState.update { reduce(it, action) }
+        handleSideEffect(previousState, action)
+    }
+
+    private fun handleSideEffect(state: MyPageUiState, action: MyPageUiAction) {
         when (action) {
+            MyPageUiAction.NicknameClick -> sendEvent(MyPageUiEvent.NavigateToNickname)
+
+            MyPageUiAction.LogoutClick -> logout(state)
+
             MyPageUiAction.PostsViewAllClick -> sendEvent(MyPageUiEvent.NavigateToMyPosts)
 
             is MyPageUiAction.PostClick -> {
@@ -56,6 +72,14 @@ class MyPageViewModel(
 
     private fun sendEvent(event: MyPageUiEvent) {
         viewModelScope.launch { _uiEvent.send(event) }
+    }
+
+    private fun observeLoginState() {
+        viewModelScope.launch {
+            loginSession.loginState.collect { loginState ->
+                _uiState.update { reduce(it, MyPageMutation.LoginStateChanged(loginState)) }
+            }
+        }
     }
 
     private fun observePostChange() {
@@ -107,6 +131,22 @@ class MyPageViewModel(
                 bookmarks = bookmarks.toMyBookmarksUiModel()
             )
             _uiState.update { reduce(it, MyPageMutation.MyPageLoaded(data)) }
+        }
+    }
+
+    private fun logout(state: MyPageUiState) {
+        if (state.isRequesting) return
+
+        viewModelScope.launch {
+            logoutUseCase()
+                .onSuccess {
+                    loginSession.update(LoginState.LoggedOut)
+                    _uiState.update { reduce(it, MyPageMutation.LoggedOut) }
+                }
+                .onFailure {
+                    _uiState.update { reduce(it, MyPageMutation.RequestFailed) }
+                    sendEvent(MyPageUiEvent.ShowLogoutFailedSnackbar)
+                }
         }
     }
 }

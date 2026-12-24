@@ -2,9 +2,11 @@ package com.neup.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.neup.domain.feature.auth.usecase.RestoreLoginUseCase
 import com.neup.domain.feature.post.usecase.GetUnseenReactionCountUseCase
 import com.neup.presentation.model.AppMutation
 import com.neup.presentation.model.AppUiState
+import com.neup.presentation.model.LoginState
 import com.neup.presentation.ui.reaction.ReactionChangeBus
 import com.neup.presentation.ui.reaction.model.ReactionChange
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,15 +16,27 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class AppViewModel(
+    private val restoreLoginUseCase: RestoreLoginUseCase,
     private val getUnseenReactionCountUseCase: GetUnseenReactionCountUseCase,
+    private val loginSession: LoginSession,
     private val reactionChangeBus: ReactionChangeBus
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AppUiState())
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
 
     init {
+        observeLoginState()
         observeReactionChange()
         fetchUnseenReactionCount()
+        restoreLogin()
+    }
+
+    private fun observeLoginState() {
+        viewModelScope.launch {
+            loginSession.loginState.collect { loginState ->
+                _uiState.update { reduce(it, AppMutation.LoginStateChanged(loginState)) }
+            }
+        }
     }
 
     private fun observeReactionChange() {
@@ -43,6 +57,23 @@ class AppViewModel(
                 .onSuccess { count ->
                     val mutation = AppMutation.UnseenReactionCountLoaded(count)
                     _uiState.update { reduce(it, mutation) }
+                }
+        }
+    }
+
+    private fun restoreLogin() {
+        viewModelScope.launch {
+            restoreLoginUseCase()
+                .onSuccess { user ->
+                    val loginState = if (user == null) {
+                        LoginState.LoggedOut
+                    } else {
+                        LoginState.LoggedIn(user.nickname)
+                    }
+                    loginSession.finishChecking(loginState)
+                }
+                .onFailure {
+                    loginSession.finishChecking(LoginState.LoggedOut)
                 }
         }
     }

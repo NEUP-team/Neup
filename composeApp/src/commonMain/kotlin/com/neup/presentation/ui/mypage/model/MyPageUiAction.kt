@@ -2,9 +2,15 @@ package com.neup.presentation.ui.mypage.model
 
 sealed interface MyPageUiAction {
 
-    data object PostsViewAllClick : MyPageUiAction
+    sealed interface SideEffectOnly : MyPageUiAction
 
-    data class PostClick(val postId: Long) : MyPageUiAction
+    data object NicknameClick : SideEffectOnly
 
-    data object BookmarksViewAllClick : MyPageUiAction
+    data object LogoutClick : MyPageUiAction
+
+    data object PostsViewAllClick : SideEffectOnly
+
+    data class PostClick(val postId: Long) : SideEffectOnly
+
+    data object BookmarksViewAllClick : SideEffectOnly
 }

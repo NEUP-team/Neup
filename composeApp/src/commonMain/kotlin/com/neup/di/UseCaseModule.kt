@@ -1,5 +1,7 @@
 package com.neup.di
 
+import com.neup.domain.feature.auth.usecase.LogoutUseCase
+import com.neup.domain.feature.auth.usecase.RestoreLoginUseCase
 import com.neup.domain.feature.post.usecase.AddBookmarkUseCase
 import com.neup.domain.feature.post.usecase.CancelThanksUseCase
 import com.neup.domain.feature.post.usecase.CreateCommentUseCase
@@ -20,6 +22,8 @@ import com.neup.domain.feature.post.usecase.ReadReactionUseCase
 import com.neup.domain.feature.post.usecase.RemoveBookmarkUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
 import com.neup.domain.feature.post.usecase.UpdatePostUseCase
+import com.neup.domain.feature.user.usecase.GetMyInfoUseCase
+import com.neup.domain.feature.user.usecase.UpdateNicknameUseCase
 import org.koin.dsl.module
 
 val useCaseModule = module {
@@ -43,4 +47,8 @@ val useCaseModule = module {
     factory { MarkReactionsSeenUseCase(get()) }
     factory { AddBookmarkUseCase(get()) }
     factory { RemoveBookmarkUseCase(get()) }
+    factory { RestoreLoginUseCase(get(), get()) }
+    factory { LogoutUseCase(get()) }
+    factory { GetMyInfoUseCase(get()) }
+    factory { UpdateNicknameUseCase(get()) }
 }
