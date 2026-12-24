@@ -19,6 +19,8 @@ import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.GetRelatedPostsUseCase
 import com.neup.domain.feature.post.usecase.RemoveBookmarkUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
+import com.neup.presentation.LoginSession
+import com.neup.presentation.model.LoginState
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
@@ -55,6 +57,7 @@ class PostDetailViewModel(
     private val createCommentUseCase: CreateCommentUseCase,
     private val deleteCommentUseCase: DeleteCommentUseCase,
     private val deletePostUseCase: DeletePostUseCase,
+    private val loginSession: LoginSession,
     private val postChangeBus: PostChangeBus,
     private val uriHandler: UriHandler
 ) : ViewModel() {
@@ -71,6 +74,7 @@ class PostDetailViewModel(
     init {
         observeThanksCount()
         observeCommentInput()
+        observeLoginState()
         observePostChange()
         fetchPostDetail()
     }
@@ -105,6 +109,10 @@ class PostDetailViewModel(
 
             PostDetailUiAction.RelatedPostsViewAllClick -> {
                 sendEvent(PostDetailUiEvent.NavigateToRelatedPosts(postId))
+            }
+
+            PostDetailUiAction.DisabledCommentInputClick -> {
+                sendEvent(PostDetailUiEvent.ShowLoginGuide)
             }
 
             PostDetailUiAction.CommentSubmitClick -> createComment(state)
@@ -145,6 +153,14 @@ class PostDetailViewModel(
                     val mutation = PostDetailMutation.CommentInputEdited(isFilled)
                     _uiState.update { reduce(it, mutation) }
                 }
+        }
+    }
+
+    private fun observeLoginState() {
+        viewModelScope.launch {
+            loginSession.loginState.collect { loginState ->
+                _uiState.update { reduce(it, PostDetailMutation.LoginStateChanged(loginState)) }
+            }
         }
     }
 
@@ -250,7 +266,15 @@ class PostDetailViewModel(
         }
     }
 
+    private fun showLoginGuideIfLoggedOut(state: PostDetailUiState): Boolean {
+        val isLoggedOut = state.loginState == LoginState.LoggedOut
+        if (isLoggedOut) sendEvent(PostDetailUiEvent.ShowLoginGuide)
+
+        return isLoggedOut
+    }
+
     private fun sendThanks(state: PostDetailUiState) {
+        if (showLoginGuideIfLoggedOut(state)) return
         if (!state.isThanksRequestEnabled) return
 
         viewModelScope.launch {
@@ -281,6 +305,7 @@ class PostDetailViewModel(
     }
 
     private fun addBookmark(state: PostDetailUiState) {
+        if (showLoginGuideIfLoggedOut(state)) return
         if (!state.isBookmarkRequestEnabled) return
 
         val post = state.loadState.loadedValue?.post ?: return
@@ -319,6 +344,7 @@ class PostDetailViewModel(
     }
 
     private fun createComment(state: PostDetailUiState) {
+        if (showLoginGuideIfLoggedOut(state)) return
         if (!state.isCommentSubmitEnabled) return
 
         val content = commentFieldState.text.toString().trim()

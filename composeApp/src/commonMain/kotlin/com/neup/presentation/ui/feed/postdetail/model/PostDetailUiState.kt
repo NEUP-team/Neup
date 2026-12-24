@@ -1,9 +1,11 @@
 package com.neup.presentation.ui.feed.postdetail.model
 
+import com.neup.presentation.model.LoginState
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.loadedValue
 
 data class PostDetailUiState(
+    val loginState: LoginState = LoginState.Checking,
     val loadState: LoadState<PostDetailData> = LoadState.Loading,
     val isCommentInputFilled: Boolean = false,
     val dialog: PostDetailDialog? = null,
@@ -14,11 +16,20 @@ data class PostDetailUiState(
     val isThanksRequestEnabled: Boolean
         get() = loadState.loadedValue?.post?.isMine == false && !isRequesting
 
+    internal val isThanksRequestable: Boolean
+        get() = isThanksRequestEnabled && loginState != LoginState.LoggedOut
+
     val isBookmarkRequestEnabled: Boolean
         get() = loadState.loadedValue?.post?.isMine == false && !isRequesting
 
+    internal val isBookmarkRequestable: Boolean
+        get() = isBookmarkRequestEnabled && loginState != LoginState.LoggedOut
+
     val isCommentSubmitEnabled: Boolean
         get() = isCommentInputFilled && !isRequesting
+
+    internal val isCommentSubmittable: Boolean
+        get() = isCommentSubmitEnabled && loginState != LoginState.LoggedOut
 
     val isPostDeleteRequestEnabled: Boolean
         get() = loadState.loadedValue?.post?.isMine == true && !isRequesting

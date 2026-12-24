@@ -13,7 +13,7 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
         is PostDetailUiAction.SideEffectOnly -> state
 
         PostDetailUiAction.ThanksClick -> {
-            if (state.isThanksRequestEnabled) state.copy(isRequesting = true) else state
+            if (state.isThanksRequestable) state.copy(isRequesting = true) else state
         }
 
         PostDetailUiAction.ThanksCancelClick -> {
@@ -21,7 +21,7 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
         }
 
         PostDetailUiAction.BookmarkClick -> {
-            if (state.isBookmarkRequestEnabled) state.copy(isRequesting = true) else state
+            if (state.isBookmarkRequestable) state.copy(isRequesting = true) else state
         }
 
         PostDetailUiAction.BookmarkCancelClick -> {
@@ -31,7 +31,7 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
         PostDetailUiAction.PostDeleteClick -> state.copy(dialog = PostDetailDialog.POST_DELETE)
 
         PostDetailUiAction.CommentSubmitClick -> {
-            if (state.isCommentSubmitEnabled) state.copy(isRequesting = true) else state
+            if (state.isCommentSubmittable) state.copy(isRequesting = true) else state
         }
 
         is PostDetailUiAction.CommentDeleteClick -> {
@@ -105,6 +105,8 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
         }
 
         PostDetailMutation.NextCommentsLoadFailed -> state.copy(isCommentListLoading = false)
+
+        is PostDetailMutation.LoginStateChanged -> state.copy(loginState = mutation.loginState)
 
         PostDetailMutation.ThanksSent -> {
             val loadState = state.loadState.mapLoaded { data ->

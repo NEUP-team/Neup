@@ -26,6 +26,8 @@ sealed interface PostDetailUiAction {
 
     data object RelatedPostsViewAllClick : SideEffectOnly
 
+    data object DisabledCommentInputClick : SideEffectOnly
+
     data object CommentSubmitClick : PostDetailUiAction
 
     data class CommentDeleteClick(val commentId: Long) : StateOnly

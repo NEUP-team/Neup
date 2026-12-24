@@ -1,5 +1,6 @@
 package com.neup.presentation.ui.feed.postdetail.model
 
+import com.neup.presentation.model.LoginState
 import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.model.CursorPageUiModel
 
@@ -24,6 +25,8 @@ internal sealed interface PostDetailMutation {
     ) : PostDetailMutation
 
     data object NextCommentsLoadFailed : PostDetailMutation
+
+    data class LoginStateChanged(val loginState: LoginState) : PostDetailMutation
 
     data object ThanksSent : RequestFinished
 

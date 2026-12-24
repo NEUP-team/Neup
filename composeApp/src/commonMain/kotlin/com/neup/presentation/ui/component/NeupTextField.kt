@@ -42,6 +42,7 @@ fun NeupTextField(
     state: TextFieldState,
     placeholder: String,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     maxLength: Int? = null,
     lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine,
     isDigitsOnly: Boolean = false,
@@ -64,6 +65,7 @@ fun NeupTextField(
     BasicTextField(
         state = state,
         modifier = modifier,
+        enabled = enabled,
         inputTransformation = inputTransformation,
         textStyle = NeupTheme.typography.bodyLgRegular,
         keyboardOptions = keyboardOptions,

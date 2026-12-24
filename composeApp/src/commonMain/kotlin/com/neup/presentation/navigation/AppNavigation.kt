@@ -66,6 +66,9 @@ fun AppNavigation(
         browserNavigation.clearReturnRoute()
         navigateTo(AppRoute.Nickname)
     }
+    val requestLoginGuide: () -> Unit = {
+        viewModel.onAction(AppUiAction.LoginGuideRequest)
+    }
 
     LaunchedEffect(navController, browserNavigation, leaveConfirmation) {
         browserNavigation.bind(navController, leaveConfirmation)
@@ -128,6 +131,7 @@ fun AppNavigation(
                         navigateTo(AppRoute.RelatedPosts(postId))
                     },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
+                    onLoginGuideRequest = requestLoginGuide,
                     onNavigateBackToPostDetail = { postId ->
                         navigateBackOrTo(AppRoute.PostDetail(postId))
                     }
@@ -149,6 +153,7 @@ fun AppNavigation(
                         navigateTo(AppRoute.MyPageRelatedPosts(postId))
                     },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
+                    onLoginGuideRequest = requestLoginGuide,
                     onNavigateBackToPostDetail = { postId ->
                         navigateBackOrTo(AppRoute.MyPagePostDetail(postId))
                     }
@@ -173,6 +178,7 @@ fun AppNavigation(
                         navigateTo(AppRoute.ReactionRelatedPosts(postId))
                     },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
+                    onLoginGuideRequest = requestLoginGuide,
                     onNavigateBackToPostDetail = { postId ->
                         navigateBackOrTo(AppRoute.ReactionPostDetail(postId))
                     }

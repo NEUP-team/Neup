@@ -16,6 +16,7 @@ fun NavGraphBuilder.feedGraph(
     onNavigateToPostEdit: (Long) -> Unit,
     onNavigateToRelatedPosts: (Long) -> Unit,
     onNavigateToFeed: () -> Unit,
+    onLoginGuideRequest: () -> Unit,
     onNavigateBackToPostDetail: (Long) -> Unit
 ) {
     composable<AppRoute.Feed> {
@@ -36,7 +37,8 @@ fun NavGraphBuilder.feedGraph(
             onNavigateToRelatedPosts = dropUnlessResumedWith { postId ->
                 onNavigateToRelatedPosts(postId)
             },
-            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
+            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() },
+            onLoginGuideRequest = onLoginGuideRequest
         )
     }
 

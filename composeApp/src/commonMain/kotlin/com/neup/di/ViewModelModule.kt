@@ -47,6 +47,7 @@ val viewModelModule = module {
             createCommentUseCase = get(),
             deleteCommentUseCase = get(),
             deletePostUseCase = get(),
+            loginSession = get(),
             postChangeBus = get(),
             uriHandler = params.get()
         )
