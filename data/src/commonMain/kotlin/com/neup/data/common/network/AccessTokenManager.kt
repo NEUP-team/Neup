@@ -2,6 +2,7 @@ package com.neup.data.common.network
 
 import com.neup.data.feature.auth.api.AuthApi
 import com.neup.data.feature.auth.local.clearLoginRecord
+import com.neup.data.feature.auth.local.hasSavedLoginRecord
 import com.neup.data.feature.auth.local.saveLoginRecord
 import io.ktor.client.plugins.ResponseException
 import io.ktor.http.HttpStatusCode
@@ -25,6 +26,17 @@ class AccessTokenManager(
         } catch (e: ResponseException) {
             if (!e.isUnauthorized) throw e
             request(refreshAccessToken(rejectedToken = token))
+        }
+    }
+
+    internal suspend fun <T> withAccessTokenIfLoggedIn(request: suspend (String?) -> T): T {
+        if (accessToken == null && !hasSavedLoginRecord()) return request(null)
+
+        return try {
+            withAccessToken(request)
+        } catch (e: ResponseException) {
+            if (!e.isUnauthorized) throw e
+            request(null)
         }
     }
 
