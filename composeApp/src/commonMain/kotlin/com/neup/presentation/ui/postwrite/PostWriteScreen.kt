@@ -27,6 +27,7 @@ import com.neup.presentation.navigation.LocalLeaveConfirmation
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupButton
+import com.neup.presentation.ui.component.NeupFieldError
 import com.neup.presentation.ui.component.NeupFilterChip
 import com.neup.presentation.ui.component.NeupFilterChipType
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
@@ -38,7 +39,6 @@ import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostGuideFormat
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.labelRes
-import com.neup.presentation.ui.postwrite.component.PostWriteFieldError
 import com.neup.presentation.ui.postwrite.component.PostWriteFieldLabel
 import com.neup.presentation.ui.postwrite.component.PostWriteGuideRow
 import com.neup.presentation.ui.postwrite.component.PostWritePreviewCard
@@ -371,7 +371,7 @@ private fun PostWriteFormSection(
                     maxLength = PostWriteUiState.SUBJECT_NAME_MAX_LENGTH
                 )
 
-                PostWriteFieldError(
+                NeupFieldError(
                     message = stringResource(Res.string.post_write_subject_name_error),
                     isVisible = isSubjectNameErrorVisible
                 )
@@ -397,7 +397,7 @@ private fun PostWriteFormSection(
                     }
                 }
 
-                PostWriteFieldError(
+                NeupFieldError(
                     message = stringResource(Res.string.post_write_category_error),
                     isVisible = isCategoryErrorVisible
                 )
@@ -422,7 +422,7 @@ private fun PostWriteFormSection(
                     lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = REASON_MIN_LINES)
                 )
 
-                PostWriteFieldError(
+                NeupFieldError(
                     message = stringResource(Res.string.post_write_reason_error),
                     isVisible = isReasonErrorVisible
                 )

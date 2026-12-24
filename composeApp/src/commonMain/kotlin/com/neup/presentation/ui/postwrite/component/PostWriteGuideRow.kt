@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.neup.presentation.ui.component.NeupFieldError
 import com.neup.presentation.ui.component.NeupTextField
 import com.neup.presentation.ui.model.PostGuideFormat
 import com.neup.presentation.ui.model.labelRes
@@ -108,7 +109,7 @@ fun PostWriteGuideRow(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            PostWriteFieldError(
+            NeupFieldError(
                 message = stringResource(Res.string.post_write_guide_error),
                 isVisible = isErrorVisible
             )
