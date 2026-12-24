@@ -54,16 +54,6 @@ data class PostStatsBoard(
     val topHooks: List<String>
 )
 
-data class PostCommentBoard(
-    val id: Long,
-    val author: PostAuthorBoard,
-    val content: String,
-    val isPostAuthor: Boolean,
-    val hasSentThanks: Boolean,
-    val isMine: Boolean,
-    val createdAt: String
-)
-
 data class PostReactionBoard(
     val id: Long,
     val type: String,
@@ -82,8 +72,4 @@ data class PostWriteBoard(
     val guides: List<PostGuideBoard>,
     val nextStep: String?,
     val hooks: List<String>
-)
-
-data class PostCommentCreateBoard(
-    val content: String
 )

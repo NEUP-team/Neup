@@ -1,5 +1,6 @@
 package com.neup.data.feature.post.repository
 
+import com.neup.data.common.network.AccessTokenManager
 import com.neup.data.common.network.apiCall
 import com.neup.data.feature.post.api.PostApi
 import com.neup.data.feature.post.fake.FakePostData
@@ -17,7 +18,10 @@ import com.neup.domain.feature.post.repository.PostRepository
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-class PostRepositoryImpl(private val postApi: PostApi) : PostRepository {
+class PostRepositoryImpl(
+    private val postApi: PostApi,
+    private val accessTokenManager: AccessTokenManager
+) : PostRepository {
     private val posts = FakePostData.posts.toMutableList()
     private val guides = FakePostData.guides.toMutableMap()
     private val nextSteps = FakePostData.nextSteps.toMutableMap()
@@ -69,63 +73,40 @@ class PostRepositoryImpl(private val postApi: PostApi) : PostRepository {
         postId: Long,
         cursor: String?,
         size: Int
-    ): Result<CursorPageBoard<PostBoard>?> {
-        val targetPost = posts.find { it.id == postId } ?: return Result.success(null)
-        val relatedPosts = posts
-            .filter { post -> post.id != postId && post.author.id != FakePostData.myAuthorId }
-            .filter { post -> post.matchedHookCount(targetPost) > 0 }
-            .sortedWith(
-                compareByDescending<PostBoard> { post -> post.matchedHookCount(targetPost) }
-                    .thenByDescending { post -> Instant.parse(post.createdAt) }
-            )
-            .map { post ->
-                val thanksCount = post.thanksCount + post.myThanksCount()
-                post.copy(thanksCount = thanksCount)
+    ): Result<CursorPageBoard<PostBoard>> =
+        apiCall("같은 포인트로 빠진 다른 최애를 불러오지 못했습니다.") {
+            accessTokenManager.withAccessTokenIfLoggedIn { accessToken ->
+                postApi.getRelatedPosts(
+                    accessToken = accessToken,
+                    postId = postId,
+                    cursor = cursor,
+                    size = size
+                ).toDomainModel()
             }
+        }
 
-        return Result.success(relatedPosts.toCursorPage(cursor, size) { post -> post.id })
-    }
-
-    override suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?> {
-        val post = posts.find { it.id == postId } ?: return Result.success(null)
-        val thanksCount = post.thanksCount + post.myThanksCount()
-
-        val postDetail = PostDetailBoard(
-            id = post.id,
-            author = post.author,
-            subjectName = post.subjectName,
-            category = post.category,
-            reason = post.reason,
-            hooks = post.hooks,
-            guides = guides[post.id] ?: emptyList(),
-            nextStep = nextSteps[post.id],
-            thanksCount = thanksCount,
-            commentCount = comments[postId]?.size ?: 0,
-            isThanked = post.id in thankedPostIds,
-            isBookmarked = post.id in bookmarks,
-            isMine = post.author.id == FakePostData.myAuthorId,
-            createdAt = post.createdAt
-        )
-
-        return Result.success(postDetail)
-    }
+    override suspend fun getPostDetail(postId: Long): Result<PostDetailBoard> =
+        apiCall("소개 글을 불러오지 못했습니다.") {
+            accessTokenManager.withAccessTokenIfLoggedIn { accessToken ->
+                postApi.getPostDetail(accessToken, postId).toDomainModel()
+            }
+        }
 
     override suspend fun getComments(
         postId: Long,
         cursor: String?,
         size: Int
-    ): Result<CursorPageBoard<PostCommentBoard>> {
-        val postComments = (comments[postId] ?: emptyList()).map { comment ->
-            if (comment.isMine) comment.copy(hasSentThanks = postId in thankedPostIds) else comment
+    ): Result<CursorPageBoard<PostCommentBoard>> =
+        apiCall("댓글을 불러오지 못했습니다.") {
+            accessTokenManager.withAccessTokenIfLoggedIn { accessToken ->
+                postApi.getComments(
+                    accessToken = accessToken,
+                    postId = postId,
+                    cursor = cursor,
+                    size = size
+                ).toDomainModel()
+            }
         }
-
-        val lastCommentId = cursor?.toLong() ?: 0L
-        val nextComments = postComments.filter { comment -> comment.id > lastCommentId }
-        val items = nextComments.take(size)
-        val nextCursor = if (nextComments.size > size) items.last().id.toString() else null
-
-        return Result.success(CursorPageBoard(items = items, nextCursor = nextCursor))
-    }
 
     override suspend fun getReactions(
         cursor: String?,
@@ -217,9 +198,7 @@ class PostRepositoryImpl(private val postApi: PostApi) : PostRepository {
         val nextStep = post.nextStep
         if (nextStep == null) nextSteps.remove(postId) else nextSteps[postId] = nextStep
 
-        return getPostDetail(postId).mapCatching { postDetail ->
-            postDetail ?: error("고친 소개 글을 찾을 수 없습니다.")
-        }
+        return getPostDetail(postId)
     }
 
     override suspend fun deletePost(postId: Long): Result<Unit> {
@@ -300,9 +279,4 @@ class PostRepositoryImpl(private val postApi: PostApi) : PostRepository {
 
         return CursorPageBoard(items = items, nextCursor = nextCursor)
     }
-
-    private fun PostBoard.matchedHookCount(targetPost: PostBoard): Int =
-        hooks.count { hook -> hook in targetPost.hooks }
-
-    private fun PostBoard.myThanksCount(): Int = if (id in thankedPostIds) 1 else 0
 }

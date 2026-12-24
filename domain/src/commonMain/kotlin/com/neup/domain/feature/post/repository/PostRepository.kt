@@ -32,9 +32,9 @@ interface PostRepository {
         postId: Long,
         cursor: String?,
         size: Int
-    ): Result<CursorPageBoard<PostBoard>?>
+    ): Result<CursorPageBoard<PostBoard>>
 
-    suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?>
+    suspend fun getPostDetail(postId: Long): Result<PostDetailBoard>
 
     suspend fun getComments(
         postId: Long,

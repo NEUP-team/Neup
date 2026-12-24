@@ -182,9 +182,13 @@ class PostDetailViewModel(
             val commentsDeferred = async { getCommentsUseCase(postId) }
             val postDetailResult = postDetailDeferred.await()
             val relatedPostsResult = relatedPostsDeferred.await()
-            val comments = commentsDeferred.await().getOrNull()
+            val commentsResult = commentsDeferred.await()
 
-            if (postDetailResult.isFailure || relatedPostsResult.isFailure || comments == null) {
+            if (
+                postDetailResult.isFailure ||
+                relatedPostsResult.isFailure ||
+                commentsResult.isFailure
+            ) {
                 _uiState.update { reduce(it, PostDetailMutation.PostDetailLoadFailed) }
                 sendEvent(PostDetailUiEvent.ShowLoadFailedSnackbar)
                 return@launch
@@ -192,7 +196,8 @@ class PostDetailViewModel(
 
             val postDetail = postDetailResult.getOrNull()
             val relatedPosts = relatedPostsResult.getOrNull()
-            val mutation = if (postDetail == null || relatedPosts == null) {
+            val comments = commentsResult.getOrNull()
+            val mutation = if (postDetail == null || relatedPosts == null || comments == null) {
                 PostDetailMutation.PostDetailNotFound
             } else {
                 val data = PostDetailData(
@@ -231,7 +236,11 @@ class PostDetailViewModel(
         viewModelScope.launch {
             getCommentsUseCase(postId, cursor)
                 .onSuccess { comments ->
-                    val mutation = PostDetailMutation.NextCommentsLoaded(comments.toUiModel())
+                    val mutation = if (comments == null) {
+                        PostDetailMutation.PostDetailNotFound
+                    } else {
+                        PostDetailMutation.NextCommentsLoaded(comments.toUiModel())
+                    }
                     _uiState.update { reduce(it, mutation) }
                 }
                 .onFailure {

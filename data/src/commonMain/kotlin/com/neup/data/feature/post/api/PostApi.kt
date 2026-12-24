@@ -1,8 +1,12 @@
 package com.neup.data.feature.post.api
 
 import com.neup.data.common.network.NeupHttpClient
+import com.neup.data.feature.post.model.CommentListResponse
+import com.neup.data.feature.post.model.PostDetailResponse
+import com.neup.data.feature.post.model.PostListResponse
 import com.neup.data.feature.post.model.PostPageResponse
 import io.ktor.client.call.body
+import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 
@@ -17,6 +21,35 @@ class PostApi(private val httpClient: NeupHttpClient) {
             parameter("category", category)
             parameter("hook", hook)
             parameter("page", page)
+            parameter("size", size)
+        }.body()
+
+    internal suspend fun getRelatedPosts(
+        accessToken: String?,
+        postId: Long,
+        cursor: String?,
+        size: Int
+    ): PostListResponse =
+        httpClient.client.get("/api/v1/posts/$postId/related-posts") {
+            accessToken?.let { bearerAuth(it) }
+            parameter("cursor", cursor)
+            parameter("size", size)
+        }.body()
+
+    internal suspend fun getPostDetail(accessToken: String?, postId: Long): PostDetailResponse =
+        httpClient.client.get("/api/v1/posts/$postId") {
+            accessToken?.let { bearerAuth(it) }
+        }.body()
+
+    internal suspend fun getComments(
+        accessToken: String?,
+        postId: Long,
+        cursor: String?,
+        size: Int
+    ): CommentListResponse =
+        httpClient.client.get("/api/v1/posts/$postId/comments") {
+            accessToken?.let { bearerAuth(it) }
+            parameter("cursor", cursor)
             parameter("size", size)
         }.body()
 }

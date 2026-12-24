@@ -1,7 +1,10 @@
 package com.neup.data.feature.post.model
 
+import com.neup.domain.common.model.CursorPageBoard
 import com.neup.domain.feature.post.model.PostAuthorBoard
 import com.neup.domain.feature.post.model.PostBoard
+import com.neup.domain.feature.post.model.PostDetailBoard
+import com.neup.domain.feature.post.model.PostGuideBoard
 import com.neup.domain.feature.post.model.PostPageBoard
 import kotlinx.serialization.Serializable
 
@@ -23,6 +26,38 @@ internal data class PostPageResponse(
     val page: Int,
     val totalPages: Int,
     val totalCount: Long
+)
+
+@Serializable
+internal data class PostListResponse(
+    val items: List<PostResponse>,
+    val nextCursor: String?
+)
+
+@Serializable
+internal data class PostDetailResponse(
+    val id: Long,
+    val author: PostAuthorResponse,
+    val subjectName: String,
+    val category: String,
+    val reason: String,
+    val hooks: List<String>,
+    val guides: List<PostGuideResponse>,
+    val nextStep: String?,
+    val thanksCount: Int,
+    val isThanked: Boolean,
+    val isBookmarked: Boolean,
+    val isMine: Boolean,
+    val commentCount: Int,
+    val createdAt: String
+)
+
+@Serializable
+internal data class PostGuideResponse(
+    val order: Int,
+    val kind: String,
+    val title: String,
+    val url: String
 )
 
 @Serializable
@@ -49,6 +84,38 @@ internal fun PostPageResponse.toDomainModel(): PostPageBoard =
         page = page,
         totalPages = totalPages,
         totalCount = totalCount.toInt()
+    )
+
+internal fun PostListResponse.toDomainModel(): CursorPageBoard<PostBoard> =
+    CursorPageBoard(
+        items = items.map { it.toDomainModel() },
+        nextCursor = nextCursor
+    )
+
+internal fun PostDetailResponse.toDomainModel(): PostDetailBoard =
+    PostDetailBoard(
+        id = id,
+        author = author.toDomainModel(),
+        subjectName = subjectName,
+        category = category,
+        reason = reason,
+        hooks = hooks,
+        guides = guides.map { it.toDomainModel() },
+        nextStep = nextStep,
+        thanksCount = thanksCount,
+        commentCount = commentCount,
+        isThanked = isThanked,
+        isBookmarked = isBookmarked,
+        isMine = isMine,
+        createdAt = createdAt
+    )
+
+internal fun PostGuideResponse.toDomainModel(): PostGuideBoard =
+    PostGuideBoard(
+        order = order,
+        kind = kind,
+        title = title,
+        url = url
     )
 
 internal fun PostAuthorResponse.toDomainModel(): PostAuthorBoard =
