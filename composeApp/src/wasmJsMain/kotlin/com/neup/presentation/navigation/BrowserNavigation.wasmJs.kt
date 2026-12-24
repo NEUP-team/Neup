@@ -21,6 +21,7 @@ import org.w3c.dom.events.Event
 import kotlin.js.ExperimentalWasmJsInterop
 
 private const val APP_BASE_PATH = "/"
+private const val MAX_BACK_STACK_SIZE = 50
 private const val POP_STATE_EVENT = "popstate"
 private const val BEFORE_UNLOAD_EVENT = "beforeunload"
 private const val VISIBILITY_CHANGE_EVENT = "visibilitychange"
@@ -34,13 +35,19 @@ private class WebBrowserNavigation : BrowserNavigation {
     private var isRedispatchingPopState = false
     private var isNavigatingBack = false
 
+    override val isBackStackFull: Boolean
+        get() = savedRoutes().size >= MAX_BACK_STACK_SIZE
+
+    override val canNavigateBack: Boolean?
+        get() = canGoBackInBrowser()?.toBoolean()
+
     @OptIn(ExperimentalBrowserHistoryApi::class, ExperimentalWasmJsInterop::class)
     override suspend fun bind(
         navController: NavController,
         leaveConfirmation: LeaveConfirmation
     ) {
         val addressRoute = window.location.pathname.removePrefix(APP_BASE_PATH)
-        val savedRoutes = window.history.state?.toString()?.lines().orEmpty()
+        val savedRoutes = savedRoutes()
         window.history.replaceState(data = null, title = "", url = APP_BASE_PATH)
         if (addressRoute.isEmpty()) {
             navController.navigateToMenu(MenuItem.FEED)
@@ -143,6 +150,13 @@ private class BrowserHistoryEntry(
     val state: JsAny?,
     val url: String
 )
+
+@OptIn(ExperimentalWasmJsInterop::class)
+private fun canGoBackInBrowser(): JsBoolean? =
+    js("window.navigation ? window.navigation.canGoBack : null")
+
+@OptIn(ExperimentalWasmJsInterop::class)
+private fun savedRoutes(): List<String> = window.history.state?.toString()?.lines().orEmpty()
 
 private fun NavController.navigateToRoutes(routes: List<String>) {
     val clearStackOptions = navOptions {
