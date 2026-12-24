@@ -1,6 +1,9 @@
 package com.neup.data.feature.post.repository
 
+import com.neup.data.common.network.apiCall
+import com.neup.data.feature.post.api.PostApi
 import com.neup.data.feature.post.fake.FakePostData
+import com.neup.data.feature.post.model.toDomainModel
 import com.neup.domain.common.model.CursorPageBoard
 import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
@@ -14,7 +17,7 @@ import com.neup.domain.feature.post.repository.PostRepository
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-class PostRepositoryImpl : PostRepository {
+class PostRepositoryImpl(private val postApi: PostApi) : PostRepository {
     private val posts = FakePostData.posts.toMutableList()
     private val guides = FakePostData.guides.toMutableMap()
     private val nextSteps = FakePostData.nextSteps.toMutableMap()
@@ -32,27 +35,15 @@ class PostRepositoryImpl : PostRepository {
         hook: String?,
         page: Int,
         size: Int
-    ): Result<PostPageBoard> {
-        val filteredPosts = posts.filter { post ->
-            val isCategoryMatched = category == null || post.category == category
-            val isHookMatched = hook == null || hook in post.hooks
-
-            isCategoryMatched && isHookMatched
-        }.map { post ->
-            val thanksCount = post.thanksCount + post.myThanksCount()
-            post.copy(thanksCount = thanksCount)
+    ): Result<PostPageBoard> =
+        apiCall("소개 글 목록을 불러오지 못했습니다.") {
+            postApi.getPosts(
+                category = category,
+                hook = hook,
+                page = page,
+                size = size
+            ).toDomainModel()
         }
-
-        val pages = filteredPosts.chunked(size)
-        val postPage = PostPageBoard(
-            items = pages.getOrNull(page - 1) ?: emptyList(),
-            page = page,
-            totalPages = pages.size,
-            totalCount = filteredPosts.size
-        )
-
-        return Result.success(postPage)
-    }
 
     override suspend fun getMyPosts(
         cursor: String?,
