@@ -5,13 +5,18 @@ import androidx.lifecycle.viewModelScope
 import com.neup.domain.feature.auth.usecase.RestoreLoginUseCase
 import com.neup.domain.feature.post.usecase.GetUnseenReactionCountUseCase
 import com.neup.presentation.model.AppMutation
+import com.neup.presentation.model.AppUiAction
+import com.neup.presentation.model.AppUiEvent
 import com.neup.presentation.model.AppUiState
 import com.neup.presentation.model.LoginState
 import com.neup.presentation.ui.reaction.ReactionChangeBus
 import com.neup.presentation.ui.reaction.model.ReactionChange
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -24,11 +29,31 @@ class AppViewModel(
     private val _uiState = MutableStateFlow(AppUiState())
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
 
+    private val _uiEvent = Channel<AppUiEvent>(Channel.BUFFERED)
+    val uiEvent: Flow<AppUiEvent> = _uiEvent.receiveAsFlow()
+
     init {
         observeLoginState()
         observeReactionChange()
         fetchUnseenReactionCount()
         restoreLogin()
+    }
+
+    fun onAction(action: AppUiAction) {
+        _uiState.update { reduce(it, action) }
+        handleSideEffect(action)
+    }
+
+    private fun handleSideEffect(action: AppUiAction) {
+        when (action) {
+            is AppUiAction.StateOnly -> Unit
+
+            AppUiAction.LoginGuideConfirm -> sendEvent(AppUiEvent.NavigateToLogin)
+        }
+    }
+
+    private fun sendEvent(event: AppUiEvent) {
+        viewModelScope.launch { _uiEvent.send(event) }
     }
 
     private fun observeLoginState() {

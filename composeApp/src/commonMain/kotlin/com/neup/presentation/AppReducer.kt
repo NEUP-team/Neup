@@ -1,7 +1,16 @@
 package com.neup.presentation
 
 import com.neup.presentation.model.AppMutation
+import com.neup.presentation.model.AppUiAction
 import com.neup.presentation.model.AppUiState
+
+internal fun reduce(state: AppUiState, action: AppUiAction): AppUiState =
+    when (action) {
+        AppUiAction.LoginGuideRequest -> state.copy(isLoginGuideDialogVisible = true)
+
+        AppUiAction.LoginGuideConfirm,
+        AppUiAction.LoginGuideDismiss -> state.copy(isLoginGuideDialogVisible = false)
+    }
 
 internal fun reduce(state: AppUiState, mutation: AppMutation): AppUiState =
     when (mutation) {

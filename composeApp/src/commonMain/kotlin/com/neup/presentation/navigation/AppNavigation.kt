@@ -14,14 +14,23 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.neup.presentation.AppViewModel
+import com.neup.presentation.model.AppUiAction
+import com.neup.presentation.model.AppUiEvent
 import com.neup.presentation.model.LoginState
 import com.neup.presentation.ui.component.NeupMenuScaffold
+import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
 import com.neup.presentation.ui.feed.feedGraph
 import com.neup.presentation.ui.login.loginGraph
 import com.neup.presentation.ui.mypage.myPageGraph
 import com.neup.presentation.ui.notfound.notFoundGraph
 import com.neup.presentation.ui.postwrite.postWriteGraph
 import com.neup.presentation.ui.reaction.reactionGraph
+import com.neup.resources.Res
+import com.neup.resources.login_guide_confirm
+import com.neup.resources.login_guide_dismiss
+import com.neup.resources.login_guide_message
+import com.neup.resources.login_guide_title
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -60,6 +69,14 @@ fun AppNavigation(
 
     LaunchedEffect(navController, browserNavigation, leaveConfirmation) {
         browserNavigation.bind(navController, leaveConfirmation)
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.uiEvent.collect { event ->
+            when (event) {
+                AppUiEvent.NavigateToLogin -> navigateToLogin()
+            }
+        }
     }
 
     CompositionLocalProvider(LocalLeaveConfirmation provides leaveConfirmation) {
@@ -163,5 +180,16 @@ fun AppNavigation(
                 notFoundGraph(onFeedClick = { navController.navigateToMenu(MenuItem.FEED) })
             }
         }
+    }
+
+    if (uiState.isLoginGuideDialogVisible) {
+        NeupConfirmDialog(
+            title = stringResource(Res.string.login_guide_title),
+            message = stringResource(Res.string.login_guide_message),
+            dismissText = stringResource(Res.string.login_guide_dismiss),
+            confirmText = stringResource(Res.string.login_guide_confirm),
+            onDismiss = { viewModel.onAction(AppUiAction.LoginGuideDismiss) },
+            onConfirm = { viewModel.onAction(AppUiAction.LoginGuideConfirm) }
+        )
     }
 }
