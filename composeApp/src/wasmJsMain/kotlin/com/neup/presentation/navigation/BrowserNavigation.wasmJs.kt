@@ -42,7 +42,9 @@ private class WebBrowserNavigation : BrowserNavigation {
         val addressRoute = window.location.pathname.removePrefix(APP_BASE_PATH)
         val savedRoutes = window.history.state?.toString()?.lines().orEmpty()
         window.history.replaceState(data = null, title = "", url = APP_BASE_PATH)
-        if (addressRoute.isNotEmpty()) {
+        if (addressRoute.isEmpty()) {
+            navController.navigateToMenu(MenuItem.FEED)
+        } else {
             val isSavedStack = savedRoutes.lastOrNull() == addressRoute
             val routes = if (isSavedStack) savedRoutes else listOf(addressRoute)
             navController.navigateToRoutes(routes)
@@ -153,6 +155,10 @@ private fun NavController.navigateToRoutes(routes: List<String>) {
         navigate(routes.first(), clearStackOptions)
         routes.drop(1).forEach { route -> navigate(route) }
     } catch (_: IllegalArgumentException) {
+        navigate(AppRoute.NotFound, clearStackOptions)
+    }
+
+    if (currentDestination?.hasRoute(AppRoute.Start::class) == true) {
         navigate(AppRoute.NotFound, clearStackOptions)
     }
 }

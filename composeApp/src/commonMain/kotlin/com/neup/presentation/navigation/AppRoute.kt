@@ -5,6 +5,10 @@ import kotlinx.serialization.Serializable
 
 sealed interface AppRoute {
     @Serializable
+    @SerialName("start")
+    data object Start : AppRoute
+
+    @Serializable
     @SerialName("feed")
     data object Feed : AppRoute
 

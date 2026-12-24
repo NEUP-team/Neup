@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.neup.presentation.AppViewModel
@@ -58,9 +59,10 @@ fun AppNavigation(
         ) {
             NavHost(
                 navController = navController,
-                startDestination = AppRoute.Feed,
+                startDestination = AppRoute.Start,
                 modifier = Modifier.fillMaxSize()
             ) {
+                composable<AppRoute.Start> { }
                 feedGraph(
                     onNavigateToPostDetail = { postId ->
                         navController.navigate(AppRoute.PostDetail(postId))
