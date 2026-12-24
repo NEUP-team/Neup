@@ -12,10 +12,31 @@ fun NavController.navigateToMenu(item: MenuItem) {
     }
 }
 
-fun NavController.navigateBackOrTo(route: AppRoute) {
-    if (previousBackStackEntry != null) {
-        popBackStack()
+fun NavController.navigateWithinLimit(
+    route: AppRoute,
+    browserNavigation: BrowserNavigation
+) {
+    val isBackStackFull = browserNavigation.isBackStackFull
+
+    navigate(route) {
+        if (isBackStackFull) {
+            popUpTo(graph.id) {
+                inclusive = true
+            }
+        }
+    }
+}
+
+fun NavController.navigateBackOrTo(
+    route: AppRoute,
+    browserNavigation: BrowserNavigation
+) {
+    val canNavigateBack = browserNavigation.canNavigateBack ?: (previousBackStackEntry != null)
+
+    if (canNavigateBack) {
+        browserNavigation.navigateBack()
     } else {
+        browserNavigation.replaceCurrentEntryOnNextNavigation()
         navigate(route) {
             popUpTo(graph.id) {
                 inclusive = true

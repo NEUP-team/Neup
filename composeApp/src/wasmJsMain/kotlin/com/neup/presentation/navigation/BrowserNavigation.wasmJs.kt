@@ -10,6 +10,7 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.bindToBrowserNavigation
 import androidx.navigation.navOptions
 import androidx.savedstate.read
+import kotlinx.browser.document
 import kotlinx.browser.window
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.filter
@@ -20,8 +21,11 @@ import org.w3c.dom.events.Event
 import kotlin.js.ExperimentalWasmJsInterop
 
 private const val APP_BASE_PATH = "/"
+private const val MAX_BACK_STACK_SIZE = 50
 private const val POP_STATE_EVENT = "popstate"
 private const val BEFORE_UNLOAD_EVENT = "beforeunload"
+private const val VISIBILITY_CHANGE_EVENT = "visibilitychange"
+private const val FOCUS_EVENT = "focus"
 
 @Composable
 actual fun rememberBrowserNavigation(): BrowserNavigation = remember { WebBrowserNavigation() }
@@ -29,6 +33,13 @@ actual fun rememberBrowserNavigation(): BrowserNavigation = remember { WebBrowse
 private class WebBrowserNavigation : BrowserNavigation {
     private var leaveEntry: BrowserHistoryEntry? = null
     private var isRedispatchingPopState = false
+    private var isNavigatingBack = false
+
+    override val isBackStackFull: Boolean
+        get() = savedRoutes().size >= MAX_BACK_STACK_SIZE
+
+    override val canNavigateBack: Boolean?
+        get() = canGoBackInBrowser()?.toBoolean()
 
     @OptIn(ExperimentalBrowserHistoryApi::class, ExperimentalWasmJsInterop::class)
     override suspend fun bind(
@@ -36,21 +47,36 @@ private class WebBrowserNavigation : BrowserNavigation {
         leaveConfirmation: LeaveConfirmation
     ) {
         val addressRoute = window.location.pathname.removePrefix(APP_BASE_PATH)
+        val savedRoutes = savedRoutes()
         window.history.replaceState(data = null, title = "", url = APP_BASE_PATH)
-        if (addressRoute.isNotEmpty()) {
-            navController.navigateToAddressRoute(addressRoute)
+        if (addressRoute.isEmpty()) {
+            navController.navigateToMenu(MenuItem.FEED)
+        } else {
+            val isSavedStack = savedRoutes.lastOrNull() == addressRoute
+            val routes = if (isSavedStack) savedRoutes else listOf(addressRoute)
+            navController.navigateToRoutes(routes)
         }
 
         val popStateListener: (Event) -> Unit = { event ->
-            confirmPopState(event as PopStateEvent, leaveConfirmation)
+            if (isNavigatingBack) {
+                isNavigatingBack = false
+            } else {
+                confirmPopState(event as PopStateEvent, leaveConfirmation)
+            }
         }
         val beforeUnloadListener: (Event) -> Unit = { event ->
             if (leaveConfirmation.isRequired) {
                 event.preventDefault()
             }
         }
+        val visibilityChangeListener: (Event) -> Unit = { _ ->
+            if (document.hasFocus()) {
+                window.dispatchEvent(Event(FOCUS_EVENT))
+            }
+        }
         window.addEventListener(POP_STATE_EVENT, popStateListener, true)
         window.addEventListener(BEFORE_UNLOAD_EVENT, beforeUnloadListener)
+        window.addEventListener(VISIBILITY_CHANGE_EVENT, visibilityChangeListener)
 
         try {
             coroutineScope {
@@ -63,7 +89,15 @@ private class WebBrowserNavigation : BrowserNavigation {
         } finally {
             window.removeEventListener(POP_STATE_EVENT, popStateListener, true)
             window.removeEventListener(BEFORE_UNLOAD_EVENT, beforeUnloadListener)
+            window.removeEventListener(VISIBILITY_CHANGE_EVENT, visibilityChangeListener)
         }
+    }
+
+    override fun navigateBack() {
+        if (isNavigatingBack) return
+
+        isNavigatingBack = true
+        window.history.back()
     }
 
     @OptIn(ExperimentalWasmJsInterop::class)
@@ -117,7 +151,14 @@ private class BrowserHistoryEntry(
     val url: String
 )
 
-private fun NavController.navigateToAddressRoute(route: String) {
+@OptIn(ExperimentalWasmJsInterop::class)
+private fun canGoBackInBrowser(): JsBoolean? =
+    js("window.navigation ? window.navigation.canGoBack : null")
+
+@OptIn(ExperimentalWasmJsInterop::class)
+private fun savedRoutes(): List<String> = window.history.state?.toString()?.lines().orEmpty()
+
+private fun NavController.navigateToRoutes(routes: List<String>) {
     val clearStackOptions = navOptions {
         popUpTo(graph.id) {
             inclusive = true
@@ -125,8 +166,13 @@ private fun NavController.navigateToAddressRoute(route: String) {
     }
 
     try {
-        navigate(route, clearStackOptions)
+        navigate(routes.first(), clearStackOptions)
+        routes.drop(1).forEach { route -> navigate(route) }
     } catch (_: IllegalArgumentException) {
+        navigate(AppRoute.NotFound, clearStackOptions)
+    }
+
+    if (currentDestination?.hasRoute(AppRoute.Start::class) == true) {
         navigate(AppRoute.NotFound, clearStackOptions)
     }
 }
