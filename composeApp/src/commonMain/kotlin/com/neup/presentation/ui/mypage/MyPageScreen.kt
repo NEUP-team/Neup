@@ -52,6 +52,7 @@ import com.neup.resources.my_page_bookmark_count_label
 import com.neup.resources.my_page_bookmarks_empty
 import com.neup.resources.my_page_bookmarks_title
 import com.neup.resources.my_page_load_failed
+import com.neup.resources.my_page_logout_failed
 import com.neup.resources.my_page_post_count
 import com.neup.resources.my_page_post_count_label
 import com.neup.resources.my_page_posts_empty_phone
@@ -107,6 +108,10 @@ fun MyPageScreen(
                 MyPageUiEvent.ShowLoadFailedSnackbar -> {
                     snackbar.show(getString(Res.string.my_page_load_failed))
                 }
+
+                MyPageUiEvent.ShowLogoutFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.my_page_logout_failed))
+                }
             }
         }
     }
@@ -142,7 +147,9 @@ private fun MyPageContent(
             item {
                 MyPageHeaderSection(
                     loginState = uiState.loginState,
+                    isLogoutEnabled = !uiState.isRequesting,
                     onNicknameClick = { onAction(MyPageUiAction.NicknameClick) },
+                    onLogoutClick = { onAction(MyPageUiAction.LogoutClick) },
                     modifier = Modifier.padding(bottom = sectionPadding)
                 )
             }
@@ -186,7 +193,9 @@ private fun MyPageContent(
         Column(modifier = modifier.fillMaxSize()) {
             MyPageHeaderSection(
                 loginState = uiState.loginState,
+                isLogoutEnabled = !uiState.isRequesting,
                 onNicknameClick = { onAction(MyPageUiAction.NicknameClick) },
+                onLogoutClick = { onAction(MyPageUiAction.LogoutClick) },
                 modifier = Modifier.padding(
                     start = MyPageScreenDimens.webHorizontalPadding,
                     top = MyPageScreenDimens.webTopPadding,
@@ -232,7 +241,9 @@ private fun MyPageContent(
 @Composable
 private fun MyPageHeaderSection(
     loginState: LoginState,
+    isLogoutEnabled: Boolean,
     onNicknameClick: () -> Unit,
+    onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
@@ -241,7 +252,9 @@ private fun MyPageHeaderSection(
         if (loginState is LoginState.LoggedIn) {
             MyPageProfileRow(
                 nickname = loginState.nickname,
+                isLogoutEnabled = isLogoutEnabled,
                 onNicknameClick = onNicknameClick,
+                onLogoutClick = onLogoutClick,
                 modifier = Modifier.padding(top = MyPageScreenDimens.headerProfileSpacing)
             )
         }

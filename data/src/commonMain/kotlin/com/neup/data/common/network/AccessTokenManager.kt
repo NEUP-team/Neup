@@ -28,6 +28,18 @@ class AccessTokenManager(
         }
     }
 
+    internal suspend fun discardLogin(requestLogout: suspend () -> Unit) {
+        withContext(NonCancellable) {
+            refreshMutex.withLock {
+                withRefreshLock {
+                    requestLogout()
+                    accessToken = null
+                    clearLoginRecord()
+                }
+            }
+        }
+    }
+
     private suspend fun refreshAccessToken(rejectedToken: String?): String =
         withContext(NonCancellable) {
             refreshMutex.withLock {

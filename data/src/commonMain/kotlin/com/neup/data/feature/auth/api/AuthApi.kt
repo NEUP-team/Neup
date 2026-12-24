@@ -8,4 +8,8 @@ import io.ktor.client.request.post
 class AuthApi(private val httpClient: NeupHttpClient) {
     internal suspend fun refreshToken(): AccessTokenResponse =
         httpClient.client.post("/api/v1/auth/refresh").body()
+
+    internal suspend fun logout() {
+        httpClient.client.post("/api/v1/auth/logout")
+    }
 }

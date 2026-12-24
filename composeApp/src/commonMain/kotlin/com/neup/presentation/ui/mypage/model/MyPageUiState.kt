@@ -8,7 +8,8 @@ private const val PREVIEW_COUNT = 3
 
 data class MyPageUiState(
     val loginState: LoginState = LoginState.Checking,
-    val loadState: LoadState<MyPageData> = LoadState.Loading
+    val loadState: LoadState<MyPageData> = LoadState.Loading,
+    val isRequesting: Boolean = false
 ) {
     val posts: List<MyPostUiModel>
         get() = loadState.loadedValue?.posts?.items?.take(PREVIEW_COUNT) ?: emptyList()

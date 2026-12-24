@@ -52,7 +52,7 @@ val viewModelModule = module {
         )
     }
     viewModel { RelatedPostsViewModel(get(), get(), get()) }
-    viewModel { MyPageViewModel(get(), get(), get(), get(), get()) }
+    viewModel { MyPageViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { MyPostsViewModel(get(), get()) }
     viewModel { MyBookmarksViewModel(get(), get()) }
     viewModel { params ->

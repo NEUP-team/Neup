@@ -147,6 +147,8 @@
 
     <!-- 나의 최애들 -->
     <string name="my_page_nickname_button">닉네임 정하기</string>
+    <string name="my_page_logout_button">로그아웃</string>
+    <string name="my_page_logout_failed">로그아웃하지 못했어요. 다시 시도해 주세요.</string>
     <string name="my_page_post_count_label">소개한 최애</string>
     <string name="my_page_post_count">%1$s개</string>
     <string name="my_page_thanks_count_label">내 소개 덕분에 빠진 사람</string>

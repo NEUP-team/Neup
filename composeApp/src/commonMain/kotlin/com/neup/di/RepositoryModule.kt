@@ -26,6 +26,6 @@ val repositoryModule = module {
     }
 
     single<PostRepository> { PostRepositoryImpl() }
-    single<AuthRepository> { AuthRepositoryImpl() }
+    single<AuthRepository> { AuthRepositoryImpl(get(), get()) }
     single<UserRepository> { UserRepositoryImpl(get(), get()) }
 }
