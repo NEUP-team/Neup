@@ -48,6 +48,14 @@ fun AppNavigation(
     val replaceCurrentWith: (AppRoute) -> Unit = { route ->
         navController.replaceCurrentWith(route, browserNavigation)
     }
+    val navigateToLogin: () -> Unit = {
+        browserNavigation.saveReturnRoute()
+        navigateTo(AppRoute.Login)
+    }
+    val navigateToNickname: () -> Unit = {
+        browserNavigation.clearReturnRoute()
+        navigateTo(AppRoute.Nickname)
+    }
 
     LaunchedEffect(navController, browserNavigation, leaveConfirmation) {
         browserNavigation.bind(navController, leaveConfirmation)
@@ -61,12 +69,7 @@ fun AppNavigation(
             onMenuClick = { item ->
                 leaveConfirmation.requestLeave { navController.navigateToMenu(item) }
             },
-            onLoginClick = {
-                leaveConfirmation.requestLeave {
-                    browserNavigation.saveReturnRoute()
-                    navigateTo(AppRoute.Login)
-                }
-            },
+            onLoginClick = { leaveConfirmation.requestLeave { navigateToLogin() } },
             snackbarHostState = snackbarHostState,
             onLogoClick = {
                 leaveConfirmation.requestLeave { navController.navigateToMenu(MenuItem.FEED) }
@@ -115,10 +118,7 @@ fun AppNavigation(
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.MyPagePostDetail(postId))
                     },
-                    onNavigateToNickname = {
-                        browserNavigation.clearReturnRoute()
-                        navigateTo(AppRoute.Nickname)
-                    },
+                    onNavigateToNickname = navigateToNickname,
                     onNavigateToMyPosts = { navigateTo(AppRoute.MyPosts) },
                     onNavigateToMyBookmarks = { navigateTo(AppRoute.MyBookmarks) },
                     onNavigateBack = { navigateBackOrTo(MenuItem.MY_PAGE.route) },
