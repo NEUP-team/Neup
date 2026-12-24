@@ -10,6 +10,7 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.bindToBrowserNavigation
 import androidx.navigation.navOptions
 import androidx.savedstate.read
+import kotlinx.browser.document
 import kotlinx.browser.window
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.filter
@@ -22,6 +23,8 @@ import kotlin.js.ExperimentalWasmJsInterop
 private const val APP_BASE_PATH = "/"
 private const val POP_STATE_EVENT = "popstate"
 private const val BEFORE_UNLOAD_EVENT = "beforeunload"
+private const val VISIBILITY_CHANGE_EVENT = "visibilitychange"
+private const val FOCUS_EVENT = "focus"
 
 @Composable
 actual fun rememberBrowserNavigation(): BrowserNavigation = remember { WebBrowserNavigation() }
@@ -49,8 +52,14 @@ private class WebBrowserNavigation : BrowserNavigation {
                 event.preventDefault()
             }
         }
+        val visibilityChangeListener: (Event) -> Unit = { _ ->
+            if (document.hasFocus()) {
+                window.dispatchEvent(Event(FOCUS_EVENT))
+            }
+        }
         window.addEventListener(POP_STATE_EVENT, popStateListener, true)
         window.addEventListener(BEFORE_UNLOAD_EVENT, beforeUnloadListener)
+        window.addEventListener(VISIBILITY_CHANGE_EVENT, visibilityChangeListener)
 
         try {
             coroutineScope {
@@ -63,6 +72,7 @@ private class WebBrowserNavigation : BrowserNavigation {
         } finally {
             window.removeEventListener(POP_STATE_EVENT, popStateListener, true)
             window.removeEventListener(BEFORE_UNLOAD_EVENT, beforeUnloadListener)
+            window.removeEventListener(VISIBILITY_CHANGE_EVENT, visibilityChangeListener)
         }
     }
 
