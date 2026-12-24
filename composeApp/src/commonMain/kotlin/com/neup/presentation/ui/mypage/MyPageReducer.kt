@@ -12,6 +12,8 @@ internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiSta
 
         MyPageMutation.MyPageLoadFailed -> state.copy(loadState = LoadState.Failed)
 
+        is MyPageMutation.LoginStateChanged -> state.copy(loginState = mutation.loginState)
+
         is MyPageMutation.BookmarkChanged -> {
             val loadState = state.loadState.mapLoaded { data ->
                 val countChange = if (mutation.post.isBookmarked) 1 else -1

@@ -87,7 +87,13 @@ fun AppNavigation(
                             navController.navigateToMenu(MenuItem.FEED)
                         }
                     },
-                    onNavigateToLogin = { replaceCurrentWith(AppRoute.Login) }
+                    onNavigateToNickname = { replaceCurrentWith(AppRoute.Nickname) },
+                    onNavigateToLogin = { replaceCurrentWith(AppRoute.Login) },
+                    onNavigateToReturnRouteOrMyPage = {
+                        if (!browserNavigation.navigateToReturnRoute(navController)) {
+                            navigateBackOrTo(MenuItem.MY_PAGE.route)
+                        }
+                    }
                 )
                 feedGraph(
                     onNavigateToPostDetail = { postId ->
@@ -108,6 +114,10 @@ fun AppNavigation(
                 myPageGraph(
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.MyPagePostDetail(postId))
+                    },
+                    onNavigateToNickname = {
+                        browserNavigation.clearReturnRoute()
+                        navigateTo(AppRoute.Nickname)
                     },
                     onNavigateToMyPosts = { navigateTo(AppRoute.MyPosts) },
                     onNavigateToMyBookmarks = { navigateTo(AppRoute.MyBookmarks) },

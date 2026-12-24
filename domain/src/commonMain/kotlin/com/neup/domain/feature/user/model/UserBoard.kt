@@ -4,3 +4,5 @@ data class UserBoard(
     val id: Long,
     val nickname: String?
 )
+
+data class UserUpdateBoard(val nickname: String)

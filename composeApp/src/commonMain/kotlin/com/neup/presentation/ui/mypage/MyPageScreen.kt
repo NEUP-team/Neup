@@ -22,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.neup.presentation.model.LoginState
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
@@ -30,6 +31,7 @@ import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.mypage.component.MyBookmarkCard
 import com.neup.presentation.ui.mypage.component.MyPageListHeader
+import com.neup.presentation.ui.mypage.component.MyPageProfileRow
 import com.neup.presentation.ui.mypage.component.MyPageSkeleton
 import com.neup.presentation.ui.mypage.component.MyPageStatCard
 import com.neup.presentation.ui.mypage.component.MyPostCard
@@ -63,6 +65,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 private object MyPageScreenDimens {
+    val headerProfileSpacing = 8.dp
     val webHorizontalPadding = 24.dp
     val webTopPadding = 40.dp
     val webBottomPadding = 64.dp
@@ -80,6 +83,7 @@ private object MyPageScreenDimens {
 @Composable
 fun MyPageScreen(
     onNavigateToPostDetail: (Long) -> Unit,
+    onNavigateToNickname: () -> Unit,
     onNavigateToMyPosts: () -> Unit,
     onNavigateToMyBookmarks: () -> Unit,
     modifier: Modifier = Modifier,
@@ -92,6 +96,8 @@ fun MyPageScreen(
     LaunchedEffect(viewModel) {
         viewModel.uiEvent.collect { event ->
             when (event) {
+                MyPageUiEvent.NavigateToNickname -> onNavigateToNickname()
+
                 MyPageUiEvent.NavigateToMyPosts -> onNavigateToMyPosts()
 
                 is MyPageUiEvent.NavigateToPostDetail -> onNavigateToPostDetail(event.postId)
@@ -134,8 +140,9 @@ private fun MyPageContent(
             userScrollEnabled = uiState.loadState !is LoadState.Loading
         ) {
             item {
-                NeupPageHeader(
-                    title = stringResource(Res.string.menu_my_page),
+                MyPageHeaderSection(
+                    loginState = uiState.loginState,
+                    onNicknameClick = { onAction(MyPageUiAction.NicknameClick) },
                     modifier = Modifier.padding(bottom = sectionPadding)
                 )
             }
@@ -177,8 +184,9 @@ private fun MyPageContent(
         )
 
         Column(modifier = modifier.fillMaxSize()) {
-            NeupPageHeader(
-                title = stringResource(Res.string.menu_my_page),
+            MyPageHeaderSection(
+                loginState = uiState.loginState,
+                onNicknameClick = { onAction(MyPageUiAction.NicknameClick) },
                 modifier = Modifier.padding(
                     start = MyPageScreenDimens.webHorizontalPadding,
                     top = MyPageScreenDimens.webTopPadding,
@@ -217,6 +225,25 @@ private fun MyPageContent(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun MyPageHeaderSection(
+    loginState: LoginState,
+    onNicknameClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        NeupPageHeader(title = stringResource(Res.string.menu_my_page))
+
+        if (loginState is LoginState.LoggedIn) {
+            MyPageProfileRow(
+                nickname = loginState.nickname,
+                onNicknameClick = onNicknameClick,
+                modifier = Modifier.padding(top = MyPageScreenDimens.headerProfileSpacing)
+            )
         }
     }
 }
@@ -378,7 +405,10 @@ private fun myPageEmptyStyle(): TextStyle =
 private fun MyPageContentWebPreview() {
     NeupTheme {
         MyPageContent(
-            uiState = MyPageUiState(loadState = LoadState.Loaded(DummyData.dummyMyPage)),
+            uiState = MyPageUiState(
+                loginState = LoginState.LoggedIn(nickname = "뜨개구리"),
+                loadState = LoadState.Loaded(DummyData.dummyMyPage)
+            ),
             onAction = {}
         )
     }
@@ -389,7 +419,10 @@ private fun MyPageContentWebPreview() {
 private fun MyPageContentPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         MyPageContent(
-            uiState = MyPageUiState(loadState = LoadState.Loaded(DummyData.dummyMyPage)),
+            uiState = MyPageUiState(
+                loginState = LoginState.LoggedIn(nickname = "뜨개구리"),
+                loadState = LoadState.Loaded(DummyData.dummyMyPage)
+            ),
             onAction = {}
         )
     }

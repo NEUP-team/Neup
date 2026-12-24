@@ -8,6 +8,7 @@ import com.neup.presentation.ui.feed.postdetail.PostDetailViewModel
 import com.neup.presentation.ui.feed.relatedposts.RelatedPostsViewModel
 import com.neup.presentation.ui.login.LoginViewModel
 import com.neup.presentation.ui.login.logincallback.LoginCallbackViewModel
+import com.neup.presentation.ui.login.nickname.NicknameViewModel
 import com.neup.presentation.ui.mypage.MyPageViewModel
 import com.neup.presentation.ui.mypage.mybookmarks.MyBookmarksViewModel
 import com.neup.presentation.ui.mypage.myposts.MyPostsViewModel
@@ -31,6 +32,7 @@ val viewModelModule = module {
             loginSession = get()
         )
     }
+    viewModel { NicknameViewModel(get(), get()) }
     viewModel { FeedViewModel(get(), get()) }
     viewModel { params ->
         PostDetailViewModel(
@@ -50,7 +52,7 @@ val viewModelModule = module {
         )
     }
     viewModel { RelatedPostsViewModel(get(), get(), get()) }
-    viewModel { MyPageViewModel(get(), get(), get(), get()) }
+    viewModel { MyPageViewModel(get(), get(), get(), get(), get()) }
     viewModel { MyPostsViewModel(get(), get()) }
     viewModel { MyBookmarksViewModel(get(), get()) }
     viewModel { params ->

@@ -118,10 +118,14 @@ private class WebBrowserNavigation : BrowserNavigation {
         window.sessionStorage.setItem(RETURN_ROUTE_KEY, addressRoute)
     }
 
+    override fun clearReturnRoute() {
+        window.sessionStorage.removeItem(RETURN_ROUTE_KEY)
+    }
+
     override fun navigateToReturnRoute(navController: NavController): Boolean {
         val returnRoute = window.sessionStorage.getItem(RETURN_ROUTE_KEY) ?: return false
 
-        window.sessionStorage.removeItem(RETURN_ROUTE_KEY)
+        clearReturnRoute()
         replaceCurrentEntryOnNextNavigation()
         navController.navigateToRoutes(listOf(returnRoute))
         return true

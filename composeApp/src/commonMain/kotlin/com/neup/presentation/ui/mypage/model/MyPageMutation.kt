@@ -1,5 +1,6 @@
 package com.neup.presentation.ui.mypage.model
 
+import com.neup.presentation.model.LoginState
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 
 internal sealed interface MyPageMutation {
@@ -7,6 +8,8 @@ internal sealed interface MyPageMutation {
     data class MyPageLoaded(val data: MyPageData) : MyPageMutation
 
     data object MyPageLoadFailed : MyPageMutation
+
+    data class LoginStateChanged(val loginState: LoginState) : MyPageMutation
 
     data class BookmarkChanged(val post: PostDetailUiModel) : MyPageMutation
 

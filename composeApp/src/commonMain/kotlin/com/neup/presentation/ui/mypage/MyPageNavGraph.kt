@@ -14,6 +14,7 @@ import com.neup.presentation.ui.postwrite.model.PostWriteMode
 
 fun NavGraphBuilder.myPageGraph(
     onNavigateToPostDetail: (Long) -> Unit,
+    onNavigateToNickname: () -> Unit,
     onNavigateToMyPosts: () -> Unit,
     onNavigateToMyBookmarks: () -> Unit,
     onNavigateBack: () -> Unit,
@@ -27,6 +28,7 @@ fun NavGraphBuilder.myPageGraph(
             onNavigateToPostDetail = dropUnlessResumedWith { postId ->
                 onNavigateToPostDetail(postId)
             },
+            onNavigateToNickname = dropUnlessResumed { onNavigateToNickname() },
             onNavigateToMyPosts = dropUnlessResumed { onNavigateToMyPosts() },
             onNavigateToMyBookmarks = dropUnlessResumed { onNavigateToMyBookmarks() }
         )

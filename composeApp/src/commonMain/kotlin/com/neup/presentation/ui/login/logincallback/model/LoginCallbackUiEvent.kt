@@ -4,6 +4,8 @@ sealed interface LoginCallbackUiEvent {
 
     data object NavigateToReturnRoute : LoginCallbackUiEvent
 
+    data object NavigateToNickname : LoginCallbackUiEvent
+
     data object NavigateToLogin : LoginCallbackUiEvent
 
     data object ShowLoginFailedSnackbar : LoginCallbackUiEvent

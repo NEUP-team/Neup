@@ -32,7 +32,12 @@ class LoginCallbackViewModel(
             getMyInfoUseCase()
                 .onSuccess { user ->
                     loginSession.update(LoginState.LoggedIn(user.nickname))
-                    sendEvent(LoginCallbackUiEvent.NavigateToReturnRoute)
+                    val event = if (user.nickname == null) {
+                        LoginCallbackUiEvent.NavigateToNickname
+                    } else {
+                        LoginCallbackUiEvent.NavigateToReturnRoute
+                    }
+                    sendEvent(event)
                 }
                 .onFailure {
                     failLogin()

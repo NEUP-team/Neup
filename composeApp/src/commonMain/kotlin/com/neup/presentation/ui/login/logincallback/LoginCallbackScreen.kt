@@ -23,6 +23,7 @@ import org.koin.core.parameter.parametersOf
 fun LoginCallbackScreen(
     isLoginFailed: Boolean,
     onNavigateToReturnRoute: () -> Unit,
+    onNavigateToNickname: () -> Unit,
     onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LoginCallbackViewModel = koinViewModel(
@@ -35,6 +36,8 @@ fun LoginCallbackScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 LoginCallbackUiEvent.NavigateToReturnRoute -> onNavigateToReturnRoute()
+
+                LoginCallbackUiEvent.NavigateToNickname -> onNavigateToNickname()
 
                 LoginCallbackUiEvent.NavigateToLogin -> onNavigateToLogin()
 

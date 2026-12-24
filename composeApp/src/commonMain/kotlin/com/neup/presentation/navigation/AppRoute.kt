@@ -77,6 +77,10 @@ sealed interface AppRoute {
     data object LoginCallback : AppRoute
 
     @Serializable
+    @SerialName("nickname")
+    data object Nickname : AppRoute
+
+    @Serializable
     @SerialName("not-found")
     data object NotFound : AppRoute
 }
