@@ -35,6 +35,9 @@ fun AppNavigation(
     val leaveConfirmation = remember { LeaveConfirmation() }
 
     val selectedMenu = currentBackStackEntry?.destination?.menuItem()
+    val navigateBackOrTo: (AppRoute) -> Unit = { route ->
+        navController.navigateBackOrTo(route, browserNavigation)
+    }
 
     LaunchedEffect(navController, browserNavigation, leaveConfirmation) {
         browserNavigation.bind(navController, leaveConfirmation)
@@ -62,7 +65,7 @@ fun AppNavigation(
                     onNavigateToPostDetail = { postId ->
                         navController.navigate(AppRoute.PostDetail(postId))
                     },
-                    onNavigateBack = { navController.navigateBackOrTo(MenuItem.FEED.route) },
+                    onNavigateBack = { navigateBackOrTo(MenuItem.FEED.route) },
                     onNavigateToPostEdit = { postId ->
                         navController.navigate(AppRoute.PostEdit(postId))
                     },
@@ -71,7 +74,7 @@ fun AppNavigation(
                     },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
                     onNavigateBackToPostDetail = { postId ->
-                        navController.navigateBackOrTo(AppRoute.PostDetail(postId))
+                        navigateBackOrTo(AppRoute.PostDetail(postId))
                     }
                 )
                 myPageGraph(
@@ -80,7 +83,7 @@ fun AppNavigation(
                     },
                     onNavigateToMyPosts = { navController.navigate(AppRoute.MyPosts) },
                     onNavigateToMyBookmarks = { navController.navigate(AppRoute.MyBookmarks) },
-                    onNavigateBack = { navController.navigateBackOrTo(MenuItem.MY_PAGE.route) },
+                    onNavigateBack = { navigateBackOrTo(MenuItem.MY_PAGE.route) },
                     onNavigateToPostEdit = { postId ->
                         navController.navigate(AppRoute.MyPagePostEdit(postId))
                     },
@@ -89,7 +92,7 @@ fun AppNavigation(
                     },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
                     onNavigateBackToPostDetail = { postId ->
-                        navController.navigateBackOrTo(AppRoute.MyPagePostDetail(postId))
+                        navigateBackOrTo(AppRoute.MyPagePostDetail(postId))
                     }
                 )
                 postWriteGraph(
@@ -107,7 +110,7 @@ fun AppNavigation(
                     onNavigateToPostDetail = { postId ->
                         navController.navigate(AppRoute.ReactionPostDetail(postId))
                     },
-                    onNavigateBack = { navController.navigateBackOrTo(MenuItem.REACTION.route) },
+                    onNavigateBack = { navigateBackOrTo(MenuItem.REACTION.route) },
                     onNavigateToPostEdit = { postId ->
                         navController.navigate(AppRoute.ReactionPostEdit(postId))
                     },
@@ -116,7 +119,7 @@ fun AppNavigation(
                     },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
                     onNavigateBackToPostDetail = { postId ->
-                        navController.navigateBackOrTo(AppRoute.ReactionPostDetail(postId))
+                        navigateBackOrTo(AppRoute.ReactionPostDetail(postId))
                     }
                 )
                 notFoundGraph(onFeedClick = { navController.navigateToMenu(MenuItem.FEED) })

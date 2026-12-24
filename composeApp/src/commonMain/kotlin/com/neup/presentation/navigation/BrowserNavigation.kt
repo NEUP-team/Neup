@@ -9,6 +9,8 @@ interface BrowserNavigation {
         leaveConfirmation: LeaveConfirmation
     )
 
+    fun navigateBack()
+
     fun replaceCurrentEntryOnNextNavigation()
 }
 

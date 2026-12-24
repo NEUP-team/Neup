@@ -32,6 +32,7 @@ actual fun rememberBrowserNavigation(): BrowserNavigation = remember { WebBrowse
 private class WebBrowserNavigation : BrowserNavigation {
     private var leaveEntry: BrowserHistoryEntry? = null
     private var isRedispatchingPopState = false
+    private var isNavigatingBack = false
 
     @OptIn(ExperimentalBrowserHistoryApi::class, ExperimentalWasmJsInterop::class)
     override suspend fun bind(
@@ -45,7 +46,11 @@ private class WebBrowserNavigation : BrowserNavigation {
         }
 
         val popStateListener: (Event) -> Unit = { event ->
-            confirmPopState(event as PopStateEvent, leaveConfirmation)
+            if (isNavigatingBack) {
+                isNavigatingBack = false
+            } else {
+                confirmPopState(event as PopStateEvent, leaveConfirmation)
+            }
         }
         val beforeUnloadListener: (Event) -> Unit = { event ->
             if (leaveConfirmation.isRequired) {
@@ -74,6 +79,13 @@ private class WebBrowserNavigation : BrowserNavigation {
             window.removeEventListener(BEFORE_UNLOAD_EVENT, beforeUnloadListener)
             window.removeEventListener(VISIBILITY_CHANGE_EVENT, visibilityChangeListener)
         }
+    }
+
+    override fun navigateBack() {
+        if (isNavigatingBack) return
+
+        isNavigatingBack = true
+        window.history.back()
     }
 
     @OptIn(ExperimentalWasmJsInterop::class)
