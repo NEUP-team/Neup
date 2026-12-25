@@ -2,6 +2,7 @@ package com.neup.data.feature.post.model
 
 import com.neup.domain.common.model.CursorPageBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
+import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -21,6 +22,9 @@ internal data class CommentListResponse(
     val nextCursor: String?
 )
 
+@Serializable
+internal data class CommentCreateRequest(val content: String)
+
 internal fun CommentResponse.toDomainModel(): PostCommentBoard =
     PostCommentBoard(
         id = id,
@@ -37,3 +41,6 @@ internal fun CommentListResponse.toDomainModel(): CursorPageBoard<PostCommentBoa
         items = items.map { it.toDomainModel() },
         nextCursor = nextCursor
     )
+
+internal fun PostCommentCreateBoard.toDataModel(): CommentCreateRequest =
+    CommentCreateRequest(content = content)

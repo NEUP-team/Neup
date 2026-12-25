@@ -367,9 +367,11 @@ class PostDetailViewModel(
                     commentFieldState.clearText()
                     _uiState.update { reduce(it, mutation) }
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
-                    sendEvent(PostDetailUiEvent.ShowCommentSubmitFailedSnackbar)
+                .onFailure { exception ->
+                    handleRequestFailure(
+                        exception = exception,
+                        failedEvent = PostDetailUiEvent.ShowCommentSubmitFailedSnackbar
+                    )
                 }
         }
     }

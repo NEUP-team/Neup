@@ -2,7 +2,9 @@ package com.neup.data.feature.post.api
 
 import com.neup.data.common.network.NeupHttpClient
 import com.neup.data.feature.post.model.BookmarkResponse
+import com.neup.data.feature.post.model.CommentCreateRequest
 import com.neup.data.feature.post.model.CommentListResponse
+import com.neup.data.feature.post.model.CommentResponse
 import com.neup.data.feature.post.model.PostDetailResponse
 import com.neup.data.feature.post.model.PostListResponse
 import com.neup.data.feature.post.model.PostPageResponse
@@ -84,6 +86,17 @@ class PostApi(private val httpClient: NeupHttpClient) {
             accessToken?.let { bearerAuth(it) }
             parameter("cursor", cursor)
             parameter("size", size)
+        }.body()
+
+    internal suspend fun createComment(
+        accessToken: String,
+        postId: Long,
+        request: CommentCreateRequest
+    ): CommentResponse =
+        httpClient.client.post("/api/v1/posts/$postId/comments") {
+            bearerAuth(accessToken)
+            contentType(ContentType.Application.Json)
+            setBody(request)
         }.body()
 
     internal suspend fun sendThanks(accessToken: String, postId: Long): ThanksResponse =

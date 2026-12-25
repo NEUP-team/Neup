@@ -38,12 +38,6 @@ interface PostRepository {
 
     suspend fun getPostDetail(postId: Long): Result<PostDetailBoard>
 
-    suspend fun getComments(
-        postId: Long,
-        cursor: String?,
-        size: Int
-    ): Result<CursorPageBoard<PostCommentBoard>>
-
     suspend fun getReactions(
         cursor: String?,
         size: Int
@@ -58,6 +52,12 @@ interface PostRepository {
     suspend fun updatePost(postId: Long, post: PostWriteBoard): Result<PostDetailBoard>
 
     suspend fun deletePost(postId: Long): Result<Unit>
+
+    suspend fun getComments(
+        postId: Long,
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostCommentBoard>>
 
     suspend fun createComment(
         postId: Long,

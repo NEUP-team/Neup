@@ -32,13 +32,13 @@ val useCaseModule = module {
     factory { GetBookmarkedPostsUseCase(get()) }
     factory { GetRelatedPostsUseCase(get()) }
     factory { GetPostDetailUseCase(get()) }
-    factory { GetCommentsUseCase(get()) }
     factory { GetReactionsUseCase(get()) }
     factory { GetMyStatsUseCase(get()) }
     factory { GetUnseenReactionCountUseCase(get()) }
     factory { CreatePostUseCase(get()) }
     factory { UpdatePostUseCase(get()) }
     factory { DeletePostUseCase(get()) }
+    factory { GetCommentsUseCase(get()) }
     factory { CreateCommentUseCase(get()) }
     factory { DeleteCommentUseCase(get()) }
     factory { SendThanksUseCase(get()) }

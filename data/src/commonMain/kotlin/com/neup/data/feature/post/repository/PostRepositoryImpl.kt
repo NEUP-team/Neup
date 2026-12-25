@@ -18,7 +18,6 @@ import com.neup.domain.feature.post.model.PostStatsBoard
 import com.neup.domain.feature.post.model.PostThanksBoard
 import com.neup.domain.feature.post.model.PostWriteBoard
 import com.neup.domain.feature.post.repository.PostRepository
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 class PostRepositoryImpl(
@@ -26,7 +25,6 @@ class PostRepositoryImpl(
     private val accessTokenManager: AccessTokenManager
 ) : PostRepository {
     private val posts = FakePostData.posts.toMutableList()
-    private val thankedPostIds = mutableSetOf<Long>()
     private val bookmarks = FakePostData.bookmarks.toMutableMap()
     private val comments = FakePostData.comments
         .mapValues { (_, postComments) -> postComments.toMutableList() }
@@ -93,22 +91,6 @@ class PostRepositoryImpl(
             }
         }
 
-    override suspend fun getComments(
-        postId: Long,
-        cursor: String?,
-        size: Int
-    ): Result<CursorPageBoard<PostCommentBoard>> =
-        apiCall("댓글을 불러오지 못했습니다.") {
-            accessTokenManager.withAccessTokenIfLoggedIn { accessToken ->
-                postApi.getComments(
-                    accessToken = accessToken,
-                    postId = postId,
-                    cursor = cursor,
-                    size = size
-                ).toDomainModel()
-            }
-        }
-
     override suspend fun getReactions(
         cursor: String?,
         size: Int
@@ -161,29 +143,35 @@ class PostRepositoryImpl(
             }
         }
 
+    override suspend fun getComments(
+        postId: Long,
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostCommentBoard>> =
+        apiCall("댓글을 불러오지 못했습니다.") {
+            accessTokenManager.withAccessTokenIfLoggedIn { accessToken ->
+                postApi.getComments(
+                    accessToken = accessToken,
+                    postId = postId,
+                    cursor = cursor,
+                    size = size
+                ).toDomainModel()
+            }
+        }
+
     override suspend fun createComment(
         postId: Long,
         comment: PostCommentCreateBoard
-    ): Result<PostCommentBoard> {
-        val lastCommentId = comments.values.flatten().maxOfOrNull { it.id } ?: 0L
-        val commentId = lastCommentId + 1
-        val isPostAuthor = posts.any { post ->
-            post.id == postId && post.author.id == FakePostData.myAuthorId
+    ): Result<PostCommentBoard> =
+        apiCall("댓글을 올리지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.createComment(
+                    accessToken = accessToken,
+                    postId = postId,
+                    request = comment.toDataModel()
+                ).toDomainModel()
+            }
         }
-        val createdComment = PostCommentBoard(
-            id = commentId,
-            author = FakePostData.myAuthor,
-            content = comment.content,
-            isPostAuthor = isPostAuthor,
-            hasSentThanks = postId in thankedPostIds,
-            isMine = true,
-            createdAt = Clock.System.now().toString()
-        )
-
-        comments.getOrPut(postId) { mutableListOf() }.add(createdComment)
-
-        return Result.success(createdComment)
-    }
 
     override suspend fun deleteComment(commentId: Long): Result<Unit> {
         comments.values.forEach { postComments ->
