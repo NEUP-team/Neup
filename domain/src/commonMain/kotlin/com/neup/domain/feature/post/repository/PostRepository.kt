@@ -80,4 +80,10 @@ interface PostRepository {
     suspend fun markReactionsSeen(): Result<Unit>
 
     suspend fun reportPost(postId: Long, report: PostReportCreateBoard): Result<Unit>
+
+    suspend fun reportComment(
+        postId: Long,
+        commentId: Long,
+        report: PostReportCreateBoard
+    ): Result<Unit>
 }

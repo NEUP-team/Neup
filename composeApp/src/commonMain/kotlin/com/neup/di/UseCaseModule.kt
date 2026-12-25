@@ -20,6 +20,7 @@ import com.neup.domain.feature.post.usecase.GetUnseenReactionCountUseCase
 import com.neup.domain.feature.post.usecase.MarkReactionsSeenUseCase
 import com.neup.domain.feature.post.usecase.ReadReactionUseCase
 import com.neup.domain.feature.post.usecase.RemoveBookmarkUseCase
+import com.neup.domain.feature.post.usecase.ReportCommentUseCase
 import com.neup.domain.feature.post.usecase.ReportPostUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
 import com.neup.domain.feature.post.usecase.UpdatePostUseCase
@@ -49,6 +50,7 @@ val useCaseModule = module {
     factory { ReadReactionUseCase(get()) }
     factory { MarkReactionsSeenUseCase(get()) }
     factory { ReportPostUseCase(get()) }
+    factory { ReportCommentUseCase(get()) }
     factory { RestoreLoginUseCase(get(), get()) }
     factory { LogoutUseCase(get()) }
     factory { GetMyInfoUseCase(get()) }

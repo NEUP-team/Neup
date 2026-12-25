@@ -9,9 +9,11 @@ data class PostDetailUiState(
     val loadState: LoadState<PostDetailData> = LoadState.Loading,
     val isCommentInputFilled: Boolean = false,
     val isPostReported: Boolean = false,
+    val reportedCommentIds: Set<Long> = emptySet(),
     val dialog: PostDetailDialog? = null,
     val selectedReportReason: PostReportReason? = null,
     val deleteTargetCommentId: Long? = null,
+    val reportTargetCommentId: Long? = null,
     val isRequesting: Boolean = false,
     val isCommentListLoading: Boolean = false
 ) {

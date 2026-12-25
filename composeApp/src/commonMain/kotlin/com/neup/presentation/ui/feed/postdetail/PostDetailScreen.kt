@@ -79,6 +79,8 @@ import com.neup.resources.post_detail_comment_delete_dismiss
 import com.neup.resources.post_detail_comment_delete_failed
 import com.neup.resources.post_detail_comment_delete_message
 import com.neup.resources.post_detail_comment_delete_title
+import com.neup.resources.post_detail_comment_not_found
+import com.neup.resources.post_detail_comment_report_title
 import com.neup.resources.post_detail_comments_empty
 import com.neup.resources.post_detail_comments_title
 import com.neup.resources.post_detail_delete_button
@@ -185,6 +187,10 @@ fun PostDetailScreen(
                     snackbar.show(getString(Res.string.post_detail_report_failed))
                 }
 
+                PostDetailUiEvent.ShowCommentNotFoundSnackbar -> {
+                    snackbar.show(getString(Res.string.post_detail_comment_not_found))
+                }
+
                 PostDetailUiEvent.ShowActionFailedSnackbar -> {
                     snackbar.show(getString(Res.string.post_detail_action_failed))
                 }
@@ -257,6 +263,7 @@ private fun PostDetailContent(
                 PostDetailBody(
                     data = loadState.value,
                     isPostReported = uiState.isPostReported,
+                    reportedCommentIds = uiState.reportedCommentIds,
                     isGuideEmbedVisible = uiState.dialog == null,
                     commentFieldState = commentFieldState,
                     isThanksRequestEnabled = uiState.isThanksRequestEnabled,
@@ -287,6 +294,9 @@ private fun PostDetailContent(
                     onCommentSubmitClick = { onAction(PostDetailUiAction.CommentSubmitClick) },
                     onCommentDeleteClick = { commentId ->
                         onAction(PostDetailUiAction.CommentDeleteClick(commentId))
+                    },
+                    onCommentReportClick = { commentId ->
+                        onAction(PostDetailUiAction.CommentReportClick(commentId))
                     },
                     onCommentsLoadMoreClick = { onAction(PostDetailUiAction.CommentsLoadMoreClick) }
                 )
@@ -337,6 +347,20 @@ private fun PostDetailContent(
             )
         }
 
+        PostDetailDialog.COMMENT_REPORT -> {
+            PostReportDialog(
+                title = stringResource(Res.string.post_detail_comment_report_title),
+                selectedReason = uiState.selectedReportReason,
+                detailFieldState = reportDetailFieldState,
+                isConfirmEnabled = uiState.isReportSubmitEnabled,
+                onReasonSelect = { reason ->
+                    onAction(PostDetailUiAction.ReportReasonSelect(reason))
+                },
+                onDismiss = { onAction(PostDetailUiAction.CommentReportDismiss) },
+                onConfirm = { onAction(PostDetailUiAction.CommentReportConfirm) }
+            )
+        }
+
         null -> Unit
     }
 }
@@ -345,6 +369,7 @@ private fun PostDetailContent(
 private fun PostDetailBody(
     data: PostDetailData,
     isPostReported: Boolean,
+    reportedCommentIds: Set<Long>,
     isGuideEmbedVisible: Boolean,
     commentFieldState: TextFieldState,
     isThanksRequestEnabled: Boolean,
@@ -366,6 +391,7 @@ private fun PostDetailBody(
     onDisabledCommentInputClick: () -> Unit,
     onCommentSubmitClick: () -> Unit,
     onCommentDeleteClick: (Long) -> Unit,
+    onCommentReportClick: (Long) -> Unit,
     onCommentsLoadMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -414,6 +440,7 @@ private fun PostDetailBody(
 
             PostCommentsSection(
                 comments = comments,
+                reportedCommentIds = reportedCommentIds,
                 commentCount = post.commentCount,
                 commentFieldState = commentFieldState,
                 isInputEnabled = isCommentInputEnabled,
@@ -422,6 +449,7 @@ private fun PostDetailBody(
                 onDisabledInputClick = onDisabledCommentInputClick,
                 onSubmitClick = onCommentSubmitClick,
                 onDeleteClick = onCommentDeleteClick,
+                onReportClick = onCommentReportClick,
                 onLoadMoreClick = onCommentsLoadMoreClick
             )
         } else {
@@ -448,6 +476,7 @@ private fun PostDetailBody(
 
                     PostCommentsSection(
                         comments = comments,
+                        reportedCommentIds = reportedCommentIds,
                         commentCount = post.commentCount,
                         commentFieldState = commentFieldState,
                         isInputEnabled = isCommentInputEnabled,
@@ -456,6 +485,7 @@ private fun PostDetailBody(
                         onDisabledInputClick = onDisabledCommentInputClick,
                         onSubmitClick = onCommentSubmitClick,
                         onDeleteClick = onCommentDeleteClick,
+                        onReportClick = onCommentReportClick,
                         onLoadMoreClick = onCommentsLoadMoreClick
                     )
                 }
@@ -697,6 +727,7 @@ private fun PostRelatedPostsSection(
 @Composable
 private fun PostCommentsSection(
     comments: CursorPageUiModel<PostCommentUiModel>,
+    reportedCommentIds: Set<Long>,
     commentCount: Int,
     commentFieldState: TextFieldState,
     isInputEnabled: Boolean,
@@ -705,6 +736,7 @@ private fun PostCommentsSection(
     onDisabledInputClick: () -> Unit,
     onSubmitClick: () -> Unit,
     onDeleteClick: (Long) -> Unit,
+    onReportClick: (Long) -> Unit,
     onLoadMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -732,7 +764,9 @@ private fun PostCommentsSection(
                 comments.items.forEach { comment ->
                     PostCommentItem(
                         comment = comment,
-                        onDeleteClick = { onDeleteClick(comment.id) }
+                        isReported = comment.id in reportedCommentIds,
+                        onDeleteClick = { onDeleteClick(comment.id) },
+                        onReportClick = { onReportClick(comment.id) }
                     )
                 }
             }

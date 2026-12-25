@@ -49,6 +49,18 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
             )
         }
 
+        is PostDetailUiAction.CommentReportClick -> {
+            if (state.isReportable) {
+                state.copy(
+                    dialog = PostDetailDialog.COMMENT_REPORT,
+                    selectedReportReason = null,
+                    reportTargetCommentId = action.commentId
+                )
+            } else {
+                state
+            }
+        }
+
         PostDetailUiAction.CommentsLoadMoreClick -> {
             if (state.isCommentsLoadMoreEnabled) state.copy(isCommentListLoading = true) else state
         }
@@ -91,6 +103,22 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
 
         PostDetailUiAction.CommentDeleteDismiss -> {
             state.copy(dialog = null, deleteTargetCommentId = null)
+        }
+
+        PostDetailUiAction.CommentReportConfirm -> {
+            if (state.isReportSubmitEnabled) {
+                state.copy(
+                    dialog = null,
+                    reportTargetCommentId = null,
+                    isRequesting = true
+                )
+            } else {
+                state
+            }
+        }
+
+        PostDetailUiAction.CommentReportDismiss -> {
+            state.copy(dialog = null, reportTargetCommentId = null)
         }
     }
 
@@ -183,6 +211,10 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
                 )
             }
             state.copy(loadState = loadState)
+        }
+
+        is PostDetailMutation.CommentReported -> {
+            state.copy(reportedCommentIds = state.reportedCommentIds + mutation.commentId)
         }
 
         is PostDetailMutation.PostUpdated -> {

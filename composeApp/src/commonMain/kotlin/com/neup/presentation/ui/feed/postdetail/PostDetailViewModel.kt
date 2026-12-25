@@ -20,6 +20,7 @@ import com.neup.domain.feature.post.usecase.GetCommentsUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.GetRelatedPostsUseCase
 import com.neup.domain.feature.post.usecase.RemoveBookmarkUseCase
+import com.neup.domain.feature.post.usecase.ReportCommentUseCase
 import com.neup.domain.feature.post.usecase.ReportPostUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
 import com.neup.presentation.LoginSession
@@ -63,6 +64,7 @@ class PostDetailViewModel(
     private val deleteCommentUseCase: DeleteCommentUseCase,
     private val deletePostUseCase: DeletePostUseCase,
     private val reportPostUseCase: ReportPostUseCase,
+    private val reportCommentUseCase: ReportCommentUseCase,
     private val loginSession: LoginSession,
     private val postChangeBus: PostChangeBus,
     private val uriHandler: UriHandler
@@ -126,6 +128,8 @@ class PostDetailViewModel(
 
             PostDetailUiAction.CommentSubmitClick -> createComment(state)
 
+            is PostDetailUiAction.CommentReportClick -> prepareReport(state)
+
             PostDetailUiAction.CommentsLoadMoreClick -> fetchNextComments(state)
 
             PostDetailUiAction.FeedClick -> sendEvent(PostDetailUiEvent.NavigateToFeed)
@@ -135,6 +139,8 @@ class PostDetailViewModel(
             PostDetailUiAction.PostDeleteConfirm -> deletePost(state)
 
             PostDetailUiAction.CommentDeleteConfirm -> deleteComment(state)
+
+            PostDetailUiAction.CommentReportConfirm -> reportComment(state)
         }
     }
 
@@ -398,7 +404,7 @@ class PostDetailViewModel(
         viewModelScope.launch {
             reportPostUseCase(postId, report)
                 .onSuccess {
-                    handleReportSuccess()
+                    handleReportSuccess(PostDetailMutation.PostReported)
                 }
                 .onFailure { exception ->
                     handleRequestFailure(exception, PostDetailUiEvent.ShowReportFailedSnackbar)
@@ -416,8 +422,8 @@ class PostDetailViewModel(
         )
     }
 
-    private fun handleReportSuccess() {
-        _uiState.update { reduce(it, PostDetailMutation.PostReported) }
+    private fun handleReportSuccess(mutation: PostDetailMutation) {
+        _uiState.update { reduce(it, mutation) }
         sendEvent(PostDetailUiEvent.ShowReportedSnackbar)
     }
 
@@ -458,10 +464,44 @@ class PostDetailViewModel(
         }
     }
 
-    private fun handleRequestFailure(exception: Throwable, failedEvent: PostDetailUiEvent) {
+    private fun reportComment(state: PostDetailUiState) {
+        if (!state.isReportSubmitEnabled) return
+
+        val commentId = state.reportTargetCommentId ?: return
+        val report = createReport(state) ?: return
+
+        viewModelScope.launch {
+            reportCommentUseCase(
+                postId = postId,
+                commentId = commentId,
+                report = report
+            )
+                .onSuccess {
+                    handleReportSuccess(PostDetailMutation.CommentReported(commentId))
+                }
+                .onFailure { exception ->
+                    handleRequestFailure(
+                        exception = exception,
+                        failedEvent = PostDetailUiEvent.ShowReportFailedSnackbar,
+                        commentId = commentId
+                    )
+                }
+        }
+    }
+
+    private fun handleRequestFailure(
+        exception: Throwable,
+        failedEvent: PostDetailUiEvent,
+        commentId: Long? = null
+    ) {
         val code = (exception as? ApiErrorException)?.code
         if (code == PostErrorCode.POST_NOT_FOUND) {
             _uiState.update { reduce(it, PostDetailMutation.PostDetailNotFound) }
+            return
+        }
+        if (code == PostErrorCode.COMMENT_NOT_FOUND && commentId != null) {
+            _uiState.update { reduce(it, PostDetailMutation.CommentDeleted(commentId)) }
+            sendEvent(PostDetailUiEvent.ShowCommentNotFoundSnackbar)
             return
         }
 

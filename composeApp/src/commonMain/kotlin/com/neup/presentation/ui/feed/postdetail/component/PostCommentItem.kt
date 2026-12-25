@@ -25,6 +25,8 @@ import com.neup.resources.Res
 import com.neup.resources.post_detail_comment_author_badge
 import com.neup.resources.post_detail_comment_delete
 import com.neup.resources.post_detail_comment_thanks_badge
+import com.neup.resources.post_detail_report_button
+import com.neup.resources.post_detail_report_done
 import org.jetbrains.compose.resources.stringResource
 
 private object PostCommentItemDimens {
@@ -37,9 +39,18 @@ private object PostCommentItemDimens {
 @Composable
 fun PostCommentItem(
     comment: PostCommentUiModel,
+    isReported: Boolean,
     onDeleteClick: () -> Unit,
+    onReportClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val actionTextRes = when {
+        comment.isMine -> Res.string.post_detail_comment_delete
+        isReported -> Res.string.post_detail_report_done
+        else -> Res.string.post_detail_report_button
+    }
+    val onActionClick = if (comment.isMine) onDeleteClick else onReportClick
+
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(PostCommentItemDimens.spacing)
@@ -75,19 +86,17 @@ fun PostCommentItem(
                 color = NeupTheme.colors.textMuted,
                 style = NeupTheme.typography.captionLgRegular
             )
-
-            if (comment.isMine) {
-                Text(
-                    text = stringResource(Res.string.post_detail_comment_delete),
-                    modifier = Modifier.clickable(
-                        interactionSource = null,
-                        indication = null,
-                        onClick = onDeleteClick
-                    ),
-                    color = NeupTheme.colors.textMuted,
-                    style = NeupTheme.typography.captionLgExtraBold
-                )
-            }
+            Text(
+                text = stringResource(actionTextRes),
+                modifier = Modifier.clickable(
+                    interactionSource = null,
+                    indication = null,
+                    enabled = !isReported,
+                    onClick = onActionClick
+                ),
+                color = NeupTheme.colors.textMuted,
+                style = NeupTheme.typography.captionLgExtraBold
+            )
         }
 
         Text(
@@ -121,7 +130,9 @@ private fun PostCommentItemWebPreview() {
     NeupTheme {
         PostCommentItem(
             comment = DummyData.dummyPostComments.items.first(),
-            onDeleteClick = {}
+            isReported = false,
+            onDeleteClick = {},
+            onReportClick = {}
         )
     }
 }
@@ -132,7 +143,22 @@ private fun PostCommentItemPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         PostCommentItem(
             comment = DummyData.dummyPostComments.items.first(),
-            onDeleteClick = {}
+            isReported = false,
+            onDeleteClick = {},
+            onReportClick = {}
+        )
+    }
+}
+
+@Preview(name = "신고함")
+@Composable
+private fun PostCommentItemReportedPreview() {
+    NeupTheme {
+        PostCommentItem(
+            comment = DummyData.dummyPostComments.items.first(),
+            isReported = true,
+            onDeleteClick = {},
+            onReportClick = {}
         )
     }
 }
@@ -148,7 +174,9 @@ private fun PostCommentItemMinePreview() {
     NeupTheme {
         PostCommentItem(
             comment = comment,
-            onDeleteClick = {}
+            isReported = false,
+            onDeleteClick = {},
+            onReportClick = {}
         )
     }
 }

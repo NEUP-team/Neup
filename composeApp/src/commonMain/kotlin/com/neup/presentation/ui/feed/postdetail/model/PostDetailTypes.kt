@@ -26,5 +26,6 @@ enum class PostReportReason {
 enum class PostDetailDialog {
     POST_REPORT,
     POST_DELETE,
-    COMMENT_DELETE
+    COMMENT_DELETE,
+    COMMENT_REPORT
 }

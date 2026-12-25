@@ -34,6 +34,8 @@ sealed interface PostDetailUiAction {
 
     data class CommentDeleteClick(val commentId: Long) : StateOnly
 
+    data class CommentReportClick(val commentId: Long) : PostDetailUiAction
+
     data object CommentsLoadMoreClick : PostDetailUiAction
 
     data object FeedClick : SideEffectOnly
@@ -51,4 +53,8 @@ sealed interface PostDetailUiAction {
     data object CommentDeleteConfirm : PostDetailUiAction
 
     data object CommentDeleteDismiss : StateOnly
+
+    data object CommentReportConfirm : PostDetailUiAction
+
+    data object CommentReportDismiss : StateOnly
 }

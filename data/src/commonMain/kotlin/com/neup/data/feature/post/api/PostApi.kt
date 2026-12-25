@@ -199,4 +199,17 @@ class PostApi(private val httpClient: NeupHttpClient) {
             setBody(request)
         }
     }
+
+    internal suspend fun reportComment(
+        accessToken: String,
+        postId: Long,
+        commentId: Long,
+        request: ReportCreateRequest
+    ) {
+        httpClient.client.post("/api/v1/posts/$postId/comments/$commentId/reports") {
+            bearerAuth(accessToken)
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }
+    }
 }

@@ -235,4 +235,20 @@ class PostRepositoryImpl(
                 )
             }
         }
+
+    override suspend fun reportComment(
+        postId: Long,
+        commentId: Long,
+        report: PostReportCreateBoard
+    ): Result<Unit> =
+        apiCall("댓글을 신고하지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.reportComment(
+                    accessToken = accessToken,
+                    postId = postId,
+                    commentId = commentId,
+                    request = report.toDataModel()
+                )
+            }
+        }
 }

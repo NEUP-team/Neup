@@ -43,5 +43,7 @@ internal sealed interface PostDetailMutation {
 
     data class CommentDeleted(val commentId: Long) : RequestFinished
 
+    data class CommentReported(val commentId: Long) : RequestFinished
+
     data class PostUpdated(val post: PostDetailUiModel) : PostDetailMutation
 }
