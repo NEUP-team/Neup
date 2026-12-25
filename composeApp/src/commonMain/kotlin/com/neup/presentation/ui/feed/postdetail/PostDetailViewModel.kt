@@ -8,6 +8,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.neup.domain.common.exception.ApiErrorException
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.usecase.AddBookmarkUseCase
 import com.neup.domain.feature.post.usecase.CancelThanksUseCase
@@ -19,14 +20,18 @@ import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.GetRelatedPostsUseCase
 import com.neup.domain.feature.post.usecase.RemoveBookmarkUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
+import com.neup.presentation.LoginSession
+import com.neup.presentation.model.LoginState
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
+import com.neup.presentation.ui.feed.model.PostErrorCode
 import com.neup.presentation.ui.feed.model.toUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailData
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiEvent
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
 import com.neup.presentation.ui.feed.postdetail.model.toUiModel
 import com.neup.presentation.ui.model.loadedValue
@@ -55,6 +60,7 @@ class PostDetailViewModel(
     private val createCommentUseCase: CreateCommentUseCase,
     private val deleteCommentUseCase: DeleteCommentUseCase,
     private val deletePostUseCase: DeletePostUseCase,
+    private val loginSession: LoginSession,
     private val postChangeBus: PostChangeBus,
     private val uriHandler: UriHandler
 ) : ViewModel() {
@@ -71,6 +77,7 @@ class PostDetailViewModel(
     init {
         observeThanksCount()
         observeCommentInput()
+        observeLoginState()
         observePostChange()
         fetchPostDetail()
     }
@@ -105,6 +112,10 @@ class PostDetailViewModel(
 
             PostDetailUiAction.RelatedPostsViewAllClick -> {
                 sendEvent(PostDetailUiEvent.NavigateToRelatedPosts(postId))
+            }
+
+            PostDetailUiAction.DisabledCommentInputClick -> {
+                sendEvent(PostDetailUiEvent.ShowLoginGuide)
             }
 
             PostDetailUiAction.CommentSubmitClick -> createComment(state)
@@ -148,6 +159,14 @@ class PostDetailViewModel(
         }
     }
 
+    private fun observeLoginState() {
+        viewModelScope.launch {
+            loginSession.loginState.collect { loginState ->
+                _uiState.update { reduce(it, PostDetailMutation.LoginStateChanged(loginState)) }
+            }
+        }
+    }
+
     private fun observePostChange() {
         viewModelScope.launch {
             postChangeBus.changes.collect { change ->
@@ -182,9 +201,13 @@ class PostDetailViewModel(
             val commentsDeferred = async { getCommentsUseCase(postId) }
             val postDetailResult = postDetailDeferred.await()
             val relatedPostsResult = relatedPostsDeferred.await()
-            val comments = commentsDeferred.await().getOrNull()
+            val commentsResult = commentsDeferred.await()
 
-            if (postDetailResult.isFailure || relatedPostsResult.isFailure || comments == null) {
+            if (
+                postDetailResult.isFailure ||
+                relatedPostsResult.isFailure ||
+                commentsResult.isFailure
+            ) {
                 _uiState.update { reduce(it, PostDetailMutation.PostDetailLoadFailed) }
                 sendEvent(PostDetailUiEvent.ShowLoadFailedSnackbar)
                 return@launch
@@ -192,7 +215,8 @@ class PostDetailViewModel(
 
             val postDetail = postDetailResult.getOrNull()
             val relatedPosts = relatedPostsResult.getOrNull()
-            val mutation = if (postDetail == null || relatedPosts == null) {
+            val comments = commentsResult.getOrNull()
+            val mutation = if (postDetail == null || relatedPosts == null || comments == null) {
                 PostDetailMutation.PostDetailNotFound
             } else {
                 val data = PostDetailData(
@@ -231,7 +255,11 @@ class PostDetailViewModel(
         viewModelScope.launch {
             getCommentsUseCase(postId, cursor)
                 .onSuccess { comments ->
-                    val mutation = PostDetailMutation.NextCommentsLoaded(comments.toUiModel())
+                    val mutation = if (comments == null) {
+                        PostDetailMutation.PostDetailNotFound
+                    } else {
+                        PostDetailMutation.NextCommentsLoaded(comments.toUiModel())
+                    }
                     _uiState.update { reduce(it, mutation) }
                 }
                 .onFailure {
@@ -241,17 +269,24 @@ class PostDetailViewModel(
         }
     }
 
+    private fun showLoginGuideIfLoggedOut(state: PostDetailUiState): Boolean {
+        val isLoggedOut = state.loginState == LoginState.LoggedOut
+        if (isLoggedOut) sendEvent(PostDetailUiEvent.ShowLoginGuide)
+
+        return isLoggedOut
+    }
+
     private fun sendThanks(state: PostDetailUiState) {
+        if (showLoginGuideIfLoggedOut(state)) return
         if (!state.isThanksRequestEnabled) return
 
         viewModelScope.launch {
             sendThanksUseCase(postId)
-                .onSuccess {
-                    _uiState.update { reduce(it, PostDetailMutation.ThanksSent) }
+                .onSuccess { thanks ->
+                    handleThanksSuccess(thanks.thanksCount, thanks.isThanked)
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
-                    sendEvent(PostDetailUiEvent.ShowActionFailedSnackbar)
+                .onFailure { exception ->
+                    handleRequestFailure(exception, PostDetailUiEvent.ShowActionFailedSnackbar)
                 }
         }
     }
@@ -261,31 +296,36 @@ class PostDetailViewModel(
 
         viewModelScope.launch {
             cancelThanksUseCase(postId)
-                .onSuccess {
-                    _uiState.update { reduce(it, PostDetailMutation.ThanksCanceled) }
+                .onSuccess { thanks ->
+                    handleThanksSuccess(thanks.thanksCount, thanks.isThanked)
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
-                    sendEvent(PostDetailUiEvent.ShowActionFailedSnackbar)
+                .onFailure { exception ->
+                    handleRequestFailure(exception, PostDetailUiEvent.ShowActionFailedSnackbar)
                 }
         }
     }
 
+    private fun handleThanksSuccess(thanksCount: Int, isThanked: Boolean) {
+        val mutation = PostDetailMutation.ThanksChanged(
+            thanksCount = thanksCount,
+            isThanked = isThanked
+        )
+        _uiState.update { reduce(it, mutation) }
+    }
+
     private fun addBookmark(state: PostDetailUiState) {
+        if (showLoginGuideIfLoggedOut(state)) return
         if (!state.isBookmarkRequestEnabled) return
 
         val post = state.loadState.loadedValue?.post ?: return
 
         viewModelScope.launch {
             addBookmarkUseCase(postId)
-                .onSuccess {
-                    val updatedPost = post.copy(isBookmarked = true)
-                    _uiState.update { reduce(it, PostDetailMutation.BookmarkAdded) }
-                    postChangeBus.send(PostChange.BookmarkChanged(updatedPost))
+                .onSuccess { bookmark ->
+                    handleBookmarkSuccess(post, bookmark.isBookmarked)
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
-                    sendEvent(PostDetailUiEvent.ShowBookmarkFailedSnackbar)
+                .onFailure { exception ->
+                    handleRequestFailure(exception, PostDetailUiEvent.ShowBookmarkFailedSnackbar)
                 }
         }
     }
@@ -297,19 +337,24 @@ class PostDetailViewModel(
 
         viewModelScope.launch {
             removeBookmarkUseCase(postId)
-                .onSuccess {
-                    val updatedPost = post.copy(isBookmarked = false)
-                    _uiState.update { reduce(it, PostDetailMutation.BookmarkRemoved) }
-                    postChangeBus.send(PostChange.BookmarkChanged(updatedPost))
+                .onSuccess { bookmark ->
+                    handleBookmarkSuccess(post, bookmark.isBookmarked)
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
-                    sendEvent(PostDetailUiEvent.ShowBookmarkFailedSnackbar)
+                .onFailure { exception ->
+                    handleRequestFailure(exception, PostDetailUiEvent.ShowBookmarkFailedSnackbar)
                 }
         }
     }
 
+    private suspend fun handleBookmarkSuccess(post: PostDetailUiModel, isBookmarked: Boolean) {
+        val mutation = PostDetailMutation.BookmarkChanged(isBookmarked)
+        val updatedPost = post.copy(isBookmarked = isBookmarked)
+        _uiState.update { reduce(it, mutation) }
+        postChangeBus.send(PostChange.BookmarkChanged(updatedPost))
+    }
+
     private fun createComment(state: PostDetailUiState) {
+        if (showLoginGuideIfLoggedOut(state)) return
         if (!state.isCommentSubmitEnabled) return
 
         val content = commentFieldState.text.toString().trim()
@@ -322,9 +367,11 @@ class PostDetailViewModel(
                     commentFieldState.clearText()
                     _uiState.update { reduce(it, mutation) }
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
-                    sendEvent(PostDetailUiEvent.ShowCommentSubmitFailedSnackbar)
+                .onFailure { exception ->
+                    handleRequestFailure(
+                        exception = exception,
+                        failedEvent = PostDetailUiEvent.ShowCommentSubmitFailedSnackbar
+                    )
                 }
         }
     }
@@ -341,9 +388,8 @@ class PostDetailViewModel(
                     sendEvent(PostDetailUiEvent.ShowPostDeletedSnackbar)
                     sendEvent(PostDetailUiEvent.NavigateBack)
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
-                    sendEvent(PostDetailUiEvent.ShowPostDeleteFailedSnackbar)
+                .onFailure { exception ->
+                    handleRequestFailure(exception, PostDetailUiEvent.ShowPostDeleteFailedSnackbar)
                 }
         }
     }
@@ -354,14 +400,35 @@ class PostDetailViewModel(
         val commentId = state.deleteTargetCommentId ?: return
 
         viewModelScope.launch {
-            deleteCommentUseCase(commentId)
+            deleteCommentUseCase(postId = postId, commentId = commentId)
                 .onSuccess {
                     _uiState.update { reduce(it, PostDetailMutation.CommentDeleted(commentId)) }
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
-                    sendEvent(PostDetailUiEvent.ShowCommentDeleteFailedSnackbar)
+                .onFailure { exception ->
+                    handleRequestFailure(
+                        exception = exception,
+                        failedEvent = PostDetailUiEvent.ShowCommentDeleteFailedSnackbar
+                    )
                 }
         }
+    }
+
+    private fun handleRequestFailure(exception: Throwable, failedEvent: PostDetailUiEvent) {
+        val code = (exception as? ApiErrorException)?.code
+        if (code == PostErrorCode.POST_NOT_FOUND) {
+            _uiState.update { reduce(it, PostDetailMutation.PostDetailNotFound) }
+            return
+        }
+
+        val event = when (code) {
+            PostErrorCode.UNAUTHORIZED,
+            PostErrorCode.INVALID_REFRESH_TOKEN -> PostDetailUiEvent.ShowLoginGuide
+
+            PostErrorCode.TOO_MANY_REQUESTS -> PostDetailUiEvent.ShowTooManyRequestsSnackbar
+
+            else -> failedEvent
+        }
+        _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
+        sendEvent(event)
     }
 }

@@ -14,13 +14,23 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.neup.presentation.AppViewModel
+import com.neup.presentation.model.AppUiAction
+import com.neup.presentation.model.AppUiEvent
+import com.neup.presentation.model.LoginState
 import com.neup.presentation.ui.component.NeupMenuScaffold
+import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
 import com.neup.presentation.ui.feed.feedGraph
 import com.neup.presentation.ui.login.loginGraph
 import com.neup.presentation.ui.mypage.myPageGraph
 import com.neup.presentation.ui.notfound.notFoundGraph
 import com.neup.presentation.ui.postwrite.postWriteGraph
 import com.neup.presentation.ui.reaction.reactionGraph
+import com.neup.resources.Res
+import com.neup.resources.login_guide_confirm
+import com.neup.resources.login_guide_dismiss
+import com.neup.resources.login_guide_message
+import com.neup.resources.login_guide_title
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -37,8 +47,7 @@ fun AppNavigation(
     val leaveConfirmation = remember { LeaveConfirmation() }
 
     val selectedMenu = currentBackStackEntry?.destination?.menuItem()
-    val isLoginRoute = currentBackStackEntry?.destination?.isLoginRoute() == true
-    val isLoginVisible = uiState.isLoggedOut && !isLoginRoute
+    val isMenuVisible = currentBackStackEntry?.destination?.isLoginRoute() != true
     val navigateTo: (AppRoute) -> Unit = { route ->
         navController.navigateWithinLimit(route, browserNavigation)
     }
@@ -48,25 +57,45 @@ fun AppNavigation(
     val replaceCurrentWith: (AppRoute) -> Unit = { route ->
         navController.replaceCurrentWith(route, browserNavigation)
     }
+    val navigateToLogin: () -> Unit = {
+        browserNavigation.saveReturnRoute()
+        navigateTo(AppRoute.Login)
+    }
+    val navigateToNickname: () -> Unit = {
+        browserNavigation.clearReturnRoute()
+        navigateTo(AppRoute.Nickname)
+    }
+    val requestLoginGuide: () -> Unit = {
+        viewModel.onAction(AppUiAction.LoginGuideRequest)
+    }
 
     LaunchedEffect(navController, browserNavigation, leaveConfirmation) {
         browserNavigation.bind(navController, leaveConfirmation)
     }
 
+    LaunchedEffect(viewModel) {
+        viewModel.uiEvent.collect { event ->
+            when (event) {
+                AppUiEvent.NavigateToLogin -> navigateToLogin()
+            }
+        }
+    }
+
     CompositionLocalProvider(LocalLeaveConfirmation provides leaveConfirmation) {
         NeupMenuScaffold(
+            isMenuVisible = isMenuVisible,
             selectedMenu = selectedMenu,
             hasNewReaction = uiState.hasNewReaction,
-            isLoginVisible = isLoginVisible,
+            isLoginVisible = uiState.loginState == LoginState.LoggedOut,
             onMenuClick = { item ->
-                leaveConfirmation.requestLeave { navController.navigateToMenu(item) }
-            },
-            onLoginClick = {
-                leaveConfirmation.requestLeave {
-                    browserNavigation.saveReturnRoute()
-                    navigateTo(AppRoute.Login)
+                val isLoggedOut = uiState.loginState == LoginState.LoggedOut
+                if (item == MenuItem.POST_WRITE && isLoggedOut) {
+                    requestLoginGuide()
+                } else {
+                    leaveConfirmation.requestLeave { navController.navigateToMenu(item) }
                 }
             },
+            onLoginClick = { leaveConfirmation.requestLeave { navigateToLogin() } },
             snackbarHostState = snackbarHostState,
             onLogoClick = {
                 leaveConfirmation.requestLeave { navController.navigateToMenu(MenuItem.FEED) }
@@ -107,18 +136,18 @@ fun AppNavigation(
                         navigateTo(AppRoute.RelatedPosts(postId))
                     },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
+                    onLoginGuideRequest = requestLoginGuide,
                     onNavigateBackToPostDetail = { postId ->
                         navigateBackOrTo(AppRoute.PostDetail(postId))
                     }
                 )
                 myPageGraph(
+                    loginState = { uiState.loginState },
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.MyPagePostDetail(postId))
                     },
-                    onNavigateToNickname = {
-                        browserNavigation.clearReturnRoute()
-                        navigateTo(AppRoute.Nickname)
-                    },
+                    onNavigateToNickname = navigateToNickname,
+                    onNavigateToLogin = navigateToLogin,
                     onNavigateToMyPosts = { navigateTo(AppRoute.MyPosts) },
                     onNavigateToMyBookmarks = { navigateTo(AppRoute.MyBookmarks) },
                     onNavigateBack = { navigateBackOrTo(MenuItem.MY_PAGE.route) },
@@ -129,6 +158,7 @@ fun AppNavigation(
                         navigateTo(AppRoute.MyPageRelatedPosts(postId))
                     },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
+                    onLoginGuideRequest = requestLoginGuide,
                     onNavigateBackToPostDetail = { postId ->
                         navigateBackOrTo(AppRoute.MyPagePostDetail(postId))
                     }
@@ -137,9 +167,12 @@ fun AppNavigation(
                     onNavigateToPostDetail = { postId ->
                         replaceCurrentWith(AppRoute.PostDetail(postId))
                     },
-                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
+                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
+                    onLoginGuideRequest = requestLoginGuide
                 )
                 reactionGraph(
+                    loginState = { uiState.loginState },
+                    onNavigateToLogin = navigateToLogin,
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.ReactionPostDetail(postId))
                     },
@@ -151,6 +184,7 @@ fun AppNavigation(
                         navigateTo(AppRoute.ReactionRelatedPosts(postId))
                     },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
+                    onLoginGuideRequest = requestLoginGuide,
                     onNavigateBackToPostDetail = { postId ->
                         navigateBackOrTo(AppRoute.ReactionPostDetail(postId))
                     }
@@ -158,5 +192,16 @@ fun AppNavigation(
                 notFoundGraph(onFeedClick = { navController.navigateToMenu(MenuItem.FEED) })
             }
         }
+    }
+
+    if (uiState.isLoginGuideDialogVisible) {
+        NeupConfirmDialog(
+            title = stringResource(Res.string.login_guide_title),
+            message = stringResource(Res.string.login_guide_message),
+            dismissText = stringResource(Res.string.login_guide_dismiss),
+            confirmText = stringResource(Res.string.login_guide_confirm),
+            onDismiss = { viewModel.onAction(AppUiAction.LoginGuideDismiss) },
+            onConfirm = { viewModel.onAction(AppUiAction.LoginGuideConfirm) }
+        )
     }
 }

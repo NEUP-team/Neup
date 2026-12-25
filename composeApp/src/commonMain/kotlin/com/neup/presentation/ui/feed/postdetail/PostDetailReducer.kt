@@ -13,7 +13,7 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
         is PostDetailUiAction.SideEffectOnly -> state
 
         PostDetailUiAction.ThanksClick -> {
-            if (state.isThanksRequestEnabled) state.copy(isRequesting = true) else state
+            if (state.isThanksRequestable) state.copy(isRequesting = true) else state
         }
 
         PostDetailUiAction.ThanksCancelClick -> {
@@ -21,7 +21,7 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
         }
 
         PostDetailUiAction.BookmarkClick -> {
-            if (state.isBookmarkRequestEnabled) state.copy(isRequesting = true) else state
+            if (state.isBookmarkRequestable) state.copy(isRequesting = true) else state
         }
 
         PostDetailUiAction.BookmarkCancelClick -> {
@@ -31,7 +31,7 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
         PostDetailUiAction.PostDeleteClick -> state.copy(dialog = PostDetailDialog.POST_DELETE)
 
         PostDetailUiAction.CommentSubmitClick -> {
-            if (state.isCommentSubmitEnabled) state.copy(isRequesting = true) else state
+            if (state.isCommentSubmittable) state.copy(isRequesting = true) else state
         }
 
         is PostDetailUiAction.CommentDeleteClick -> {
@@ -106,44 +106,29 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
 
         PostDetailMutation.NextCommentsLoadFailed -> state.copy(isCommentListLoading = false)
 
-        PostDetailMutation.ThanksSent -> {
+        is PostDetailMutation.LoginStateChanged -> state.copy(loginState = mutation.loginState)
+
+        is PostDetailMutation.ThanksChanged -> {
             val loadState = state.loadState.mapLoaded { data ->
-                val thanksCount = data.post.thanksCount + 1
-                val comments = data.comments.items.map { comment ->
-                    if (comment.isMine) comment.copy(hasSentThanks = true) else comment
-                }
-                data.copy(
-                    post = data.post.copy(thanksCount = thanksCount, isThanked = true),
-                    comments = data.comments.copy(items = comments)
+                val post = data.post.copy(
+                    thanksCount = mutation.thanksCount,
+                    isThanked = mutation.isThanked
                 )
-            }
-            state.copy(loadState = loadState)
-        }
-
-        PostDetailMutation.ThanksCanceled -> {
-            val loadState = state.loadState.mapLoaded { data ->
-                val thanksCount = data.post.thanksCount - 1
                 val comments = data.comments.items.map { comment ->
-                    if (comment.isMine) comment.copy(hasSentThanks = false) else comment
+                    if (comment.isMine) {
+                        comment.copy(hasSentThanks = mutation.isThanked)
+                    } else {
+                        comment
+                    }
                 }
-                data.copy(
-                    post = data.post.copy(thanksCount = thanksCount, isThanked = false),
-                    comments = data.comments.copy(items = comments)
-                )
+                data.copy(post = post, comments = data.comments.copy(items = comments))
             }
             state.copy(loadState = loadState)
         }
 
-        PostDetailMutation.BookmarkAdded -> {
+        is PostDetailMutation.BookmarkChanged -> {
             val loadState = state.loadState.mapLoaded { data ->
-                data.copy(post = data.post.copy(isBookmarked = true))
-            }
-            state.copy(loadState = loadState)
-        }
-
-        PostDetailMutation.BookmarkRemoved -> {
-            val loadState = state.loadState.mapLoaded { data ->
-                data.copy(post = data.post.copy(isBookmarked = false))
+                data.copy(post = data.post.copy(isBookmarked = mutation.isBookmarked))
             }
             state.copy(loadState = loadState)
         }

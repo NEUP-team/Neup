@@ -12,7 +12,11 @@ sealed interface PostDetailUiEvent {
 
     data object NavigateToFeed : PostDetailUiEvent
 
+    data object ShowLoginGuide : PostDetailUiEvent
+
     data object ShowLoadFailedSnackbar : PostDetailUiEvent
+
+    data object ShowTooManyRequestsSnackbar : PostDetailUiEvent
 
     data object ShowActionFailedSnackbar : PostDetailUiEvent
 

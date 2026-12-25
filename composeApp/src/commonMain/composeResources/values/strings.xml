@@ -4,6 +4,7 @@
     <!-- 불러오기 실패 -->
     <string name="load_failed_title">불러오지 못했어요</string>
     <string name="load_failed_message">잠시 뒤 새로고침해 주세요.</string>
+    <string name="too_many_requests">요청이 많아요. 잠시 뒤에 다시 시도해 주세요.</string>
 
     <!-- 목록 -->
     <string name="list_more">더보기</string>
@@ -127,6 +128,7 @@
     <string name="post_write_hooks_label">빠지는 포인트</string>
     <string name="post_write_hook_count">%1$d / %2$d개</string>
     <string name="post_write_submit">올리기</string>
+    <string name="post_write_input_invalid">적은 내용과 자료 주소를 다시 확인해 주세요.</string>
     <string name="post_write_submit_failed">올리지 못했어요. 다시 시도해 주세요.</string>
     <string name="post_write_preview_title">피드에 이렇게 보여요</string>
     <string name="post_write_preview_note">피드에서는 빠진 이유가 세 줄까지 보이고, 글을 열면 전부 보여요.</string>
@@ -160,12 +162,14 @@
     <string name="my_page_posts_empty_phone">아직 소개한 최애가 없어요. 아래 ‘소개하기’에서 첫 소개를 올려 보세요.</string>
     <string name="my_page_bookmarks_title">빠질 뻔한 것</string>
     <string name="my_page_bookmarks_empty">끌리는 글에서 ‘담아 두기’를 누르면 여기에 모여요.</string>
+    <string name="my_page_login_guide">로그인하면 내가 소개한 최애와 담아 둔 최애를 볼 수 있어요.</string>
     <string name="my_page_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>
 
     <!-- 새 소식 -->
     <string name="reaction_thanks">%1$s님이 ‘%2$s’ 덕분에 빠졌어요</string>
     <string name="reaction_comment">%1$s님이 댓글을 남겼어요: %2$s</string>
     <string name="reaction_empty">아직 새 소식이 없어요</string>
+    <string name="reaction_login_guide">로그인하면 내 소개에 온 새 소식을 볼 수 있어요.</string>
     <string name="reaction_load_failed">새 소식을 불러오지 못했어요. 다시 시도해 주세요.</string>
 
     <!-- 로그인 -->
@@ -184,6 +188,12 @@
     <string name="nickname_duplicated_error">이미 쓰고 있는 닉네임이에요.</string>
     <string name="nickname_submit">이 닉네임으로 할게요</string>
     <string name="nickname_submit_failed">닉네임을 저장하지 못했어요. 다시 시도해 주세요.</string>
+
+    <!-- 로그인 안내 창 -->
+    <string name="login_guide_title">로그인이 필요해요</string>
+    <string name="login_guide_message">로그인하면 보던 화면으로 돌아와요.</string>
+    <string name="login_guide_dismiss">취소</string>
+    <string name="login_guide_confirm">로그인</string>
 
     <!-- 없는 페이지 -->
     <string name="not_found_code">404</string>

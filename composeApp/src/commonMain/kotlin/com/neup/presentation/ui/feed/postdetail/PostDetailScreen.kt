@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.neup.presentation.model.LoginState
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupButton
@@ -100,6 +101,7 @@ import com.neup.resources.post_detail_related_posts_title
 import com.neup.resources.post_detail_thanks_button
 import com.neup.resources.post_detail_thanks_count
 import com.neup.resources.post_write_submit_failed
+import com.neup.resources.too_many_requests
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -133,6 +135,7 @@ fun PostDetailScreen(
     onNavigateToPostDetail: (Long) -> Unit,
     onNavigateToRelatedPosts: (Long) -> Unit,
     onNavigateToFeed: () -> Unit,
+    onLoginGuideRequest: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PostDetailViewModel = LocalUriHandler.current.let { uriHandler ->
         koinViewModel(parameters = { parametersOf(uriHandler) })
@@ -157,8 +160,14 @@ fun PostDetailScreen(
 
                 PostDetailUiEvent.NavigateToFeed -> onNavigateToFeed()
 
+                PostDetailUiEvent.ShowLoginGuide -> onLoginGuideRequest()
+
                 PostDetailUiEvent.ShowLoadFailedSnackbar -> {
                     snackbar.show(getString(Res.string.post_detail_load_failed))
+                }
+
+                PostDetailUiEvent.ShowTooManyRequestsSnackbar -> {
+                    snackbar.show(getString(Res.string.too_many_requests))
                 }
 
                 PostDetailUiEvent.ShowActionFailedSnackbar -> {
@@ -234,6 +243,7 @@ private fun PostDetailContent(
                     isThanksRequestEnabled = uiState.isThanksRequestEnabled,
                     isBookmarkRequestEnabled = uiState.isBookmarkRequestEnabled,
                     isPostDeleteRequestEnabled = uiState.isPostDeleteRequestEnabled,
+                    isCommentInputEnabled = uiState.loginState != LoginState.LoggedOut,
                     isCommentSubmitEnabled = uiState.isCommentSubmitEnabled,
                     isCommentListLoading = uiState.isCommentListLoading,
                     onGuideLinkClick = { url ->
@@ -250,6 +260,9 @@ private fun PostDetailContent(
                     },
                     onRelatedPostsViewAllClick = {
                         onAction(PostDetailUiAction.RelatedPostsViewAllClick)
+                    },
+                    onDisabledCommentInputClick = {
+                        onAction(PostDetailUiAction.DisabledCommentInputClick)
                     },
                     onCommentSubmitClick = { onAction(PostDetailUiAction.CommentSubmitClick) },
                     onCommentDeleteClick = { commentId ->
@@ -301,6 +314,7 @@ private fun PostDetailBody(
     isThanksRequestEnabled: Boolean,
     isBookmarkRequestEnabled: Boolean,
     isPostDeleteRequestEnabled: Boolean,
+    isCommentInputEnabled: Boolean,
     isCommentSubmitEnabled: Boolean,
     isCommentListLoading: Boolean,
     onGuideLinkClick: (String) -> Unit,
@@ -312,6 +326,7 @@ private fun PostDetailBody(
     onPostDeleteClick: () -> Unit,
     onRelatedPostClick: (Long) -> Unit,
     onRelatedPostsViewAllClick: () -> Unit,
+    onDisabledCommentInputClick: () -> Unit,
     onCommentSubmitClick: () -> Unit,
     onCommentDeleteClick: (Long) -> Unit,
     onCommentsLoadMoreClick: () -> Unit,
@@ -363,8 +378,10 @@ private fun PostDetailBody(
                 comments = comments,
                 commentCount = post.commentCount,
                 commentFieldState = commentFieldState,
+                isInputEnabled = isCommentInputEnabled,
                 isSubmitEnabled = isCommentSubmitEnabled,
                 isListLoading = isCommentListLoading,
+                onDisabledInputClick = onDisabledCommentInputClick,
                 onSubmitClick = onCommentSubmitClick,
                 onDeleteClick = onCommentDeleteClick,
                 onLoadMoreClick = onCommentsLoadMoreClick
@@ -394,8 +411,10 @@ private fun PostDetailBody(
                         comments = comments,
                         commentCount = post.commentCount,
                         commentFieldState = commentFieldState,
+                        isInputEnabled = isCommentInputEnabled,
                         isSubmitEnabled = isCommentSubmitEnabled,
                         isListLoading = isCommentListLoading,
+                        onDisabledInputClick = onDisabledCommentInputClick,
                         onSubmitClick = onCommentSubmitClick,
                         onDeleteClick = onCommentDeleteClick,
                         onLoadMoreClick = onCommentsLoadMoreClick
@@ -611,8 +630,10 @@ private fun PostCommentsSection(
     comments: CursorPageUiModel<PostCommentUiModel>,
     commentCount: Int,
     commentFieldState: TextFieldState,
+    isInputEnabled: Boolean,
     isSubmitEnabled: Boolean,
     isListLoading: Boolean,
+    onDisabledInputClick: () -> Unit,
     onSubmitClick: () -> Unit,
     onDeleteClick: (Long) -> Unit,
     onLoadMoreClick: () -> Unit,
@@ -630,7 +651,9 @@ private fun PostCommentsSection(
         ) {
             PostCommentForm(
                 fieldState = commentFieldState,
+                isInputEnabled = isInputEnabled,
                 isSubmitEnabled = isSubmitEnabled,
+                onDisabledInputClick = onDisabledInputClick,
                 onSubmitClick = onSubmitClick
             )
 

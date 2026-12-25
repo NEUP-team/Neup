@@ -1,6 +1,7 @@
 package com.neup.presentation.ui.login.nickname
 
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,6 +9,7 @@ import com.neup.domain.common.exception.ApiErrorException
 import com.neup.domain.feature.user.usecase.UpdateNicknameUseCase
 import com.neup.presentation.LoginSession
 import com.neup.presentation.model.LoginState
+import com.neup.presentation.model.toLoginState
 import com.neup.presentation.ui.login.nickname.model.NicknameError
 import com.neup.presentation.ui.login.nickname.model.NicknameErrorCode
 import com.neup.presentation.ui.login.nickname.model.NicknameMutation
@@ -74,14 +76,20 @@ class NicknameViewModel(
 
                     LoginState.LoggedOut -> sendEvent(NicknameUiEvent.NavigateToLogin)
 
-                    is LoginState.LoggedIn -> {
-                        if (loginState.nickname != null) {
-                            sendEvent(NicknameUiEvent.NavigateToReturnRoute)
-                        }
-                    }
+                    is LoginState.LoggedIn -> handleLoggedIn(loginState)
                 }
             }
         }
+    }
+
+    private fun handleLoggedIn(loginState: LoginState.LoggedIn) {
+        if (loginState.isNicknameConfirmed) {
+            sendEvent(NicknameUiEvent.NavigateToReturnRoute)
+            return
+        }
+
+        val nickname = loginState.nickname ?: return
+        inputFieldState.setTextAndPlaceCursorAtEnd(nickname)
     }
 
     private fun submitNickname(state: NicknameUiState) {
@@ -91,7 +99,7 @@ class NicknameViewModel(
         viewModelScope.launch {
             updateNicknameUseCase(nickname)
                 .onSuccess { user ->
-                    loginSession.update(LoginState.LoggedIn(user.nickname))
+                    loginSession.update(user.toLoginState())
                 }
                 .onFailure { exception ->
                     handleSubmitFailure(exception)

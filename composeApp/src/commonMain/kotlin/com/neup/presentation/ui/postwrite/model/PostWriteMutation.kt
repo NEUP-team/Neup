@@ -11,7 +11,7 @@ internal sealed interface PostWriteMutation {
         val form: PostWriteFormSummary
     ) : PostWriteMutation
 
-    data object PostNotFound : PostWriteMutation
+    data object PostNotFound : RequestFinished
 
     data object PostLoadFailed : PostWriteMutation
 

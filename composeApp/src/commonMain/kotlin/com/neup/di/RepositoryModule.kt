@@ -4,6 +4,7 @@ import com.neup.data.common.network.AccessTokenManager
 import com.neup.data.common.network.NeupHttpClient
 import com.neup.data.feature.auth.api.AuthApi
 import com.neup.data.feature.auth.repository.AuthRepositoryImpl
+import com.neup.data.feature.post.api.PostApi
 import com.neup.data.feature.post.repository.PostRepositoryImpl
 import com.neup.data.feature.user.api.UserApi
 import com.neup.data.feature.user.repository.UserRepositoryImpl
@@ -18,6 +19,7 @@ val repositoryModule = module {
     single { NeupHttpClient() }
     single { AuthApi(get()) }
     single { UserApi(get()) }
+    single { PostApi(get()) }
     single {
         AccessTokenManager(
             authApi = get(),
@@ -25,7 +27,7 @@ val repositoryModule = module {
         )
     }
 
-    single<PostRepository> { PostRepositoryImpl() }
+    single<PostRepository> { PostRepositoryImpl(get(), get()) }
     single<AuthRepository> { AuthRepositoryImpl(get(), get()) }
     single<UserRepository> { UserRepositoryImpl(get(), get()) }
 }

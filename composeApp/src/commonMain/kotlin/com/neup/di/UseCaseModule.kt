@@ -29,24 +29,24 @@ import org.koin.dsl.module
 val useCaseModule = module {
     factory { GetPostsUseCase(get()) }
     factory { GetMyPostsUseCase(get()) }
-    factory { GetBookmarkedPostsUseCase(get()) }
     factory { GetRelatedPostsUseCase(get()) }
     factory { GetPostDetailUseCase(get()) }
-    factory { GetCommentsUseCase(get()) }
-    factory { GetReactionsUseCase(get()) }
     factory { GetMyStatsUseCase(get()) }
-    factory { GetUnseenReactionCountUseCase(get()) }
     factory { CreatePostUseCase(get()) }
-    factory { CreateCommentUseCase(get()) }
     factory { UpdatePostUseCase(get()) }
     factory { DeletePostUseCase(get()) }
+    factory { GetCommentsUseCase(get()) }
+    factory { CreateCommentUseCase(get()) }
     factory { DeleteCommentUseCase(get()) }
     factory { SendThanksUseCase(get()) }
     factory { CancelThanksUseCase(get()) }
-    factory { ReadReactionUseCase(get()) }
-    factory { MarkReactionsSeenUseCase(get()) }
+    factory { GetBookmarkedPostsUseCase(get()) }
     factory { AddBookmarkUseCase(get()) }
     factory { RemoveBookmarkUseCase(get()) }
+    factory { GetReactionsUseCase(get()) }
+    factory { GetUnseenReactionCountUseCase(get()) }
+    factory { ReadReactionUseCase(get()) }
+    factory { MarkReactionsSeenUseCase(get()) }
     factory { RestoreLoginUseCase(get(), get()) }
     factory { LogoutUseCase(get()) }
     factory { GetMyInfoUseCase(get()) }

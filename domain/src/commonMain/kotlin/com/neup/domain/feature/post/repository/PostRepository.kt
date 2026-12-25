@@ -2,12 +2,14 @@ package com.neup.domain.feature.post.repository
 
 import com.neup.domain.common.model.CursorPageBoard
 import com.neup.domain.feature.post.model.PostBoard
+import com.neup.domain.feature.post.model.PostBookmarkBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.model.PostPageBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
 import com.neup.domain.feature.post.model.PostStatsBoard
+import com.neup.domain.feature.post.model.PostThanksBoard
 import com.neup.domain.feature.post.model.PostWriteBoard
 
 interface PostRepository {
@@ -23,18 +25,21 @@ interface PostRepository {
         size: Int
     ): Result<CursorPageBoard<PostBoard>>
 
-    suspend fun getBookmarkedPosts(
-        cursor: String?,
-        size: Int
-    ): Result<CursorPageBoard<PostBoard>>
-
     suspend fun getRelatedPosts(
         postId: Long,
         cursor: String?,
         size: Int
-    ): Result<CursorPageBoard<PostBoard>?>
+    ): Result<CursorPageBoard<PostBoard>>
 
-    suspend fun getPostDetail(postId: Long): Result<PostDetailBoard?>
+    suspend fun getPostDetail(postId: Long): Result<PostDetailBoard>
+
+    suspend fun getMyStats(): Result<PostStatsBoard>
+
+    suspend fun createPost(post: PostWriteBoard): Result<PostDetailBoard>
+
+    suspend fun updatePost(postId: Long, post: PostWriteBoard): Result<PostDetailBoard>
+
+    suspend fun deletePost(postId: Long): Result<Unit>
 
     suspend fun getComments(
         postId: Long,
@@ -42,37 +47,34 @@ interface PostRepository {
         size: Int
     ): Result<CursorPageBoard<PostCommentBoard>>
 
-    suspend fun getReactions(
-        cursor: String?,
-        size: Int
-    ): Result<CursorPageBoard<PostReactionBoard>>
-
-    suspend fun getMyStats(): Result<PostStatsBoard>
-
-    suspend fun getUnseenReactionCount(): Result<Int>
-
-    suspend fun createPost(post: PostWriteBoard): Result<Long>
-
     suspend fun createComment(
         postId: Long,
         comment: PostCommentCreateBoard
     ): Result<PostCommentBoard>
 
-    suspend fun updatePost(postId: Long, post: PostWriteBoard): Result<PostDetailBoard>
+    suspend fun deleteComment(postId: Long, commentId: Long): Result<Unit>
 
-    suspend fun deletePost(postId: Long): Result<Unit>
+    suspend fun sendThanks(postId: Long): Result<PostThanksBoard>
 
-    suspend fun deleteComment(commentId: Long): Result<Unit>
+    suspend fun cancelThanks(postId: Long): Result<PostThanksBoard>
 
-    suspend fun sendThanks(postId: Long): Result<Unit>
+    suspend fun getBookmarkedPosts(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostBoard>>
 
-    suspend fun cancelThanks(postId: Long): Result<Unit>
+    suspend fun addBookmark(postId: Long): Result<PostBookmarkBoard>
+
+    suspend fun removeBookmark(postId: Long): Result<PostBookmarkBoard>
+
+    suspend fun getReactions(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostReactionBoard>>
+
+    suspend fun getUnseenReactionCount(): Result<Int>
 
     suspend fun readReaction(reactionId: Long): Result<Unit>
 
     suspend fun markReactionsSeen(): Result<Unit>
-
-    suspend fun addBookmark(postId: Long): Result<Unit>
-
-    suspend fun removeBookmark(postId: Long): Result<Unit>
 }
