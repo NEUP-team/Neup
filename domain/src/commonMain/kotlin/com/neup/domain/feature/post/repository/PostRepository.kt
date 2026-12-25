@@ -53,12 +53,12 @@ interface PostRepository {
 
     suspend fun createPost(post: PostWriteBoard): Result<PostDetailBoard>
 
+    suspend fun updatePost(postId: Long, post: PostWriteBoard): Result<PostDetailBoard>
+
     suspend fun createComment(
         postId: Long,
         comment: PostCommentCreateBoard
     ): Result<PostCommentBoard>
-
-    suspend fun updatePost(postId: Long, post: PostWriteBoard): Result<PostDetailBoard>
 
     suspend fun deletePost(postId: Long): Result<Unit>
 

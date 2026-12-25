@@ -167,7 +167,9 @@ class PostWriteViewModel(
                 .onSuccess { createdPost ->
                     sendEvent(PostWriteUiEvent.NavigateToPostDetail(createdPost.id))
                 }
-                .onFailure { exception -> handleSubmitFailure(exception) }
+                .onFailure { exception ->
+                    handleSubmitFailure(exception, PostWriteUiEvent.ShowSubmitFailedSnackbar)
+                }
         }
     }
 
@@ -179,15 +181,20 @@ class PostWriteViewModel(
                     postChangeBus.send(PostChange.Updated(postDetailUiModel))
                     sendEvent(PostWriteUiEvent.NavigateToPostDetail(postId))
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, PostWriteMutation.RequestFailed) }
-                    sendEvent(PostWriteUiEvent.ShowUpdateFailedSnackbar)
+                .onFailure { exception ->
+                    handleSubmitFailure(exception, PostWriteUiEvent.ShowUpdateFailedSnackbar)
                 }
         }
     }
 
-    private fun handleSubmitFailure(exception: Throwable) {
-        val event = when ((exception as? ApiErrorException)?.code) {
+    private fun handleSubmitFailure(exception: Throwable, failedEvent: PostWriteUiEvent) {
+        val code = (exception as? ApiErrorException)?.code
+        if (code == PostErrorCode.POST_NOT_FOUND) {
+            _uiState.update { reduce(it, PostWriteMutation.PostNotFound) }
+            return
+        }
+
+        val event = when (code) {
             PostErrorCode.INVALID_REQUEST -> PostWriteUiEvent.ShowInputInvalidSnackbar
 
             PostErrorCode.UNAUTHORIZED,
@@ -195,7 +202,7 @@ class PostWriteViewModel(
 
             PostErrorCode.TOO_MANY_REQUESTS -> PostWriteUiEvent.ShowTooManyRequestsSnackbar
 
-            else -> PostWriteUiEvent.ShowSubmitFailedSnackbar
+            else -> failedEvent
         }
         _uiState.update { reduce(it, PostWriteMutation.RequestFailed) }
         sendEvent(event)

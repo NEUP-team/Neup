@@ -143,6 +143,17 @@ class PostRepositoryImpl(
             }
         }
 
+    override suspend fun updatePost(postId: Long, post: PostWriteBoard): Result<PostDetailBoard> =
+        apiCall("소개 글을 고치지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.updatePost(
+                    accessToken = accessToken,
+                    postId = postId,
+                    request = post.toDataModel()
+                ).toDomainModel()
+            }
+        }
+
     override suspend fun createComment(
         postId: Long,
         comment: PostCommentCreateBoard
@@ -165,27 +176,6 @@ class PostRepositoryImpl(
         comments.getOrPut(postId) { mutableListOf() }.add(createdComment)
 
         return Result.success(createdComment)
-    }
-
-    override suspend fun updatePost(postId: Long, post: PostWriteBoard): Result<PostDetailBoard> {
-        val postIndex = posts.indexOfFirst { post ->
-            post.id == postId && post.author.id == FakePostData.myAuthorId
-        }
-        if (postIndex < 0) {
-            return Result.failure(NoSuchElementException("내 소개 글을 찾을 수 없습니다."))
-        }
-
-        posts[postIndex] = posts[postIndex].copy(
-            subjectName = post.subjectName,
-            category = post.category,
-            reason = post.reason,
-            hooks = post.hooks
-        )
-        guides[postId] = post.guides
-        val nextStep = post.nextStep
-        if (nextStep == null) nextSteps.remove(postId) else nextSteps[postId] = nextStep
-
-        return getPostDetail(postId)
     }
 
     override suspend fun deletePost(postId: Long): Result<Unit> {
