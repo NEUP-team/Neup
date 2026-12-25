@@ -3,7 +3,6 @@ package com.neup.data.feature.post.repository
 import com.neup.data.common.network.AccessTokenManager
 import com.neup.data.common.network.apiCall
 import com.neup.data.feature.post.api.PostApi
-import com.neup.data.feature.post.fake.FakePostData
 import com.neup.data.feature.post.model.toDataModel
 import com.neup.data.feature.post.model.toDomainModel
 import com.neup.domain.common.model.CursorPageBoard
@@ -224,17 +223,4 @@ class PostRepositoryImpl(
                 postApi.markReactionsSeen(accessToken)
             }
         }
-
-    private fun <T> List<T>.toCursorPage(
-        cursor: String?,
-        size: Int,
-        idOf: (T) -> Long
-    ): CursorPageBoard<T> {
-        val startIndex = indexOfFirst { item -> idOf(item).toString() == cursor } + 1
-        val items = drop(startIndex).take(size)
-        val hasNext = startIndex + items.size < this.size
-        val nextCursor = if (hasNext) idOf(items.last()).toString() else null
-
-        return CursorPageBoard(items = items, nextCursor = nextCursor)
-    }
 }
