@@ -47,8 +47,7 @@ fun AppNavigation(
     val leaveConfirmation = remember { LeaveConfirmation() }
 
     val selectedMenu = currentBackStackEntry?.destination?.menuItem()
-    val isLoginRoute = currentBackStackEntry?.destination?.isLoginRoute() == true
-    val isLoginVisible = uiState.loginState == LoginState.LoggedOut && !isLoginRoute
+    val isMenuVisible = currentBackStackEntry?.destination?.isLoginRoute() != true
     val navigateTo: (AppRoute) -> Unit = { route ->
         navController.navigateWithinLimit(route, browserNavigation)
     }
@@ -84,9 +83,10 @@ fun AppNavigation(
 
     CompositionLocalProvider(LocalLeaveConfirmation provides leaveConfirmation) {
         NeupMenuScaffold(
+            isMenuVisible = isMenuVisible,
             selectedMenu = selectedMenu,
             hasNewReaction = uiState.hasNewReaction,
-            isLoginVisible = isLoginVisible,
+            isLoginVisible = uiState.loginState == LoginState.LoggedOut,
             onMenuClick = { item ->
                 leaveConfirmation.requestLeave { navController.navigateToMenu(item) }
             },

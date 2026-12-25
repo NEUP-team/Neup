@@ -70,6 +70,7 @@ private val bottomBarMenus = listOf(MenuItem.FEED, MenuItem.POST_WRITE, MenuItem
 
 @Composable
 fun NeupMenuScaffold(
+    isMenuVisible: Boolean,
     selectedMenu: MenuItem?,
     hasNewReaction: Boolean,
     isLoginVisible: Boolean,
@@ -87,6 +88,7 @@ fun NeupMenuScaffold(
     ) {
         if (NeupTheme.layoutType == NeupLayoutType.WEB) {
             NeupMenuTopBar(
+                isMenuVisible = isMenuVisible,
                 selectedMenu = selectedMenu,
                 hasNewReaction = hasNewReaction,
                 isLoginVisible = isLoginVisible,
@@ -96,6 +98,7 @@ fun NeupMenuScaffold(
             )
         } else {
             NeupMenuPhoneTopBar(
+                isMenuVisible = isMenuVisible,
                 selectedMenu = selectedMenu,
                 hasNewReaction = hasNewReaction,
                 isLoginVisible = isLoginVisible,
@@ -120,7 +123,7 @@ fun NeupMenuScaffold(
             }
         }
 
-        if (NeupTheme.layoutType == NeupLayoutType.PHONE) {
+        if (isMenuVisible && NeupTheme.layoutType == NeupLayoutType.PHONE) {
             NeupMenuBottomBar(
                 selectedMenu = selectedMenu,
                 onMenuClick = onMenuClick
@@ -131,6 +134,7 @@ fun NeupMenuScaffold(
 
 @Composable
 private fun NeupMenuTopBar(
+    isMenuVisible: Boolean,
     selectedMenu: MenuItem?,
     hasNewReaction: Boolean,
     isLoginVisible: Boolean,
@@ -152,42 +156,44 @@ private fun NeupMenuTopBar(
         ) {
             NeupMenuLogo(onClick = onLogoClick)
 
-            Row(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(
-                    NeupMenuScaffoldDimens.topBarMenuSpacing
-                )
-            ) {
-                NeupMenuTopBarItem(
-                    label = stringResource(MenuItem.FEED.topBarLabelRes()),
-                    selected = selectedMenu == MenuItem.FEED,
-                    onClick = { onMenuClick(MenuItem.FEED) }
-                )
-                NeupMenuTopBarItem(
-                    label = stringResource(MenuItem.MY_PAGE.topBarLabelRes()),
-                    selected = selectedMenu == MenuItem.MY_PAGE,
-                    onClick = { onMenuClick(MenuItem.MY_PAGE) }
-                )
-            }
+            if (isMenuVisible) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(
+                        NeupMenuScaffoldDimens.topBarMenuSpacing
+                    )
+                ) {
+                    NeupMenuTopBarItem(
+                        label = stringResource(MenuItem.FEED.topBarLabelRes()),
+                        selected = selectedMenu == MenuItem.FEED,
+                        onClick = { onMenuClick(MenuItem.FEED) }
+                    )
+                    NeupMenuTopBarItem(
+                        label = stringResource(MenuItem.MY_PAGE.topBarLabelRes()),
+                        selected = selectedMenu == MenuItem.MY_PAGE,
+                        onClick = { onMenuClick(MenuItem.MY_PAGE) }
+                    )
+                }
 
-            NeupMenuReactionButton(
-                selected = selectedMenu == MenuItem.REACTION,
-                hasNewReaction = hasNewReaction,
-                onClick = { onMenuClick(MenuItem.REACTION) }
-            )
+                NeupMenuReactionButton(
+                    selected = selectedMenu == MenuItem.REACTION,
+                    hasNewReaction = hasNewReaction,
+                    onClick = { onMenuClick(MenuItem.REACTION) }
+                )
 
-            if (isLoginVisible) {
+                if (isLoginVisible) {
+                    NeupButton(
+                        text = stringResource(Res.string.login_title),
+                        onClick = onLoginClick,
+                        color = NeupButtonColor.SECONDARY
+                    )
+                }
+
                 NeupButton(
-                    text = stringResource(Res.string.login_title),
-                    onClick = onLoginClick,
-                    color = NeupButtonColor.SECONDARY
+                    text = stringResource(MenuItem.POST_WRITE.topBarLabelRes()),
+                    onClick = { onMenuClick(MenuItem.POST_WRITE) }
                 )
             }
-
-            NeupButton(
-                text = stringResource(MenuItem.POST_WRITE.topBarLabelRes()),
-                onClick = { onMenuClick(MenuItem.POST_WRITE) }
-            )
         }
 
         HorizontalDivider(
@@ -199,6 +205,7 @@ private fun NeupMenuTopBar(
 
 @Composable
 private fun NeupMenuPhoneTopBar(
+    isMenuVisible: Boolean,
     selectedMenu: MenuItem?,
     hasNewReaction: Boolean,
     isLoginVisible: Boolean,
@@ -218,24 +225,26 @@ private fun NeupMenuPhoneTopBar(
         ) {
             NeupMenuLogo(onClick = onLogoClick)
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(
-                    NeupMenuScaffoldDimens.phoneTopBarSpacing
-                ),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                NeupMenuReactionButton(
-                    selected = selectedMenu == MenuItem.REACTION,
-                    hasNewReaction = hasNewReaction,
-                    onClick = { onMenuClick(MenuItem.REACTION) }
-                )
-
-                if (isLoginVisible) {
-                    NeupButton(
-                        text = stringResource(Res.string.login_title),
-                        onClick = onLoginClick,
-                        color = NeupButtonColor.SECONDARY
+            if (isMenuVisible) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(
+                        NeupMenuScaffoldDimens.phoneTopBarSpacing
+                    ),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    NeupMenuReactionButton(
+                        selected = selectedMenu == MenuItem.REACTION,
+                        hasNewReaction = hasNewReaction,
+                        onClick = { onMenuClick(MenuItem.REACTION) }
                     )
+
+                    if (isLoginVisible) {
+                        NeupButton(
+                            text = stringResource(Res.string.login_title),
+                            onClick = onLoginClick,
+                            color = NeupButtonColor.SECONDARY
+                        )
+                    }
                 }
             }
         }
@@ -434,6 +443,7 @@ private fun NeupMenuScaffoldWebPreview() {
 
     NeupTheme {
         NeupMenuScaffold(
+            isMenuVisible = true,
             selectedMenu = MenuItem.FEED,
             hasNewReaction = true,
             isLoginVisible = true,
@@ -454,6 +464,7 @@ private fun NeupMenuScaffoldPhonePreview() {
 
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         NeupMenuScaffold(
+            isMenuVisible = true,
             selectedMenu = MenuItem.FEED,
             hasNewReaction = true,
             isLoginVisible = true,
