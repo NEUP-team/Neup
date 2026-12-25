@@ -239,6 +239,7 @@ private fun PostDetailContent(
             is LoadState.Loaded -> {
                 PostDetailBody(
                     data = loadState.value,
+                    isGuideEmbedVisible = uiState.dialog == null,
                     commentFieldState = commentFieldState,
                     isThanksRequestEnabled = uiState.isThanksRequestEnabled,
                     isBookmarkRequestEnabled = uiState.isBookmarkRequestEnabled,
@@ -310,6 +311,7 @@ private fun PostDetailContent(
 @Composable
 private fun PostDetailBody(
     data: PostDetailData,
+    isGuideEmbedVisible: Boolean,
     commentFieldState: TextFieldState,
     isThanksRequestEnabled: Boolean,
     isBookmarkRequestEnabled: Boolean,
@@ -350,6 +352,7 @@ private fun PostDetailBody(
         if (isPhone) {
             PostMainSection(
                 post = post,
+                isGuideEmbedVisible = isGuideEmbedVisible,
                 onGuideLinkClick = onGuideLinkClick
             )
 
@@ -396,6 +399,7 @@ private fun PostDetailBody(
                 ) {
                     PostMainSection(
                         post = post,
+                        isGuideEmbedVisible = isGuideEmbedVisible,
                         onGuideLinkClick = onGuideLinkClick
                     )
 
@@ -486,6 +490,7 @@ private fun PostHeaderSection(
 @Composable
 private fun PostMainSection(
     post: PostDetailUiModel,
+    isGuideEmbedVisible: Boolean,
     onGuideLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -503,6 +508,7 @@ private fun PostMainSection(
 
         PostGuidesSection(
             guides = post.guides,
+            isEmbedVisible = isGuideEmbedVisible,
             onGuideLinkClick = onGuideLinkClick
         )
 
@@ -544,6 +550,7 @@ private fun PostReasonSection(
 @Composable
 private fun PostGuidesSection(
     guides: List<PostGuideUiModel>,
+    isEmbedVisible: Boolean,
     onGuideLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -559,6 +566,7 @@ private fun PostGuidesSection(
                 guides.forEach { guide ->
                     PostGuideRow(
                         guide = guide,
+                        isEmbedVisible = isEmbedVisible,
                         onLinkClick = onGuideLinkClick
                     )
                 }

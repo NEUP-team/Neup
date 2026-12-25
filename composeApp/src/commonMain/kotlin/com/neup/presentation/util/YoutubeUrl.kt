@@ -40,10 +40,12 @@ fun String.toYoutubeEmbedUrl(): String? {
 
     val startSeconds = (parameters["t"] ?: parameters["start"])?.toStartSeconds()
 
+    val embedUrl = "$EMBED_URL_PREFIX$videoId?enablejsapi=1"
+
     return if (startSeconds != null && startSeconds > 0) {
-        "$EMBED_URL_PREFIX$videoId?start=$startSeconds"
+        "$embedUrl&start=$startSeconds"
     } else {
-        "$EMBED_URL_PREFIX$videoId"
+        embedUrl
     }
 }
 
