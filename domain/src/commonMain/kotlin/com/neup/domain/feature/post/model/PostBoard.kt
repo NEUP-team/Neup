@@ -8,6 +8,7 @@ data class PostBoard(
     val reason: String,
     val hooks: List<String>,
     val thanksCount: Int,
+    val isHidden: Boolean,
     val createdAt: String
 )
 

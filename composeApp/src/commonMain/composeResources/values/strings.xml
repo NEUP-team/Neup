@@ -41,6 +41,7 @@
     <string name="post_title_eul">나의 %1$s을 소개합니다</string>
     <string name="post_title_reul">나의 %1$s를 소개합니다</string>
     <string name="post_thanks_count">덕분에 빠진 사람 %1$s명</string>
+    <string name="post_hidden_badge">숨겨진 글</string>
     <string name="post_category_idol">아이돌</string>
     <string name="post_category_character">캐릭터</string>
     <string name="post_category_hobby">취미</string>
