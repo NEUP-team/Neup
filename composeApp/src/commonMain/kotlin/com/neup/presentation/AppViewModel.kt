@@ -9,6 +9,7 @@ import com.neup.presentation.model.AppUiAction
 import com.neup.presentation.model.AppUiEvent
 import com.neup.presentation.model.AppUiState
 import com.neup.presentation.model.LoginState
+import com.neup.presentation.model.toLoginState
 import com.neup.presentation.ui.reaction.ReactionChangeBus
 import com.neup.presentation.ui.reaction.model.ReactionChange
 import kotlinx.coroutines.channels.Channel
@@ -98,11 +99,7 @@ class AppViewModel(
         viewModelScope.launch {
             restoreLoginUseCase()
                 .onSuccess { user ->
-                    val loginState = if (user == null) {
-                        LoginState.LoggedOut
-                    } else {
-                        LoginState.LoggedIn(user.nickname)
-                    }
+                    val loginState = user?.toLoginState() ?: LoginState.LoggedOut
                     loginSession.finishChecking(loginState)
                 }
                 .onFailure {

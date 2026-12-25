@@ -252,6 +252,7 @@ private fun MyPageHeaderSection(
         if (loginState is LoginState.LoggedIn) {
             MyPageProfileRow(
                 nickname = loginState.nickname,
+                isNicknameConfirmed = loginState.isNicknameConfirmed,
                 isLogoutEnabled = isLogoutEnabled,
                 onNicknameClick = onNicknameClick,
                 onLogoutClick = onLogoutClick,
@@ -419,7 +420,10 @@ private fun MyPageContentWebPreview() {
     NeupTheme {
         MyPageContent(
             uiState = MyPageUiState(
-                loginState = LoginState.LoggedIn(nickname = "뜨개구리"),
+                loginState = LoginState.LoggedIn(
+                    nickname = "뜨개구리",
+                    isNicknameConfirmed = true
+                ),
                 loadState = LoadState.Loaded(DummyData.dummyMyPage)
             ),
             onAction = {}
@@ -433,7 +437,10 @@ private fun MyPageContentPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         MyPageContent(
             uiState = MyPageUiState(
-                loginState = LoginState.LoggedIn(nickname = "뜨개구리"),
+                loginState = LoginState.LoggedIn(
+                    nickname = "뜨개구리",
+                    isNicknameConfirmed = true
+                ),
                 loadState = LoadState.Loaded(DummyData.dummyMyPage)
             ),
             onAction = {}

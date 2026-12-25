@@ -135,7 +135,10 @@ private fun NeupLoginRequiredPhonePreview() {
 private fun NeupLoginRequiredLoggedInPreview() {
     NeupTheme {
         NeupLoginRequired(
-            loginState = LoginState.LoggedIn(nickname = "뜨개구리"),
+            loginState = LoginState.LoggedIn(
+                nickname = "뜨개구리",
+                isNicknameConfirmed = true
+            ),
             title = "나의 최애들",
             guideMessage = "로그인하면 내가 소개한 최애와 담아 둔 최애를 볼 수 있어요.",
             onLoginClick = {}
