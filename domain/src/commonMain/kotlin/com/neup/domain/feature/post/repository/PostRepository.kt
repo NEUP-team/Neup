@@ -8,6 +8,7 @@ import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.model.PostPageBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
+import com.neup.domain.feature.post.model.PostReportCreateBoard
 import com.neup.domain.feature.post.model.PostStatsBoard
 import com.neup.domain.feature.post.model.PostThanksBoard
 import com.neup.domain.feature.post.model.PostWriteBoard
@@ -77,4 +78,6 @@ interface PostRepository {
     suspend fun readReaction(reactionId: Long): Result<Unit>
 
     suspend fun markReactionsSeen(): Result<Unit>
+
+    suspend fun reportPost(postId: Long, report: PostReportCreateBoard): Result<Unit>
 }

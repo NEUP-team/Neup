@@ -8,11 +8,16 @@ data class PostDetailUiState(
     val loginState: LoginState = LoginState.Checking,
     val loadState: LoadState<PostDetailData> = LoadState.Loading,
     val isCommentInputFilled: Boolean = false,
+    val isPostReported: Boolean = false,
     val dialog: PostDetailDialog? = null,
+    val selectedReportReason: PostReportReason? = null,
     val deleteTargetCommentId: Long? = null,
     val isRequesting: Boolean = false,
     val isCommentListLoading: Boolean = false
 ) {
+    internal val isReportable: Boolean
+        get() = loginState != LoginState.LoggedOut
+
     val isThanksRequestEnabled: Boolean
         get() = loadState.loadedValue?.post?.isMine == false && !isRequesting
 
@@ -31,6 +36,9 @@ data class PostDetailUiState(
     internal val isCommentSubmittable: Boolean
         get() = isCommentSubmitEnabled && loginState != LoginState.LoggedOut
 
+    val isReportSubmitEnabled: Boolean
+        get() = selectedReportReason != null && !isRequesting
+
     val isPostDeleteRequestEnabled: Boolean
         get() = loadState.loadedValue?.post?.isMine == true && !isRequesting
 
@@ -43,5 +51,6 @@ data class PostDetailUiState(
     companion object {
         const val RELATED_POST_COUNT = 3
         const val COMMENT_MAX_LENGTH = 200
+        const val REPORT_DETAIL_MAX_LENGTH = 200
     }
 }

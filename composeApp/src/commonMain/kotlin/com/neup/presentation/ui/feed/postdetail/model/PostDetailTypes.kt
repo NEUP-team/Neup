@@ -14,7 +14,17 @@ sealed interface PostGuideOpen {
     data object None : PostGuideOpen
 }
 
+enum class PostReportReason {
+    SPAM,
+    ABUSE,
+    SEXUAL,
+    ILLEGAL,
+    PERSONAL_INFO,
+    OTHER
+}
+
 enum class PostDetailDialog {
+    POST_REPORT,
     POST_DELETE,
     COMMENT_DELETE
 }

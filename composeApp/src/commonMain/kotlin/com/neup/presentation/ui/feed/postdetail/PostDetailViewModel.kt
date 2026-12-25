@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.neup.domain.common.exception.ApiErrorException
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
+import com.neup.domain.feature.post.model.PostReportCreateBoard
 import com.neup.domain.feature.post.usecase.AddBookmarkUseCase
 import com.neup.domain.feature.post.usecase.CancelThanksUseCase
 import com.neup.domain.feature.post.usecase.CreateCommentUseCase
@@ -19,6 +20,7 @@ import com.neup.domain.feature.post.usecase.GetCommentsUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.GetRelatedPostsUseCase
 import com.neup.domain.feature.post.usecase.RemoveBookmarkUseCase
+import com.neup.domain.feature.post.usecase.ReportPostUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
 import com.neup.presentation.LoginSession
 import com.neup.presentation.model.LoginState
@@ -60,6 +62,7 @@ class PostDetailViewModel(
     private val createCommentUseCase: CreateCommentUseCase,
     private val deleteCommentUseCase: DeleteCommentUseCase,
     private val deletePostUseCase: DeletePostUseCase,
+    private val reportPostUseCase: ReportPostUseCase,
     private val loginSession: LoginSession,
     private val postChangeBus: PostChangeBus,
     private val uriHandler: UriHandler
@@ -73,6 +76,7 @@ class PostDetailViewModel(
     val uiEvent: Flow<PostDetailUiEvent> = _uiEvent.receiveAsFlow()
 
     val commentFieldState = TextFieldState()
+    val reportDetailFieldState = TextFieldState()
 
     init {
         observeThanksCount()
@@ -93,6 +97,8 @@ class PostDetailViewModel(
             is PostDetailUiAction.StateOnly -> Unit
 
             PostDetailUiAction.BackClick -> sendEvent(PostDetailUiEvent.NavigateBack)
+
+            PostDetailUiAction.PostReportClick -> prepareReport(state)
 
             is PostDetailUiAction.GuideLinkClick -> uriHandler.openUri(action.url)
 
@@ -123,6 +129,8 @@ class PostDetailViewModel(
             PostDetailUiAction.CommentsLoadMoreClick -> fetchNextComments(state)
 
             PostDetailUiAction.FeedClick -> sendEvent(PostDetailUiEvent.NavigateToFeed)
+
+            PostDetailUiAction.PostReportConfirm -> reportPost(state)
 
             PostDetailUiAction.PostDeleteConfirm -> deletePost(state)
 
@@ -276,6 +284,12 @@ class PostDetailViewModel(
         return isLoggedOut
     }
 
+    private fun prepareReport(state: PostDetailUiState) {
+        if (showLoginGuideIfLoggedOut(state)) return
+
+        reportDetailFieldState.clearText()
+    }
+
     private fun sendThanks(state: PostDetailUiState) {
         if (showLoginGuideIfLoggedOut(state)) return
         if (!state.isThanksRequestEnabled) return
@@ -374,6 +388,37 @@ class PostDetailViewModel(
                     )
                 }
         }
+    }
+
+    private fun reportPost(state: PostDetailUiState) {
+        if (!state.isReportSubmitEnabled) return
+
+        val report = createReport(state) ?: return
+
+        viewModelScope.launch {
+            reportPostUseCase(postId, report)
+                .onSuccess {
+                    handleReportSuccess()
+                }
+                .onFailure { exception ->
+                    handleRequestFailure(exception, PostDetailUiEvent.ShowReportFailedSnackbar)
+                }
+        }
+    }
+
+    private fun createReport(state: PostDetailUiState): PostReportCreateBoard? {
+        val reason = state.selectedReportReason ?: return null
+        val detail = reportDetailFieldState.text.toString().trim()
+
+        return PostReportCreateBoard(
+            reason = reason.name,
+            detail = detail.ifEmpty { null }
+        )
+    }
+
+    private fun handleReportSuccess() {
+        _uiState.update { reduce(it, PostDetailMutation.PostReported) }
+        sendEvent(PostDetailUiEvent.ShowReportedSnackbar)
     }
 
     private fun deletePost(state: PostDetailUiState) {

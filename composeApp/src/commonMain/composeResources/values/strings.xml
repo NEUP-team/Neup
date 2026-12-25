@@ -64,6 +64,21 @@
     <!-- 글 상세 -->
     <string name="post_detail_back">뒤로</string>
     <string name="post_detail_author">소개한 사람 %1$s</string>
+    <string name="post_detail_report_button">신고</string>
+    <string name="post_detail_report_done">신고함</string>
+    <string name="post_detail_report_title">이 소개를 신고할까요?</string>
+    <string name="post_detail_report_message">신고한 사람은 알려지지 않아요.</string>
+    <string name="post_detail_report_reason_spam">광고·도배</string>
+    <string name="post_detail_report_reason_abuse">욕설·비하·괴롭힘</string>
+    <string name="post_detail_report_reason_sexual">음란</string>
+    <string name="post_detail_report_reason_illegal">불법·위험</string>
+    <string name="post_detail_report_reason_personal_info">개인정보 노출</string>
+    <string name="post_detail_report_reason_other">기타</string>
+    <string name="post_detail_report_detail_placeholder">자세한 내용 (선택)</string>
+    <string name="post_detail_report_dismiss">취소</string>
+    <string name="post_detail_report_confirm">신고하기</string>
+    <string name="post_detail_reported">신고했어요</string>
+    <string name="post_detail_report_failed">신고하지 못했어요. 다시 시도해 주세요.</string>
     <string name="post_detail_reason_title">빠진 이유</string>
     <string name="post_detail_guides_title">입문 자료, 이 순서로 보세요</string>
     <string name="post_detail_guides_empty">아직 적은 입문 자료가 없어요.</string>

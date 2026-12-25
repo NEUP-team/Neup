@@ -11,6 +11,7 @@ import com.neup.data.feature.post.model.PostPageResponse
 import com.neup.data.feature.post.model.PostRequest
 import com.neup.data.feature.post.model.PostStatsResponse
 import com.neup.data.feature.post.model.ReactionListResponse
+import com.neup.data.feature.post.model.ReportCreateRequest
 import com.neup.data.feature.post.model.ThanksResponse
 import com.neup.data.feature.post.model.UnseenReactionCountResponse
 import io.ktor.client.call.body
@@ -184,6 +185,18 @@ class PostApi(private val httpClient: NeupHttpClient) {
     internal suspend fun markReactionsSeen(accessToken: String) {
         httpClient.client.post("/api/v1/users/me/reactions/seen") {
             bearerAuth(accessToken)
+        }
+    }
+
+    internal suspend fun reportPost(
+        accessToken: String,
+        postId: Long,
+        request: ReportCreateRequest
+    ) {
+        httpClient.client.post("/api/v1/posts/$postId/reports") {
+            bearerAuth(accessToken)
+            contentType(ContentType.Application.Json)
+            setBody(request)
         }
     }
 }

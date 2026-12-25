@@ -13,6 +13,7 @@ import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.model.PostPageBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
+import com.neup.domain.feature.post.model.PostReportCreateBoard
 import com.neup.domain.feature.post.model.PostStatsBoard
 import com.neup.domain.feature.post.model.PostThanksBoard
 import com.neup.domain.feature.post.model.PostWriteBoard
@@ -221,6 +222,17 @@ class PostRepositoryImpl(
         apiCall("새 소식을 확인으로 바꾸지 못했습니다.") {
             accessTokenManager.withAccessToken { accessToken ->
                 postApi.markReactionsSeen(accessToken)
+            }
+        }
+
+    override suspend fun reportPost(postId: Long, report: PostReportCreateBoard): Result<Unit> =
+        apiCall("소개 글을 신고하지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.reportPost(
+                    accessToken = accessToken,
+                    postId = postId,
+                    request = report.toDataModel()
+                )
             }
         }
 }

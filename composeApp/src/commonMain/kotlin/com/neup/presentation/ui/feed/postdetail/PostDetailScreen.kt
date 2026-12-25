@@ -1,6 +1,7 @@
 package com.neup.presentation.ui.feed.postdetail
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -44,6 +45,7 @@ import com.neup.presentation.ui.feed.postdetail.component.PostCommentItem
 import com.neup.presentation.ui.feed.postdetail.component.PostDetailSkeleton
 import com.neup.presentation.ui.feed.postdetail.component.PostEmptyText
 import com.neup.presentation.ui.feed.postdetail.component.PostGuideRow
+import com.neup.presentation.ui.feed.postdetail.component.PostReportDialog
 import com.neup.presentation.ui.feed.postdetail.component.PostSectionTitle
 import com.neup.presentation.ui.feed.postdetail.component.PostThanksSentBox
 import com.neup.presentation.ui.feed.postdetail.component.RelatedPostCard
@@ -57,7 +59,6 @@ import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
 import com.neup.presentation.ui.feed.postdetail.model.PostGuideUiModel
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
-import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.labelRes
 import com.neup.presentation.ui.model.postTitleRes
@@ -98,6 +99,11 @@ import com.neup.resources.post_detail_not_found_title
 import com.neup.resources.post_detail_reason_title
 import com.neup.resources.post_detail_related_posts_more
 import com.neup.resources.post_detail_related_posts_title
+import com.neup.resources.post_detail_report_button
+import com.neup.resources.post_detail_report_done
+import com.neup.resources.post_detail_report_failed
+import com.neup.resources.post_detail_report_title
+import com.neup.resources.post_detail_reported
 import com.neup.resources.post_detail_thanks_button
 import com.neup.resources.post_detail_thanks_count
 import com.neup.resources.post_write_submit_failed
@@ -114,6 +120,7 @@ private object PostDetailScreenDimens {
     val phoneSectionSpacing = 24.dp
     val webBodySpacing = 40.dp
     val headerSpacing = 8.dp
+    val authorRowSpacing = 8.dp
     val hookRowTopPadding = 16.dp
     val hookSpacing = 6.dp
     val guideSpacing = 12.dp
@@ -170,6 +177,14 @@ fun PostDetailScreen(
                     snackbar.show(getString(Res.string.too_many_requests))
                 }
 
+                PostDetailUiEvent.ShowReportedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_detail_reported))
+                }
+
+                PostDetailUiEvent.ShowReportFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_detail_report_failed))
+                }
+
                 PostDetailUiEvent.ShowActionFailedSnackbar -> {
                     snackbar.show(getString(Res.string.post_detail_action_failed))
                 }
@@ -200,6 +215,7 @@ fun PostDetailScreen(
     PostDetailContent(
         uiState = uiState,
         commentFieldState = viewModel.commentFieldState,
+        reportDetailFieldState = viewModel.reportDetailFieldState,
         onAction = viewModel::onAction,
         modifier = modifier
     )
@@ -209,6 +225,7 @@ fun PostDetailScreen(
 private fun PostDetailContent(
     uiState: PostDetailUiState,
     commentFieldState: TextFieldState,
+    reportDetailFieldState: TextFieldState,
     onAction: (PostDetailUiAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -239,6 +256,7 @@ private fun PostDetailContent(
             is LoadState.Loaded -> {
                 PostDetailBody(
                     data = loadState.value,
+                    isPostReported = uiState.isPostReported,
                     isGuideEmbedVisible = uiState.dialog == null,
                     commentFieldState = commentFieldState,
                     isThanksRequestEnabled = uiState.isThanksRequestEnabled,
@@ -247,6 +265,7 @@ private fun PostDetailContent(
                     isCommentInputEnabled = uiState.loginState != LoginState.LoggedOut,
                     isCommentSubmitEnabled = uiState.isCommentSubmitEnabled,
                     isCommentListLoading = uiState.isCommentListLoading,
+                    onPostReportClick = { onAction(PostDetailUiAction.PostReportClick) },
                     onGuideLinkClick = { url ->
                         onAction(PostDetailUiAction.GuideLinkClick(url))
                     },
@@ -282,6 +301,20 @@ private fun PostDetailContent(
     }
 
     when (uiState.dialog) {
+        PostDetailDialog.POST_REPORT -> {
+            PostReportDialog(
+                title = stringResource(Res.string.post_detail_report_title),
+                selectedReason = uiState.selectedReportReason,
+                detailFieldState = reportDetailFieldState,
+                isConfirmEnabled = uiState.isReportSubmitEnabled,
+                onReasonSelect = { reason ->
+                    onAction(PostDetailUiAction.ReportReasonSelect(reason))
+                },
+                onDismiss = { onAction(PostDetailUiAction.PostReportDismiss) },
+                onConfirm = { onAction(PostDetailUiAction.PostReportConfirm) }
+            )
+        }
+
         PostDetailDialog.POST_DELETE -> {
             NeupConfirmDialog(
                 title = stringResource(Res.string.post_detail_delete_title),
@@ -311,6 +344,7 @@ private fun PostDetailContent(
 @Composable
 private fun PostDetailBody(
     data: PostDetailData,
+    isPostReported: Boolean,
     isGuideEmbedVisible: Boolean,
     commentFieldState: TextFieldState,
     isThanksRequestEnabled: Boolean,
@@ -319,6 +353,7 @@ private fun PostDetailBody(
     isCommentInputEnabled: Boolean,
     isCommentSubmitEnabled: Boolean,
     isCommentListLoading: Boolean,
+    onPostReportClick: () -> Unit,
     onGuideLinkClick: (String) -> Unit,
     onThanksClick: () -> Unit,
     onThanksCancelClick: () -> Unit,
@@ -344,9 +379,9 @@ private fun PostDetailBody(
         verticalArrangement = Arrangement.spacedBy(sectionSpacing)
     ) {
         PostHeaderSection(
-            category = post.category,
-            subjectName = post.subjectName,
-            authorNickname = post.authorNickname
+            post = post,
+            isReported = isPostReported,
+            onReportClick = onPostReportClick
         )
 
         if (isPhone) {
@@ -445,9 +480,9 @@ private fun PostDetailBody(
 
 @Composable
 private fun PostHeaderSection(
-    category: PostCategory,
-    subjectName: String,
-    authorNickname: String,
+    post: PostDetailUiModel,
+    isReported: Boolean,
+    onReportClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -461,8 +496,13 @@ private fun PostHeaderSection(
     } else {
         NeupTheme.typography.bodyMdRegular
     }
-    val categoryLabelRes = category.labelRes()
-    val titleRes = postTitleRes(subjectName)
+    val categoryLabelRes = post.category.labelRes()
+    val titleRes = postTitleRes(post.subjectName)
+    val reportTextRes = if (isReported) {
+        Res.string.post_detail_report_done
+    } else {
+        Res.string.post_detail_report_button
+    }
 
     Column(
         modifier = modifier,
@@ -471,19 +511,40 @@ private fun PostHeaderSection(
         categoryLabelRes?.let {
             Text(
                 text = stringResource(it),
-                color = category.textColor(),
+                color = post.category.textColor(),
                 style = NeupTheme.typography.bodySmBold
             )
         }
         Text(
-            text = stringResource(titleRes, subjectName),
+            text = stringResource(titleRes, post.subjectName),
             style = titleStyle
         )
-        Text(
-            text = stringResource(Res.string.post_detail_author, authorNickname),
-            color = NeupTheme.colors.textMuted,
-            style = authorStyle
-        )
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.authorRowSpacing),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(Res.string.post_detail_author, post.authorNickname),
+                modifier = Modifier.weight(weight = 1f, fill = false),
+                color = NeupTheme.colors.textMuted,
+                style = authorStyle
+            )
+
+            if (!post.isMine) {
+                Text(
+                    text = stringResource(reportTextRes),
+                    modifier = Modifier.clickable(
+                        interactionSource = null,
+                        indication = null,
+                        enabled = !isReported,
+                        onClick = onReportClick
+                    ),
+                    color = NeupTheme.colors.textMuted,
+                    style = NeupTheme.typography.captionLgExtraBold
+                )
+            }
+        }
     }
 }
 
@@ -810,6 +871,7 @@ private fun postDetailSectionSpacing(isPhone: Boolean) = if (isPhone) {
 @Composable
 private fun PostDetailContentWebPreview() {
     val commentFieldState = rememberTextFieldState()
+    val reportDetailFieldState = rememberTextFieldState()
 
     val data = PostDetailData(
         post = DummyData.dummyPostDetail,
@@ -821,6 +883,7 @@ private fun PostDetailContentWebPreview() {
         PostDetailContent(
             uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
             commentFieldState = commentFieldState,
+            reportDetailFieldState = reportDetailFieldState,
             onAction = {}
         )
     }
@@ -830,6 +893,7 @@ private fun PostDetailContentWebPreview() {
 @Composable
 private fun PostDetailContentPhonePreview() {
     val commentFieldState = rememberTextFieldState()
+    val reportDetailFieldState = rememberTextFieldState()
 
     val data = PostDetailData(
         post = DummyData.dummyPostDetail,
@@ -841,6 +905,7 @@ private fun PostDetailContentPhonePreview() {
         PostDetailContent(
             uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
             commentFieldState = commentFieldState,
+            reportDetailFieldState = reportDetailFieldState,
             onAction = {}
         )
     }
@@ -850,6 +915,7 @@ private fun PostDetailContentPhonePreview() {
 @Composable
 private fun PostDetailContentThankedPreview() {
     val commentFieldState = rememberTextFieldState()
+    val reportDetailFieldState = rememberTextFieldState()
 
     val post = DummyData.dummyPostDetail.copy(
         thanksCount = 13,
@@ -865,6 +931,7 @@ private fun PostDetailContentThankedPreview() {
         PostDetailContent(
             uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
             commentFieldState = commentFieldState,
+            reportDetailFieldState = reportDetailFieldState,
             onAction = {}
         )
     }
@@ -874,6 +941,7 @@ private fun PostDetailContentThankedPreview() {
 @Composable
 private fun PostDetailContentBookmarkedPreview() {
     val commentFieldState = rememberTextFieldState()
+    val reportDetailFieldState = rememberTextFieldState()
 
     val post = DummyData.dummyPostDetail.copy(isBookmarked = true)
     val data = PostDetailData(
@@ -886,6 +954,32 @@ private fun PostDetailContentBookmarkedPreview() {
         PostDetailContent(
             uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
             commentFieldState = commentFieldState,
+            reportDetailFieldState = reportDetailFieldState,
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "신고함")
+@Composable
+private fun PostDetailContentReportedPreview() {
+    val commentFieldState = rememberTextFieldState()
+    val reportDetailFieldState = rememberTextFieldState()
+
+    val data = PostDetailData(
+        post = DummyData.dummyPostDetail,
+        relatedPosts = DummyData.dummyRelatedPosts,
+        comments = DummyData.dummyPostComments
+    )
+
+    NeupTheme {
+        PostDetailContent(
+            uiState = PostDetailUiState(
+                loadState = LoadState.Loaded(data),
+                isPostReported = true
+            ),
+            commentFieldState = commentFieldState,
+            reportDetailFieldState = reportDetailFieldState,
             onAction = {}
         )
     }
@@ -895,6 +989,7 @@ private fun PostDetailContentBookmarkedPreview() {
 @Composable
 private fun PostDetailContentMinePreview() {
     val commentFieldState = rememberTextFieldState()
+    val reportDetailFieldState = rememberTextFieldState()
 
     val post = DummyData.dummyPostDetail.copy(isMine = true)
     val data = PostDetailData(
@@ -907,6 +1002,7 @@ private fun PostDetailContentMinePreview() {
         PostDetailContent(
             uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
             commentFieldState = commentFieldState,
+            reportDetailFieldState = reportDetailFieldState,
             onAction = {}
         )
     }
@@ -916,6 +1012,7 @@ private fun PostDetailContentMinePreview() {
 @Composable
 private fun PostDetailContentEmptyPreview() {
     val commentFieldState = rememberTextFieldState()
+    val reportDetailFieldState = rememberTextFieldState()
 
     val post = DummyData.dummyPostDetail.copy(
         guides = emptyList(),
@@ -932,6 +1029,7 @@ private fun PostDetailContentEmptyPreview() {
         PostDetailContent(
             uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
             commentFieldState = commentFieldState,
+            reportDetailFieldState = reportDetailFieldState,
             onAction = {}
         )
     }
@@ -941,11 +1039,13 @@ private fun PostDetailContentEmptyPreview() {
 @Composable
 private fun PostDetailContentLoadingPreview() {
     val commentFieldState = rememberTextFieldState()
+    val reportDetailFieldState = rememberTextFieldState()
 
     NeupTheme {
         PostDetailContent(
             uiState = PostDetailUiState(),
             commentFieldState = commentFieldState,
+            reportDetailFieldState = reportDetailFieldState,
             onAction = {}
         )
     }
@@ -955,11 +1055,13 @@ private fun PostDetailContentLoadingPreview() {
 @Composable
 private fun PostDetailContentNotFoundPreview() {
     val commentFieldState = rememberTextFieldState()
+    val reportDetailFieldState = rememberTextFieldState()
 
     NeupTheme {
         PostDetailContent(
             uiState = PostDetailUiState(loadState = LoadState.NotFound),
             commentFieldState = commentFieldState,
+            reportDetailFieldState = reportDetailFieldState,
             onAction = {}
         )
     }
@@ -969,11 +1071,13 @@ private fun PostDetailContentNotFoundPreview() {
 @Composable
 private fun PostDetailContentFailedPreview() {
     val commentFieldState = rememberTextFieldState()
+    val reportDetailFieldState = rememberTextFieldState()
 
     NeupTheme {
         PostDetailContent(
             uiState = PostDetailUiState(loadState = LoadState.Failed),
             commentFieldState = commentFieldState,
+            reportDetailFieldState = reportDetailFieldState,
             onAction = {}
         )
     }
