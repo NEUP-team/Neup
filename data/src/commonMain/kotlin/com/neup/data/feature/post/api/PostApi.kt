@@ -99,6 +99,16 @@ class PostApi(private val httpClient: NeupHttpClient) {
             setBody(request)
         }.body()
 
+    internal suspend fun deleteComment(
+        accessToken: String,
+        postId: Long,
+        commentId: Long
+    ) {
+        httpClient.client.delete("/api/v1/posts/$postId/comments/$commentId") {
+            bearerAuth(accessToken)
+        }
+    }
+
     internal suspend fun sendThanks(accessToken: String, postId: Long): ThanksResponse =
         httpClient.client.post("/api/v1/posts/$postId/thanks") {
             bearerAuth(accessToken)

@@ -400,13 +400,15 @@ class PostDetailViewModel(
         val commentId = state.deleteTargetCommentId ?: return
 
         viewModelScope.launch {
-            deleteCommentUseCase(commentId)
+            deleteCommentUseCase(postId = postId, commentId = commentId)
                 .onSuccess {
                     _uiState.update { reduce(it, PostDetailMutation.CommentDeleted(commentId)) }
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
-                    sendEvent(PostDetailUiEvent.ShowCommentDeleteFailedSnackbar)
+                .onFailure { exception ->
+                    handleRequestFailure(
+                        exception = exception,
+                        failedEvent = PostDetailUiEvent.ShowCommentDeleteFailedSnackbar
+                    )
                 }
         }
     }

@@ -26,9 +26,6 @@ class PostRepositoryImpl(
 ) : PostRepository {
     private val posts = FakePostData.posts.toMutableList()
     private val bookmarks = FakePostData.bookmarks.toMutableMap()
-    private val comments = FakePostData.comments
-        .mapValues { (_, postComments) -> postComments.toMutableList() }
-        .toMutableMap()
     private val reactions = FakePostData.reactions.toMutableList()
     private val readReactionIds = mutableSetOf<Long>()
     private val unseenReactionIds = reactions.filterNot { it.isRead }.map { it.id }.toMutableSet()
@@ -173,13 +170,16 @@ class PostRepositoryImpl(
             }
         }
 
-    override suspend fun deleteComment(commentId: Long): Result<Unit> {
-        comments.values.forEach { postComments ->
-            postComments.removeAll { comment -> comment.id == commentId }
+    override suspend fun deleteComment(postId: Long, commentId: Long): Result<Unit> =
+        apiCall("댓글을 지우지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.deleteComment(
+                    accessToken = accessToken,
+                    postId = postId,
+                    commentId = commentId
+                )
+            }
         }
-
-        return Result.success(Unit)
-    }
 
     override suspend fun sendThanks(postId: Long): Result<PostThanksBoard> =
         apiCall("덕분에 빠졌어요를 보내지 못했습니다.") {
