@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpack
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -35,6 +36,16 @@ kotlin {
             implementation(projects.domain)
             implementation(projects.data)
         }
+
+        wasmJsMain.dependencies {
+            implementation(npm("@sentry/browser", libs.versions.sentryBrowser.get()))
+        }
+    }
+}
+
+tasks.withType<KotlinWebpack>().configureEach {
+    listOf("SENTRY_DSN", "SENTRY_ENVIRONMENT", "SENTRY_RELEASE").forEach { name ->
+        inputs.property(name, providers.environmentVariable(name).orElse(""))
     }
 }
 
