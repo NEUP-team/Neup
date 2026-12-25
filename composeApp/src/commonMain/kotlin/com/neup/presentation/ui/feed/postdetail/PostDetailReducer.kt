@@ -108,30 +108,20 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
 
         is PostDetailMutation.LoginStateChanged -> state.copy(loginState = mutation.loginState)
 
-        PostDetailMutation.ThanksSent -> {
+        is PostDetailMutation.ThanksChanged -> {
             val loadState = state.loadState.mapLoaded { data ->
-                val thanksCount = data.post.thanksCount + 1
-                val comments = data.comments.items.map { comment ->
-                    if (comment.isMine) comment.copy(hasSentThanks = true) else comment
-                }
-                data.copy(
-                    post = data.post.copy(thanksCount = thanksCount, isThanked = true),
-                    comments = data.comments.copy(items = comments)
+                val post = data.post.copy(
+                    thanksCount = mutation.thanksCount,
+                    isThanked = mutation.isThanked
                 )
-            }
-            state.copy(loadState = loadState)
-        }
-
-        PostDetailMutation.ThanksCanceled -> {
-            val loadState = state.loadState.mapLoaded { data ->
-                val thanksCount = data.post.thanksCount - 1
                 val comments = data.comments.items.map { comment ->
-                    if (comment.isMine) comment.copy(hasSentThanks = false) else comment
+                    if (comment.isMine) {
+                        comment.copy(hasSentThanks = mutation.isThanked)
+                    } else {
+                        comment
+                    }
                 }
-                data.copy(
-                    post = data.post.copy(thanksCount = thanksCount, isThanked = false),
-                    comments = data.comments.copy(items = comments)
-                )
+                data.copy(post = post, comments = data.comments.copy(items = comments))
             }
             state.copy(loadState = loadState)
         }

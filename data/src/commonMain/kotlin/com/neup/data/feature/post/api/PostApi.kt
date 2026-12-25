@@ -6,6 +6,7 @@ import com.neup.data.feature.post.model.PostDetailResponse
 import com.neup.data.feature.post.model.PostListResponse
 import com.neup.data.feature.post.model.PostPageResponse
 import com.neup.data.feature.post.model.PostRequest
+import com.neup.data.feature.post.model.ThanksResponse
 import io.ktor.client.call.body
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.delete
@@ -82,5 +83,15 @@ class PostApi(private val httpClient: NeupHttpClient) {
             accessToken?.let { bearerAuth(it) }
             parameter("cursor", cursor)
             parameter("size", size)
+        }.body()
+
+    internal suspend fun sendThanks(accessToken: String, postId: Long): ThanksResponse =
+        httpClient.client.post("/api/v1/posts/$postId/thanks") {
+            bearerAuth(accessToken)
+        }.body()
+
+    internal suspend fun cancelThanks(accessToken: String, postId: Long): ThanksResponse =
+        httpClient.client.delete("/api/v1/posts/$postId/thanks") {
+            bearerAuth(accessToken)
         }.body()
 }

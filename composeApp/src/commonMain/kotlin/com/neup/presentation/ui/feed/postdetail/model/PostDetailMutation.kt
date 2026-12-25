@@ -12,7 +12,7 @@ internal sealed interface PostDetailMutation {
 
     data class PostDetailLoaded(val data: PostDetailData) : PostDetailMutation
 
-    data object PostDetailNotFound : PostDetailMutation
+    data object PostDetailNotFound : RequestFinished
 
     data object PostDetailLoadFailed : PostDetailMutation
 
@@ -28,9 +28,10 @@ internal sealed interface PostDetailMutation {
 
     data class LoginStateChanged(val loginState: LoginState) : PostDetailMutation
 
-    data object ThanksSent : RequestFinished
-
-    data object ThanksCanceled : RequestFinished
+    data class ThanksChanged(
+        val thanksCount: Int,
+        val isThanked: Boolean
+    ) : RequestFinished
 
     data object BookmarkAdded : RequestFinished
 

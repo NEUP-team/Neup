@@ -14,6 +14,7 @@ import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.model.PostPageBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
 import com.neup.domain.feature.post.model.PostStatsBoard
+import com.neup.domain.feature.post.model.PostThanksBoard
 import com.neup.domain.feature.post.model.PostWriteBoard
 import com.neup.domain.feature.post.repository.PostRepository
 import kotlin.time.Clock
@@ -191,17 +192,19 @@ class PostRepositoryImpl(
         return Result.success(Unit)
     }
 
-    override suspend fun sendThanks(postId: Long): Result<Unit> {
-        thankedPostIds.add(postId)
+    override suspend fun sendThanks(postId: Long): Result<PostThanksBoard> =
+        apiCall("덕분에 빠졌어요를 보내지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.sendThanks(accessToken, postId).toDomainModel()
+            }
+        }
 
-        return Result.success(Unit)
-    }
-
-    override suspend fun cancelThanks(postId: Long): Result<Unit> {
-        thankedPostIds.remove(postId)
-
-        return Result.success(Unit)
-    }
+    override suspend fun cancelThanks(postId: Long): Result<PostThanksBoard> =
+        apiCall("덕분에 빠졌어요를 취소하지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.cancelThanks(accessToken, postId).toDomainModel()
+            }
+        }
 
     override suspend fun readReaction(reactionId: Long): Result<Unit> {
         readReactionIds.add(reactionId)

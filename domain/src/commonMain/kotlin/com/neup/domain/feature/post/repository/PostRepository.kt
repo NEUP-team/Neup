@@ -8,6 +8,7 @@ import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.model.PostPageBoard
 import com.neup.domain.feature.post.model.PostReactionBoard
 import com.neup.domain.feature.post.model.PostStatsBoard
+import com.neup.domain.feature.post.model.PostThanksBoard
 import com.neup.domain.feature.post.model.PostWriteBoard
 
 interface PostRepository {
@@ -64,9 +65,9 @@ interface PostRepository {
 
     suspend fun deleteComment(commentId: Long): Result<Unit>
 
-    suspend fun sendThanks(postId: Long): Result<Unit>
+    suspend fun sendThanks(postId: Long): Result<PostThanksBoard>
 
-    suspend fun cancelThanks(postId: Long): Result<Unit>
+    suspend fun cancelThanks(postId: Long): Result<PostThanksBoard>
 
     suspend fun readReaction(reactionId: Long): Result<Unit>
 

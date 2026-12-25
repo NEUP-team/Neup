@@ -281,12 +281,11 @@ class PostDetailViewModel(
 
         viewModelScope.launch {
             sendThanksUseCase(postId)
-                .onSuccess {
-                    _uiState.update { reduce(it, PostDetailMutation.ThanksSent) }
+                .onSuccess { thanks ->
+                    handleThanksSuccess(thanks.thanksCount, thanks.isThanked)
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
-                    sendEvent(PostDetailUiEvent.ShowActionFailedSnackbar)
+                .onFailure { exception ->
+                    handleRequestFailure(exception, PostDetailUiEvent.ShowActionFailedSnackbar)
                 }
         }
     }
@@ -296,14 +295,21 @@ class PostDetailViewModel(
 
         viewModelScope.launch {
             cancelThanksUseCase(postId)
-                .onSuccess {
-                    _uiState.update { reduce(it, PostDetailMutation.ThanksCanceled) }
+                .onSuccess { thanks ->
+                    handleThanksSuccess(thanks.thanksCount, thanks.isThanked)
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
-                    sendEvent(PostDetailUiEvent.ShowActionFailedSnackbar)
+                .onFailure { exception ->
+                    handleRequestFailure(exception, PostDetailUiEvent.ShowActionFailedSnackbar)
                 }
         }
+    }
+
+    private fun handleThanksSuccess(thanksCount: Int, isThanked: Boolean) {
+        val mutation = PostDetailMutation.ThanksChanged(
+            thanksCount = thanksCount,
+            isThanked = isThanked
+        )
+        _uiState.update { reduce(it, mutation) }
     }
 
     private fun addBookmark(state: PostDetailUiState) {
@@ -402,7 +408,13 @@ class PostDetailViewModel(
     }
 
     private fun handleRequestFailure(exception: Throwable, failedEvent: PostDetailUiEvent) {
-        val event = when ((exception as? ApiErrorException)?.code) {
+        val code = (exception as? ApiErrorException)?.code
+        if (code == PostErrorCode.POST_NOT_FOUND) {
+            _uiState.update { reduce(it, PostDetailMutation.PostDetailNotFound) }
+            return
+        }
+
+        val event = when (code) {
             PostErrorCode.UNAUTHORIZED,
             PostErrorCode.INVALID_REFRESH_TOKEN -> PostDetailUiEvent.ShowLoginGuide
 
