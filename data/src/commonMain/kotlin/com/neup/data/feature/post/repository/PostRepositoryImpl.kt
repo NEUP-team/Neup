@@ -4,6 +4,7 @@ import com.neup.data.common.network.AccessTokenManager
 import com.neup.data.common.network.apiCall
 import com.neup.data.feature.post.api.PostApi
 import com.neup.data.feature.post.fake.FakePostData
+import com.neup.data.feature.post.model.toDataModel
 import com.neup.data.feature.post.model.toDomainModel
 import com.neup.domain.common.model.CursorPageBoard
 import com.neup.domain.feature.post.model.PostBoard
@@ -135,26 +136,12 @@ class PostRepositoryImpl(
         return Result.success(unseenReactionIds.size)
     }
 
-    override suspend fun createPost(post: PostWriteBoard): Result<Long> {
-        val lastPostId = posts.maxOf { it.id }
-        val postId = lastPostId + 1
-        val createdPost = PostBoard(
-            id = postId,
-            author = FakePostData.myAuthor,
-            subjectName = post.subjectName,
-            category = post.category,
-            reason = post.reason,
-            hooks = post.hooks,
-            thanksCount = 0,
-            createdAt = Clock.System.now().toString()
-        )
-
-        posts.add(0, createdPost)
-        guides[postId] = post.guides
-        post.nextStep?.let { nextSteps[postId] = it }
-
-        return Result.success(postId)
-    }
+    override suspend fun createPost(post: PostWriteBoard): Result<PostDetailBoard> =
+        apiCall("소개 글을 올리지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.createPost(accessToken, post.toDataModel()).toDomainModel()
+            }
+        }
 
     override suspend fun createComment(
         postId: Long,

@@ -105,7 +105,8 @@ fun NavGraphBuilder.myPageGraph(
         PostWriteScreen(
             mode = PostWriteMode.EDIT,
             onNavigateToPostDetail = onNavigateBackToPostDetail,
-            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
+            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() },
+            onLoginGuideRequest = onLoginGuideRequest
         )
     }
 

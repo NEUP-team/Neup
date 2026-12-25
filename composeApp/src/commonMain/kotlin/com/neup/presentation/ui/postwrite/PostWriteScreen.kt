@@ -72,6 +72,7 @@ import com.neup.resources.post_write_guide_title_placeholder_second
 import com.neup.resources.post_write_guides_label
 import com.neup.resources.post_write_hook_count
 import com.neup.resources.post_write_hooks_label
+import com.neup.resources.post_write_input_invalid
 import com.neup.resources.post_write_leave_confirm
 import com.neup.resources.post_write_leave_dismiss
 import com.neup.resources.post_write_leave_message
@@ -91,6 +92,7 @@ import com.neup.resources.post_write_submit
 import com.neup.resources.post_write_submit_failed
 import com.neup.resources.post_write_subtitle
 import com.neup.resources.post_write_title
+import com.neup.resources.too_many_requests
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -123,6 +125,7 @@ fun PostWriteScreen(
     mode: PostWriteMode,
     onNavigateToPostDetail: (Long) -> Unit,
     onNavigateToFeed: () -> Unit,
+    onLoginGuideRequest: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PostWriteViewModel = koinViewModel(parameters = { parametersOf(mode) })
 ) {
@@ -143,8 +146,18 @@ fun PostWriteScreen(
 
                 PostWriteUiEvent.NavigateToFeed -> onNavigateToFeed()
 
+                PostWriteUiEvent.ShowLoginGuide -> onLoginGuideRequest()
+
                 PostWriteUiEvent.ShowLoadFailedSnackbar -> {
                     snackbar.show(getString(Res.string.post_detail_load_failed))
+                }
+
+                PostWriteUiEvent.ShowTooManyRequestsSnackbar -> {
+                    snackbar.show(getString(Res.string.too_many_requests))
+                }
+
+                PostWriteUiEvent.ShowInputInvalidSnackbar -> {
+                    snackbar.show(getString(Res.string.post_write_input_invalid))
                 }
 
                 PostWriteUiEvent.ShowSubmitFailedSnackbar -> {

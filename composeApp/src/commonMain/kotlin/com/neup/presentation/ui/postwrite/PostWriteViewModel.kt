@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.neup.domain.common.exception.ApiErrorException
 import com.neup.domain.feature.post.model.PostWriteBoard
 import com.neup.domain.feature.post.usecase.CreatePostUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
@@ -13,6 +14,7 @@ import com.neup.domain.feature.post.usecase.UpdatePostUseCase
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
+import com.neup.presentation.ui.feed.model.PostErrorCode
 import com.neup.presentation.ui.feed.postdetail.model.toUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.postwrite.model.PostWriteFormFieldState
@@ -162,13 +164,10 @@ class PostWriteViewModel(
     private fun createPost(post: PostWriteBoard) {
         viewModelScope.launch {
             createPostUseCase(post)
-                .onSuccess { postId ->
-                    sendEvent(PostWriteUiEvent.NavigateToPostDetail(postId))
+                .onSuccess { createdPost ->
+                    sendEvent(PostWriteUiEvent.NavigateToPostDetail(createdPost.id))
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, PostWriteMutation.RequestFailed) }
-                    sendEvent(PostWriteUiEvent.ShowSubmitFailedSnackbar)
-                }
+                .onFailure { exception -> handleSubmitFailure(exception) }
         }
     }
 
@@ -185,5 +184,20 @@ class PostWriteViewModel(
                     sendEvent(PostWriteUiEvent.ShowUpdateFailedSnackbar)
                 }
         }
+    }
+
+    private fun handleSubmitFailure(exception: Throwable) {
+        val event = when ((exception as? ApiErrorException)?.code) {
+            PostErrorCode.INVALID_REQUEST -> PostWriteUiEvent.ShowInputInvalidSnackbar
+
+            PostErrorCode.UNAUTHORIZED,
+            PostErrorCode.INVALID_REFRESH_TOKEN -> PostWriteUiEvent.ShowLoginGuide
+
+            PostErrorCode.TOO_MANY_REQUESTS -> PostWriteUiEvent.ShowTooManyRequestsSnackbar
+
+            else -> PostWriteUiEvent.ShowSubmitFailedSnackbar
+        }
+        _uiState.update { reduce(it, PostWriteMutation.RequestFailed) }
+        sendEvent(event)
     }
 }

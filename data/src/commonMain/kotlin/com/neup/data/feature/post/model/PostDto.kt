@@ -6,6 +6,7 @@ import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.model.PostGuideBoard
 import com.neup.domain.feature.post.model.PostPageBoard
+import com.neup.domain.feature.post.model.PostWriteBoard
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -66,6 +67,23 @@ internal data class PostAuthorResponse(
     val nickname: String
 )
 
+@Serializable
+internal data class PostRequest(
+    val subjectName: String,
+    val category: String,
+    val reason: String,
+    val guides: List<PostGuideRequest>,
+    val nextStep: String?,
+    val hooks: List<String>
+)
+
+@Serializable
+internal data class PostGuideRequest(
+    val kind: String,
+    val title: String,
+    val url: String
+)
+
 internal fun PostResponse.toDomainModel(): PostBoard =
     PostBoard(
         id = id,
@@ -122,4 +140,21 @@ internal fun PostAuthorResponse.toDomainModel(): PostAuthorBoard =
     PostAuthorBoard(
         id = id,
         nickname = nickname
+    )
+
+internal fun PostWriteBoard.toDataModel(): PostRequest =
+    PostRequest(
+        subjectName = subjectName,
+        category = category,
+        reason = reason,
+        guides = guides.sortedBy { it.order }.map { it.toDataModel() },
+        nextStep = nextStep,
+        hooks = hooks
+    )
+
+internal fun PostGuideBoard.toDataModel(): PostGuideRequest =
+    PostGuideRequest(
+        kind = kind,
+        title = title,
+        url = url
     )

@@ -5,10 +5,15 @@ import com.neup.data.feature.post.model.CommentListResponse
 import com.neup.data.feature.post.model.PostDetailResponse
 import com.neup.data.feature.post.model.PostListResponse
 import com.neup.data.feature.post.model.PostPageResponse
+import com.neup.data.feature.post.model.PostRequest
 import io.ktor.client.call.body
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 
 class PostApi(private val httpClient: NeupHttpClient) {
     internal suspend fun getPosts(
@@ -39,6 +44,13 @@ class PostApi(private val httpClient: NeupHttpClient) {
     internal suspend fun getPostDetail(accessToken: String?, postId: Long): PostDetailResponse =
         httpClient.client.get("/api/v1/posts/$postId") {
             accessToken?.let { bearerAuth(it) }
+        }.body()
+
+    internal suspend fun createPost(accessToken: String, request: PostRequest): PostDetailResponse =
+        httpClient.client.post("/api/v1/posts") {
+            bearerAuth(accessToken)
+            contentType(ContentType.Application.Json)
+            setBody(request)
         }.body()
 
     internal suspend fun getComments(

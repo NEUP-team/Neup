@@ -51,7 +51,7 @@ interface PostRepository {
 
     suspend fun getUnseenReactionCount(): Result<Int>
 
-    suspend fun createPost(post: PostWriteBoard): Result<Long>
+    suspend fun createPost(post: PostWriteBoard): Result<PostDetailBoard>
 
     suspend fun createComment(
         postId: Long,

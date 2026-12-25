@@ -1,0 +1,8 @@
+package com.neup.presentation.ui.feed.model
+
+internal object PostErrorCode {
+    const val INVALID_REQUEST = "INVALID_REQUEST"
+    const val UNAUTHORIZED = "UNAUTHORIZED"
+    const val INVALID_REFRESH_TOKEN = "INVALID_REFRESH_TOKEN"
+    const val TOO_MANY_REQUESTS = "TOO_MANY_REQUESTS"
+}

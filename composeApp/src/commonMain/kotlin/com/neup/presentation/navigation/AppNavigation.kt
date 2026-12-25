@@ -167,7 +167,8 @@ fun AppNavigation(
                     onNavigateToPostDetail = { postId ->
                         replaceCurrentWith(AppRoute.PostDetail(postId))
                     },
-                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
+                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
+                    onLoginGuideRequest = requestLoginGuide
                 )
                 reactionGraph(
                     loginState = { uiState.loginState },

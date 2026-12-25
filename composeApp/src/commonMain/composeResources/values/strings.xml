@@ -4,6 +4,7 @@
     <!-- 불러오기 실패 -->
     <string name="load_failed_title">불러오지 못했어요</string>
     <string name="load_failed_message">잠시 뒤 새로고침해 주세요.</string>
+    <string name="too_many_requests">요청이 많아요. 잠시 뒤에 다시 시도해 주세요.</string>
 
     <!-- 목록 -->
     <string name="list_more">더보기</string>
@@ -127,6 +128,7 @@
     <string name="post_write_hooks_label">빠지는 포인트</string>
     <string name="post_write_hook_count">%1$d / %2$d개</string>
     <string name="post_write_submit">올리기</string>
+    <string name="post_write_input_invalid">적은 내용과 자료 주소를 다시 확인해 주세요.</string>
     <string name="post_write_submit_failed">올리지 못했어요. 다시 시도해 주세요.</string>
     <string name="post_write_preview_title">피드에 이렇게 보여요</string>
     <string name="post_write_preview_note">피드에서는 빠진 이유가 세 줄까지 보이고, 글을 열면 전부 보여요.</string>
