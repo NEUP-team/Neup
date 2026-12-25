@@ -19,6 +19,10 @@ fun PostReactionBoard.toUiModel(): ReactionUiModel? {
     val kind = when (ReactionType.from(type)) {
         ReactionType.THANKS -> ReactionKind.Thanks
         ReactionType.COMMENT -> ReactionKind.Comment(content ?: return null)
+        ReactionType.POST_HIDDEN -> ReactionKind.PostHidden
+        ReactionType.POST_RESTORED -> ReactionKind.PostRestored
+        ReactionType.COMMENT_HIDDEN -> ReactionKind.CommentHidden(content ?: return null)
+        ReactionType.COMMENT_RESTORED -> ReactionKind.CommentRestored(content ?: return null)
         ReactionType.UNKNOWN -> return null
     }
 
