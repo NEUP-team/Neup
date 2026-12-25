@@ -26,6 +26,10 @@ import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.presentation.util.formatRelativeTime
 import com.neup.resources.Res
 import com.neup.resources.reaction_comment
+import com.neup.resources.reaction_comment_hidden
+import com.neup.resources.reaction_comment_restored
+import com.neup.resources.reaction_post_hidden
+import com.neup.resources.reaction_post_restored
 import com.neup.resources.reaction_thanks
 import org.jetbrains.compose.resources.stringResource
 
@@ -60,20 +64,14 @@ fun ReactionItem(
     } else {
         NeupTheme.typography.captionLgRegular
     }
-    val titleRes = postTitleRes(reaction.subjectName)
-    val postTitle = stringResource(titleRes, reaction.subjectName)
-    val message = when (val kind = reaction.kind) {
-        ReactionKind.Thanks -> {
-            stringResource(Res.string.reaction_thanks, reaction.authorNickname, postTitle)
-        }
-
-        is ReactionKind.Comment -> {
-            stringResource(Res.string.reaction_comment, reaction.authorNickname, kind.content)
-        }
-    }
     val messageMaxLines = when (reaction.kind) {
-        ReactionKind.Thanks -> Int.MAX_VALUE
-        is ReactionKind.Comment -> COMMENT_MESSAGE_MAX_LINES
+        ReactionKind.Thanks,
+        ReactionKind.PostHidden,
+        ReactionKind.PostRestored -> Int.MAX_VALUE
+
+        is ReactionKind.Comment,
+        is ReactionKind.CommentHidden,
+        is ReactionKind.CommentRestored -> COMMENT_MESSAGE_MAX_LINES
     }
     val backgroundColor = if (reaction.isRead) {
         NeupTheme.colors.surfaceDefault
@@ -97,7 +95,7 @@ fun ReactionItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = message,
+            text = reaction.messageText(),
             modifier = Modifier.weight(1f),
             overflow = TextOverflow.Ellipsis,
             maxLines = messageMaxLines,
@@ -108,6 +106,31 @@ fun ReactionItem(
             color = NeupTheme.colors.textMuted,
             style = timeStyle
         )
+    }
+}
+
+@Composable
+private fun ReactionUiModel.messageText(): String = when (kind) {
+    ReactionKind.Thanks -> {
+        val titleRes = postTitleRes(subjectName)
+        val postTitle = stringResource(titleRes, subjectName)
+        stringResource(Res.string.reaction_thanks, authorNickname, postTitle)
+    }
+
+    is ReactionKind.Comment -> {
+        stringResource(Res.string.reaction_comment, authorNickname, kind.content)
+    }
+
+    ReactionKind.PostHidden -> stringResource(Res.string.reaction_post_hidden, subjectName)
+
+    ReactionKind.PostRestored -> stringResource(Res.string.reaction_post_restored, subjectName)
+
+    is ReactionKind.CommentHidden -> {
+        stringResource(Res.string.reaction_comment_hidden, kind.content)
+    }
+
+    is ReactionKind.CommentRestored -> {
+        stringResource(Res.string.reaction_comment_restored, kind.content)
     }
 }
 
@@ -150,6 +173,66 @@ private fun ReactionItemCommentPreview() {
     NeupTheme {
         ReactionItem(
             reaction = DummyData.dummyReactions.items[1],
+            onClick = {}
+        )
+    }
+}
+
+@Preview(name = "글 숨겨짐")
+@Composable
+private fun ReactionItemPostHiddenPreview() {
+    val reaction = DummyData.dummyReactions.items.first().copy(
+        kind = ReactionKind.PostHidden
+    )
+
+    NeupTheme {
+        ReactionItem(
+            reaction = reaction,
+            onClick = {}
+        )
+    }
+}
+
+@Preview(name = "글 되살아남")
+@Composable
+private fun ReactionItemPostRestoredPreview() {
+    val reaction = DummyData.dummyReactions.items.first().copy(
+        kind = ReactionKind.PostRestored
+    )
+
+    NeupTheme {
+        ReactionItem(
+            reaction = reaction,
+            onClick = {}
+        )
+    }
+}
+
+@Preview(name = "댓글 숨겨짐")
+@Composable
+private fun ReactionItemCommentHiddenPreview() {
+    val reaction = DummyData.dummyReactions.items.first().copy(
+        kind = ReactionKind.CommentHidden(content = "필름은 어디서 사요?")
+    )
+
+    NeupTheme {
+        ReactionItem(
+            reaction = reaction,
+            onClick = {}
+        )
+    }
+}
+
+@Preview(name = "댓글 되살아남")
+@Composable
+private fun ReactionItemCommentRestoredPreview() {
+    val reaction = DummyData.dummyReactions.items.first().copy(
+        kind = ReactionKind.CommentRestored(content = "필름은 어디서 사요?")
+    )
+
+    NeupTheme {
+        ReactionItem(
+            reaction = reaction,
             onClick = {}
         )
     }

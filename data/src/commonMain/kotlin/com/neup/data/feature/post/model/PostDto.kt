@@ -19,6 +19,7 @@ internal data class PostResponse(
     val reason: String,
     val hooks: List<String>,
     val thanksCount: Int,
+    val isHidden: Boolean,
     val createdAt: String
 )
 
@@ -51,6 +52,7 @@ internal data class PostDetailResponse(
     val isBookmarked: Boolean,
     val isMine: Boolean,
     val commentCount: Int,
+    val isHidden: Boolean,
     val createdAt: String
 )
 
@@ -102,6 +104,7 @@ internal fun PostResponse.toDomainModel(): PostBoard =
         reason = reason,
         hooks = hooks,
         thanksCount = thanksCount,
+        isHidden = isHidden,
         createdAt = createdAt
     )
 
@@ -134,6 +137,7 @@ internal fun PostDetailResponse.toDomainModel(): PostDetailBoard =
         isThanked = isThanked,
         isBookmarked = isBookmarked,
         isMine = isMine,
+        isHidden = isHidden,
         createdAt = createdAt
     )
 

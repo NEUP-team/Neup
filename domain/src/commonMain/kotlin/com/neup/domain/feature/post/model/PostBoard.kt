@@ -8,6 +8,7 @@ data class PostBoard(
     val reason: String,
     val hooks: List<String>,
     val thanksCount: Int,
+    val isHidden: Boolean,
     val createdAt: String
 )
 
@@ -37,6 +38,7 @@ data class PostDetailBoard(
     val isThanked: Boolean,
     val isBookmarked: Boolean,
     val isMine: Boolean,
+    val isHidden: Boolean,
     val createdAt: String
 )
 

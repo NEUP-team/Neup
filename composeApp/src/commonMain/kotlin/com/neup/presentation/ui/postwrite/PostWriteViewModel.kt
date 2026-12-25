@@ -197,6 +197,8 @@ class PostWriteViewModel(
         val event = when (code) {
             PostErrorCode.INVALID_REQUEST -> PostWriteUiEvent.ShowInputInvalidSnackbar
 
+            PostErrorCode.POST_HIDDEN -> PostWriteUiEvent.ShowPostHiddenSnackbar
+
             PostErrorCode.UNAUTHORIZED,
             PostErrorCode.INVALID_REFRESH_TOKEN -> PostWriteUiEvent.ShowLoginGuide
 

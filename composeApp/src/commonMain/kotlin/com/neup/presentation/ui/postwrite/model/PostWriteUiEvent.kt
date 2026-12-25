@@ -14,6 +14,8 @@ sealed interface PostWriteUiEvent {
 
     data object ShowInputInvalidSnackbar : PostWriteUiEvent
 
+    data object ShowPostHiddenSnackbar : PostWriteUiEvent
+
     data object ShowSubmitFailedSnackbar : PostWriteUiEvent
 
     data object ShowUpdateFailedSnackbar : PostWriteUiEvent

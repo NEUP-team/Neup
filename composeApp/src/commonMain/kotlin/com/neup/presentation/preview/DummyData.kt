@@ -160,7 +160,8 @@ object DummyData {
         commentCount = 3,
         isThanked = false,
         isBookmarked = false,
-        isMine = false
+        isMine = false,
+        isHidden = false
     )
 
     val dummyPostComments: CursorPageUiModel<PostCommentUiModel> = CursorPageUiModel(
@@ -201,13 +202,15 @@ object DummyData {
             id = 7L,
             subjectName = "필름 카메라",
             category = PostCategory.HOBBY,
-            thanksCount = 5
+            thanksCount = 5,
+            isHidden = false
         ),
         MyPostUiModel(
             id = 13L,
             subjectName = "엽서 모으기 1",
             category = PostCategory.GOODS,
-            thanksCount = 2
+            thanksCount = 2,
+            isHidden = false
         )
     )
 

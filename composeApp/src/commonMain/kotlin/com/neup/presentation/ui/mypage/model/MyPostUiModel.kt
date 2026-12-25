@@ -9,14 +9,16 @@ data class MyPostUiModel(
     val id: Long,
     val subjectName: String,
     val category: PostCategory,
-    val thanksCount: Int
+    val thanksCount: Int,
+    val isHidden: Boolean
 )
 
 fun PostBoard.toMyPostUiModel(): MyPostUiModel = MyPostUiModel(
     id = id,
     subjectName = subjectName,
     category = PostCategory.from(category),
-    thanksCount = thanksCount
+    thanksCount = thanksCount,
+    isHidden = isHidden
 )
 
 fun CursorPageBoard<PostBoard>.toMyPostsUiModel(): CursorPageUiModel<MyPostUiModel> =

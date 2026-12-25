@@ -41,6 +41,7 @@
     <string name="post_title_eul">나의 %1$s을 소개합니다</string>
     <string name="post_title_reul">나의 %1$s를 소개합니다</string>
     <string name="post_thanks_count">덕분에 빠진 사람 %1$s명</string>
+    <string name="post_hidden_badge">숨겨진 글</string>
     <string name="post_category_idol">아이돌</string>
     <string name="post_category_character">캐릭터</string>
     <string name="post_category_hobby">취미</string>
@@ -64,6 +65,7 @@
     <!-- 글 상세 -->
     <string name="post_detail_back">뒤로</string>
     <string name="post_detail_author">소개한 사람 %1$s</string>
+    <string name="post_detail_hidden_notice">지금은 나만 볼 수 있고 고칠 수 없어요.</string>
     <string name="post_detail_report_button">신고</string>
     <string name="post_detail_report_done">신고함</string>
     <string name="post_detail_report_title">이 소개를 신고할까요?</string>
@@ -108,6 +110,7 @@
     <string name="post_detail_comments_title">댓글 %1$s</string>
     <string name="post_detail_comment_placeholder">이 소개에 대한 생각을 남겨 보세요</string>
     <string name="post_detail_comments_empty">아직 댓글이 없어요. 처음으로 남겨 보세요.</string>
+    <string name="post_detail_comments_empty_hidden">아직 댓글이 없어요.</string>
     <string name="post_detail_comment_author_badge">소개한 사람</string>
     <string name="post_detail_comment_thanks_badge">덕분에 빠졌어요</string>
     <string name="post_detail_comment_delete">지우기</string>
@@ -160,6 +163,7 @@
     <string name="post_edit_title">소개 고치기</string>
     <string name="post_edit_submit">고치기</string>
     <string name="post_edit_submit_failed">고치지 못했어요. 다시 시도해 주세요.</string>
+    <string name="post_edit_hidden">숨겨진 글은 고칠 수 없어요.</string>
     <string name="post_edit_leave_title">소개를 그만 고칠까요?</string>
     <string name="post_edit_leave_message">고친 내용은 저장되지 않아요.</string>
     <string name="post_edit_leave_dismiss">계속 고치기</string>
@@ -185,6 +189,10 @@
     <!-- 새 소식 -->
     <string name="reaction_thanks">%1$s님이 ‘%2$s’ 덕분에 빠졌어요</string>
     <string name="reaction_comment">%1$s님이 댓글을 남겼어요: %2$s</string>
+    <string name="reaction_post_hidden">‘%1$s’ 글이 숨겨졌어요</string>
+    <string name="reaction_post_restored">‘%1$s’ 글이 다시 보여요</string>
+    <string name="reaction_comment_hidden">내 댓글이 숨겨졌어요: %1$s</string>
+    <string name="reaction_comment_restored">내 댓글이 다시 보여요: %1$s</string>
     <string name="reaction_empty">아직 새 소식이 없어요</string>
     <string name="reaction_login_guide">로그인하면 내 소개에 온 새 소식을 볼 수 있어요.</string>
     <string name="reaction_load_failed">새 소식을 불러오지 못했어요. 다시 시도해 주세요.</string>

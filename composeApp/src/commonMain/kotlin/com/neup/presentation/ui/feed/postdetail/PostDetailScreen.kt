@@ -31,6 +31,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neup.presentation.model.LoginState
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
+import com.neup.presentation.ui.component.NeupBadge
+import com.neup.presentation.ui.component.NeupBadgeColor
 import com.neup.presentation.ui.component.NeupButton
 import com.neup.presentation.ui.component.NeupButtonColor
 import com.neup.presentation.ui.component.NeupIconButton
@@ -82,6 +84,7 @@ import com.neup.resources.post_detail_comment_delete_title
 import com.neup.resources.post_detail_comment_not_found
 import com.neup.resources.post_detail_comment_report_title
 import com.neup.resources.post_detail_comments_empty
+import com.neup.resources.post_detail_comments_empty_hidden
 import com.neup.resources.post_detail_comments_title
 import com.neup.resources.post_detail_delete_button
 import com.neup.resources.post_detail_delete_confirm
@@ -93,6 +96,7 @@ import com.neup.resources.post_detail_deleted
 import com.neup.resources.post_detail_edit_button
 import com.neup.resources.post_detail_guides_empty
 import com.neup.resources.post_detail_guides_title
+import com.neup.resources.post_detail_hidden_notice
 import com.neup.resources.post_detail_load_failed
 import com.neup.resources.post_detail_next_step_empty
 import com.neup.resources.post_detail_next_step_title
@@ -108,6 +112,7 @@ import com.neup.resources.post_detail_report_title
 import com.neup.resources.post_detail_reported
 import com.neup.resources.post_detail_thanks_button
 import com.neup.resources.post_detail_thanks_count
+import com.neup.resources.post_hidden_badge
 import com.neup.resources.post_write_submit_failed
 import com.neup.resources.too_many_requests
 import org.jetbrains.compose.resources.getString
@@ -439,9 +444,9 @@ private fun PostDetailBody(
             }
 
             PostCommentsSection(
+                post = post,
                 comments = comments,
                 reportedCommentIds = reportedCommentIds,
-                commentCount = post.commentCount,
                 commentFieldState = commentFieldState,
                 isInputEnabled = isCommentInputEnabled,
                 isSubmitEnabled = isCommentSubmitEnabled,
@@ -475,9 +480,9 @@ private fun PostDetailBody(
                     }
 
                     PostCommentsSection(
+                        post = post,
                         comments = comments,
                         reportedCommentIds = reportedCommentIds,
-                        commentCount = post.commentCount,
                         commentFieldState = commentFieldState,
                         isInputEnabled = isCommentInputEnabled,
                         isSubmitEnabled = isCommentSubmitEnabled,
@@ -574,6 +579,21 @@ private fun PostHeaderSection(
                     style = NeupTheme.typography.captionLgExtraBold
                 )
             }
+
+            if (post.isHidden) {
+                NeupBadge(
+                    text = stringResource(Res.string.post_hidden_badge),
+                    color = NeupBadgeColor.NEUTRAL
+                )
+            }
+        }
+
+        if (post.isHidden) {
+            Text(
+                text = stringResource(Res.string.post_detail_hidden_notice),
+                color = NeupTheme.colors.textSubtle,
+                style = NeupTheme.typography.bodySmRegular
+            )
         }
     }
 }
@@ -726,9 +746,9 @@ private fun PostRelatedPostsSection(
 
 @Composable
 private fun PostCommentsSection(
+    post: PostDetailUiModel,
     comments: CursorPageUiModel<PostCommentUiModel>,
     reportedCommentIds: Set<Long>,
-    commentCount: Int,
     commentFieldState: TextFieldState,
     isInputEnabled: Boolean,
     isSubmitEnabled: Boolean,
@@ -740,7 +760,12 @@ private fun PostCommentsSection(
     onLoadMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val commentCountText = formatCount(commentCount)
+    val commentCountText = formatCount(post.commentCount)
+    val emptyTextRes = if (post.isHidden) {
+        Res.string.post_detail_comments_empty_hidden
+    } else {
+        Res.string.post_detail_comments_empty
+    }
 
     Column(modifier = modifier) {
         PostSectionTitle(
@@ -750,21 +775,24 @@ private fun PostCommentsSection(
         Column(
             verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.commentSpacing)
         ) {
-            PostCommentForm(
-                fieldState = commentFieldState,
-                isInputEnabled = isInputEnabled,
-                isSubmitEnabled = isSubmitEnabled,
-                onDisabledInputClick = onDisabledInputClick,
-                onSubmitClick = onSubmitClick
-            )
+            if (!post.isHidden) {
+                PostCommentForm(
+                    fieldState = commentFieldState,
+                    isInputEnabled = isInputEnabled,
+                    isSubmitEnabled = isSubmitEnabled,
+                    onDisabledInputClick = onDisabledInputClick,
+                    onSubmitClick = onSubmitClick
+                )
+            }
 
             if (comments.items.isEmpty() && !comments.hasNext) {
-                PostEmptyText(text = stringResource(Res.string.post_detail_comments_empty))
+                PostEmptyText(text = stringResource(emptyTextRes))
             } else {
                 comments.items.forEach { comment ->
                     PostCommentItem(
                         comment = comment,
                         isReported = comment.id in reportedCommentIds,
+                        isActionVisible = !post.isHidden,
                         onDeleteClick = { onDeleteClick(comment.id) },
                         onReportClick = { onReportClick(comment.id) }
                     )
@@ -848,12 +876,15 @@ private fun PostThanksSection(
                 enabled = isBookmarkRequestEnabled
             )
         } else {
-            NeupButton(
-                text = stringResource(Res.string.post_detail_edit_button),
-                onClick = onEditClick,
-                modifier = Modifier.fillMaxWidth(),
-                color = NeupButtonColor.SECONDARY
-            )
+            if (!post.isHidden) {
+                NeupButton(
+                    text = stringResource(Res.string.post_detail_edit_button),
+                    onClick = onEditClick,
+                    modifier = Modifier.fillMaxWidth(),
+                    color = NeupButtonColor.SECONDARY
+                )
+            }
+
             NeupButton(
                 text = stringResource(Res.string.post_detail_delete_button),
                 onClick = onPostDeleteClick,
@@ -1026,6 +1057,29 @@ private fun PostDetailContentMinePreview() {
     val reportDetailFieldState = rememberTextFieldState()
 
     val post = DummyData.dummyPostDetail.copy(isMine = true)
+    val data = PostDetailData(
+        post = post,
+        relatedPosts = DummyData.dummyRelatedPosts,
+        comments = DummyData.dummyPostComments
+    )
+
+    NeupTheme {
+        PostDetailContent(
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
+            commentFieldState = commentFieldState,
+            reportDetailFieldState = reportDetailFieldState,
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "숨겨진 글")
+@Composable
+private fun PostDetailContentHiddenPreview() {
+    val commentFieldState = rememberTextFieldState()
+    val reportDetailFieldState = rememberTextFieldState()
+
+    val post = DummyData.dummyPostDetail.copy(isMine = true, isHidden = true)
     val data = PostDetailData(
         post = post,
         relatedPosts = DummyData.dummyRelatedPosts,
