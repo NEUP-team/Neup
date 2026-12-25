@@ -163,6 +163,7 @@
     <string name="post_edit_title">소개 고치기</string>
     <string name="post_edit_submit">고치기</string>
     <string name="post_edit_submit_failed">고치지 못했어요. 다시 시도해 주세요.</string>
+    <string name="post_edit_hidden">숨겨진 글은 고칠 수 없어요.</string>
     <string name="post_edit_leave_title">소개를 그만 고칠까요?</string>
     <string name="post_edit_leave_message">고친 내용은 저장되지 않아요.</string>
     <string name="post_edit_leave_dismiss">계속 고치기</string>

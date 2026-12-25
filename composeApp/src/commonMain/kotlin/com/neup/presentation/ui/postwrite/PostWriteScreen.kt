@@ -58,6 +58,7 @@ import com.neup.resources.not_found_feed_button
 import com.neup.resources.post_detail_load_failed
 import com.neup.resources.post_detail_not_found_subtitle
 import com.neup.resources.post_detail_not_found_title
+import com.neup.resources.post_edit_hidden
 import com.neup.resources.post_edit_leave_dismiss
 import com.neup.resources.post_edit_leave_message
 import com.neup.resources.post_edit_leave_title
@@ -158,6 +159,10 @@ fun PostWriteScreen(
 
                 PostWriteUiEvent.ShowInputInvalidSnackbar -> {
                     snackbar.show(getString(Res.string.post_write_input_invalid))
+                }
+
+                PostWriteUiEvent.ShowPostHiddenSnackbar -> {
+                    snackbar.show(getString(Res.string.post_edit_hidden))
                 }
 
                 PostWriteUiEvent.ShowSubmitFailedSnackbar -> {
