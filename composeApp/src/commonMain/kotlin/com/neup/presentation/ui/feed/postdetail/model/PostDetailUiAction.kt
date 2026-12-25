@@ -8,6 +8,8 @@ sealed interface PostDetailUiAction {
 
     data object BackClick : SideEffectOnly
 
+    data object PostReportClick : PostDetailUiAction
+
     data class GuideLinkClick(val url: String) : SideEffectOnly
 
     data object ThanksClick : PostDetailUiAction
@@ -32,9 +34,17 @@ sealed interface PostDetailUiAction {
 
     data class CommentDeleteClick(val commentId: Long) : StateOnly
 
+    data class CommentReportClick(val commentId: Long) : PostDetailUiAction
+
     data object CommentsLoadMoreClick : PostDetailUiAction
 
     data object FeedClick : SideEffectOnly
+
+    data class ReportReasonSelect(val reason: PostReportReason) : StateOnly
+
+    data object PostReportConfirm : PostDetailUiAction
+
+    data object PostReportDismiss : StateOnly
 
     data object PostDeleteConfirm : PostDetailUiAction
 
@@ -43,4 +53,8 @@ sealed interface PostDetailUiAction {
     data object CommentDeleteConfirm : PostDetailUiAction
 
     data object CommentDeleteDismiss : StateOnly
+
+    data object CommentReportConfirm : PostDetailUiAction
+
+    data object CommentReportDismiss : StateOnly
 }

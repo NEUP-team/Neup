@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -50,6 +51,7 @@ private object PostGuideRowDimens {
     val orderSize = 34.dp
     val textSpacing = 2.dp
     val embedLinkSpacing = 8.dp
+    val hiddenEmbedSize = 0.dp
     const val VIDEO_ASPECT_RATIO = 16f / 9f
     const val PHOTO_ASPECT_RATIO = 4f / 3f
 }
@@ -57,6 +59,7 @@ private object PostGuideRowDimens {
 @Composable
 fun PostGuideRow(
     guide: PostGuideUiModel,
+    isEmbedVisible: Boolean,
     onLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -154,6 +157,7 @@ fun PostGuideRow(
             GuideEmbedContent(
                 open = guide.open,
                 title = guide.title,
+                isVisible = isEmbedVisible,
                 onLinkClick = onLinkClick,
                 modifier = Modifier.padding(
                     start = padding,
@@ -169,9 +173,16 @@ fun PostGuideRow(
 private fun GuideEmbedContent(
     open: PostGuideOpen,
     title: String,
+    isVisible: Boolean,
     onLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val embedModifier = if (isVisible) {
+        Modifier.fillMaxSize()
+    } else {
+        Modifier.size(PostGuideRowDimens.hiddenEmbedSize)
+    }
+
     when (open) {
         is PostGuideOpen.Video -> {
             Column(
@@ -179,12 +190,18 @@ private fun GuideEmbedContent(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(PostGuideRowDimens.embedLinkSpacing)
             ) {
-                GuideVideoEmbed(
-                    embedUrl = open.embedUrl,
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(PostGuideRowDimens.VIDEO_ASPECT_RATIO)
-                )
+                ) {
+                    GuideVideoEmbed(
+                        embedUrl = open.embedUrl,
+                        isPaused = !isVisible,
+                        modifier = embedModifier
+                    )
+                }
+
                 Text(
                     text = stringResource(Res.string.post_guide_open_youtube),
                     modifier = Modifier.clickable { onLinkClick(open.url) },
@@ -195,13 +212,17 @@ private fun GuideEmbedContent(
         }
 
         is PostGuideOpen.Photo -> {
-            GuidePhotoEmbed(
-                url = open.url,
-                description = title,
+            Box(
                 modifier = modifier
                     .fillMaxWidth()
                     .aspectRatio(PostGuideRowDimens.PHOTO_ASPECT_RATIO)
-            )
+            ) {
+                GuidePhotoEmbed(
+                    url = open.url,
+                    description = title,
+                    modifier = embedModifier
+                )
+            }
         }
 
         is PostGuideOpen.Link, PostGuideOpen.None -> Unit
@@ -228,6 +249,7 @@ private fun PostGuideRowWebPreview() {
     NeupTheme {
         PostGuideRow(
             guide = DummyData.dummyPostDetail.guides.first(),
+            isEmbedVisible = true,
             onLinkClick = {}
         )
     }
@@ -239,6 +261,7 @@ private fun PostGuideRowPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         PostGuideRow(
             guide = DummyData.dummyPostDetail.guides.first(),
+            isEmbedVisible = true,
             onLinkClick = {}
         )
     }

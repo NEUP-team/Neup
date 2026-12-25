@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 @Composable
 expect fun GuideVideoEmbed(
     embedUrl: String,
+    isPaused: Boolean,
     modifier: Modifier = Modifier
 )
 

@@ -6,13 +6,18 @@ import androidx.compose.ui.viewinterop.HtmlElementView
 import kotlinx.browser.document
 import org.w3c.dom.HTMLIFrameElement
 import org.w3c.dom.HTMLImageElement
+import kotlin.js.ExperimentalWasmJsInterop
 
+private const val VIDEO_ORIGIN = "https://www.youtube.com"
+private const val VIDEO_PAUSE_MESSAGE =
+    """{"event":"command","func":"pauseVideo","args":""}"""
 private const val VIDEO_ALLOW =
     "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
 
 @Composable
 actual fun GuideVideoEmbed(
     embedUrl: String,
+    isPaused: Boolean,
     modifier: Modifier
 ) {
     HtmlElementView(
@@ -27,7 +32,8 @@ actual fun GuideVideoEmbed(
             iframe.style.setProperty("height", "100%")
             iframe
         },
-        modifier = modifier
+        modifier = modifier,
+        update = { iframe -> if (isPaused) iframe.pauseVideo() }
     )
 }
 
@@ -49,4 +55,9 @@ actual fun GuidePhotoEmbed(
         },
         modifier = modifier
     )
+}
+
+@OptIn(ExperimentalWasmJsInterop::class)
+private fun HTMLIFrameElement.pauseVideo() {
+    contentWindow?.postMessage(VIDEO_PAUSE_MESSAGE.toJsString(), VIDEO_ORIGIN)
 }
