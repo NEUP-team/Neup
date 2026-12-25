@@ -18,14 +18,11 @@ import com.neup.domain.feature.post.model.PostStatsBoard
 import com.neup.domain.feature.post.model.PostThanksBoard
 import com.neup.domain.feature.post.model.PostWriteBoard
 import com.neup.domain.feature.post.repository.PostRepository
-import kotlin.time.Instant
 
 class PostRepositoryImpl(
     private val postApi: PostApi,
     private val accessTokenManager: AccessTokenManager
 ) : PostRepository {
-    private val posts = FakePostData.posts.toMutableList()
-    private val bookmarks = FakePostData.bookmarks.toMutableMap()
     private val reactions = FakePostData.reactions.toMutableList()
     private val readReactionIds = mutableSetOf<Long>()
     private val unseenReactionIds = reactions.filterNot { it.isRead }.map { it.id }.toMutableSet()
@@ -48,22 +45,16 @@ class PostRepositoryImpl(
     override suspend fun getMyPosts(
         cursor: String?,
         size: Int
-    ): Result<CursorPageBoard<PostBoard>> {
-        val myPosts = posts.filter { post -> post.author.id == FakePostData.myAuthorId }
-
-        return Result.success(myPosts.toCursorPage(cursor, size) { post -> post.id })
-    }
-
-    override suspend fun getBookmarkedPosts(
-        cursor: String?,
-        size: Int
-    ): Result<CursorPageBoard<PostBoard>> {
-        val bookmarkedPosts = posts
-            .filter { post -> post.id in bookmarks }
-            .sortedByDescending { post -> Instant.parse(bookmarks.getValue(post.id)) }
-
-        return Result.success(bookmarkedPosts.toCursorPage(cursor, size) { post -> post.id })
-    }
+    ): Result<CursorPageBoard<PostBoard>> =
+        apiCall("내가 소개한 최애를 불러오지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.getMyPosts(
+                    accessToken = accessToken,
+                    cursor = cursor,
+                    size = size
+                ).toDomainModel()
+            }
+        }
 
     override suspend fun getRelatedPosts(
         postId: Long,
@@ -88,6 +79,13 @@ class PostRepositoryImpl(
             }
         }
 
+    override suspend fun getMyStats(): Result<PostStatsBoard> =
+        apiCall("나의 최애들 숫자를 불러오지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.getMyStats(accessToken).toDomainModel()
+            }
+        }
+
     override suspend fun getReactions(
         cursor: String?,
         size: Int
@@ -97,18 +95,6 @@ class PostRepositoryImpl(
         }
 
         return Result.success(readReactions.toCursorPage(cursor, size) { reaction -> reaction.id })
-    }
-
-    override suspend fun getMyStats(): Result<PostStatsBoard> {
-        val myPosts = posts.filter { post -> post.author.id == FakePostData.myAuthorId }
-        val myStats = PostStatsBoard(
-            postCount = myPosts.size,
-            thanksCount = myPosts.sumOf { post -> post.thanksCount },
-            bookmarkCount = posts.count { post -> post.id in bookmarks },
-            topHooks = emptyList()
-        )
-
-        return Result.success(myStats)
     }
 
     override suspend fun getUnseenReactionCount(): Result<Int> {
@@ -192,6 +178,20 @@ class PostRepositoryImpl(
         apiCall("덕분에 빠졌어요를 취소하지 못했습니다.") {
             accessTokenManager.withAccessToken { accessToken ->
                 postApi.cancelThanks(accessToken, postId).toDomainModel()
+            }
+        }
+
+    override suspend fun getBookmarkedPosts(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostBoard>> =
+        apiCall("담아 둔 최애를 불러오지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.getBookmarkedPosts(
+                    accessToken = accessToken,
+                    cursor = cursor,
+                    size = size
+                ).toDomainModel()
             }
         }
 

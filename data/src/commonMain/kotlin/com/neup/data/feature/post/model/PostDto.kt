@@ -6,6 +6,7 @@ import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.model.PostGuideBoard
 import com.neup.domain.feature.post.model.PostPageBoard
+import com.neup.domain.feature.post.model.PostStatsBoard
 import com.neup.domain.feature.post.model.PostWriteBoard
 import kotlinx.serialization.Serializable
 
@@ -51,6 +52,14 @@ internal data class PostDetailResponse(
     val isMine: Boolean,
     val commentCount: Int,
     val createdAt: String
+)
+
+@Serializable
+internal data class PostStatsResponse(
+    val postCount: Long,
+    val thanksCount: Long,
+    val bookmarkCount: Long,
+    val topHooks: List<String>
 )
 
 @Serializable
@@ -126,6 +135,14 @@ internal fun PostDetailResponse.toDomainModel(): PostDetailBoard =
         isBookmarked = isBookmarked,
         isMine = isMine,
         createdAt = createdAt
+    )
+
+internal fun PostStatsResponse.toDomainModel(): PostStatsBoard =
+    PostStatsBoard(
+        postCount = postCount.toInt(),
+        thanksCount = thanksCount.toInt(),
+        bookmarkCount = bookmarkCount.toInt(),
+        topHooks = topHooks
     )
 
 internal fun PostGuideResponse.toDomainModel(): PostGuideBoard =

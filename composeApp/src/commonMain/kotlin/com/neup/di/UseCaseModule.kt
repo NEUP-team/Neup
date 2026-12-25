@@ -29,11 +29,10 @@ import org.koin.dsl.module
 val useCaseModule = module {
     factory { GetPostsUseCase(get()) }
     factory { GetMyPostsUseCase(get()) }
-    factory { GetBookmarkedPostsUseCase(get()) }
     factory { GetRelatedPostsUseCase(get()) }
     factory { GetPostDetailUseCase(get()) }
-    factory { GetReactionsUseCase(get()) }
     factory { GetMyStatsUseCase(get()) }
+    factory { GetReactionsUseCase(get()) }
     factory { GetUnseenReactionCountUseCase(get()) }
     factory { CreatePostUseCase(get()) }
     factory { UpdatePostUseCase(get()) }
@@ -43,6 +42,7 @@ val useCaseModule = module {
     factory { DeleteCommentUseCase(get()) }
     factory { SendThanksUseCase(get()) }
     factory { CancelThanksUseCase(get()) }
+    factory { GetBookmarkedPostsUseCase(get()) }
     factory { AddBookmarkUseCase(get()) }
     factory { RemoveBookmarkUseCase(get()) }
     factory { ReadReactionUseCase(get()) }

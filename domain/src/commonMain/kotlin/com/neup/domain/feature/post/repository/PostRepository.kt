@@ -25,11 +25,6 @@ interface PostRepository {
         size: Int
     ): Result<CursorPageBoard<PostBoard>>
 
-    suspend fun getBookmarkedPosts(
-        cursor: String?,
-        size: Int
-    ): Result<CursorPageBoard<PostBoard>>
-
     suspend fun getRelatedPosts(
         postId: Long,
         cursor: String?,
@@ -38,12 +33,12 @@ interface PostRepository {
 
     suspend fun getPostDetail(postId: Long): Result<PostDetailBoard>
 
+    suspend fun getMyStats(): Result<PostStatsBoard>
+
     suspend fun getReactions(
         cursor: String?,
         size: Int
     ): Result<CursorPageBoard<PostReactionBoard>>
-
-    suspend fun getMyStats(): Result<PostStatsBoard>
 
     suspend fun getUnseenReactionCount(): Result<Int>
 
@@ -69,6 +64,11 @@ interface PostRepository {
     suspend fun sendThanks(postId: Long): Result<PostThanksBoard>
 
     suspend fun cancelThanks(postId: Long): Result<PostThanksBoard>
+
+    suspend fun getBookmarkedPosts(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostBoard>>
 
     suspend fun addBookmark(postId: Long): Result<PostBookmarkBoard>
 

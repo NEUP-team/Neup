@@ -9,6 +9,7 @@ import com.neup.data.feature.post.model.PostDetailResponse
 import com.neup.data.feature.post.model.PostListResponse
 import com.neup.data.feature.post.model.PostPageResponse
 import com.neup.data.feature.post.model.PostRequest
+import com.neup.data.feature.post.model.PostStatsResponse
 import com.neup.data.feature.post.model.ThanksResponse
 import io.ktor.client.call.body
 import io.ktor.client.request.bearerAuth
@@ -35,6 +36,17 @@ class PostApi(private val httpClient: NeupHttpClient) {
             parameter("size", size)
         }.body()
 
+    internal suspend fun getMyPosts(
+        accessToken: String,
+        cursor: String?,
+        size: Int
+    ): PostListResponse =
+        httpClient.client.get("/api/v1/users/me/posts") {
+            bearerAuth(accessToken)
+            parameter("cursor", cursor)
+            parameter("size", size)
+        }.body()
+
     internal suspend fun getRelatedPosts(
         accessToken: String?,
         postId: Long,
@@ -50,6 +62,11 @@ class PostApi(private val httpClient: NeupHttpClient) {
     internal suspend fun getPostDetail(accessToken: String?, postId: Long): PostDetailResponse =
         httpClient.client.get("/api/v1/posts/$postId") {
             accessToken?.let { bearerAuth(it) }
+        }.body()
+
+    internal suspend fun getMyStats(accessToken: String): PostStatsResponse =
+        httpClient.client.get("/api/v1/users/me/stats") {
+            bearerAuth(accessToken)
         }.body()
 
     internal suspend fun createPost(accessToken: String, request: PostRequest): PostDetailResponse =
@@ -117,6 +134,17 @@ class PostApi(private val httpClient: NeupHttpClient) {
     internal suspend fun cancelThanks(accessToken: String, postId: Long): ThanksResponse =
         httpClient.client.delete("/api/v1/posts/$postId/thanks") {
             bearerAuth(accessToken)
+        }.body()
+
+    internal suspend fun getBookmarkedPosts(
+        accessToken: String,
+        cursor: String?,
+        size: Int
+    ): PostListResponse =
+        httpClient.client.get("/api/v1/users/me/bookmarks") {
+            bearerAuth(accessToken)
+            parameter("cursor", cursor)
+            parameter("size", size)
         }.body()
 
     internal suspend fun addBookmark(accessToken: String, postId: Long): BookmarkResponse =
