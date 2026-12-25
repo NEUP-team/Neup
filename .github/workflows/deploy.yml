@@ -77,6 +77,10 @@ jobs:
           cache: gradle
 
       - name: 웹 앱 빌드
+        env:
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+          SENTRY_ENVIRONMENT: ${{ github.event_name == 'pull_request' && 'preview' || github.ref_name == 'release' && 'production' || 'develop' }}
+          SENTRY_RELEASE: ${{ steps.target.outputs.status_sha }}
         run: ./gradlew :composeApp:wasmJsBrowserDistribution --console=plain
 
       - name: Cloudflare Pages에 올리기
