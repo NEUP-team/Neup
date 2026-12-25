@@ -1,6 +1,7 @@
 package com.neup.data.feature.post.api
 
 import com.neup.data.common.network.NeupHttpClient
+import com.neup.data.feature.post.model.BookmarkResponse
 import com.neup.data.feature.post.model.CommentListResponse
 import com.neup.data.feature.post.model.PostDetailResponse
 import com.neup.data.feature.post.model.PostListResponse
@@ -92,6 +93,16 @@ class PostApi(private val httpClient: NeupHttpClient) {
 
     internal suspend fun cancelThanks(accessToken: String, postId: Long): ThanksResponse =
         httpClient.client.delete("/api/v1/posts/$postId/thanks") {
+            bearerAuth(accessToken)
+        }.body()
+
+    internal suspend fun addBookmark(accessToken: String, postId: Long): BookmarkResponse =
+        httpClient.client.post("/api/v1/posts/$postId/bookmarks") {
+            bearerAuth(accessToken)
+        }.body()
+
+    internal suspend fun removeBookmark(accessToken: String, postId: Long): BookmarkResponse =
+        httpClient.client.delete("/api/v1/posts/$postId/bookmarks") {
             bearerAuth(accessToken)
         }.body()
 }

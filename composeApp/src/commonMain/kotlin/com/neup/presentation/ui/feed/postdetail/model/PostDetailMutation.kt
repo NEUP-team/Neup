@@ -33,9 +33,7 @@ internal sealed interface PostDetailMutation {
         val isThanked: Boolean
     ) : RequestFinished
 
-    data object BookmarkAdded : RequestFinished
-
-    data object BookmarkRemoved : RequestFinished
+    data class BookmarkChanged(val isBookmarked: Boolean) : RequestFinished
 
     data class CommentInputEdited(val isFilled: Boolean) : PostDetailMutation
 

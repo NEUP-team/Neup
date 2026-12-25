@@ -43,10 +43,10 @@ val useCaseModule = module {
     factory { DeleteCommentUseCase(get()) }
     factory { SendThanksUseCase(get()) }
     factory { CancelThanksUseCase(get()) }
-    factory { ReadReactionUseCase(get()) }
-    factory { MarkReactionsSeenUseCase(get()) }
     factory { AddBookmarkUseCase(get()) }
     factory { RemoveBookmarkUseCase(get()) }
+    factory { ReadReactionUseCase(get()) }
+    factory { MarkReactionsSeenUseCase(get()) }
     factory { RestoreLoginUseCase(get(), get()) }
     factory { LogoutUseCase(get()) }
     factory { GetMyInfoUseCase(get()) }

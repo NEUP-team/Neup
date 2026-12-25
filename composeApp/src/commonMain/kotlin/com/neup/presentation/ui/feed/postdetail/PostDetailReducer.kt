@@ -126,16 +126,9 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
             state.copy(loadState = loadState)
         }
 
-        PostDetailMutation.BookmarkAdded -> {
+        is PostDetailMutation.BookmarkChanged -> {
             val loadState = state.loadState.mapLoaded { data ->
-                data.copy(post = data.post.copy(isBookmarked = true))
-            }
-            state.copy(loadState = loadState)
-        }
-
-        PostDetailMutation.BookmarkRemoved -> {
-            val loadState = state.loadState.mapLoaded { data ->
-                data.copy(post = data.post.copy(isBookmarked = false))
+                data.copy(post = data.post.copy(isBookmarked = mutation.isBookmarked))
             }
             state.copy(loadState = loadState)
         }

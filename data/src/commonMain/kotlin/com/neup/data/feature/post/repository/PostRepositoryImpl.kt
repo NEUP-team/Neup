@@ -8,6 +8,7 @@ import com.neup.data.feature.post.model.toDataModel
 import com.neup.data.feature.post.model.toDomainModel
 import com.neup.domain.common.model.CursorPageBoard
 import com.neup.domain.feature.post.model.PostBoard
+import com.neup.domain.feature.post.model.PostBookmarkBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
@@ -206,6 +207,20 @@ class PostRepositoryImpl(
             }
         }
 
+    override suspend fun addBookmark(postId: Long): Result<PostBookmarkBoard> =
+        apiCall("소개 글을 담아 두지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.addBookmark(accessToken, postId).toDomainModel()
+            }
+        }
+
+    override suspend fun removeBookmark(postId: Long): Result<PostBookmarkBoard> =
+        apiCall("담아 두기를 취소하지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.removeBookmark(accessToken, postId).toDomainModel()
+            }
+        }
+
     override suspend fun readReaction(reactionId: Long): Result<Unit> {
         readReactionIds.add(reactionId)
 
@@ -214,18 +229,6 @@ class PostRepositoryImpl(
 
     override suspend fun markReactionsSeen(): Result<Unit> {
         unseenReactionIds.clear()
-
-        return Result.success(Unit)
-    }
-
-    override suspend fun addBookmark(postId: Long): Result<Unit> {
-        bookmarks[postId] = Clock.System.now().toString()
-
-        return Result.success(Unit)
-    }
-
-    override suspend fun removeBookmark(postId: Long): Result<Unit> {
-        bookmarks.remove(postId)
 
         return Result.success(Unit)
     }

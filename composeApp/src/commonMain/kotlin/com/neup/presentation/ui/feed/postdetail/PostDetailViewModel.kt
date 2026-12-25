@@ -31,6 +31,7 @@ import com.neup.presentation.ui.feed.postdetail.model.PostDetailData
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiEvent
+import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
 import com.neup.presentation.ui.feed.postdetail.model.toUiModel
 import com.neup.presentation.ui.model.loadedValue
@@ -320,14 +321,11 @@ class PostDetailViewModel(
 
         viewModelScope.launch {
             addBookmarkUseCase(postId)
-                .onSuccess {
-                    val updatedPost = post.copy(isBookmarked = true)
-                    _uiState.update { reduce(it, PostDetailMutation.BookmarkAdded) }
-                    postChangeBus.send(PostChange.BookmarkChanged(updatedPost))
+                .onSuccess { bookmark ->
+                    handleBookmarkSuccess(post, bookmark.isBookmarked)
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
-                    sendEvent(PostDetailUiEvent.ShowBookmarkFailedSnackbar)
+                .onFailure { exception ->
+                    handleRequestFailure(exception, PostDetailUiEvent.ShowBookmarkFailedSnackbar)
                 }
         }
     }
@@ -339,16 +337,20 @@ class PostDetailViewModel(
 
         viewModelScope.launch {
             removeBookmarkUseCase(postId)
-                .onSuccess {
-                    val updatedPost = post.copy(isBookmarked = false)
-                    _uiState.update { reduce(it, PostDetailMutation.BookmarkRemoved) }
-                    postChangeBus.send(PostChange.BookmarkChanged(updatedPost))
+                .onSuccess { bookmark ->
+                    handleBookmarkSuccess(post, bookmark.isBookmarked)
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
-                    sendEvent(PostDetailUiEvent.ShowBookmarkFailedSnackbar)
+                .onFailure { exception ->
+                    handleRequestFailure(exception, PostDetailUiEvent.ShowBookmarkFailedSnackbar)
                 }
         }
+    }
+
+    private suspend fun handleBookmarkSuccess(post: PostDetailUiModel, isBookmarked: Boolean) {
+        val mutation = PostDetailMutation.BookmarkChanged(isBookmarked)
+        val updatedPost = post.copy(isBookmarked = isBookmarked)
+        _uiState.update { reduce(it, mutation) }
+        postChangeBus.send(PostChange.BookmarkChanged(updatedPost))
     }
 
     private fun createComment(state: PostDetailUiState) {

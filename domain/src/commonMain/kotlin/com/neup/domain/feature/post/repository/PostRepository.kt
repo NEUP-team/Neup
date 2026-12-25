@@ -2,6 +2,7 @@ package com.neup.domain.feature.post.repository
 
 import com.neup.domain.common.model.CursorPageBoard
 import com.neup.domain.feature.post.model.PostBoard
+import com.neup.domain.feature.post.model.PostBookmarkBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostDetailBoard
@@ -69,11 +70,11 @@ interface PostRepository {
 
     suspend fun cancelThanks(postId: Long): Result<PostThanksBoard>
 
+    suspend fun addBookmark(postId: Long): Result<PostBookmarkBoard>
+
+    suspend fun removeBookmark(postId: Long): Result<PostBookmarkBoard>
+
     suspend fun readReaction(reactionId: Long): Result<Unit>
 
     suspend fun markReactionsSeen(): Result<Unit>
-
-    suspend fun addBookmark(postId: Long): Result<Unit>
-
-    suspend fun removeBookmark(postId: Long): Result<Unit>
 }
