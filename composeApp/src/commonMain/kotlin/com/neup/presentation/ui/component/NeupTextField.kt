@@ -71,6 +71,7 @@ fun NeupTextField(
         keyboardOptions = keyboardOptions,
         onKeyboardAction = onKeyboardAction,
         lineLimits = lineLimits,
+        onTextLayout = { getResult -> val _ = getResult() },
         decorator = TextFieldDecorator { innerTextField ->
             NeupTextFieldFrame(
                 isEmpty = state.text.isEmpty(),
