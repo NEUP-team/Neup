@@ -1,22 +1,18 @@
 package com.neup.presentation.ui.feed.postdetail.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.preview.DummyData
+import com.neup.presentation.ui.component.NeupBadge
+import com.neup.presentation.ui.component.NeupBadgeColor
 import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
@@ -32,8 +28,6 @@ import org.jetbrains.compose.resources.stringResource
 private object PostCommentItemDimens {
     val spacing = 4.dp
     val headerSpacing = 6.dp
-    val badgeRadius = 10.dp
-    val badgePadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
 }
 
 @Composable
@@ -66,18 +60,16 @@ fun PostCommentItem(
             )
 
             if (comment.isPostAuthor) {
-                PostCommentBadge(
+                NeupBadge(
                     text = stringResource(Res.string.post_detail_comment_author_badge),
-                    containerColor = NeupTheme.colors.surfaceSubtle,
-                    contentColor = NeupTheme.colors.textSubtle
+                    color = NeupBadgeColor.NEUTRAL
                 )
             }
 
             if (comment.hasSentThanks) {
-                PostCommentBadge(
+                NeupBadge(
                     text = stringResource(Res.string.post_detail_comment_thanks_badge),
-                    containerColor = NeupTheme.colors.primarySubtle,
-                    contentColor = NeupTheme.colors.primaryStrong
+                    color = NeupBadgeColor.PRIMARY
                 )
             }
 
@@ -104,24 +96,6 @@ fun PostCommentItem(
             style = NeupTheme.typography.bodyMdRegular
         )
     }
-}
-
-@Composable
-private fun PostCommentBadge(
-    text: String,
-    containerColor: Color,
-    contentColor: Color,
-    modifier: Modifier = Modifier
-) {
-    Text(
-        text = text,
-        modifier = modifier
-            .clip(RoundedCornerShape(PostCommentItemDimens.badgeRadius))
-            .background(containerColor)
-            .padding(PostCommentItemDimens.badgePadding),
-        color = contentColor,
-        style = NeupTheme.typography.captionMdBold
-    )
 }
 
 @Preview(name = "웹사이트")
