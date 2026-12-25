@@ -8,6 +8,7 @@ import com.neup.data.feature.post.model.PostPageResponse
 import com.neup.data.feature.post.model.PostRequest
 import io.ktor.client.call.body
 import io.ktor.client.request.bearerAuth
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
@@ -64,6 +65,12 @@ class PostApi(private val httpClient: NeupHttpClient) {
             contentType(ContentType.Application.Json)
             setBody(request)
         }.body()
+
+    internal suspend fun deletePost(accessToken: String, postId: Long) {
+        httpClient.client.delete("/api/v1/posts/$postId") {
+            bearerAuth(accessToken)
+        }
+    }
 
     internal suspend fun getComments(
         accessToken: String?,

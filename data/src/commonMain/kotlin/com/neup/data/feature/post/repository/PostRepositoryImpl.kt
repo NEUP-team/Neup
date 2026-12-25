@@ -24,8 +24,6 @@ class PostRepositoryImpl(
     private val accessTokenManager: AccessTokenManager
 ) : PostRepository {
     private val posts = FakePostData.posts.toMutableList()
-    private val guides = FakePostData.guides.toMutableMap()
-    private val nextSteps = FakePostData.nextSteps.toMutableMap()
     private val thankedPostIds = mutableSetOf<Long>()
     private val bookmarks = FakePostData.bookmarks.toMutableMap()
     private val comments = FakePostData.comments
@@ -154,6 +152,13 @@ class PostRepositoryImpl(
             }
         }
 
+    override suspend fun deletePost(postId: Long): Result<Unit> =
+        apiCall("소개 글을 지우지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.deletePost(accessToken, postId)
+            }
+        }
+
     override suspend fun createComment(
         postId: Long,
         comment: PostCommentCreateBoard
@@ -176,28 +181,6 @@ class PostRepositoryImpl(
         comments.getOrPut(postId) { mutableListOf() }.add(createdComment)
 
         return Result.success(createdComment)
-    }
-
-    override suspend fun deletePost(postId: Long): Result<Unit> {
-        val isRemoved = posts.removeAll { post ->
-            post.id == postId && post.author.id == FakePostData.myAuthorId
-        }
-        if (!isRemoved) {
-            return Result.failure(NoSuchElementException("내 소개 글을 찾을 수 없습니다."))
-        }
-
-        guides.remove(postId)
-        nextSteps.remove(postId)
-        thankedPostIds.remove(postId)
-        bookmarks.remove(postId)
-        comments.remove(postId)
-        val deletedReactionIds = reactions
-            .filter { reaction -> reaction.postId == postId }
-            .map { reaction -> reaction.id }
-        reactions.removeAll { reaction -> reaction.id in deletedReactionIds }
-        unseenReactionIds.removeAll(deletedReactionIds)
-
-        return Result.success(Unit)
     }
 
     override suspend fun deleteComment(commentId: Long): Result<Unit> {

@@ -101,6 +101,7 @@ import com.neup.resources.post_detail_related_posts_title
 import com.neup.resources.post_detail_thanks_button
 import com.neup.resources.post_detail_thanks_count
 import com.neup.resources.post_write_submit_failed
+import com.neup.resources.too_many_requests
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -163,6 +164,10 @@ fun PostDetailScreen(
 
                 PostDetailUiEvent.ShowLoadFailedSnackbar -> {
                     snackbar.show(getString(Res.string.post_detail_load_failed))
+                }
+
+                PostDetailUiEvent.ShowTooManyRequestsSnackbar -> {
+                    snackbar.show(getString(Res.string.too_many_requests))
                 }
 
                 PostDetailUiEvent.ShowActionFailedSnackbar -> {

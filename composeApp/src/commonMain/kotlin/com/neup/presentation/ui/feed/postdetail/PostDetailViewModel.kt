@@ -8,6 +8,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.neup.domain.common.exception.ApiErrorException
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.usecase.AddBookmarkUseCase
 import com.neup.domain.feature.post.usecase.CancelThanksUseCase
@@ -24,6 +25,7 @@ import com.neup.presentation.model.LoginState
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
+import com.neup.presentation.ui.feed.model.PostErrorCode
 import com.neup.presentation.ui.feed.model.toUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailData
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
@@ -376,9 +378,8 @@ class PostDetailViewModel(
                     sendEvent(PostDetailUiEvent.ShowPostDeletedSnackbar)
                     sendEvent(PostDetailUiEvent.NavigateBack)
                 }
-                .onFailure {
-                    _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
-                    sendEvent(PostDetailUiEvent.ShowPostDeleteFailedSnackbar)
+                .onFailure { exception ->
+                    handleRequestFailure(exception, PostDetailUiEvent.ShowPostDeleteFailedSnackbar)
                 }
         }
     }
@@ -398,5 +399,18 @@ class PostDetailViewModel(
                     sendEvent(PostDetailUiEvent.ShowCommentDeleteFailedSnackbar)
                 }
         }
+    }
+
+    private fun handleRequestFailure(exception: Throwable, failedEvent: PostDetailUiEvent) {
+        val event = when ((exception as? ApiErrorException)?.code) {
+            PostErrorCode.UNAUTHORIZED,
+            PostErrorCode.INVALID_REFRESH_TOKEN -> PostDetailUiEvent.ShowLoginGuide
+
+            PostErrorCode.TOO_MANY_REQUESTS -> PostDetailUiEvent.ShowTooManyRequestsSnackbar
+
+            else -> failedEvent
+        }
+        _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
+        sendEvent(event)
     }
 }

@@ -37,9 +37,9 @@ val useCaseModule = module {
     factory { GetMyStatsUseCase(get()) }
     factory { GetUnseenReactionCountUseCase(get()) }
     factory { CreatePostUseCase(get()) }
-    factory { CreateCommentUseCase(get()) }
     factory { UpdatePostUseCase(get()) }
     factory { DeletePostUseCase(get()) }
+    factory { CreateCommentUseCase(get()) }
     factory { DeleteCommentUseCase(get()) }
     factory { SendThanksUseCase(get()) }
     factory { CancelThanksUseCase(get()) }
