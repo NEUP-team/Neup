@@ -52,6 +52,7 @@ internal data class PostDetailResponse(
     val isBookmarked: Boolean,
     val isMine: Boolean,
     val commentCount: Int,
+    val isHidden: Boolean,
     val createdAt: String
 )
 
@@ -136,6 +137,7 @@ internal fun PostDetailResponse.toDomainModel(): PostDetailBoard =
         isThanked = isThanked,
         isBookmarked = isBookmarked,
         isMine = isMine,
+        isHidden = isHidden,
         createdAt = createdAt
     )
 

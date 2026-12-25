@@ -38,6 +38,7 @@ data class PostDetailBoard(
     val isThanked: Boolean,
     val isBookmarked: Boolean,
     val isMine: Boolean,
+    val isHidden: Boolean,
     val createdAt: String
 )
 

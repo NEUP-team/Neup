@@ -65,6 +65,7 @@
     <!-- 글 상세 -->
     <string name="post_detail_back">뒤로</string>
     <string name="post_detail_author">소개한 사람 %1$s</string>
+    <string name="post_detail_hidden_notice">지금은 나만 볼 수 있고 고칠 수 없어요.</string>
     <string name="post_detail_report_button">신고</string>
     <string name="post_detail_report_done">신고함</string>
     <string name="post_detail_report_title">이 소개를 신고할까요?</string>
@@ -109,6 +110,7 @@
     <string name="post_detail_comments_title">댓글 %1$s</string>
     <string name="post_detail_comment_placeholder">이 소개에 대한 생각을 남겨 보세요</string>
     <string name="post_detail_comments_empty">아직 댓글이 없어요. 처음으로 남겨 보세요.</string>
+    <string name="post_detail_comments_empty_hidden">아직 댓글이 없어요.</string>
     <string name="post_detail_comment_author_badge">소개한 사람</string>
     <string name="post_detail_comment_thanks_badge">덕분에 빠졌어요</string>
     <string name="post_detail_comment_delete">지우기</string>

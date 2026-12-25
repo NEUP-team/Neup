@@ -34,6 +34,7 @@ private object PostCommentItemDimens {
 fun PostCommentItem(
     comment: PostCommentUiModel,
     isReported: Boolean,
+    isActionVisible: Boolean,
     onDeleteClick: () -> Unit,
     onReportClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -78,17 +79,20 @@ fun PostCommentItem(
                 color = NeupTheme.colors.textMuted,
                 style = NeupTheme.typography.captionLgRegular
             )
-            Text(
-                text = stringResource(actionTextRes),
-                modifier = Modifier.clickable(
-                    interactionSource = null,
-                    indication = null,
-                    enabled = !isReported,
-                    onClick = onActionClick
-                ),
-                color = NeupTheme.colors.textMuted,
-                style = NeupTheme.typography.captionLgExtraBold
-            )
+
+            if (isActionVisible) {
+                Text(
+                    text = stringResource(actionTextRes),
+                    modifier = Modifier.clickable(
+                        interactionSource = null,
+                        indication = null,
+                        enabled = !isReported,
+                        onClick = onActionClick
+                    ),
+                    color = NeupTheme.colors.textMuted,
+                    style = NeupTheme.typography.captionLgExtraBold
+                )
+            }
         }
 
         Text(
@@ -105,6 +109,7 @@ private fun PostCommentItemWebPreview() {
         PostCommentItem(
             comment = DummyData.dummyPostComments.items.first(),
             isReported = false,
+            isActionVisible = true,
             onDeleteClick = {},
             onReportClick = {}
         )
@@ -118,6 +123,7 @@ private fun PostCommentItemPhonePreview() {
         PostCommentItem(
             comment = DummyData.dummyPostComments.items.first(),
             isReported = false,
+            isActionVisible = true,
             onDeleteClick = {},
             onReportClick = {}
         )
@@ -131,6 +137,7 @@ private fun PostCommentItemReportedPreview() {
         PostCommentItem(
             comment = DummyData.dummyPostComments.items.first(),
             isReported = true,
+            isActionVisible = true,
             onDeleteClick = {},
             onReportClick = {}
         )
@@ -149,6 +156,21 @@ private fun PostCommentItemMinePreview() {
         PostCommentItem(
             comment = comment,
             isReported = false,
+            isActionVisible = true,
+            onDeleteClick = {},
+            onReportClick = {}
+        )
+    }
+}
+
+@Preview(name = "숨겨진 글의 댓글")
+@Composable
+private fun PostCommentItemActionHiddenPreview() {
+    NeupTheme {
+        PostCommentItem(
+            comment = DummyData.dummyPostComments.items.first(),
+            isReported = false,
+            isActionVisible = false,
             onDeleteClick = {},
             onReportClick = {}
         )
