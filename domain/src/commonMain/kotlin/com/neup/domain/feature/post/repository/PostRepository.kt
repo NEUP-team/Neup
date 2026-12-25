@@ -35,13 +35,6 @@ interface PostRepository {
 
     suspend fun getMyStats(): Result<PostStatsBoard>
 
-    suspend fun getReactions(
-        cursor: String?,
-        size: Int
-    ): Result<CursorPageBoard<PostReactionBoard>>
-
-    suspend fun getUnseenReactionCount(): Result<Int>
-
     suspend fun createPost(post: PostWriteBoard): Result<PostDetailBoard>
 
     suspend fun updatePost(postId: Long, post: PostWriteBoard): Result<PostDetailBoard>
@@ -73,6 +66,13 @@ interface PostRepository {
     suspend fun addBookmark(postId: Long): Result<PostBookmarkBoard>
 
     suspend fun removeBookmark(postId: Long): Result<PostBookmarkBoard>
+
+    suspend fun getReactions(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostReactionBoard>>
+
+    suspend fun getUnseenReactionCount(): Result<Int>
 
     suspend fun readReaction(reactionId: Long): Result<Unit>
 

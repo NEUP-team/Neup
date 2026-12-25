@@ -10,6 +10,7 @@ import com.neup.data.feature.post.model.PostListResponse
 import com.neup.data.feature.post.model.PostPageResponse
 import com.neup.data.feature.post.model.PostRequest
 import com.neup.data.feature.post.model.PostStatsResponse
+import com.neup.data.feature.post.model.ReactionListResponse
 import com.neup.data.feature.post.model.ThanksResponse
 import io.ktor.client.call.body
 import io.ktor.client.request.bearerAuth
@@ -156,4 +157,21 @@ class PostApi(private val httpClient: NeupHttpClient) {
         httpClient.client.delete("/api/v1/posts/$postId/bookmarks") {
             bearerAuth(accessToken)
         }.body()
+
+    internal suspend fun getReactions(
+        accessToken: String,
+        cursor: String?,
+        size: Int
+    ): ReactionListResponse =
+        httpClient.client.get("/api/v1/users/me/reactions") {
+            bearerAuth(accessToken)
+            parameter("cursor", cursor)
+            parameter("size", size)
+        }.body()
+
+    internal suspend fun readReaction(accessToken: String, reactionId: Long) {
+        httpClient.client.post("/api/v1/users/me/reactions/$reactionId/read") {
+            bearerAuth(accessToken)
+        }
+    }
 }

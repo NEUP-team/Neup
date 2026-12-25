@@ -23,9 +23,10 @@ class PostRepositoryImpl(
     private val postApi: PostApi,
     private val accessTokenManager: AccessTokenManager
 ) : PostRepository {
-    private val reactions = FakePostData.reactions.toMutableList()
-    private val readReactionIds = mutableSetOf<Long>()
-    private val unseenReactionIds = reactions.filterNot { it.isRead }.map { it.id }.toMutableSet()
+    private val unseenReactionIds = FakePostData.reactions
+        .filterNot { it.isRead }
+        .map { it.id }
+        .toMutableSet()
 
     override suspend fun getPosts(
         category: String?,
@@ -85,21 +86,6 @@ class PostRepositoryImpl(
                 postApi.getMyStats(accessToken).toDomainModel()
             }
         }
-
-    override suspend fun getReactions(
-        cursor: String?,
-        size: Int
-    ): Result<CursorPageBoard<PostReactionBoard>> {
-        val readReactions = reactions.map { reaction ->
-            if (reaction.id in readReactionIds) reaction.copy(isRead = true) else reaction
-        }
-
-        return Result.success(readReactions.toCursorPage(cursor, size) { reaction -> reaction.id })
-    }
-
-    override suspend fun getUnseenReactionCount(): Result<Int> {
-        return Result.success(unseenReactionIds.size)
-    }
 
     override suspend fun createPost(post: PostWriteBoard): Result<PostDetailBoard> =
         apiCall("소개 글을 올리지 못했습니다.") {
@@ -209,11 +195,30 @@ class PostRepositoryImpl(
             }
         }
 
-    override suspend fun readReaction(reactionId: Long): Result<Unit> {
-        readReactionIds.add(reactionId)
+    override suspend fun getReactions(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostReactionBoard>> =
+        apiCall("새 소식을 불러오지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.getReactions(
+                    accessToken = accessToken,
+                    cursor = cursor,
+                    size = size
+                ).toDomainModel()
+            }
+        }
 
-        return Result.success(Unit)
+    override suspend fun getUnseenReactionCount(): Result<Int> {
+        return Result.success(unseenReactionIds.size)
     }
+
+    override suspend fun readReaction(reactionId: Long): Result<Unit> =
+        apiCall("새 소식을 읽음으로 바꾸지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.readReaction(accessToken, reactionId)
+            }
+        }
 
     override suspend fun markReactionsSeen(): Result<Unit> {
         unseenReactionIds.clear()

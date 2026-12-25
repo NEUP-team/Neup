@@ -54,17 +54,6 @@ data class PostStatsBoard(
     val topHooks: List<String>
 )
 
-data class PostReactionBoard(
-    val id: Long,
-    val type: String,
-    val postId: Long,
-    val subjectName: String,
-    val author: PostAuthorBoard,
-    val content: String?,
-    val isRead: Boolean,
-    val createdAt: String
-)
-
 data class PostWriteBoard(
     val subjectName: String,
     val category: String,

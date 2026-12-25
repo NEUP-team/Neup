@@ -32,8 +32,6 @@ val useCaseModule = module {
     factory { GetRelatedPostsUseCase(get()) }
     factory { GetPostDetailUseCase(get()) }
     factory { GetMyStatsUseCase(get()) }
-    factory { GetReactionsUseCase(get()) }
-    factory { GetUnseenReactionCountUseCase(get()) }
     factory { CreatePostUseCase(get()) }
     factory { UpdatePostUseCase(get()) }
     factory { DeletePostUseCase(get()) }
@@ -45,6 +43,8 @@ val useCaseModule = module {
     factory { GetBookmarkedPostsUseCase(get()) }
     factory { AddBookmarkUseCase(get()) }
     factory { RemoveBookmarkUseCase(get()) }
+    factory { GetReactionsUseCase(get()) }
+    factory { GetUnseenReactionCountUseCase(get()) }
     factory { ReadReactionUseCase(get()) }
     factory { MarkReactionsSeenUseCase(get()) }
     factory { RestoreLoginUseCase(get(), get()) }
