@@ -88,7 +88,12 @@ fun AppNavigation(
             hasNewReaction = uiState.hasNewReaction,
             isLoginVisible = uiState.loginState == LoginState.LoggedOut,
             onMenuClick = { item ->
-                leaveConfirmation.requestLeave { navController.navigateToMenu(item) }
+                val isLoggedOut = uiState.loginState == LoginState.LoggedOut
+                if (item == MenuItem.POST_WRITE && isLoggedOut) {
+                    requestLoginGuide()
+                } else {
+                    leaveConfirmation.requestLeave { navController.navigateToMenu(item) }
+                }
             },
             onLoginClick = { leaveConfirmation.requestLeave { navigateToLogin() } },
             snackbarHostState = snackbarHostState,
