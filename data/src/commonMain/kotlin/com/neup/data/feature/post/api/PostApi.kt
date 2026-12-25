@@ -12,6 +12,7 @@ import com.neup.data.feature.post.model.PostRequest
 import com.neup.data.feature.post.model.PostStatsResponse
 import com.neup.data.feature.post.model.ReactionListResponse
 import com.neup.data.feature.post.model.ThanksResponse
+import com.neup.data.feature.post.model.UnseenReactionCountResponse
 import io.ktor.client.call.body
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.delete
@@ -169,8 +170,19 @@ class PostApi(private val httpClient: NeupHttpClient) {
             parameter("size", size)
         }.body()
 
+    internal suspend fun getUnseenReactionCount(accessToken: String): UnseenReactionCountResponse =
+        httpClient.client.get("/api/v1/users/me/reactions/unseen-count") {
+            bearerAuth(accessToken)
+        }.body()
+
     internal suspend fun readReaction(accessToken: String, reactionId: Long) {
         httpClient.client.post("/api/v1/users/me/reactions/$reactionId/read") {
+            bearerAuth(accessToken)
+        }
+    }
+
+    internal suspend fun markReactionsSeen(accessToken: String) {
+        httpClient.client.post("/api/v1/users/me/reactions/seen") {
             bearerAuth(accessToken)
         }
     }

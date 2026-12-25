@@ -23,11 +23,6 @@ class PostRepositoryImpl(
     private val postApi: PostApi,
     private val accessTokenManager: AccessTokenManager
 ) : PostRepository {
-    private val unseenReactionIds = FakePostData.reactions
-        .filterNot { it.isRead }
-        .map { it.id }
-        .toMutableSet()
-
     override suspend fun getPosts(
         category: String?,
         hook: String?,
@@ -209,9 +204,12 @@ class PostRepositoryImpl(
             }
         }
 
-    override suspend fun getUnseenReactionCount(): Result<Int> {
-        return Result.success(unseenReactionIds.size)
-    }
+    override suspend fun getUnseenReactionCount(): Result<Int> =
+        apiCall("새 소식 수를 불러오지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.getUnseenReactionCount(accessToken).count
+            }
+        }
 
     override suspend fun readReaction(reactionId: Long): Result<Unit> =
         apiCall("새 소식을 읽음으로 바꾸지 못했습니다.") {
@@ -220,11 +218,12 @@ class PostRepositoryImpl(
             }
         }
 
-    override suspend fun markReactionsSeen(): Result<Unit> {
-        unseenReactionIds.clear()
-
-        return Result.success(Unit)
-    }
+    override suspend fun markReactionsSeen(): Result<Unit> =
+        apiCall("새 소식을 확인으로 바꾸지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.markReactionsSeen(accessToken)
+            }
+        }
 
     private fun <T> List<T>.toCursorPage(
         cursor: String?,

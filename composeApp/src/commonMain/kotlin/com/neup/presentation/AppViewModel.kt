@@ -34,8 +34,8 @@ class AppViewModel(
 
     init {
         observeLoginState()
+        observeLoggedIn()
         observeReactionChange()
-        fetchUnseenReactionCount()
         restoreLogin()
     }
 
@@ -60,6 +60,14 @@ class AppViewModel(
         viewModelScope.launch {
             loginSession.loginState.collect { loginState ->
                 _uiState.update { reduce(it, AppMutation.LoginStateChanged(loginState)) }
+            }
+        }
+    }
+
+    private fun observeLoggedIn() {
+        viewModelScope.launch {
+            loginSession.isLoggedIn.collect { isLoggedIn ->
+                if (isLoggedIn) fetchUnseenReactionCount()
             }
         }
     }

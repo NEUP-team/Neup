@@ -22,6 +22,9 @@ internal data class ReactionListResponse(
     val nextCursor: String?
 )
 
+@Serializable
+internal data class UnseenReactionCountResponse(val count: Int)
+
 internal fun ReactionResponse.toDomainModel(): PostReactionBoard =
     PostReactionBoard(
         id = id,
