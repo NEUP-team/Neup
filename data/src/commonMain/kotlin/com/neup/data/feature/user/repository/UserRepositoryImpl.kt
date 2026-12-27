@@ -26,4 +26,10 @@ class UserRepositoryImpl(
                 userApi.updateMyInfo(accessToken, user.toDataModel()).toDomainModel()
             }
         }
+
+    override suspend fun withdraw(): Result<Unit> =
+        apiCall("탈퇴하지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken -> userApi.withdraw(accessToken) }
+            accessTokenManager.discardLogin { }
+        }
 }

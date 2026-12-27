@@ -12,6 +12,14 @@ internal fun reduce(state: MyPageUiState, action: MyPageUiAction): MyPageUiState
         is MyPageUiAction.SideEffectOnly -> state
 
         MyPageUiAction.LogoutClick -> state.copy(isRequesting = true)
+
+        MyPageUiAction.WithdrawalClick -> state.copy(isWithdrawalDialogVisible = true)
+
+        MyPageUiAction.WithdrawalConfirm -> {
+            state.copy(isRequesting = true, isWithdrawalDialogVisible = false)
+        }
+
+        MyPageUiAction.WithdrawalDismiss -> state.copy(isWithdrawalDialogVisible = false)
     }
 
 internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiState {

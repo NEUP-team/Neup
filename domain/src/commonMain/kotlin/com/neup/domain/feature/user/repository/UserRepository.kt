@@ -7,4 +7,6 @@ interface UserRepository {
     suspend fun getMyInfo(): Result<UserBoard>
 
     suspend fun updateMyInfo(user: UserUpdateBoard): Result<UserBoard>
+
+    suspend fun withdraw(): Result<Unit>
 }

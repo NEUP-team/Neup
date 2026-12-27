@@ -13,4 +13,8 @@ sealed interface MyPageUiEvent {
     data object ShowLoadFailedSnackbar : MyPageUiEvent
 
     data object ShowLogoutFailedSnackbar : MyPageUiEvent
+
+    data object ShowWithdrawalFailedSnackbar : MyPageUiEvent
+
+    data object ShowTooManyRequestsSnackbar : MyPageUiEvent
 }

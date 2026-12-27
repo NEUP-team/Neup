@@ -17,6 +17,7 @@ import com.neup.presentation.AppViewModel
 import com.neup.presentation.model.AppUiAction
 import com.neup.presentation.model.AppUiEvent
 import com.neup.presentation.model.LoginState
+import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupMenuScaffold
 import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
 import com.neup.presentation.ui.feed.feedGraph
@@ -30,6 +31,8 @@ import com.neup.resources.login_guide_confirm
 import com.neup.resources.login_guide_dismiss
 import com.neup.resources.login_guide_message
 import com.neup.resources.login_guide_title
+import com.neup.resources.my_page_withdrawal_done
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -40,6 +43,8 @@ fun AppNavigation(
     viewModel: AppViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val snackbar = LocalNeupSnackbar.current
 
     val navController = rememberNavController()
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
@@ -77,6 +82,12 @@ fun AppNavigation(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 AppUiEvent.NavigateToLogin -> navigateToLogin()
+
+                AppUiEvent.NavigateToFeed -> navController.navigateToMenu(MenuItem.FEED)
+
+                AppUiEvent.ShowWithdrawnSnackbar -> {
+                    snackbar.show(getString(Res.string.my_page_withdrawal_done))
+                }
             }
         }
     }
@@ -110,6 +121,7 @@ fun AppNavigation(
                 composable<AppRoute.Start> { }
                 loginGraph(
                     isLoginFailed = { browserNavigation.isLoginFailed },
+                    isAccountRestored = { browserNavigation.isAccountRestored },
                     onNavigateToReturnRouteOrFeed = {
                         if (!browserNavigation.navigateToReturnRoute(navController)) {
                             browserNavigation.replaceCurrentEntryOnNextNavigation()

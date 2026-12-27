@@ -27,7 +27,8 @@ val viewModelModule = module {
     viewModel { LoginViewModel() }
     viewModel { params ->
         LoginCallbackViewModel(
-            isLoginFailed = params.get(),
+            isLoginFailed = params[0],
+            isAccountRestored = params[1],
             getMyInfoUseCase = get(),
             loginSession = get()
         )
@@ -55,7 +56,7 @@ val viewModelModule = module {
         )
     }
     viewModel { RelatedPostsViewModel(get(), get(), get()) }
-    viewModel { MyPageViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { MyPageViewModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { MyPostsViewModel(get(), get()) }
     viewModel { MyBookmarksViewModel(get(), get()) }
     viewModel { params ->

@@ -14,6 +14,7 @@ import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
 import com.neup.resources.login_callback_failed
 import com.neup.resources.login_callback_message
+import com.neup.resources.login_callback_restored
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -22,12 +23,13 @@ import org.koin.core.parameter.parametersOf
 @Composable
 fun LoginCallbackScreen(
     isLoginFailed: Boolean,
+    isAccountRestored: Boolean,
     onNavigateToReturnRoute: () -> Unit,
     onNavigateToNickname: () -> Unit,
     onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LoginCallbackViewModel = koinViewModel(
-        parameters = { parametersOf(isLoginFailed) }
+        parameters = { parametersOf(isLoginFailed, isAccountRestored) }
     )
 ) {
     val snackbar = LocalNeupSnackbar.current
@@ -43,6 +45,10 @@ fun LoginCallbackScreen(
 
                 LoginCallbackUiEvent.ShowLoginFailedSnackbar -> {
                     snackbar.show(getString(Res.string.login_callback_failed))
+                }
+
+                LoginCallbackUiEvent.ShowAccountRestoredSnackbar -> {
+                    snackbar.show(getString(Res.string.login_callback_restored))
                 }
             }
         }

@@ -2,15 +2,18 @@ package com.neup.presentation.ui.mypage
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.neup.domain.common.exception.ApiErrorException
 import com.neup.domain.feature.auth.usecase.LogoutUseCase
 import com.neup.domain.feature.post.usecase.GetBookmarkedPostsUseCase
 import com.neup.domain.feature.post.usecase.GetMyPostsUseCase
 import com.neup.domain.feature.post.usecase.GetMyStatsUseCase
+import com.neup.domain.feature.user.usecase.WithdrawUseCase
 import com.neup.presentation.LoginSession
 import com.neup.presentation.model.LoginState
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.mypage.model.MyPageData
+import com.neup.presentation.ui.mypage.model.MyPageErrorCode
 import com.neup.presentation.ui.mypage.model.MyPageMutation
 import com.neup.presentation.ui.mypage.model.MyPageUiAction
 import com.neup.presentation.ui.mypage.model.MyPageUiEvent
@@ -33,6 +36,7 @@ class MyPageViewModel(
     private val getMyPostsUseCase: GetMyPostsUseCase,
     private val getBookmarkedPostsUseCase: GetBookmarkedPostsUseCase,
     private val logoutUseCase: LogoutUseCase,
+    private val withdrawUseCase: WithdrawUseCase,
     private val loginSession: LoginSession,
     private val postChangeBus: PostChangeBus
 ) : ViewModel() {
@@ -56,6 +60,8 @@ class MyPageViewModel(
 
     private fun handleSideEffect(state: MyPageUiState, action: MyPageUiAction) {
         when (action) {
+            is MyPageUiAction.StateOnly -> Unit
+
             MyPageUiAction.NicknameClick -> sendEvent(MyPageUiEvent.NavigateToNickname)
 
             MyPageUiAction.LogoutClick -> logout(state)
@@ -67,6 +73,8 @@ class MyPageViewModel(
             }
 
             MyPageUiAction.BookmarksViewAllClick -> sendEvent(MyPageUiEvent.NavigateToMyBookmarks)
+
+            MyPageUiAction.WithdrawalConfirm -> withdraw(state)
         }
     }
 
@@ -149,4 +157,25 @@ class MyPageViewModel(
                 }
         }
     }
+
+    private fun withdraw(state: MyPageUiState) {
+        if (state.isRequesting) return
+
+        viewModelScope.launch {
+            withdrawUseCase()
+                .onSuccess {
+                    loginSession.completeWithdrawal()
+                }
+                .onFailure { exception ->
+                    _uiState.update { reduce(it, MyPageMutation.RequestFailed) }
+                    sendEvent(withdrawalFailedEvent(exception))
+                }
+        }
+    }
+
+    private fun withdrawalFailedEvent(exception: Throwable): MyPageUiEvent =
+        when ((exception as? ApiErrorException)?.code) {
+            MyPageErrorCode.TOO_MANY_REQUESTS -> MyPageUiEvent.ShowTooManyRequestsSnackbar
+            else -> MyPageUiEvent.ShowWithdrawalFailedSnackbar
+        }
 }
