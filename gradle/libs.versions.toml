@@ -7,6 +7,7 @@ lifecycle = "2.11.0"
 coil = "3.7.0"
 kotlinxSerialization = "1.13.0"
 ktor = "3.6.3"
+mixpanelBrowser = "2.88.0"
 sentryBrowser = "11.29.0"
 
 [libraries]

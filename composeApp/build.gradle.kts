@@ -39,13 +39,19 @@ kotlin {
         }
 
         wasmJsMain.dependencies {
+            implementation(npm("mixpanel-browser", libs.versions.mixpanelBrowser.get()))
             implementation(npm("@sentry/browser", libs.versions.sentryBrowser.get()))
         }
     }
 }
 
 tasks.withType<KotlinWebpack>().configureEach {
-    listOf("SENTRY_DSN", "SENTRY_ENVIRONMENT", "SENTRY_RELEASE").forEach { name ->
+    listOf(
+        "MIXPANEL_TOKEN",
+        "SENTRY_DSN",
+        "SENTRY_ENVIRONMENT",
+        "SENTRY_RELEASE"
+    ).forEach { name ->
         inputs.property(name, providers.environmentVariable(name).orElse(""))
     }
 }

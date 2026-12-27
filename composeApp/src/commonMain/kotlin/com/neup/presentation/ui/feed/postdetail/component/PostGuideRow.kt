@@ -16,10 +16,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,12 +54,13 @@ private object PostGuideRowDimens {
 
 @Composable
 fun PostGuideRow(
+    isExpanded: Boolean,
+    onToggle: () -> Unit,
     guide: PostGuideUiModel,
     isEmbedVisible: Boolean,
     onLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var isExpanded by rememberSaveable { mutableStateOf(false) }
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
     val shape = RoundedCornerShape(PostGuideRowDimens.radius)
     val padding = if (isPhone) {
@@ -84,9 +81,7 @@ fun PostGuideRow(
     val kindLabelRes = guide.format.labelRes()
     val actionLabelRes = guide.open.actionLabelRes(isExpanded)
     val onClick: (() -> Unit)? = when (val open = guide.open) {
-        is PostGuideOpen.Video, is PostGuideOpen.Photo -> {
-            { isExpanded = !isExpanded }
-        }
+        is PostGuideOpen.Video, is PostGuideOpen.Photo -> onToggle
 
         is PostGuideOpen.Link -> {
             { onLinkClick(open.url) }
@@ -248,6 +243,8 @@ private fun PostGuideOpen.actionLabelRes(isExpanded: Boolean): StringResource? =
 private fun PostGuideRowWebPreview() {
     NeupTheme {
         PostGuideRow(
+            isExpanded = false,
+            onToggle = {},
             guide = DummyData.dummyPostDetail.guides.first(),
             isEmbedVisible = true,
             onLinkClick = {}
@@ -260,6 +257,8 @@ private fun PostGuideRowWebPreview() {
 private fun PostGuideRowPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         PostGuideRow(
+            isExpanded = false,
+            onToggle = {},
             guide = DummyData.dummyPostDetail.guides.first(),
             isEmbedVisible = true,
             onLinkClick = {}

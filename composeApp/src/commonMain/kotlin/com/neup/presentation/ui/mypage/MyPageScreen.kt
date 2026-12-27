@@ -421,6 +421,7 @@ private fun MyPageContentWebPreview() {
         MyPageContent(
             uiState = MyPageUiState(
                 loginState = LoginState.LoggedIn(
+                    userId = 1L,
                     nickname = "뜨개구리",
                     isNicknameConfirmed = true
                 ),
@@ -438,6 +439,7 @@ private fun MyPageContentPhonePreview() {
         MyPageContent(
             uiState = MyPageUiState(
                 loginState = LoginState.LoggedIn(
+                    userId = 1L,
                     nickname = "뜨개구리",
                     isNicknameConfirmed = true
                 ),

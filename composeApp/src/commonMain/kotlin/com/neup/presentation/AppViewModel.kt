@@ -4,6 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neup.domain.feature.auth.usecase.RestoreLoginUseCase
 import com.neup.domain.feature.post.usecase.GetUnseenReactionCountUseCase
+import com.neup.presentation.analytics.AnalyticsEvent
+import com.neup.presentation.analytics.identifyUser
+import com.neup.presentation.analytics.resetUser
+import com.neup.presentation.analytics.trackEvent
 import com.neup.presentation.model.AppMutation
 import com.neup.presentation.model.AppUiAction
 import com.neup.presentation.model.AppUiEvent
@@ -17,6 +21,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectIndexed
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -37,6 +43,7 @@ class AppViewModel(
         observeLoginState()
         observeLoggedIn()
         observeReactionChange()
+        observeAnalyticsUser()
         restoreLogin()
     }
 
@@ -82,6 +89,18 @@ class AppViewModel(
                     }
                 }
             }
+        }
+    }
+
+    private fun observeAnalyticsUser() {
+        viewModelScope.launch {
+            loginSession.loginState
+                .filter { loginState -> loginState != LoginState.Checking }
+                .collectIndexed { index, loginState ->
+                    val isLoggedIn = loginState is LoginState.LoggedIn
+                    if (isLoggedIn) identifyUser(loginState.userId) else resetUser()
+                    if (index == 0) trackEvent(AnalyticsEvent.AppOpen(isLoggedIn))
+                }
         }
     }
 

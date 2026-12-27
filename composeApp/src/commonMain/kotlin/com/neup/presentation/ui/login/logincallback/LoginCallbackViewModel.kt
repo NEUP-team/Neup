@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neup.domain.feature.user.usecase.GetMyInfoUseCase
 import com.neup.presentation.LoginSession
+import com.neup.presentation.analytics.AnalyticsEvent
+import com.neup.presentation.analytics.trackEvent
 import com.neup.presentation.model.toLoginState
 import com.neup.presentation.ui.login.logincallback.model.LoginCallbackUiEvent
 import kotlinx.coroutines.channels.Channel
@@ -32,6 +34,7 @@ class LoginCallbackViewModel(
             getMyInfoUseCase()
                 .onSuccess { user ->
                     loginSession.update(user.toLoginState())
+                    trackEvent(AnalyticsEvent.LoginComplete(!user.isNicknameConfirmed))
                     val event = if (user.isNicknameConfirmed) {
                         LoginCallbackUiEvent.NavigateToReturnRoute
                     } else {

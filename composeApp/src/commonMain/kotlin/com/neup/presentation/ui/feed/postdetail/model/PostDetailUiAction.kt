@@ -10,7 +10,12 @@ sealed interface PostDetailUiAction {
 
     data object PostReportClick : PostDetailUiAction
 
-    data class GuideLinkClick(val url: String) : SideEffectOnly
+    data class GuideToggle(val guideOrder: Int) : PostDetailUiAction
+
+    data class GuideLinkClick(
+        val guideOrder: Int,
+        val url: String
+    ) : SideEffectOnly
 
     data object ThanksClick : PostDetailUiAction
 

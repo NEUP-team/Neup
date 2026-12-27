@@ -10,6 +10,7 @@ data class PostDetailUiState(
     val isCommentInputFilled: Boolean = false,
     val isPostReported: Boolean = false,
     val reportedCommentIds: Set<Long> = emptySet(),
+    val expandedGuideOrders: Set<Int> = emptySet(),
     val dialog: PostDetailDialog? = null,
     val selectedReportReason: PostReportReason? = null,
     val deleteTargetCommentId: Long? = null,

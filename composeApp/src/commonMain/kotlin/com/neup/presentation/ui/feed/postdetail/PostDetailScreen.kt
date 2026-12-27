@@ -269,6 +269,7 @@ private fun PostDetailContent(
                     data = loadState.value,
                     isPostReported = uiState.isPostReported,
                     reportedCommentIds = uiState.reportedCommentIds,
+                    expandedGuideOrders = uiState.expandedGuideOrders,
                     isGuideEmbedVisible = uiState.dialog == null,
                     commentFieldState = commentFieldState,
                     isThanksRequestEnabled = uiState.isThanksRequestEnabled,
@@ -278,8 +279,11 @@ private fun PostDetailContent(
                     isCommentSubmitEnabled = uiState.isCommentSubmitEnabled,
                     isCommentListLoading = uiState.isCommentListLoading,
                     onPostReportClick = { onAction(PostDetailUiAction.PostReportClick) },
-                    onGuideLinkClick = { url ->
-                        onAction(PostDetailUiAction.GuideLinkClick(url))
+                    onGuideToggle = { guideOrder ->
+                        onAction(PostDetailUiAction.GuideToggle(guideOrder))
+                    },
+                    onGuideLinkClick = { guideOrder, url ->
+                        onAction(PostDetailUiAction.GuideLinkClick(guideOrder, url))
                     },
                     onThanksClick = { onAction(PostDetailUiAction.ThanksClick) },
                     onThanksCancelClick = { onAction(PostDetailUiAction.ThanksCancelClick) },
@@ -375,6 +379,7 @@ private fun PostDetailBody(
     data: PostDetailData,
     isPostReported: Boolean,
     reportedCommentIds: Set<Long>,
+    expandedGuideOrders: Set<Int>,
     isGuideEmbedVisible: Boolean,
     commentFieldState: TextFieldState,
     isThanksRequestEnabled: Boolean,
@@ -384,7 +389,8 @@ private fun PostDetailBody(
     isCommentSubmitEnabled: Boolean,
     isCommentListLoading: Boolean,
     onPostReportClick: () -> Unit,
-    onGuideLinkClick: (String) -> Unit,
+    onGuideToggle: (Int) -> Unit,
+    onGuideLinkClick: (Int, String) -> Unit,
     onThanksClick: () -> Unit,
     onThanksCancelClick: () -> Unit,
     onBookmarkClick: () -> Unit,
@@ -418,7 +424,9 @@ private fun PostDetailBody(
         if (isPhone) {
             PostMainSection(
                 post = post,
+                expandedGuideOrders = expandedGuideOrders,
                 isGuideEmbedVisible = isGuideEmbedVisible,
+                onGuideToggle = onGuideToggle,
                 onGuideLinkClick = onGuideLinkClick
             )
 
@@ -467,7 +475,9 @@ private fun PostDetailBody(
                 ) {
                     PostMainSection(
                         post = post,
+                        expandedGuideOrders = expandedGuideOrders,
                         isGuideEmbedVisible = isGuideEmbedVisible,
+                        onGuideToggle = onGuideToggle,
                         onGuideLinkClick = onGuideLinkClick
                     )
 
@@ -601,8 +611,10 @@ private fun PostHeaderSection(
 @Composable
 private fun PostMainSection(
     post: PostDetailUiModel,
+    expandedGuideOrders: Set<Int>,
     isGuideEmbedVisible: Boolean,
-    onGuideLinkClick: (String) -> Unit,
+    onGuideToggle: (Int) -> Unit,
+    onGuideLinkClick: (Int, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -619,7 +631,9 @@ private fun PostMainSection(
 
         PostGuidesSection(
             guides = post.guides,
+            expandedGuideOrders = expandedGuideOrders,
             isEmbedVisible = isGuideEmbedVisible,
+            onGuideToggle = onGuideToggle,
             onGuideLinkClick = onGuideLinkClick
         )
 
@@ -661,8 +675,10 @@ private fun PostReasonSection(
 @Composable
 private fun PostGuidesSection(
     guides: List<PostGuideUiModel>,
+    expandedGuideOrders: Set<Int>,
     isEmbedVisible: Boolean,
-    onGuideLinkClick: (String) -> Unit,
+    onGuideToggle: (Int) -> Unit,
+    onGuideLinkClick: (Int, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
@@ -676,9 +692,11 @@ private fun PostGuidesSection(
             ) {
                 guides.forEach { guide ->
                     PostGuideRow(
+                        isExpanded = guide.order in expandedGuideOrders,
+                        onToggle = { onGuideToggle(guide.order) },
                         guide = guide,
                         isEmbedVisible = isEmbedVisible,
-                        onLinkClick = onGuideLinkClick
+                        onLinkClick = { url -> onGuideLinkClick(guide.order, url) }
                     )
                 }
             }
