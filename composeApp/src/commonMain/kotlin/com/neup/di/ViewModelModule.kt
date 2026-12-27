@@ -27,7 +27,8 @@ val viewModelModule = module {
     viewModel { LoginViewModel() }
     viewModel { params ->
         LoginCallbackViewModel(
-            isLoginFailed = params.get(),
+            isLoginFailed = params[0],
+            isAccountRestored = params[1],
             getMyInfoUseCase = get(),
             loginSession = get()
         )

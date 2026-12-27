@@ -8,6 +8,7 @@ import com.neup.presentation.ui.login.nickname.NicknameScreen
 
 fun NavGraphBuilder.loginGraph(
     isLoginFailed: () -> Boolean,
+    isAccountRestored: () -> Boolean,
     onNavigateToReturnRouteOrFeed: () -> Unit,
     onNavigateToNickname: () -> Unit,
     onNavigateToLogin: () -> Unit,
@@ -18,6 +19,7 @@ fun NavGraphBuilder.loginGraph(
     composable<AppRoute.LoginCallback> {
         LoginCallbackScreen(
             isLoginFailed = isLoginFailed(),
+            isAccountRestored = isAccountRestored(),
             onNavigateToReturnRoute = onNavigateToReturnRouteOrFeed,
             onNavigateToNickname = onNavigateToNickname,
             onNavigateToLogin = onNavigateToLogin

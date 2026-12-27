@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 
 class LoginCallbackViewModel(
     isLoginFailed: Boolean,
+    private val isAccountRestored: Boolean,
     private val getMyInfoUseCase: GetMyInfoUseCase,
     private val loginSession: LoginSession
 ) : ViewModel() {
@@ -39,6 +40,9 @@ class LoginCallbackViewModel(
                         LoginCallbackUiEvent.NavigateToReturnRoute
                     } else {
                         LoginCallbackUiEvent.NavigateToNickname
+                    }
+                    if (isAccountRestored) {
+                        sendEvent(LoginCallbackUiEvent.ShowAccountRestoredSnackbar)
                     }
                     sendEvent(event)
                 }

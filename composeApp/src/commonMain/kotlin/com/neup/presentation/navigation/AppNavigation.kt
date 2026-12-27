@@ -121,6 +121,7 @@ fun AppNavigation(
                 composable<AppRoute.Start> { }
                 loginGraph(
                     isLoginFailed = { browserNavigation.isLoginFailed },
+                    isAccountRestored = { browserNavigation.isAccountRestored },
                     onNavigateToReturnRouteOrFeed = {
                         if (!browserNavigation.navigateToReturnRoute(navController)) {
                             browserNavigation.replaceCurrentEntryOnNextNavigation()

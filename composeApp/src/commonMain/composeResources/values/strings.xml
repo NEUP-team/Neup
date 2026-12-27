@@ -211,6 +211,7 @@
     <string name="login_google">Google 계정으로 로그인</string>
     <string name="login_callback_message">로그인하고 있어요</string>
     <string name="login_callback_failed">로그인하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="login_callback_restored">다시 오셨네요. 탈퇴를 취소하고 모두 되돌렸어요.</string>
 
     <!-- 닉네임 정하기 -->
     <string name="nickname_title">닉네임을 정해 주세요</string>

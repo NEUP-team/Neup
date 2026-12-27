@@ -9,4 +9,6 @@ sealed interface LoginCallbackUiEvent {
     data object NavigateToLogin : LoginCallbackUiEvent
 
     data object ShowLoginFailedSnackbar : LoginCallbackUiEvent
+
+    data object ShowAccountRestoredSnackbar : LoginCallbackUiEvent
 }
