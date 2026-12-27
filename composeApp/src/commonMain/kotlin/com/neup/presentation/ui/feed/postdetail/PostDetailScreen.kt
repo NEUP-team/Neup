@@ -269,6 +269,7 @@ private fun PostDetailContent(
                     data = loadState.value,
                     isPostReported = uiState.isPostReported,
                     reportedCommentIds = uiState.reportedCommentIds,
+                    expandedGuideOrders = uiState.expandedGuideOrders,
                     isGuideEmbedVisible = uiState.dialog == null,
                     commentFieldState = commentFieldState,
                     isThanksRequestEnabled = uiState.isThanksRequestEnabled,
@@ -278,6 +279,9 @@ private fun PostDetailContent(
                     isCommentSubmitEnabled = uiState.isCommentSubmitEnabled,
                     isCommentListLoading = uiState.isCommentListLoading,
                     onPostReportClick = { onAction(PostDetailUiAction.PostReportClick) },
+                    onGuideToggle = { guideOrder ->
+                        onAction(PostDetailUiAction.GuideToggle(guideOrder))
+                    },
                     onGuideLinkClick = { url ->
                         onAction(PostDetailUiAction.GuideLinkClick(url))
                     },
@@ -375,6 +379,7 @@ private fun PostDetailBody(
     data: PostDetailData,
     isPostReported: Boolean,
     reportedCommentIds: Set<Long>,
+    expandedGuideOrders: Set<Int>,
     isGuideEmbedVisible: Boolean,
     commentFieldState: TextFieldState,
     isThanksRequestEnabled: Boolean,
@@ -384,6 +389,7 @@ private fun PostDetailBody(
     isCommentSubmitEnabled: Boolean,
     isCommentListLoading: Boolean,
     onPostReportClick: () -> Unit,
+    onGuideToggle: (Int) -> Unit,
     onGuideLinkClick: (String) -> Unit,
     onThanksClick: () -> Unit,
     onThanksCancelClick: () -> Unit,
@@ -418,7 +424,9 @@ private fun PostDetailBody(
         if (isPhone) {
             PostMainSection(
                 post = post,
+                expandedGuideOrders = expandedGuideOrders,
                 isGuideEmbedVisible = isGuideEmbedVisible,
+                onGuideToggle = onGuideToggle,
                 onGuideLinkClick = onGuideLinkClick
             )
 
@@ -467,7 +475,9 @@ private fun PostDetailBody(
                 ) {
                     PostMainSection(
                         post = post,
+                        expandedGuideOrders = expandedGuideOrders,
                         isGuideEmbedVisible = isGuideEmbedVisible,
+                        onGuideToggle = onGuideToggle,
                         onGuideLinkClick = onGuideLinkClick
                     )
 
@@ -601,7 +611,9 @@ private fun PostHeaderSection(
 @Composable
 private fun PostMainSection(
     post: PostDetailUiModel,
+    expandedGuideOrders: Set<Int>,
     isGuideEmbedVisible: Boolean,
+    onGuideToggle: (Int) -> Unit,
     onGuideLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -619,7 +631,9 @@ private fun PostMainSection(
 
         PostGuidesSection(
             guides = post.guides,
+            expandedGuideOrders = expandedGuideOrders,
             isEmbedVisible = isGuideEmbedVisible,
+            onGuideToggle = onGuideToggle,
             onGuideLinkClick = onGuideLinkClick
         )
 
@@ -661,7 +675,9 @@ private fun PostReasonSection(
 @Composable
 private fun PostGuidesSection(
     guides: List<PostGuideUiModel>,
+    expandedGuideOrders: Set<Int>,
     isEmbedVisible: Boolean,
+    onGuideToggle: (Int) -> Unit,
     onGuideLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -676,6 +692,8 @@ private fun PostGuidesSection(
             ) {
                 guides.forEach { guide ->
                     PostGuideRow(
+                        isExpanded = guide.order in expandedGuideOrders,
+                        onToggle = { onGuideToggle(guide.order) },
                         guide = guide,
                         isEmbedVisible = isEmbedVisible,
                         onLinkClick = onGuideLinkClick

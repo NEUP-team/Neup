@@ -20,6 +20,15 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
             }
         }
 
+        is PostDetailUiAction.GuideToggle -> {
+            val expandedGuideOrders = if (action.guideOrder in state.expandedGuideOrders) {
+                state.expandedGuideOrders - action.guideOrder
+            } else {
+                state.expandedGuideOrders + action.guideOrder
+            }
+            state.copy(expandedGuideOrders = expandedGuideOrders)
+        }
+
         PostDetailUiAction.ThanksClick -> {
             if (state.isThanksRequestable) state.copy(isRequesting = true) else state
         }
