@@ -282,8 +282,8 @@ private fun PostDetailContent(
                     onGuideToggle = { guideOrder ->
                         onAction(PostDetailUiAction.GuideToggle(guideOrder))
                     },
-                    onGuideLinkClick = { url ->
-                        onAction(PostDetailUiAction.GuideLinkClick(url))
+                    onGuideLinkClick = { guideOrder, url ->
+                        onAction(PostDetailUiAction.GuideLinkClick(guideOrder, url))
                     },
                     onThanksClick = { onAction(PostDetailUiAction.ThanksClick) },
                     onThanksCancelClick = { onAction(PostDetailUiAction.ThanksCancelClick) },
@@ -390,7 +390,7 @@ private fun PostDetailBody(
     isCommentListLoading: Boolean,
     onPostReportClick: () -> Unit,
     onGuideToggle: (Int) -> Unit,
-    onGuideLinkClick: (String) -> Unit,
+    onGuideLinkClick: (Int, String) -> Unit,
     onThanksClick: () -> Unit,
     onThanksCancelClick: () -> Unit,
     onBookmarkClick: () -> Unit,
@@ -614,7 +614,7 @@ private fun PostMainSection(
     expandedGuideOrders: Set<Int>,
     isGuideEmbedVisible: Boolean,
     onGuideToggle: (Int) -> Unit,
-    onGuideLinkClick: (String) -> Unit,
+    onGuideLinkClick: (Int, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -678,7 +678,7 @@ private fun PostGuidesSection(
     expandedGuideOrders: Set<Int>,
     isEmbedVisible: Boolean,
     onGuideToggle: (Int) -> Unit,
-    onGuideLinkClick: (String) -> Unit,
+    onGuideLinkClick: (Int, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
@@ -696,7 +696,7 @@ private fun PostGuidesSection(
                         onToggle = { onGuideToggle(guide.order) },
                         guide = guide,
                         isEmbedVisible = isEmbedVisible,
-                        onLinkClick = onGuideLinkClick
+                        onLinkClick = { url -> onGuideLinkClick(guide.order, url) }
                     )
                 }
             }

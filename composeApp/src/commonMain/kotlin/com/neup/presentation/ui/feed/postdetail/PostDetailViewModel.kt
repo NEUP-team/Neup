@@ -24,6 +24,9 @@ import com.neup.domain.feature.post.usecase.ReportCommentUseCase
 import com.neup.domain.feature.post.usecase.ReportPostUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
 import com.neup.presentation.LoginSession
+import com.neup.presentation.analytics.AnalyticsEvent
+import com.neup.presentation.analytics.RelatedPostSource
+import com.neup.presentation.analytics.trackEvent
 import com.neup.presentation.model.LoginState
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
@@ -102,7 +105,12 @@ class PostDetailViewModel(
 
             PostDetailUiAction.PostReportClick -> prepareReport(state)
 
-            is PostDetailUiAction.GuideLinkClick -> uriHandler.openUri(action.url)
+            is PostDetailUiAction.GuideToggle -> trackGuideOpen(state, action.guideOrder)
+
+            is PostDetailUiAction.GuideLinkClick -> {
+                uriHandler.openUri(action.url)
+                trackGuideOpen(state, action.guideOrder)
+            }
 
             PostDetailUiAction.ThanksClick -> sendThanks(state)
 
@@ -115,6 +123,11 @@ class PostDetailViewModel(
             PostDetailUiAction.EditClick -> sendEvent(PostDetailUiEvent.NavigateToPostEdit(postId))
 
             is PostDetailUiAction.RelatedPostClick -> {
+                val event = AnalyticsEvent.RelatedPostClick(
+                    postId = action.postId,
+                    source = RelatedPostSource.POST_DETAIL
+                )
+                trackEvent(event)
                 sendEvent(PostDetailUiEvent.NavigateToPostDetail(action.postId))
             }
 
@@ -238,6 +251,7 @@ class PostDetailViewModel(
                     relatedPosts = relatedPosts.toUiModel(),
                     comments = comments.toUiModel()
                 )
+                trackPostOpen(data.post)
                 PostDetailMutation.PostDetailLoaded(data)
             }
             _uiState.update { reduce(it, mutation) }
@@ -283,6 +297,15 @@ class PostDetailViewModel(
         }
     }
 
+    private fun trackPostOpen(post: PostDetailUiModel) {
+        val event = AnalyticsEvent.PostOpen(
+            postId = post.id,
+            category = post.category,
+            isMine = post.isMine
+        )
+        trackEvent(event)
+    }
+
     private fun showLoginGuideIfLoggedOut(state: PostDetailUiState): Boolean {
         val isLoggedOut = state.loginState == LoginState.LoggedOut
         if (isLoggedOut) sendEvent(PostDetailUiEvent.ShowLoginGuide)
@@ -296,13 +319,29 @@ class PostDetailViewModel(
         reportDetailFieldState.clearText()
     }
 
+    private fun trackGuideOpen(state: PostDetailUiState, guideOrder: Int) {
+        if (guideOrder in state.expandedGuideOrders) return
+
+        val post = state.loadState.loadedValue?.post ?: return
+        val guide = post.guides.find { guide -> guide.order == guideOrder } ?: return
+        val event = AnalyticsEvent.GuideOpen(
+            postId = post.id,
+            order = guide.order,
+            format = guide.format
+        )
+        trackEvent(event)
+    }
+
     private fun sendThanks(state: PostDetailUiState) {
         if (showLoginGuideIfLoggedOut(state)) return
         if (!state.isThanksRequestEnabled) return
 
+        val category = state.loadState.loadedValue?.post?.category ?: return
+
         viewModelScope.launch {
             sendThanksUseCase(postId)
                 .onSuccess { thanks ->
+                    trackEvent(AnalyticsEvent.ThanksSend(postId, category))
                     handleThanksSuccess(thanks.thanksCount, thanks.isThanked)
                 }
                 .onFailure { exception ->

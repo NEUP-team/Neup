@@ -5,6 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.neup.domain.feature.post.usecase.GetRelatedPostsUseCase
+import com.neup.presentation.analytics.AnalyticsEvent
+import com.neup.presentation.analytics.RelatedPostSource
+import com.neup.presentation.analytics.trackEvent
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
@@ -54,6 +57,11 @@ class RelatedPostsViewModel(
             }
 
             is RelatedPostsUiAction.PostClick -> {
+                val event = AnalyticsEvent.RelatedPostClick(
+                    postId = action.postId,
+                    source = RelatedPostSource.RELATED_POSTS
+                )
+                trackEvent(event)
                 sendEvent(RelatedPostsUiEvent.NavigateToPostDetail(action.postId))
             }
 

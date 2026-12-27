@@ -11,6 +11,8 @@ import com.neup.domain.feature.post.model.PostWriteBoard
 import com.neup.domain.feature.post.usecase.CreatePostUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.UpdatePostUseCase
+import com.neup.presentation.analytics.AnalyticsEvent
+import com.neup.presentation.analytics.trackEvent
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
@@ -63,6 +65,7 @@ class PostWriteViewModel(
 
     init {
         observeForm()
+        trackPostWriteOpen()
         fetchPost()
     }
 
@@ -126,6 +129,10 @@ class PostWriteViewModel(
         }
     }
 
+    private fun trackPostWriteOpen() {
+        if (editPostId == null) trackEvent(AnalyticsEvent.PostWriteOpen)
+    }
+
     private fun fillForm(input: PostWriteInputUiModel) {
         formFieldState.subjectName.setTextAndPlaceCursorAtEnd(input.subjectName)
         formFieldState.reason.setTextAndPlaceCursorAtEnd(input.reason)
@@ -165,6 +172,12 @@ class PostWriteViewModel(
         viewModelScope.launch {
             createPostUseCase(post)
                 .onSuccess { createdPost ->
+                    val event = AnalyticsEvent.PostCreate(
+                        postId = createdPost.id,
+                        category = post.category,
+                        guideCount = post.guides.size
+                    )
+                    trackEvent(event)
                     sendEvent(PostWriteUiEvent.NavigateToPostDetail(createdPost.id))
                 }
                 .onFailure { exception ->
