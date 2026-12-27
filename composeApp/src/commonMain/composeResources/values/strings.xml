@@ -172,6 +172,13 @@
     <string name="my_page_nickname_button">닉네임 정하기</string>
     <string name="my_page_logout_button">로그아웃</string>
     <string name="my_page_logout_failed">로그아웃하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="my_page_withdrawal_button">탈퇴</string>
+    <string name="my_page_withdrawal_title">정말 탈퇴할까요?</string>
+    <string name="my_page_withdrawal_message">내가 쓴 소개 글과 댓글, 보낸 덕분에 빠졌어요가 바로 보이지 않게 돼요.\n\n7일 안에 같은 계정으로 로그인하면 모두 돌아와요. 그 뒤에는 완전히 지워져 되돌릴 수 없어요.\n\n장애에 대비한 백업에는 최대 30일 더 남았다가 자동으로 지워져요.</string>
+    <string name="my_page_withdrawal_dismiss">취소</string>
+    <string name="my_page_withdrawal_confirm">탈퇴하기</string>
+    <string name="my_page_withdrawal_done">탈퇴했어요. 7일 안에 다시 로그인하면 되돌릴 수 있어요.</string>
+    <string name="my_page_withdrawal_failed">탈퇴하지 못했어요. 다시 시도해 주세요.</string>
     <string name="my_page_post_count_label">소개한 최애</string>
     <string name="my_page_post_count">%1$s개</string>
     <string name="my_page_thanks_count_label">내 소개 덕분에 빠진 사람</string>

@@ -1,5 +1,6 @@
 package com.neup.presentation.ui.mypage.component
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,7 @@ import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
 import com.neup.resources.my_page_logout_button
 import com.neup.resources.my_page_nickname_button
+import com.neup.resources.my_page_withdrawal_button
 import org.jetbrains.compose.resources.stringResource
 
 private object MyPageProfileRowDimens {
@@ -28,9 +30,10 @@ private object MyPageProfileRowDimens {
 fun MyPageProfileRow(
     nickname: String?,
     isNicknameConfirmed: Boolean,
-    isLogoutEnabled: Boolean,
+    isActionEnabled: Boolean,
     onNicknameClick: () -> Unit,
     onLogoutClick: () -> Unit,
+    onWithdrawalClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -60,7 +63,19 @@ fun MyPageProfileRow(
             text = stringResource(Res.string.my_page_logout_button),
             onClick = onLogoutClick,
             color = NeupButtonColor.SECONDARY,
-            enabled = isLogoutEnabled
+            enabled = isActionEnabled
+        )
+
+        Text(
+            text = stringResource(Res.string.my_page_withdrawal_button),
+            modifier = Modifier.clickable(
+                interactionSource = null,
+                indication = null,
+                enabled = isActionEnabled,
+                onClick = onWithdrawalClick
+            ),
+            color = NeupTheme.colors.textMuted,
+            style = NeupTheme.typography.captionLgExtraBold
         )
     }
 }
@@ -73,16 +88,18 @@ private fun MyPageProfileRowPreview() {
             MyPageProfileRow(
                 nickname = "뜨개구리",
                 isNicknameConfirmed = true,
-                isLogoutEnabled = true,
+                isActionEnabled = true,
                 onNicknameClick = {},
-                onLogoutClick = {}
+                onLogoutClick = {},
+                onWithdrawalClick = {}
             )
             MyPageProfileRow(
                 nickname = "포근한수달4821",
                 isNicknameConfirmed = false,
-                isLogoutEnabled = true,
+                isActionEnabled = true,
                 onNicknameClick = {},
-                onLogoutClick = {}
+                onLogoutClick = {},
+                onWithdrawalClick = {}
             )
         }
     }

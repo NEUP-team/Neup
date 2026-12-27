@@ -5,6 +5,7 @@ import com.neup.data.feature.user.model.UserResponse
 import com.neup.data.feature.user.model.UserUpdateRequest
 import io.ktor.client.call.body
 import io.ktor.client.request.bearerAuth
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.patch
 import io.ktor.client.request.setBody
@@ -26,4 +27,10 @@ class UserApi(private val httpClient: NeupHttpClient) {
             contentType(ContentType.Application.Json)
             setBody(request)
         }.body()
+
+    internal suspend fun withdraw(accessToken: String) {
+        httpClient.client.delete("/api/v1/users/me") {
+            bearerAuth(accessToken)
+        }
+    }
 }

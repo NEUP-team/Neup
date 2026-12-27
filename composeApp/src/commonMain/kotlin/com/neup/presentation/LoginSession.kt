@@ -2,8 +2,11 @@ package com.neup.presentation
 
 import com.neup.presentation.model.LoginState
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -15,11 +18,19 @@ class LoginSession {
         .map { loginState -> loginState is LoginState.LoggedIn }
         .distinctUntilChanged()
 
+    private val _withdrawals = MutableSharedFlow<Unit>()
+    val withdrawals: SharedFlow<Unit> = _withdrawals.asSharedFlow()
+
     fun update(loginState: LoginState) {
         _loginState.value = loginState
     }
 
     fun finishChecking(loginState: LoginState) {
         _loginState.compareAndSet(expect = LoginState.Checking, update = loginState)
+    }
+
+    suspend fun completeWithdrawal() {
+        update(LoginState.LoggedOut)
+        _withdrawals.emit(Unit)
     }
 }

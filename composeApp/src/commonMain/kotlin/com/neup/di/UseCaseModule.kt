@@ -26,6 +26,7 @@ import com.neup.domain.feature.post.usecase.SendThanksUseCase
 import com.neup.domain.feature.post.usecase.UpdatePostUseCase
 import com.neup.domain.feature.user.usecase.GetMyInfoUseCase
 import com.neup.domain.feature.user.usecase.UpdateNicknameUseCase
+import com.neup.domain.feature.user.usecase.WithdrawUseCase
 import org.koin.dsl.module
 
 val useCaseModule = module {
@@ -55,4 +56,5 @@ val useCaseModule = module {
     factory { LogoutUseCase(get()) }
     factory { GetMyInfoUseCase(get()) }
     factory { UpdateNicknameUseCase(get()) }
+    factory { WithdrawUseCase(get()) }
 }

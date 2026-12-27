@@ -27,6 +27,7 @@ import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
+import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.mypage.component.MyBookmarkCard
@@ -60,6 +61,12 @@ import com.neup.resources.my_page_posts_empty_web
 import com.neup.resources.my_page_posts_title
 import com.neup.resources.my_page_thanks_count
 import com.neup.resources.my_page_thanks_count_label
+import com.neup.resources.my_page_withdrawal_confirm
+import com.neup.resources.my_page_withdrawal_dismiss
+import com.neup.resources.my_page_withdrawal_failed
+import com.neup.resources.my_page_withdrawal_message
+import com.neup.resources.my_page_withdrawal_title
+import com.neup.resources.too_many_requests
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -112,6 +119,14 @@ fun MyPageScreen(
                 MyPageUiEvent.ShowLogoutFailedSnackbar -> {
                     snackbar.show(getString(Res.string.my_page_logout_failed))
                 }
+
+                MyPageUiEvent.ShowWithdrawalFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.my_page_withdrawal_failed))
+                }
+
+                MyPageUiEvent.ShowTooManyRequestsSnackbar -> {
+                    snackbar.show(getString(Res.string.too_many_requests))
+                }
             }
         }
     }
@@ -147,9 +162,10 @@ private fun MyPageContent(
             item {
                 MyPageHeaderSection(
                     loginState = uiState.loginState,
-                    isLogoutEnabled = !uiState.isRequesting,
+                    isActionEnabled = !uiState.isRequesting,
                     onNicknameClick = { onAction(MyPageUiAction.NicknameClick) },
                     onLogoutClick = { onAction(MyPageUiAction.LogoutClick) },
+                    onWithdrawalClick = { onAction(MyPageUiAction.WithdrawalClick) },
                     modifier = Modifier.padding(bottom = sectionPadding)
                 )
             }
@@ -193,9 +209,10 @@ private fun MyPageContent(
         Column(modifier = modifier.fillMaxSize()) {
             MyPageHeaderSection(
                 loginState = uiState.loginState,
-                isLogoutEnabled = !uiState.isRequesting,
+                isActionEnabled = !uiState.isRequesting,
                 onNicknameClick = { onAction(MyPageUiAction.NicknameClick) },
                 onLogoutClick = { onAction(MyPageUiAction.LogoutClick) },
+                onWithdrawalClick = { onAction(MyPageUiAction.WithdrawalClick) },
                 modifier = Modifier.padding(
                     start = MyPageScreenDimens.webHorizontalPadding,
                     top = MyPageScreenDimens.webTopPadding,
@@ -236,14 +253,26 @@ private fun MyPageContent(
             }
         }
     }
+
+    if (uiState.isWithdrawalDialogVisible) {
+        NeupConfirmDialog(
+            title = stringResource(Res.string.my_page_withdrawal_title),
+            message = stringResource(Res.string.my_page_withdrawal_message),
+            dismissText = stringResource(Res.string.my_page_withdrawal_dismiss),
+            confirmText = stringResource(Res.string.my_page_withdrawal_confirm),
+            onDismiss = { onAction(MyPageUiAction.WithdrawalDismiss) },
+            onConfirm = { onAction(MyPageUiAction.WithdrawalConfirm) }
+        )
+    }
 }
 
 @Composable
 private fun MyPageHeaderSection(
     loginState: LoginState,
-    isLogoutEnabled: Boolean,
+    isActionEnabled: Boolean,
     onNicknameClick: () -> Unit,
     onLogoutClick: () -> Unit,
+    onWithdrawalClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
@@ -253,9 +282,10 @@ private fun MyPageHeaderSection(
             MyPageProfileRow(
                 nickname = loginState.nickname,
                 isNicknameConfirmed = loginState.isNicknameConfirmed,
-                isLogoutEnabled = isLogoutEnabled,
+                isActionEnabled = isActionEnabled,
                 onNicknameClick = onNicknameClick,
                 onLogoutClick = onLogoutClick,
+                onWithdrawalClick = onWithdrawalClick,
                 modifier = Modifier.padding(top = MyPageScreenDimens.headerProfileSpacing)
             )
         }
@@ -444,6 +474,25 @@ private fun MyPageContentPhonePreview() {
                     isNicknameConfirmed = true
                 ),
                 loadState = LoadState.Loaded(DummyData.dummyMyPage)
+            ),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "탈퇴 확인 창")
+@Composable
+private fun MyPageContentWithdrawalDialogPreview() {
+    NeupTheme {
+        MyPageContent(
+            uiState = MyPageUiState(
+                loginState = LoginState.LoggedIn(
+                    userId = 1L,
+                    nickname = "뜨개구리",
+                    isNicknameConfirmed = true
+                ),
+                loadState = LoadState.Loaded(DummyData.dummyMyPage),
+                isWithdrawalDialogVisible = true
             ),
             onAction = {}
         )

@@ -42,6 +42,7 @@ class AppViewModel(
     init {
         observeLoginState()
         observeLoggedIn()
+        observeWithdrawal()
         observeReactionChange()
         observeAnalyticsUser()
         restoreLogin()
@@ -76,6 +77,15 @@ class AppViewModel(
         viewModelScope.launch {
             loginSession.isLoggedIn.collect { isLoggedIn ->
                 if (isLoggedIn) fetchUnseenReactionCount()
+            }
+        }
+    }
+
+    private fun observeWithdrawal() {
+        viewModelScope.launch {
+            loginSession.withdrawals.collect {
+                sendEvent(AppUiEvent.NavigateToFeed)
+                sendEvent(AppUiEvent.ShowWithdrawnSnackbar)
             }
         }
     }
