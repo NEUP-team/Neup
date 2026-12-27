@@ -136,6 +136,7 @@ private fun NeupLoginRequiredLoggedInPreview() {
     NeupTheme {
         NeupLoginRequired(
             loginState = LoginState.LoggedIn(
+                userId = 1L,
                 nickname = "뜨개구리",
                 isNicknameConfirmed = true
             ),

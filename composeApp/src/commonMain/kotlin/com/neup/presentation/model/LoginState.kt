@@ -8,12 +8,14 @@ sealed interface LoginState {
     data object LoggedOut : LoginState
 
     data class LoggedIn(
+        val userId: Long,
         val nickname: String?,
         val isNicknameConfirmed: Boolean
     ) : LoginState
 }
 
 fun UserBoard.toLoginState(): LoginState = LoginState.LoggedIn(
+    userId = id,
     nickname = nickname,
     isNicknameConfirmed = isNicknameConfirmed
 )
