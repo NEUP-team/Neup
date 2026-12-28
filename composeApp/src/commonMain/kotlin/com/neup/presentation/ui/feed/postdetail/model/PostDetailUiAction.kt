@@ -21,6 +21,8 @@ sealed interface PostDetailUiAction {
 
     data object ThanksCancelClick : PostDetailUiAction
 
+    data object ShareClick : SideEffectOnly
+
     data object BookmarkClick : PostDetailUiAction
 
     data object BookmarkCancelClick : PostDetailUiAction

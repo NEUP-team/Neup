@@ -19,10 +19,12 @@ import com.neup.resources.Res
 import com.neup.resources.ic_bookmark
 import com.neup.resources.ic_bookmark_filled
 import com.neup.resources.ic_comment
+import com.neup.resources.ic_share
 import com.neup.resources.post_comment_view
 import com.neup.resources.post_detail_bookmark_button
 import com.neup.resources.post_detail_bookmarked
 import com.neup.resources.post_detail_thanks_button
+import com.neup.resources.post_share
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -32,6 +34,7 @@ fun PostActionBar(
     onThanksClick: () -> Unit,
     onThanksCancelClick: () -> Unit,
     onCommentClick: () -> Unit,
+    onShareClick: () -> Unit,
     onBookmarkClick: () -> Unit,
     onBookmarkCancelClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -69,6 +72,11 @@ fun PostActionBar(
             contentDescription = stringResource(Res.string.post_comment_view),
             onClick = onCommentClick
         )
+        NeupIconButton(
+            icon = Res.drawable.ic_share,
+            contentDescription = stringResource(Res.string.post_share),
+            onClick = onShareClick
+        )
 
         if (!isMine) {
             NeupIconButton(
@@ -90,6 +98,7 @@ private fun PostActionBarPreview() {
             onThanksClick = {},
             onThanksCancelClick = {},
             onCommentClick = {},
+            onShareClick = {},
             onBookmarkClick = {},
             onBookmarkCancelClick = {}
         )
@@ -106,6 +115,7 @@ private fun PostActionBarSelectedPreview() {
             onThanksClick = {},
             onThanksCancelClick = {},
             onCommentClick = {},
+            onShareClick = {},
             onBookmarkClick = {},
             onBookmarkCancelClick = {}
         )
@@ -122,6 +132,7 @@ private fun PostActionBarMinePreview() {
             onThanksClick = {},
             onThanksCancelClick = {},
             onCommentClick = {},
+            onShareClick = {},
             onBookmarkClick = {},
             onBookmarkCancelClick = {}
         )

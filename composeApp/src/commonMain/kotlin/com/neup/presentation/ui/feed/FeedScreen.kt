@@ -55,6 +55,8 @@ import com.neup.resources.feed_load_failed
 import com.neup.resources.feed_post_count
 import com.neup.resources.post_detail_action_failed
 import com.neup.resources.post_detail_bookmark_failed
+import com.neup.resources.post_share_failed
+import com.neup.resources.post_share_link_copied
 import com.neup.resources.too_many_requests
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -107,6 +109,14 @@ fun FeedScreen(
 
                 FeedUiEvent.ShowBookmarkFailedSnackbar -> {
                     snackbar.show(getString(Res.string.post_detail_bookmark_failed))
+                }
+
+                FeedUiEvent.ShowLinkCopiedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_share_link_copied))
+                }
+
+                FeedUiEvent.ShowShareFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_share_failed))
                 }
             }
         }
@@ -185,6 +195,7 @@ private fun FeedContent(
                     onThanksCancelClick = { postId ->
                         onAction(FeedUiAction.ThanksCancelClick(postId))
                     },
+                    onShareClick = { postId -> onAction(FeedUiAction.ShareClick(postId)) },
                     onBookmarkClick = { postId -> onAction(FeedUiAction.BookmarkClick(postId)) },
                     onBookmarkCancelClick = { postId ->
                         onAction(FeedUiAction.BookmarkCancelClick(postId))
@@ -273,6 +284,7 @@ private fun LazyListScope.postItems(
     onPostClick: (Long) -> Unit,
     onThanksClick: (Long) -> Unit,
     onThanksCancelClick: (Long) -> Unit,
+    onShareClick: (Long) -> Unit,
     onBookmarkClick: (Long) -> Unit,
     onBookmarkCancelClick: (Long) -> Unit,
     onPageClick: (Int) -> Unit,
@@ -309,6 +321,7 @@ private fun LazyListScope.postItems(
                     onThanksClick = { onThanksClick(post.id) },
                     onThanksCancelClick = { onThanksCancelClick(post.id) },
                     onCommentClick = { onPostClick(post.id) },
+                    onShareClick = { onShareClick(post.id) },
                     onBookmarkClick = { onBookmarkClick(post.id) },
                     onBookmarkCancelClick = { onBookmarkCancelClick(post.id) }
                 )

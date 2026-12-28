@@ -11,4 +11,8 @@ sealed interface FeedUiEvent {
     data object ShowActionFailedSnackbar : FeedUiEvent
 
     data object ShowBookmarkFailedSnackbar : FeedUiEvent
+
+    data object ShowLinkCopiedSnackbar : FeedUiEvent
+
+    data object ShowShareFailedSnackbar : FeedUiEvent
 }
