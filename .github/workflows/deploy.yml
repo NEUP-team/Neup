@@ -2,7 +2,7 @@
 # - develop으로 가는 PR이 열리거나 푸시될 때: PR 미리보기 (pr-<번호>.<프로젝트>.pages.dev)
 # - develop에 머지될 때: develop 미리보기 (develop.<프로젝트>.pages.dev)
 # - develop 배포가 성공한 뒤: 닫힌 PR의 pr-<번호> 미리보기 배포를 지움
-# - release에 머지될 때: 정식 배포 (<프로젝트>.pages.dev, Cloudflare 프로젝트의 프로덕션 브랜치가 release여야 함)
+# - release에 머지될 때: 승인받은 뒤 정식 배포 (<프로젝트>.pages.dev, Cloudflare 프로젝트의 프로덕션 브랜치가 release여야 함)
 # - release로 가는 PR, Dependabot PR, 포크 PR: build만 실행
 # 필요한 저장소 시크릿: CLOUDFLARE_API_TOKEN (권한 Account / Cloudflare Pages / Edit), CLOUDFLARE_ACCOUNT_ID
 name: 웹 배포
@@ -68,6 +68,8 @@ jobs:
       (github.base_ref == 'develop' &&
       github.actor != 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository)
+    # 정식 배포는 production 환경에 정한 승인자가 승인해야 시작
+    environment: ${{ github.ref == 'refs/heads/release' && 'production' || 'preview' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
