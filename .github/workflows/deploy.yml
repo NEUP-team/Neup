@@ -1,8 +1,9 @@
-# 웹 배포: 웹 앱을 빌드해 Cloudflare Pages에 올림.
+# 웹 배포: build가 비밀 값 없이 웹 앱을 빌드하고, deploy가 그 결과물을 Cloudflare Pages에 올림.
 # - develop으로 가는 PR이 열리거나 푸시될 때: PR 미리보기 (pr-<번호>.<프로젝트>.pages.dev)
 # - develop에 머지될 때: develop 미리보기 (develop.<프로젝트>.pages.dev)
 # - develop 배포가 성공한 뒤: 닫힌 PR의 pr-<번호> 미리보기 배포를 지움
-# - release에 머지될 때: 정식 배포 (<프로젝트>.pages.dev, Cloudflare 프로젝트의 프로덕션 브랜치가 release여야 함)
+# - release에 머지될 때: 승인받은 뒤 정식 배포 (<프로젝트>.pages.dev, Cloudflare 프로젝트의 프로덕션 브랜치가 release여야 함)
+# - release로 가는 PR, Dependabot PR, 포크 PR: build만 실행
 # 필요한 저장소 시크릿: CLOUDFLARE_API_TOKEN (권한 Account / Cloudflare Pages / Edit), CLOUDFLARE_ACCOUNT_ID
 name: 웹 배포
 
@@ -14,6 +15,7 @@ on:
   pull_request:
     branches:
       - develop
+      - release
     types: [opened, synchronize, reopened]
 
 concurrency:
@@ -23,20 +25,61 @@ concurrency:
 
 permissions:
   contents: read
-  statuses: write
-  # 닫힌 PR 미리보기 지우기에서 PR 상태 확인
-  pull-requests: read
 
 env:
   CLOUDFLARE_PROJECT_NAME: neup
   DIST_DIR: composeApp/build/dist/wasmJs/productionExecutable
 
 jobs:
-  deploy:
-    # 포크에서 온 PR은 시크릿을 받지 못하므로 건너뜀
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 프록시 테스트
+        run: node --test tests/proxy/proxy.test.js
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: 웹 앱 빌드
+        env:
+          MIXPANEL_TOKEN: ${{ github.ref_name == 'release' && vars.MIXPANEL_TOKEN || vars.MIXPANEL_DEV_TOKEN }}
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+          SENTRY_ENVIRONMENT: ${{ github.event_name == 'pull_request' && 'preview' || github.ref_name == 'release' && 'production' || 'develop' }}
+          SENTRY_RELEASE: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: ./gradlew :composeApp:wasmJsBrowserDistribution --console=plain
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web
+          path: ${{ env.DIST_DIR }}
+          if-no-files-found: error
+          retention-days: 30
+
+  deploy:
+    needs: build
+    # Dependabot과 포크에서 온 PR은 시크릿을 받지 못하고, release로 가는 PR은 미리보기가 필요 없어 건너뜀
+    if: >-
+      github.event_name == 'push' ||
+      (github.base_ref == 'develop' &&
+      github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository)
+    # 정식 배포는 production 환경에 정한 승인자가 승인해야 시작
+    environment: ${{ github.ref == 'refs/heads/release' && 'production' || 'preview' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      statuses: write
+      # 닫힌 PR 미리보기 지우기에서 PR 상태 확인
+      pull-requests: read
     steps:
       - name: 시크릿 확인
         env:
@@ -68,29 +111,40 @@ jobs:
           fi
           echo "status_sha=$STATUS_SHA" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          distribution: temurin
-          java-version: 17
-          cache: gradle
+          persist-credentials: false
 
-      - name: 웹 앱 빌드
-        env:
-          MIXPANEL_TOKEN: ${{ github.ref_name == 'release' && vars.MIXPANEL_TOKEN || vars.MIXPANEL_DEV_TOKEN }}
-          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
-          SENTRY_ENVIRONMENT: ${{ github.event_name == 'pull_request' && 'preview' || github.ref_name == 'release' && 'production' || 'develop' }}
-          SENTRY_RELEASE: ${{ steps.target.outputs.status_sha }}
-        run: ./gradlew :composeApp:wasmJsBrowserDistribution --console=plain
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web
+          path: ${{ env.DIST_DIR }}
 
       - name: Cloudflare Pages에 올리기
         id: deploy
-        uses: cloudflare/wrangler-action@v4
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: 4.177.0
           command: pages deploy ${{ env.DIST_DIR }} --project-name=${{ env.CLOUDFLARE_PROJECT_NAME }} --branch=${{ steps.target.outputs.branch }}
+
+      - name: 정식 배포 확인
+        if: github.ref == 'refs/heads/release'
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          fetch() {
+            curl -fsS --max-time 40 --retry 5 --retry-delay 5 --retry-all-errors "$DEPLOYMENT_URL$1"
+          }
+          if ! fetch / | grep -q 'composeApp.js'; then
+            echo "::error::첫 화면이 열리지 않습니다. Cloudflare Pages에서 이전 배포로 되돌릴 수 있습니다."
+            exit 1
+          fi
+          if ! fetch '/api/v1/posts?page=1&size=1' | jq -e '.items | type == "array"' > /dev/null; then
+            echo "::error::글 목록을 불러오지 못합니다. Cloudflare의 Production 환경 변수와 운영 서버를 확인하세요."
+            exit 1
+          fi
 
       - name: 주소 남기기
         env:
