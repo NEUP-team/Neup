@@ -23,11 +23,13 @@ fun NeupIconButton(
     icon: DrawableResource,
     contentDescription: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     IconButton(
         onClick = onClick,
-        modifier = modifier.size(NeupIconButtonDimens.size)
+        modifier = modifier.size(NeupIconButtonDimens.size),
+        enabled = enabled
     ) {
         Icon(
             painter = painterResource(icon),

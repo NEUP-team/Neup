@@ -78,10 +78,9 @@
     <string name="post_detail_report_confirm">신고하기</string>
     <string name="post_detail_reported">신고했어요</string>
     <string name="post_detail_report_failed">신고하지 못했어요. 다시 시도해 주세요.</string>
-    <string name="post_detail_reason_title">빠진 이유</string>
-    <string name="post_detail_guides_title">입문 자료, 이 순서로 보세요</string>
+    <string name="post_detail_guides_title">여기부터 보세요</string>
     <string name="post_detail_guides_empty">아직 적은 입문 자료가 없어요.</string>
-    <string name="post_detail_next_step_title">다음 한 걸음</string>
+    <string name="post_detail_next_step_title">그다음엔</string>
     <string name="post_detail_next_step_empty">아직 적은 다음 한 걸음이 없어요.</string>
     <string name="post_detail_thanks_count">이 소개 덕분에 빠진 사람 %1$s명</string>
     <string name="post_detail_thanks_button">덕분에 빠졌어요</string>
@@ -105,7 +104,7 @@
     <string name="post_detail_related_posts_title">같은 포인트로 빠진 다른 최애</string>
     <string name="post_detail_related_posts_more">더보기</string>
     <string name="post_detail_comments_title">댓글 %1$s</string>
-    <string name="post_detail_comment_placeholder">이 소개에 대한 생각을 남겨 보세요</string>
+    <string name="post_detail_comment_placeholder">같이 좋아하는 마음을 남겨 주세요</string>
     <string name="post_detail_comments_empty">아직 댓글이 없어요. 처음으로 남겨 보세요.</string>
     <string name="post_detail_comments_empty_hidden">아직 댓글이 없어요.</string>
     <string name="post_detail_comment_author_badge">소개한 사람</string>

@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -11,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.preview.DummyData
+import com.neup.presentation.ui.component.NeupAvatar
+import com.neup.presentation.ui.component.NeupAvatarSize
 import com.neup.presentation.ui.component.NeupBadge
 import com.neup.presentation.ui.component.NeupBadgeColor
 import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
@@ -28,6 +31,7 @@ import org.jetbrains.compose.resources.stringResource
 private object PostCommentItemDimens {
     val spacing = 4.dp
     val headerSpacing = 6.dp
+    val avatarSpacing = 12.dp
 }
 
 @Composable
@@ -46,59 +50,69 @@ fun PostCommentItem(
     }
     val onActionClick = if (comment.isMine) onDeleteClick else onReportClick
 
-    Column(
+    Row(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(PostCommentItemDimens.spacing)
+        horizontalArrangement = Arrangement.spacedBy(PostCommentItemDimens.avatarSpacing)
     ) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(PostCommentItemDimens.headerSpacing),
-            verticalArrangement = Arrangement.spacedBy(PostCommentItemDimens.spacing),
-            itemVerticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = comment.authorNickname,
-                style = NeupTheme.typography.bodyMdBold
-            )
-
-            if (comment.isPostAuthor) {
-                NeupBadge(
-                    text = stringResource(Res.string.post_detail_comment_author_badge),
-                    color = NeupBadgeColor.NEUTRAL
-                )
-            }
-
-            if (comment.hasSentThanks) {
-                NeupBadge(
-                    text = stringResource(Res.string.post_detail_comment_thanks_badge),
-                    color = NeupBadgeColor.PRIMARY
-                )
-            }
-
-            Text(
-                text = formatRelativeTime(comment.createdAt),
-                color = NeupTheme.colors.textMuted,
-                style = NeupTheme.typography.captionLgRegular
-            )
-
-            if (isActionVisible) {
-                Text(
-                    text = stringResource(actionTextRes),
-                    modifier = Modifier.clickable(
-                        interactionSource = null,
-                        indication = null,
-                        enabled = !isReported,
-                        onClick = onActionClick
-                    ),
-                    color = NeupTheme.colors.textMuted,
-                    style = NeupTheme.typography.captionLgExtraBold
-                )
-            }
-        }
-
-        Text(
-            text = comment.content,
-            style = NeupTheme.typography.bodyMdRegular
+        NeupAvatar(
+            nickname = comment.authorNickname,
+            size = NeupAvatarSize.SMALL
         )
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(PostCommentItemDimens.spacing)
+        ) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(PostCommentItemDimens.headerSpacing),
+                verticalArrangement = Arrangement.spacedBy(PostCommentItemDimens.spacing),
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = comment.authorNickname,
+                    style = NeupTheme.typography.bodyMdBold
+                )
+
+                if (comment.isPostAuthor) {
+                    NeupBadge(
+                        text = stringResource(Res.string.post_detail_comment_author_badge),
+                        color = NeupBadgeColor.NEUTRAL
+                    )
+                }
+
+                if (comment.hasSentThanks) {
+                    NeupBadge(
+                        text = stringResource(Res.string.post_detail_comment_thanks_badge),
+                        color = NeupBadgeColor.PRIMARY
+                    )
+                }
+
+                Text(
+                    text = formatRelativeTime(comment.createdAt),
+                    color = NeupTheme.colors.textMuted,
+                    style = NeupTheme.typography.captionLgRegular
+                )
+
+                if (isActionVisible) {
+                    Text(
+                        text = stringResource(actionTextRes),
+                        modifier = Modifier.clickable(
+                            interactionSource = null,
+                            indication = null,
+                            enabled = !isReported,
+                            onClick = onActionClick
+                        ),
+                        color = NeupTheme.colors.textMuted,
+                        style = NeupTheme.typography.captionLgExtraBold
+                    )
+                }
+            }
+
+            Text(
+                text = comment.content,
+                style = NeupTheme.typography.bodyMdRegular
+            )
+        }
     }
 }
 

@@ -1,6 +1,5 @@
 package com.neup.presentation.ui.feed.postdetail.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -15,14 +14,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.preview.DummyData
-import com.neup.presentation.ui.feed.component.surfaceColor
-import com.neup.presentation.ui.feed.component.textColor
 import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.labelRes
-import com.neup.presentation.ui.model.postTitleRes
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
+import com.neup.resources.Res
+import com.neup.resources.post_author_favorite
 import org.jetbrains.compose.resources.stringResource
 
 private object RelatedPostCardDimens {
@@ -44,6 +42,8 @@ fun RelatedPostCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val hookLabels = matchedHooks.mapNotNull { it.labelRes() }.map { stringResource(it) }
+
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
     val radius = if (isPhone) RelatedPostCardDimens.phoneRadius else RelatedPostCardDimens.webRadius
     val shape = RoundedCornerShape(radius)
@@ -52,19 +52,6 @@ fun RelatedPostCard(
     } else {
         RelatedPostCardDimens.webPadding
     }
-    val categoryStyle = if (isPhone) {
-        NeupTheme.typography.captionMdExtraBold
-    } else {
-        NeupTheme.typography.captionLgExtraBold
-    }
-    val hooksStyle = if (isPhone) {
-        NeupTheme.typography.captionMdRegular
-    } else {
-        NeupTheme.typography.captionLgRegular
-    }
-    val categoryLabelRes = post.category.labelRes()
-    val titleRes = postTitleRes(post.subjectName)
-    val hookLabels = matchedHooks.mapNotNull { it.labelRes() }.map { stringResource(it) }
 
     Column(
         modifier = modifier
@@ -75,27 +62,24 @@ fun RelatedPostCard(
                 color = NeupTheme.colors.borderDefault,
                 shape = shape
             )
-            .background(post.category.surfaceColor())
             .clickable(onClick = onClick)
             .padding(padding)
     ) {
-        categoryLabelRes?.let {
-            Text(
-                text = stringResource(it),
-                color = post.category.textColor(),
-                style = categoryStyle
-            )
-        }
         Text(
-            text = stringResource(titleRes, post.subjectName),
+            text = stringResource(Res.string.post_author_favorite, post.authorNickname),
+            color = NeupTheme.colors.textMuted,
+            style = NeupTheme.typography.bodySmRegular
+        )
+        Text(
+            text = post.subjectName,
             modifier = Modifier.padding(top = RelatedPostCardDimens.titleTopPadding),
-            style = NeupTheme.typography.bodyLgBold
+            style = NeupTheme.typography.bodyXlBold
         )
         Text(
             text = hookLabels.joinToString(HOOK_SEPARATOR),
             modifier = Modifier.padding(top = RelatedPostCardDimens.hooksTopPadding),
-            color = NeupTheme.colors.textSubtle,
-            style = hooksStyle
+            color = NeupTheme.colors.primaryDefault,
+            style = NeupTheme.typography.bodySmBold
         )
     }
 }

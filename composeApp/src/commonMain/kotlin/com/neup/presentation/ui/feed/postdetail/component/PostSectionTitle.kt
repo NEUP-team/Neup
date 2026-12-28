@@ -20,8 +20,7 @@ fun PostSectionTitle(
     Text(
         text = text,
         modifier = modifier.padding(bottom = PostSectionTitleDimens.bottomPadding),
-        color = NeupTheme.colors.textMuted,
-        style = NeupTheme.typography.bodySmBold
+        style = NeupTheme.typography.headingSmExtraBold
     )
 }
 
@@ -29,6 +28,6 @@ fun PostSectionTitle(
 @Composable
 private fun PostSectionTitlePreview() {
     NeupTheme {
-        PostSectionTitle(text = "빠진 이유")
+        PostSectionTitle(text = "여기부터 보세요")
     }
 }

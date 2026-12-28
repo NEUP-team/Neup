@@ -1,23 +1,18 @@
 package com.neup.presentation.ui.feed.postdetail
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,13 +35,15 @@ import com.neup.presentation.ui.component.NeupListFooter
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
-import com.neup.presentation.ui.feed.component.PostHookTag
-import com.neup.presentation.ui.feed.component.textColor
+import com.neup.presentation.ui.feed.component.PostLead
+import com.neup.presentation.ui.feed.component.PostReason
+import com.neup.presentation.ui.feed.component.PostTitle
 import com.neup.presentation.ui.feed.postdetail.component.PostCommentForm
 import com.neup.presentation.ui.feed.postdetail.component.PostCommentItem
 import com.neup.presentation.ui.feed.postdetail.component.PostDetailSkeleton
 import com.neup.presentation.ui.feed.postdetail.component.PostEmptyText
 import com.neup.presentation.ui.feed.postdetail.component.PostGuideRow
+import com.neup.presentation.ui.feed.postdetail.component.PostNextStepText
 import com.neup.presentation.ui.feed.postdetail.component.PostReportDialog
 import com.neup.presentation.ui.feed.postdetail.component.PostSectionTitle
 import com.neup.presentation.ui.feed.postdetail.component.PostThanksSentBox
@@ -58,20 +55,17 @@ import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiEvent
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
-import com.neup.presentation.ui.feed.postdetail.model.PostGuideUiModel
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
-import com.neup.presentation.ui.model.PostHook
-import com.neup.presentation.ui.model.labelRes
-import com.neup.presentation.ui.model.postTitleRes
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.presentation.util.formatCount
 import com.neup.resources.Res
 import com.neup.resources.ic_arrow_back
+import com.neup.resources.ic_bookmark
+import com.neup.resources.ic_bookmark_filled
 import com.neup.resources.not_found_feed_button
 import com.neup.resources.post_detail_action_failed
-import com.neup.resources.post_detail_author
 import com.neup.resources.post_detail_back
 import com.neup.resources.post_detail_bookmark_button
 import com.neup.resources.post_detail_bookmark_failed
@@ -98,11 +92,8 @@ import com.neup.resources.post_detail_guides_empty
 import com.neup.resources.post_detail_guides_title
 import com.neup.resources.post_detail_hidden_notice
 import com.neup.resources.post_detail_load_failed
-import com.neup.resources.post_detail_next_step_empty
-import com.neup.resources.post_detail_next_step_title
 import com.neup.resources.post_detail_not_found_subtitle
 import com.neup.resources.post_detail_not_found_title
-import com.neup.resources.post_detail_reason_title
 import com.neup.resources.post_detail_related_posts_more
 import com.neup.resources.post_detail_related_posts_title
 import com.neup.resources.post_detail_report_button
@@ -125,22 +116,22 @@ private object PostDetailScreenDimens {
     val phoneContentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 24.dp)
     val webSectionSpacing = 32.dp
     val phoneSectionSpacing = 24.dp
-    val webBodySpacing = 40.dp
+    val webBodySpacing = 52.dp
+    val webIntroSpacing = 16.dp
+    val phoneIntroSpacing = 14.dp
+    val dividerThickness = 1.dp
     val headerSpacing = 8.dp
-    val authorRowSpacing = 8.dp
-    val hookRowTopPadding = 16.dp
-    val hookSpacing = 6.dp
-    val guideSpacing = 12.dp
-    val relatedPostMinWidth = 220.dp
+    val titleRowSpacing = 8.dp
+    val guidesBottomPadding = 12.dp
     val relatedPostSpacing = 12.dp
     val commentSpacing = 20.dp
-    val asideWidth = 300.dp
-    val asideRadius = 16.dp
-    val asideBorderWidth = 1.dp
-    val asidePadding = 20.dp
-    val asideSpacing = 16.dp
+    val thanksSpacing = 12.dp
+    val thanksButtonSpacing = 8.dp
     val notFoundSpacing = 24.dp
 }
+
+private const val INTRO_COLUMN_WEIGHT = 2f
+private const val RELATED_COLUMN_WEIGHT = 1f
 
 @Composable
 fun PostDetailScreen(
@@ -408,6 +399,11 @@ private fun PostDetailBody(
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
     val sectionSpacing = postDetailSectionSpacing(isPhone)
+    val introSpacing = if (isPhone) {
+        PostDetailScreenDimens.phoneIntroSpacing
+    } else {
+        PostDetailScreenDimens.webIntroSpacing
+    }
     val post = data.post
     val comments = data.comments
 
@@ -415,17 +411,26 @@ private fun PostDetailBody(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(sectionSpacing)
     ) {
-        PostHeaderSection(
-            post = post,
-            isReported = isPostReported,
-            onReportClick = onPostReportClick
-        )
-
         if (isPhone) {
-            PostMainSection(
+            Column(verticalArrangement = Arrangement.spacedBy(introSpacing)) {
+                PostHeaderSection(
+                    post = post,
+                    isReported = isPostReported,
+                    onReportClick = onPostReportClick
+                )
+
+                PostLead(reason = post.reason)
+
+                PostReason(
+                    reason = post.reason,
+                    hooks = post.hooks
+                )
+            }
+
+            PostGuidesSection(
                 post = post,
                 expandedGuideOrders = expandedGuideOrders,
-                isGuideEmbedVisible = isGuideEmbedVisible,
+                isEmbedVisible = isGuideEmbedVisible,
                 onGuideToggle = onGuideToggle,
                 onGuideLinkClick = onGuideLinkClick
             )
@@ -444,12 +449,22 @@ private fun PostDetailBody(
             )
 
             if (data.relatedPosts.items.isNotEmpty()) {
+                HorizontalDivider(
+                    thickness = PostDetailScreenDimens.dividerThickness,
+                    color = NeupTheme.colors.borderDefault
+                )
+
                 PostRelatedPostsSection(
                     data = data,
                     onPostClick = onRelatedPostClick,
                     onViewAllClick = onRelatedPostsViewAllClick
                 )
             }
+
+            HorizontalDivider(
+                thickness = PostDetailScreenDimens.dividerThickness,
+                color = NeupTheme.colors.borderDefault
+            )
 
             PostCommentsSection(
                 post = post,
@@ -470,24 +485,54 @@ private fun PostDetailBody(
                 horizontalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.webBodySpacing)
             ) {
                 Column(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(INTRO_COLUMN_WEIGHT),
                     verticalArrangement = Arrangement.spacedBy(sectionSpacing)
                 ) {
-                    PostMainSection(
+                    Column(verticalArrangement = Arrangement.spacedBy(introSpacing)) {
+                        PostHeaderSection(
+                            post = post,
+                            isReported = isPostReported,
+                            onReportClick = onPostReportClick
+                        )
+
+                        PostLead(reason = post.reason)
+
+                        PostReason(
+                            reason = post.reason,
+                            hooks = post.hooks
+                        )
+
+                        PostThanksSection(
+                            post = post,
+                            isThanksRequestEnabled = isThanksRequestEnabled,
+                            isBookmarkRequestEnabled = isBookmarkRequestEnabled,
+                            isPostDeleteRequestEnabled = isPostDeleteRequestEnabled,
+                            onThanksClick = onThanksClick,
+                            onThanksCancelClick = onThanksCancelClick,
+                            onBookmarkClick = onBookmarkClick,
+                            onBookmarkCancelClick = onBookmarkCancelClick,
+                            onEditClick = onEditClick,
+                            onPostDeleteClick = onPostDeleteClick
+                        )
+                    }
+
+                    HorizontalDivider(
+                        thickness = PostDetailScreenDimens.dividerThickness,
+                        color = NeupTheme.colors.borderDefault
+                    )
+
+                    PostGuidesSection(
                         post = post,
                         expandedGuideOrders = expandedGuideOrders,
-                        isGuideEmbedVisible = isGuideEmbedVisible,
+                        isEmbedVisible = isGuideEmbedVisible,
                         onGuideToggle = onGuideToggle,
                         onGuideLinkClick = onGuideLinkClick
                     )
 
-                    if (data.relatedPosts.items.isNotEmpty()) {
-                        PostRelatedPostsSection(
-                            data = data,
-                            onPostClick = onRelatedPostClick,
-                            onViewAllClick = onRelatedPostsViewAllClick
-                        )
-                    }
+                    HorizontalDivider(
+                        thickness = PostDetailScreenDimens.dividerThickness,
+                        color = NeupTheme.colors.borderDefault
+                    )
 
                     PostCommentsSection(
                         post = post,
@@ -505,19 +550,14 @@ private fun PostDetailBody(
                     )
                 }
 
-                PostThanksSection(
-                    post = post,
-                    isThanksRequestEnabled = isThanksRequestEnabled,
-                    isBookmarkRequestEnabled = isBookmarkRequestEnabled,
-                    isPostDeleteRequestEnabled = isPostDeleteRequestEnabled,
-                    onThanksClick = onThanksClick,
-                    onThanksCancelClick = onThanksCancelClick,
-                    onBookmarkClick = onBookmarkClick,
-                    onBookmarkCancelClick = onBookmarkCancelClick,
-                    onEditClick = onEditClick,
-                    onPostDeleteClick = onPostDeleteClick,
-                    modifier = Modifier.width(PostDetailScreenDimens.asideWidth)
-                )
+                if (data.relatedPosts.items.isNotEmpty()) {
+                    PostRelatedPostsSection(
+                        data = data,
+                        onPostClick = onRelatedPostClick,
+                        onViewAllClick = onRelatedPostsViewAllClick,
+                        modifier = Modifier.weight(RELATED_COLUMN_WEIGHT)
+                    )
+                }
             }
         }
     }
@@ -530,19 +570,6 @@ private fun PostHeaderSection(
     onReportClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val titleStyle = if (isPhone) {
-        NeupTheme.typography.headingMdExtraBold
-    } else {
-        NeupTheme.typography.headingLgExtraBold
-    }
-    val authorStyle = if (isPhone) {
-        NeupTheme.typography.bodySmRegular
-    } else {
-        NeupTheme.typography.bodyMdRegular
-    }
-    val categoryLabelRes = post.category.labelRes()
-    val titleRes = postTitleRes(post.subjectName)
     val reportTextRes = if (isReported) {
         Res.string.post_detail_report_done
     } else {
@@ -553,27 +580,14 @@ private fun PostHeaderSection(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.headerSpacing)
     ) {
-        categoryLabelRes?.let {
-            Text(
-                text = stringResource(it),
-                color = post.category.textColor(),
-                style = NeupTheme.typography.bodySmBold
-            )
-        }
-        Text(
-            text = stringResource(titleRes, post.subjectName),
-            style = titleStyle
-        )
-
         Row(
-            horizontalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.authorRowSpacing),
+            horizontalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.titleRowSpacing),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = stringResource(Res.string.post_detail_author, post.authorNickname),
-                modifier = Modifier.weight(weight = 1f, fill = false),
-                color = NeupTheme.colors.textMuted,
-                style = authorStyle
+            PostTitle(
+                authorNickname = post.authorNickname,
+                subjectName = post.subjectName,
+                modifier = Modifier.weight(1f)
             )
 
             if (!post.isMine) {
@@ -609,72 +623,8 @@ private fun PostHeaderSection(
 }
 
 @Composable
-private fun PostMainSection(
-    post: PostDetailUiModel,
-    expandedGuideOrders: Set<Int>,
-    isGuideEmbedVisible: Boolean,
-    onGuideToggle: (Int) -> Unit,
-    onGuideLinkClick: (Int, String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val sectionSpacing = postDetailSectionSpacing(isPhone)
-
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(sectionSpacing)
-    ) {
-        PostReasonSection(
-            reason = post.reason,
-            hooks = post.hooks
-        )
-
-        PostGuidesSection(
-            guides = post.guides,
-            expandedGuideOrders = expandedGuideOrders,
-            isEmbedVisible = isGuideEmbedVisible,
-            onGuideToggle = onGuideToggle,
-            onGuideLinkClick = onGuideLinkClick
-        )
-
-        PostNextStepSection(nextStep = post.nextStep)
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun PostReasonSection(
-    reason: String,
-    hooks: List<PostHook>,
-    modifier: Modifier = Modifier
-) {
-    val hookLabelResList = hooks.mapNotNull { it.labelRes() }
-
-    Column(modifier = modifier) {
-        PostSectionTitle(text = stringResource(Res.string.post_detail_reason_title))
-
-        Text(
-            text = reason,
-            style = postDetailBodyStyle()
-        )
-
-        if (hookLabelResList.isNotEmpty()) {
-            FlowRow(
-                modifier = Modifier.padding(top = PostDetailScreenDimens.hookRowTopPadding),
-                horizontalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.hookSpacing),
-                verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.hookSpacing)
-            ) {
-                hookLabelResList.forEach { labelRes ->
-                    PostHookTag(label = stringResource(labelRes))
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun PostGuidesSection(
-    guides: List<PostGuideUiModel>,
+    post: PostDetailUiModel,
     expandedGuideOrders: Set<Int>,
     isEmbedVisible: Boolean,
     onGuideToggle: (Int) -> Unit,
@@ -684,13 +634,11 @@ private fun PostGuidesSection(
     Column(modifier = modifier) {
         PostSectionTitle(text = stringResource(Res.string.post_detail_guides_title))
 
-        if (guides.isEmpty()) {
-            PostEmptyText(text = stringResource(Res.string.post_detail_guides_empty))
-        } else {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.guideSpacing)
-            ) {
-                guides.forEach { guide ->
+        Column(modifier = Modifier.padding(bottom = PostDetailScreenDimens.guidesBottomPadding)) {
+            if (post.guides.isEmpty()) {
+                PostEmptyText(text = stringResource(Res.string.post_detail_guides_empty))
+            } else {
+                post.guides.forEach { guide ->
                     PostGuideRow(
                         isExpanded = guide.order in expandedGuideOrders,
                         onToggle = { onGuideToggle(guide.order) },
@@ -701,29 +649,11 @@ private fun PostGuidesSection(
                 }
             }
         }
+
+        PostNextStepText(nextStep = post.nextStep)
     }
 }
 
-@Composable
-private fun PostNextStepSection(
-    nextStep: String?,
-    modifier: Modifier = Modifier
-) {
-    Column(modifier = modifier) {
-        PostSectionTitle(text = stringResource(Res.string.post_detail_next_step_title))
-
-        if (nextStep == null) {
-            PostEmptyText(text = stringResource(Res.string.post_detail_next_step_empty))
-        } else {
-            Text(
-                text = nextStep,
-                style = postDetailBodyStyle()
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PostRelatedPostsSection(
     data: PostDetailData,
@@ -734,19 +664,14 @@ private fun PostRelatedPostsSection(
     Column(modifier = modifier) {
         PostSectionTitle(text = stringResource(Res.string.post_detail_related_posts_title))
 
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.relatedPostSpacing),
+        Column(
             verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.relatedPostSpacing)
         ) {
             data.relatedPosts.items.forEach { relatedPost ->
                 RelatedPostCard(
                     post = relatedPost,
                     matchedHooks = relatedPost.hooks.filter { hook -> hook in data.post.hooks },
-                    onClick = { onPostClick(relatedPost.id) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .widthIn(min = PostDetailScreenDimens.relatedPostMinWidth)
+                    onClick = { onPostClick(relatedPost.id) }
                 )
             }
         }
@@ -841,7 +766,6 @@ private fun PostThanksSection(
     onPostDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(PostDetailScreenDimens.asideRadius)
     val thanksCountText = formatCount(post.thanksCount)
     val bookmarkTextRes = if (post.isBookmarked) {
         Res.string.post_detail_bookmarked
@@ -849,67 +773,68 @@ private fun PostThanksSection(
         Res.string.post_detail_bookmark_button
     }
     val onBookmarkButtonClick = if (post.isBookmarked) onBookmarkCancelClick else onBookmarkClick
-    val bookmarkButtonColor = if (post.isBookmarked) {
-        NeupButtonColor.SELECTED
+    val bookmarkIcon = if (post.isBookmarked) {
+        Res.drawable.ic_bookmark_filled
     } else {
-        NeupButtonColor.SECONDARY
+        Res.drawable.ic_bookmark
     }
 
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .border(
-                width = PostDetailScreenDimens.asideBorderWidth,
-                color = NeupTheme.colors.borderDefault,
-                shape = shape
-            )
-            .padding(PostDetailScreenDimens.asidePadding),
-        verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.asideSpacing)
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.thanksSpacing)
     ) {
         Text(
             text = stringResource(Res.string.post_detail_thanks_count, thanksCountText),
-            style = NeupTheme.typography.bodyMdBold
+            color = NeupTheme.colors.textMuted,
+            style = NeupTheme.typography.bodySmRegular
         )
 
-        if (!post.isMine) {
-            if (post.isThanked) {
-                PostThanksSentBox(
-                    isCancelEnabled = isThanksRequestEnabled,
-                    onCancelClick = onThanksCancelClick
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(
+                PostDetailScreenDimens.thanksButtonSpacing
+            ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (!post.isMine) {
+                if (post.isThanked) {
+                    PostThanksSentBox(
+                        isCancelEnabled = isThanksRequestEnabled,
+                        onCancelClick = onThanksCancelClick,
+                        modifier = Modifier.weight(1f)
+                    )
+                } else {
+                    NeupButton(
+                        text = stringResource(Res.string.post_detail_thanks_button),
+                        onClick = onThanksClick,
+                        modifier = Modifier.weight(1f),
+                        enabled = isThanksRequestEnabled
+                    )
+                }
+
+                NeupIconButton(
+                    icon = bookmarkIcon,
+                    contentDescription = stringResource(bookmarkTextRes),
+                    onClick = onBookmarkButtonClick,
+                    enabled = isBookmarkRequestEnabled
                 )
             } else {
+                if (!post.isHidden) {
+                    NeupButton(
+                        text = stringResource(Res.string.post_detail_edit_button),
+                        onClick = onEditClick,
+                        modifier = Modifier.weight(1f),
+                        color = NeupButtonColor.SECONDARY
+                    )
+                }
+
                 NeupButton(
-                    text = stringResource(Res.string.post_detail_thanks_button),
-                    onClick = onThanksClick,
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = isThanksRequestEnabled
+                    text = stringResource(Res.string.post_detail_delete_button),
+                    onClick = onPostDeleteClick,
+                    modifier = Modifier.weight(1f),
+                    color = NeupButtonColor.SECONDARY,
+                    enabled = isPostDeleteRequestEnabled
                 )
             }
-
-            NeupButton(
-                text = stringResource(bookmarkTextRes),
-                onClick = onBookmarkButtonClick,
-                modifier = Modifier.fillMaxWidth(),
-                color = bookmarkButtonColor,
-                enabled = isBookmarkRequestEnabled
-            )
-        } else {
-            if (!post.isHidden) {
-                NeupButton(
-                    text = stringResource(Res.string.post_detail_edit_button),
-                    onClick = onEditClick,
-                    modifier = Modifier.fillMaxWidth(),
-                    color = NeupButtonColor.SECONDARY
-                )
-            }
-
-            NeupButton(
-                text = stringResource(Res.string.post_detail_delete_button),
-                onClick = onPostDeleteClick,
-                modifier = Modifier.fillMaxWidth(),
-                color = NeupButtonColor.SECONDARY,
-                enabled = isPostDeleteRequestEnabled
-            )
         }
     }
 }
@@ -935,13 +860,6 @@ private fun PostNotFoundSection(
             onClick = onFeedClick
         )
     }
-}
-
-@Composable
-private fun postDetailBodyStyle() = if (NeupTheme.layoutType == NeupLayoutType.PHONE) {
-    NeupTheme.typography.bodyMdRegular
-} else {
-    NeupTheme.typography.bodyXlRegular
 }
 
 private fun postDetailSectionSpacing(isPhone: Boolean) = if (isPhone) {

@@ -1,7 +1,5 @@
 package com.neup.presentation.ui.feed.postdetail.component
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,13 +10,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.preview.DummyData
@@ -38,13 +34,10 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private object PostGuideRowDimens {
-    val radius = 14.dp
-    val borderWidth = 1.dp
-    val webPadding = 18.dp
-    val phonePadding = 14.dp
+    val verticalPadding = 12.dp
     val webSpacing = 16.dp
     val phoneSpacing = 12.dp
-    val orderSize = 34.dp
+    val orderMinWidth = 16.dp
     val textSpacing = 2.dp
     val embedLinkSpacing = 8.dp
     val hiddenEmbedSize = 0.dp
@@ -62,21 +55,15 @@ fun PostGuideRow(
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val shape = RoundedCornerShape(PostGuideRowDimens.radius)
-    val padding = if (isPhone) {
-        PostGuideRowDimens.phonePadding
-    } else {
-        PostGuideRowDimens.webPadding
-    }
     val spacing = if (isPhone) {
         PostGuideRowDimens.phoneSpacing
     } else {
         PostGuideRowDimens.webSpacing
     }
     val titleStyle = if (isPhone) {
-        NeupTheme.typography.bodyMdRegular
+        NeupTheme.typography.bodyLgBold
     } else {
-        NeupTheme.typography.bodyXlRegular
+        NeupTheme.typography.bodyXlBold
     }
     val kindLabelRes = guide.format.labelRes()
     val actionLabelRes = guide.open.actionLabelRes(isExpanded)
@@ -90,53 +77,41 @@ fun PostGuideRow(
         PostGuideOpen.None -> null
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .border(
-                width = PostGuideRowDimens.borderWidth,
-                color = NeupTheme.colors.borderDefault,
-                shape = shape
-            )
-    ) {
+    Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(enabled = onClick != null) { onClick?.invoke() }
-                .padding(padding),
+                .clickable(
+                    interactionSource = null,
+                    indication = null,
+                    enabled = onClick != null
+                ) { onClick?.invoke() }
+                .padding(vertical = PostGuideRowDimens.verticalPadding),
             horizontalArrangement = Arrangement.spacedBy(spacing),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(PostGuideRowDimens.orderSize)
-                    .clip(CircleShape)
-                    .background(NeupTheme.colors.surfaceInverse),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = guide.order.toString(),
-                    color = NeupTheme.colors.textInverse,
-                    style = NeupTheme.typography.bodyMdExtraBold
-                )
-            }
+            Text(
+                text = guide.order.toString(),
+                modifier = Modifier.widthIn(min = PostGuideRowDimens.orderMinWidth),
+                color = NeupTheme.colors.primaryDefault,
+                style = NeupTheme.typography.headingSmExtraBold
+            )
 
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(PostGuideRowDimens.textSpacing)
             ) {
-                kindLabelRes?.let {
-                    Text(
-                        text = stringResource(it),
-                        color = NeupTheme.colors.textMuted,
-                        style = NeupTheme.typography.captionLgExtraBold
-                    )
-                }
                 Text(
                     text = guide.title,
                     style = titleStyle
                 )
+                kindLabelRes?.let {
+                    Text(
+                        text = stringResource(it),
+                        color = NeupTheme.colors.textMuted,
+                        style = NeupTheme.typography.bodySmRegular
+                    )
+                }
             }
 
             actionLabelRes?.let {
@@ -154,11 +129,7 @@ fun PostGuideRow(
                 title = guide.title,
                 isVisible = isEmbedVisible,
                 onLinkClick = onLinkClick,
-                modifier = Modifier.padding(
-                    start = padding,
-                    end = padding,
-                    bottom = padding
-                )
+                modifier = Modifier.padding(bottom = PostGuideRowDimens.verticalPadding)
             )
         }
     }
@@ -199,7 +170,10 @@ private fun GuideEmbedContent(
 
                 Text(
                     text = stringResource(Res.string.post_guide_open_youtube),
-                    modifier = Modifier.clickable { onLinkClick(open.url) },
+                    modifier = Modifier.clickable(
+                        interactionSource = null,
+                        indication = null
+                    ) { onLinkClick(open.url) },
                     color = NeupTheme.colors.textMuted,
                     style = NeupTheme.typography.captionLgExtraBold
                 )
