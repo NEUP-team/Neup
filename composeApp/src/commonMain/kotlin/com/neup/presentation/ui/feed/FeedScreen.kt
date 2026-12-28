@@ -29,9 +29,9 @@ import com.neup.presentation.ui.component.NeupEmptyPlaceholder
 import com.neup.presentation.ui.component.NeupFilterChip
 import com.neup.presentation.ui.component.NeupFilterChipType
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
+import com.neup.presentation.ui.component.NeupPageBar
+import com.neup.presentation.ui.component.dialog.NeupPageInputDialog
 import com.neup.presentation.ui.feed.component.FeedCategoryTab
-import com.neup.presentation.ui.feed.component.FeedPageBar
-import com.neup.presentation.ui.feed.component.FeedPageInputDialog
 import com.neup.presentation.ui.feed.component.PostActionBar
 import com.neup.presentation.ui.feed.component.PostCard
 import com.neup.presentation.ui.feed.component.PostCardSkeleton
@@ -214,7 +214,7 @@ private fun FeedContent(
 
     if (uiState.isPageInputDialogVisible) {
         uiState.loadState.loadedValue?.let { postPage ->
-            FeedPageInputDialog(
+            NeupPageInputDialog(
                 totalPages = postPage.totalPages,
                 inputFieldState = pageInputFieldState,
                 onDismiss = { onAction(FeedUiAction.PageInputDismiss) },
@@ -331,7 +331,7 @@ private fun LazyListScope.postItems(
 
     if (postPage.totalPages > 1) {
         item {
-            FeedPageBar(
+            NeupPageBar(
                 page = postPage.page,
                 totalPages = postPage.totalPages,
                 inputFieldState = pageInputFieldState,
