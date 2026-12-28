@@ -23,8 +23,4 @@ data class FeedUiState(
 
     val loggedInUserId: Long?
         get() = (loginState as? LoginState.LoggedIn)?.userId
-
-    companion object {
-        const val PAGE_INPUT_MAX_LENGTH = 5
-    }
 }

@@ -66,6 +66,17 @@ sealed interface AnalyticsEvent {
         )
     }
 
+    data class PostShare(
+        val postId: Long,
+        val category: PostCategory
+    ) : AnalyticsEvent {
+        override val name = "post_share"
+        override val properties = mapOf(
+            "post_id" to postId,
+            "category" to category.name
+        )
+    }
+
     data class RelatedPostClick(
         val postId: Long,
         val source: RelatedPostSource

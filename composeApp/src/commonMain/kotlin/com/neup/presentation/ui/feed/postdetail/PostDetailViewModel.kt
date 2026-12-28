@@ -31,8 +31,10 @@ import com.neup.presentation.analytics.trackEvent
 import com.neup.presentation.model.LoginState
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
+import com.neup.presentation.ui.feed.PostSharer
 import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.feed.model.PostErrorCode
+import com.neup.presentation.ui.feed.model.PostShareResult
 import com.neup.presentation.ui.feed.model.toUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailData
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
@@ -42,6 +44,7 @@ import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
 import com.neup.presentation.ui.feed.postdetail.model.toUiModel
 import com.neup.presentation.ui.model.loadedValue
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -72,7 +75,8 @@ class PostDetailViewModel(
     private val loginSession: LoginSession,
     private val loginGuide: LoginGuide,
     private val postChangeBus: PostChangeBus,
-    private val uriHandler: UriHandler
+    private val uriHandler: UriHandler,
+    private val postSharer: PostSharer
 ) : ViewModel() {
     private val postId = savedStateHandle.toRoute<AppRoute.PostDetail>().postId
 
@@ -118,6 +122,8 @@ class PostDetailViewModel(
             PostDetailUiAction.ThanksClick -> sendThanks(state)
 
             PostDetailUiAction.ThanksCancelClick -> cancelThanks(state)
+
+            PostDetailUiAction.ShareClick -> sharePost(state)
 
             PostDetailUiAction.BookmarkClick -> addBookmark(state)
 
@@ -388,6 +394,27 @@ class PostDetailViewModel(
             isThanked = isThanked
         )
         _uiState.update { reduce(it, mutation) }
+    }
+
+    private fun sharePost(state: PostDetailUiState) {
+        val post = state.loadState.loadedValue?.post ?: return
+
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            when (postSharer.share(postId = postId, subjectName = post.subjectName)) {
+                PostShareResult.SHARED -> {
+                    trackEvent(AnalyticsEvent.PostShare(postId, post.category))
+                }
+
+                PostShareResult.LINK_COPIED -> {
+                    trackEvent(AnalyticsEvent.PostShare(postId, post.category))
+                    sendEvent(PostDetailUiEvent.ShowLinkCopiedSnackbar)
+                }
+
+                PostShareResult.CANCELED -> Unit
+
+                PostShareResult.FAILED -> sendEvent(PostDetailUiEvent.ShowShareFailedSnackbar)
+            }
+        }
     }
 
     private fun addBookmark(state: PostDetailUiState) {

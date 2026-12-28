@@ -21,6 +21,8 @@ sealed interface FeedUiAction {
 
     data class ThanksCancelClick(val postId: Long) : FeedUiAction
 
+    data class ShareClick(val postId: Long) : SideEffectOnly
+
     data class BookmarkClick(val postId: Long) : FeedUiAction
 
     data class BookmarkCancelClick(val postId: Long) : FeedUiAction

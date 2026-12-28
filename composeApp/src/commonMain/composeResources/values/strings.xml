@@ -9,6 +9,17 @@
     <!-- 목록 -->
     <string name="list_more">더보기</string>
 
+    <!-- 페이지 번호 -->
+    <string name="page_previous">‹</string>
+    <string name="page_previous_description">이전 페이지</string>
+    <string name="page_next">›</string>
+    <string name="page_next_description">다음 페이지</string>
+    <string name="page_position">%1$s / %2$s</string>
+    <string name="page_input_placeholder">1~%1$s</string>
+    <string name="page_input_submit">이동</string>
+    <string name="page_input_title">몇 페이지로 갈까요?</string>
+    <string name="page_input_dismiss">취소</string>
+
     <!-- 메뉴 -->
     <string name="menu_feed">구경하기</string>
     <string name="menu_my_page">나의 최애들</string>
@@ -22,21 +33,14 @@
     <string name="feed_clear_filters">조건 지우기</string>
     <string name="feed_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>
 
-    <string name="feed_page_previous">‹</string>
-    <string name="feed_page_previous_description">이전 페이지</string>
-    <string name="feed_page_next">›</string>
-    <string name="feed_page_next_description">다음 페이지</string>
-    <string name="feed_page_position">%1$s / %2$s</string>
-    <string name="feed_page_input_placeholder">1~%1$s</string>
-    <string name="feed_page_input_submit">이동</string>
-    <string name="feed_page_input_title">몇 페이지로 갈까요?</string>
-    <string name="feed_page_input_dismiss">취소</string>
-
     <!-- 소개 글 -->
     <string name="post_author_favorite">%1$s의 최애</string>
     <string name="post_hooks_fallen">%1$s에 빠졌어요</string>
     <string name="post_thanks_count">덕분에 빠진 사람 %1$s명</string>
     <string name="post_comment_view">댓글 보기</string>
+    <string name="post_share">공유하기</string>
+    <string name="post_share_link_copied">링크를 복사했어요</string>
+    <string name="post_share_failed">공유하지 못했어요. 다시 시도해 주세요.</string>
     <string name="post_hidden_badge">숨겨진 글</string>
     <string name="post_category_idol">아이돌</string>
     <string name="post_category_character">캐릭터</string>

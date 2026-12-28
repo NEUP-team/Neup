@@ -67,6 +67,7 @@ import com.neup.resources.Res
 import com.neup.resources.ic_arrow_back
 import com.neup.resources.ic_bookmark
 import com.neup.resources.ic_bookmark_filled
+import com.neup.resources.ic_share
 import com.neup.resources.not_found_feed_button
 import com.neup.resources.post_detail_action_failed
 import com.neup.resources.post_detail_back
@@ -107,6 +108,9 @@ import com.neup.resources.post_detail_reported
 import com.neup.resources.post_detail_thanks_button
 import com.neup.resources.post_detail_thanks_count
 import com.neup.resources.post_hidden_badge
+import com.neup.resources.post_share
+import com.neup.resources.post_share_failed
+import com.neup.resources.post_share_link_copied
 import com.neup.resources.post_write_submit_failed
 import com.neup.resources.too_many_requests
 import org.jetbrains.compose.resources.getString
@@ -195,6 +199,14 @@ fun PostDetailScreen(
                     snackbar.show(getString(Res.string.post_detail_bookmark_failed))
                 }
 
+                PostDetailUiEvent.ShowLinkCopiedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_share_link_copied))
+                }
+
+                PostDetailUiEvent.ShowShareFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_share_failed))
+                }
+
                 PostDetailUiEvent.ShowCommentSubmitFailedSnackbar -> {
                     snackbar.show(getString(Res.string.post_write_submit_failed))
                 }
@@ -278,6 +290,7 @@ private fun PostDetailContent(
                     },
                     onThanksClick = { onAction(PostDetailUiAction.ThanksClick) },
                     onThanksCancelClick = { onAction(PostDetailUiAction.ThanksCancelClick) },
+                    onShareClick = { onAction(PostDetailUiAction.ShareClick) },
                     onBookmarkClick = { onAction(PostDetailUiAction.BookmarkClick) },
                     onBookmarkCancelClick = { onAction(PostDetailUiAction.BookmarkCancelClick) },
                     onEditClick = { onAction(PostDetailUiAction.EditClick) },
@@ -385,6 +398,7 @@ private fun PostDetailBody(
     onGuideLinkClick: (Int, String) -> Unit,
     onThanksClick: () -> Unit,
     onThanksCancelClick: () -> Unit,
+    onShareClick: () -> Unit,
     onBookmarkClick: () -> Unit,
     onBookmarkCancelClick: () -> Unit,
     onEditClick: () -> Unit,
@@ -444,6 +458,7 @@ private fun PostDetailBody(
                 isPostDeleteRequestEnabled = isPostDeleteRequestEnabled,
                 onThanksClick = onThanksClick,
                 onThanksCancelClick = onThanksCancelClick,
+                onShareClick = onShareClick,
                 onBookmarkClick = onBookmarkClick,
                 onBookmarkCancelClick = onBookmarkCancelClick,
                 onEditClick = onEditClick,
@@ -512,6 +527,7 @@ private fun PostDetailBody(
                             isPostDeleteRequestEnabled = isPostDeleteRequestEnabled,
                             onThanksClick = onThanksClick,
                             onThanksCancelClick = onThanksCancelClick,
+                            onShareClick = onShareClick,
                             onBookmarkClick = onBookmarkClick,
                             onBookmarkCancelClick = onBookmarkCancelClick,
                             onEditClick = onEditClick,
@@ -740,7 +756,8 @@ private fun PostCommentsSection(
                     PostCommentItem(
                         comment = comment,
                         isReported = comment.id in reportedCommentIds,
-                        isActionVisible = !post.isHidden,
+                        isDeletable = !post.isHidden && (post.isMine || comment.isMine),
+                        isReportable = !post.isHidden && !comment.isMine,
                         onDeleteClick = { onDeleteClick(comment.id) },
                         onReportClick = { onReportClick(comment.id) }
                     )
@@ -770,6 +787,7 @@ private fun PostThanksSection(
     isPostDeleteRequestEnabled: Boolean,
     onThanksClick: () -> Unit,
     onThanksCancelClick: () -> Unit,
+    onShareClick: () -> Unit,
     onBookmarkClick: () -> Unit,
     onBookmarkCancelClick: () -> Unit,
     onEditClick: () -> Unit,
@@ -822,6 +840,11 @@ private fun PostThanksSection(
                 }
 
                 NeupIconButton(
+                    icon = Res.drawable.ic_share,
+                    contentDescription = stringResource(Res.string.post_share),
+                    onClick = onShareClick
+                )
+                NeupIconButton(
                     icon = bookmarkIcon,
                     contentDescription = stringResource(bookmarkTextRes),
                     onClick = onBookmarkButtonClick,
@@ -844,6 +867,14 @@ private fun PostThanksSection(
                     color = NeupButtonColor.SECONDARY,
                     enabled = isPostDeleteRequestEnabled
                 )
+
+                if (!post.isHidden) {
+                    NeupIconButton(
+                        icon = Res.drawable.ic_share,
+                        contentDescription = stringResource(Res.string.post_share),
+                        onClick = onShareClick
+                    )
+                }
             }
         }
     }

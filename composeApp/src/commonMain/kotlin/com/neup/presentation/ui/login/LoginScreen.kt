@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -19,7 +18,6 @@ import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.login.component.LoginProviderButton
 import com.neup.presentation.ui.login.model.LoginProvider
 import com.neup.presentation.ui.login.model.LoginUiAction
-import com.neup.presentation.ui.login.model.LoginUiEvent
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
@@ -43,18 +41,6 @@ fun LoginScreen(
     modifier: Modifier = Modifier,
     viewModel: LoginViewModel = koinViewModel()
 ) {
-    val loginProviderNavigation = rememberLoginProviderNavigation()
-
-    LaunchedEffect(viewModel, loginProviderNavigation) {
-        viewModel.uiEvent.collect { event ->
-            when (event) {
-                is LoginUiEvent.NavigateToProvider -> {
-                    loginProviderNavigation.navigateToProvider(event.provider)
-                }
-            }
-        }
-    }
-
     LoginContent(
         onAction = viewModel::onAction,
         modifier = modifier

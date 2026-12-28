@@ -21,10 +21,12 @@ import com.neup.presentation.ui.feed.model.FeedUiEvent
 import com.neup.presentation.ui.feed.model.FeedUiState
 import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.feed.model.PostErrorCode
+import com.neup.presentation.ui.feed.model.PostShareResult
 import com.neup.presentation.ui.feed.model.toUiModel
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.loadedValue
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -43,7 +45,8 @@ class FeedViewModel(
     private val removeBookmarkUseCase: RemoveBookmarkUseCase,
     private val loginSession: LoginSession,
     private val loginGuide: LoginGuide,
-    private val postChangeBus: PostChangeBus
+    private val postChangeBus: PostChangeBus,
+    private val postSharer: PostSharer
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(FeedUiState())
     val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
@@ -88,6 +91,8 @@ class FeedViewModel(
             is FeedUiAction.ThanksClick -> sendThanks(state, action.postId)
 
             is FeedUiAction.ThanksCancelClick -> cancelThanks(state, action.postId)
+
+            is FeedUiAction.ShareClick -> sharePost(state, action.postId)
 
             is FeedUiAction.BookmarkClick -> addBookmark(state, action.postId)
 
@@ -242,6 +247,27 @@ class FeedViewModel(
             isThanked = isThanked
         )
         _uiState.update { reduce(it, mutation) }
+    }
+
+    private fun sharePost(state: FeedUiState, postId: Long) {
+        val post = state.loadState.loadedValue?.items?.find { post -> post.id == postId } ?: return
+
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            when (postSharer.share(postId = postId, subjectName = post.subjectName)) {
+                PostShareResult.SHARED -> {
+                    trackEvent(AnalyticsEvent.PostShare(postId, post.category))
+                }
+
+                PostShareResult.LINK_COPIED -> {
+                    trackEvent(AnalyticsEvent.PostShare(postId, post.category))
+                    sendEvent(FeedUiEvent.ShowLinkCopiedSnackbar)
+                }
+
+                PostShareResult.CANCELED -> Unit
+
+                PostShareResult.FAILED -> sendEvent(FeedUiEvent.ShowShareFailedSnackbar)
+            }
+        }
     }
 
     private fun addBookmark(state: FeedUiState, postId: Long) {

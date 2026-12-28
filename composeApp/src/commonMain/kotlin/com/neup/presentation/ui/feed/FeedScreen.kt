@@ -29,9 +29,9 @@ import com.neup.presentation.ui.component.NeupEmptyPlaceholder
 import com.neup.presentation.ui.component.NeupFilterChip
 import com.neup.presentation.ui.component.NeupFilterChipType
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
+import com.neup.presentation.ui.component.NeupPageBar
+import com.neup.presentation.ui.component.dialog.NeupPageInputDialog
 import com.neup.presentation.ui.feed.component.FeedCategoryTab
-import com.neup.presentation.ui.feed.component.FeedPageBar
-import com.neup.presentation.ui.feed.component.FeedPageInputDialog
 import com.neup.presentation.ui.feed.component.PostActionBar
 import com.neup.presentation.ui.feed.component.PostCard
 import com.neup.presentation.ui.feed.component.PostCardSkeleton
@@ -55,6 +55,8 @@ import com.neup.resources.feed_load_failed
 import com.neup.resources.feed_post_count
 import com.neup.resources.post_detail_action_failed
 import com.neup.resources.post_detail_bookmark_failed
+import com.neup.resources.post_share_failed
+import com.neup.resources.post_share_link_copied
 import com.neup.resources.too_many_requests
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -107,6 +109,14 @@ fun FeedScreen(
 
                 FeedUiEvent.ShowBookmarkFailedSnackbar -> {
                     snackbar.show(getString(Res.string.post_detail_bookmark_failed))
+                }
+
+                FeedUiEvent.ShowLinkCopiedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_share_link_copied))
+                }
+
+                FeedUiEvent.ShowShareFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_share_failed))
                 }
             }
         }
@@ -185,6 +195,7 @@ private fun FeedContent(
                     onThanksCancelClick = { postId ->
                         onAction(FeedUiAction.ThanksCancelClick(postId))
                     },
+                    onShareClick = { postId -> onAction(FeedUiAction.ShareClick(postId)) },
                     onBookmarkClick = { postId -> onAction(FeedUiAction.BookmarkClick(postId)) },
                     onBookmarkCancelClick = { postId ->
                         onAction(FeedUiAction.BookmarkCancelClick(postId))
@@ -203,7 +214,7 @@ private fun FeedContent(
 
     if (uiState.isPageInputDialogVisible) {
         uiState.loadState.loadedValue?.let { postPage ->
-            FeedPageInputDialog(
+            NeupPageInputDialog(
                 totalPages = postPage.totalPages,
                 inputFieldState = pageInputFieldState,
                 onDismiss = { onAction(FeedUiAction.PageInputDismiss) },
@@ -273,6 +284,7 @@ private fun LazyListScope.postItems(
     onPostClick: (Long) -> Unit,
     onThanksClick: (Long) -> Unit,
     onThanksCancelClick: (Long) -> Unit,
+    onShareClick: (Long) -> Unit,
     onBookmarkClick: (Long) -> Unit,
     onBookmarkCancelClick: (Long) -> Unit,
     onPageClick: (Int) -> Unit,
@@ -309,6 +321,7 @@ private fun LazyListScope.postItems(
                     onThanksClick = { onThanksClick(post.id) },
                     onThanksCancelClick = { onThanksCancelClick(post.id) },
                     onCommentClick = { onPostClick(post.id) },
+                    onShareClick = { onShareClick(post.id) },
                     onBookmarkClick = { onBookmarkClick(post.id) },
                     onBookmarkCancelClick = { onBookmarkCancelClick(post.id) }
                 )
@@ -318,7 +331,7 @@ private fun LazyListScope.postItems(
 
     if (postPage.totalPages > 1) {
         item {
-            FeedPageBar(
+            NeupPageBar(
                 page = postPage.page,
                 totalPages = postPage.totalPages,
                 inputFieldState = pageInputFieldState,

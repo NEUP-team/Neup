@@ -26,7 +26,7 @@ val viewModelModule = module {
     single { ReactionChangeBus() }
 
     viewModel { AppViewModel(get(), get(), get(), get(), get()) }
-    viewModel { LoginViewModel() }
+    viewModel { LoginViewModel(get()) }
     viewModel { params ->
         LoginCallbackViewModel(
             isLoginFailed = params[0],
@@ -36,7 +36,7 @@ val viewModelModule = module {
         )
     }
     viewModel { NicknameViewModel(get(), get()) }
-    viewModel { FeedViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { FeedViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { params ->
         PostDetailViewModel(
             savedStateHandle = get(),
@@ -55,7 +55,8 @@ val viewModelModule = module {
             loginSession = get(),
             loginGuide = get(),
             postChangeBus = get(),
-            uriHandler = params.get()
+            uriHandler = params.get(),
+            postSharer = get()
         )
     }
     viewModel { RelatedPostsViewModel(get(), get(), get()) }
