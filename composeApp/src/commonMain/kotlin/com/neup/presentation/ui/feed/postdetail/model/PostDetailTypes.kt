@@ -15,8 +15,8 @@ sealed interface PostGuideOpen {
 }
 
 enum class PostReportReason {
-    SPAM,
     ABUSE,
+    SPAM,
     SEXUAL,
     ILLEGAL,
     PERSONAL_INFO,
