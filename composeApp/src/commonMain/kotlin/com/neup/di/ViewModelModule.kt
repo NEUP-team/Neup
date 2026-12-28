@@ -26,7 +26,7 @@ val viewModelModule = module {
     single { ReactionChangeBus() }
 
     viewModel { AppViewModel(get(), get(), get(), get(), get()) }
-    viewModel { LoginViewModel() }
+    viewModel { LoginViewModel(get()) }
     viewModel { params ->
         LoginCallbackViewModel(
             isLoginFailed = params[0],
