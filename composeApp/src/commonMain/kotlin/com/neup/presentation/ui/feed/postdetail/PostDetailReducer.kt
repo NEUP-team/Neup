@@ -70,8 +70,16 @@ internal fun reduce(state: PostDetailUiState, action: PostDetailUiAction): PostD
             }
         }
 
+        PostDetailUiAction.CommentsEndReach -> {
+            if (state.isCommentsEndReachEnabled) state.copy(isCommentListLoading = true) else state
+        }
+
         PostDetailUiAction.CommentsLoadMoreClick -> {
-            if (state.isCommentsLoadMoreEnabled) state.copy(isCommentListLoading = true) else state
+            if (state.isCommentsLoadMoreEnabled) {
+                state.copy(isCommentListLoading = true, isCommentListLoadFailed = false)
+            } else {
+                state
+            }
         }
 
         is PostDetailUiAction.ReportReasonSelect -> {
@@ -163,7 +171,9 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
             state.copy(loadState = loadState, isCommentListLoading = false)
         }
 
-        PostDetailMutation.NextCommentsLoadFailed -> state.copy(isCommentListLoading = false)
+        PostDetailMutation.NextCommentsLoadFailed -> {
+            state.copy(isCommentListLoading = false, isCommentListLoadFailed = true)
+        }
 
         is PostDetailMutation.LoginStateChanged -> state.copy(loginState = mutation.loginState)
 

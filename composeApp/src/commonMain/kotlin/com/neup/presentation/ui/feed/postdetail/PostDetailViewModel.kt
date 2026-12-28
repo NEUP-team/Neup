@@ -143,6 +143,8 @@ class PostDetailViewModel(
 
             is PostDetailUiAction.CommentReportClick -> prepareReport(state)
 
+            PostDetailUiAction.CommentsEndReach -> fetchNextCommentsAtEnd(state)
+
             PostDetailUiAction.CommentsLoadMoreClick -> fetchNextComments(state)
 
             PostDetailUiAction.FeedClick -> sendEvent(PostDetailUiEvent.NavigateToFeed)
@@ -273,6 +275,12 @@ class PostDetailViewModel(
             val mutation = PostDetailMutation.RelatedPostsLoaded(relatedPosts.toUiModel())
             _uiState.update { reduce(it, mutation) }
         }
+    }
+
+    private fun fetchNextCommentsAtEnd(state: PostDetailUiState) {
+        if (!state.isCommentsEndReachEnabled) return
+
+        fetchNextComments(state)
     }
 
     private fun fetchNextComments(state: PostDetailUiState) {

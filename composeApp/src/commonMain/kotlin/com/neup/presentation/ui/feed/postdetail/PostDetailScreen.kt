@@ -17,8 +17,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -268,7 +270,7 @@ private fun PostDetailContent(
                     isPostDeleteRequestEnabled = uiState.isPostDeleteRequestEnabled,
                     isCommentInputEnabled = uiState.loginState != LoginState.LoggedOut,
                     isCommentSubmitEnabled = uiState.isCommentSubmitEnabled,
-                    isCommentListLoading = uiState.isCommentListLoading,
+                    isCommentListLoadFailed = uiState.isCommentListLoadFailed,
                     onPostReportClick = { onAction(PostDetailUiAction.PostReportClick) },
                     onGuideToggle = { guideOrder ->
                         onAction(PostDetailUiAction.GuideToggle(guideOrder))
@@ -298,6 +300,7 @@ private fun PostDetailContent(
                     onCommentReportClick = { commentId ->
                         onAction(PostDetailUiAction.CommentReportClick(commentId))
                     },
+                    onCommentsEndReach = { onAction(PostDetailUiAction.CommentsEndReach) },
                     onCommentsLoadMoreClick = { onAction(PostDetailUiAction.CommentsLoadMoreClick) }
                 )
             }
@@ -378,7 +381,7 @@ private fun PostDetailBody(
     isPostDeleteRequestEnabled: Boolean,
     isCommentInputEnabled: Boolean,
     isCommentSubmitEnabled: Boolean,
-    isCommentListLoading: Boolean,
+    isCommentListLoadFailed: Boolean,
     onPostReportClick: () -> Unit,
     onGuideToggle: (Int) -> Unit,
     onGuideLinkClick: (Int, String) -> Unit,
@@ -394,6 +397,7 @@ private fun PostDetailBody(
     onCommentSubmitClick: () -> Unit,
     onCommentDeleteClick: (Long) -> Unit,
     onCommentReportClick: (Long) -> Unit,
+    onCommentsEndReach: () -> Unit,
     onCommentsLoadMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -473,11 +477,12 @@ private fun PostDetailBody(
                 commentFieldState = commentFieldState,
                 isInputEnabled = isCommentInputEnabled,
                 isSubmitEnabled = isCommentSubmitEnabled,
-                isListLoading = isCommentListLoading,
+                isListLoadFailed = isCommentListLoadFailed,
                 onDisabledInputClick = onDisabledCommentInputClick,
                 onSubmitClick = onCommentSubmitClick,
                 onDeleteClick = onCommentDeleteClick,
                 onReportClick = onCommentReportClick,
+                onEndReach = onCommentsEndReach,
                 onLoadMoreClick = onCommentsLoadMoreClick
             )
         } else {
@@ -541,11 +546,12 @@ private fun PostDetailBody(
                         commentFieldState = commentFieldState,
                         isInputEnabled = isCommentInputEnabled,
                         isSubmitEnabled = isCommentSubmitEnabled,
-                        isListLoading = isCommentListLoading,
+                        isListLoadFailed = isCommentListLoadFailed,
                         onDisabledInputClick = onDisabledCommentInputClick,
                         onSubmitClick = onCommentSubmitClick,
                         onDeleteClick = onCommentDeleteClick,
                         onReportClick = onCommentReportClick,
+                        onEndReach = onCommentsEndReach,
                         onLoadMoreClick = onCommentsLoadMoreClick
                     )
                 }
@@ -695,11 +701,12 @@ private fun PostCommentsSection(
     commentFieldState: TextFieldState,
     isInputEnabled: Boolean,
     isSubmitEnabled: Boolean,
-    isListLoading: Boolean,
+    isListLoadFailed: Boolean,
     onDisabledInputClick: () -> Unit,
     onSubmitClick: () -> Unit,
     onDeleteClick: (Long) -> Unit,
     onReportClick: (Long) -> Unit,
+    onEndReach: () -> Unit,
     onLoadMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -743,10 +750,15 @@ private fun PostCommentsSection(
             }
 
             if (comments.hasNext) {
-                NeupListFooter(
-                    isLoading = isListLoading,
-                    onLoadMoreClick = onLoadMoreClick
-                )
+                key(comments.nextCursor) {
+                    NeupListFooter(
+                        isLoading = !isListLoadFailed,
+                        onLoadMoreClick = onLoadMoreClick,
+                        modifier = Modifier.onVisibilityChanged { isVisible ->
+                            if (isVisible) onEndReach()
+                        }
+                    )
+                }
             }
         }
     }

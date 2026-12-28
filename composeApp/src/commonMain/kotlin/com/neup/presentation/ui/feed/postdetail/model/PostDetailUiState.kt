@@ -16,7 +16,8 @@ data class PostDetailUiState(
     val deleteTargetCommentId: Long? = null,
     val reportTargetCommentId: Long? = null,
     val isRequesting: Boolean = false,
-    val isCommentListLoading: Boolean = false
+    val isCommentListLoading: Boolean = false,
+    val isCommentListLoadFailed: Boolean = false
 ) {
     internal val isReportable: Boolean
         get() = loginState != LoginState.LoggedOut
@@ -47,6 +48,9 @@ data class PostDetailUiState(
 
     internal val isCommentDeleteRequestEnabled: Boolean
         get() = deleteTargetCommentId != null && !isRequesting
+
+    internal val isCommentsEndReachEnabled: Boolean
+        get() = isCommentsLoadMoreEnabled && !isCommentListLoadFailed
 
     internal val isCommentsLoadMoreEnabled: Boolean
         get() = loadState.loadedValue?.comments?.hasNext == true && !isCommentListLoading
