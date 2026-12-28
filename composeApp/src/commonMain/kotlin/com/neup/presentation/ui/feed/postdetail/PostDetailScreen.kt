@@ -740,7 +740,8 @@ private fun PostCommentsSection(
                     PostCommentItem(
                         comment = comment,
                         isReported = comment.id in reportedCommentIds,
-                        isActionVisible = !post.isHidden,
+                        isDeletable = !post.isHidden && (post.isMine || comment.isMine),
+                        isReportable = !post.isHidden && !comment.isMine,
                         onDeleteClick = { onDeleteClick(comment.id) },
                         onReportClick = { onReportClick(comment.id) }
                     )
