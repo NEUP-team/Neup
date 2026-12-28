@@ -5,6 +5,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 @Immutable
+data class NeupAvatarColor(
+    val surface: Color,
+    val text: Color
+)
+
+@Immutable
 data class NeupColors(
     val surfaceDefault: Color,
     val surfaceInverse: Color,
@@ -23,6 +29,7 @@ data class NeupColors(
     val primaryDefault: Color,
     val primarySubtle: Color,
     val primaryStrong: Color,
+    val avatars: List<NeupAvatarColor>,
     val categoryIdolSurface: Color,
     val categoryIdolText: Color,
     val categoryCharacterSurface: Color,
@@ -51,6 +58,14 @@ internal val LightNeupColors = NeupColors(
     primaryDefault = Color(0xFF17614E),
     primarySubtle = Color(0xFFE3EFEA),
     primaryStrong = Color(0xFF0F4638),
+    avatars = listOf(
+        NeupAvatarColor(surface = Color(0xFFE9DCC9), text = Color(0xFF5A4326)),
+        NeupAvatarColor(surface = Color(0xFFCFDDE8), text = Color(0xFF26425A)),
+        NeupAvatarColor(surface = Color(0xFFE8D3D3), text = Color(0xFF5E2F2F)),
+        NeupAvatarColor(surface = Color(0xFFE6E0C8), text = Color(0xFF514A24)),
+        NeupAvatarColor(surface = Color(0xFFCFE3DA), text = Color(0xFF1F4F3F)),
+        NeupAvatarColor(surface = Color(0xFFDBE5C6), text = Color(0xFF3F5120))
+    ),
     categoryIdolSurface = Color(0xFFFFE3EC),
     categoryIdolText = Color(0xFFA3154A),
     categoryCharacterSurface = Color(0xFFE3ECFF),
