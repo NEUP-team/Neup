@@ -7,7 +7,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -23,21 +22,20 @@ private object NeupPageHeaderDimens {
     val phoneSpacing = 4.dp
 }
 
-enum class NeupPageHeaderSize {
-    LARGE,
-    MEDIUM
-}
-
 @Composable
 fun NeupPageHeader(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    size: NeupPageHeaderSize = NeupPageHeaderSize.MEDIUM,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     onBackClick: (() -> Unit)? = null
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+    val titleStyle = if (isPhone) {
+        NeupTheme.typography.headingMdExtraBold
+    } else {
+        NeupTheme.typography.headingLgExtraBold
+    }
     val subtitleStyle = if (isPhone) {
         NeupTheme.typography.bodySmRegular
     } else {
@@ -67,7 +65,7 @@ fun NeupPageHeader(
             Text(
                 text = title,
                 textAlign = textAlign,
-                style = pageTitleStyle(layoutType = NeupTheme.layoutType, size = size)
+                style = titleStyle
             )
         }
 
@@ -79,17 +77,6 @@ fun NeupPageHeader(
                 style = subtitleStyle
             )
         }
-    }
-}
-
-@Composable
-private fun pageTitleStyle(layoutType: NeupLayoutType, size: NeupPageHeaderSize): TextStyle {
-    val typography = NeupTheme.typography
-
-    return when {
-        layoutType == NeupLayoutType.PHONE -> typography.headingMdExtraBold
-        size == NeupPageHeaderSize.LARGE -> typography.headingXlExtraBold
-        else -> typography.headingLgExtraBold
     }
 }
 
@@ -106,8 +93,7 @@ private fun NeupPageHeaderWebPreview() {
     NeupTheme {
         NeupPageHeader(
             title = "다음에 빠질 것을 찾아서",
-            subtitle = "누군가의 최애를 구경하다 보면, 다음 최애를 만나게 됩니다.",
-            size = NeupPageHeaderSize.LARGE
+            subtitle = "누군가의 최애를 구경하다 보면, 다음 최애를 만나게 됩니다."
         )
     }
 }
@@ -118,8 +104,7 @@ private fun NeupPageHeaderPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         NeupPageHeader(
             title = "다음에 빠질 것을 찾아서",
-            subtitle = "누군가의 최애를 구경하다 보면, 다음 최애를 만나게 됩니다.",
-            size = NeupPageHeaderSize.LARGE
+            subtitle = "누군가의 최애를 구경하다 보면, 다음 최애를 만나게 됩니다."
         )
     }
 }

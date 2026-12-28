@@ -16,10 +16,6 @@
     <string name="menu_reaction">새 소식</string>
 
     <!-- 구경하기 -->
-    <string name="feed_title">다음에 빠질 것을 찾아서</string>
-    <string name="feed_subtitle">누군가의 최애를 구경하다 보면, 다음 최애를 만나게 됩니다.</string>
-    <string name="feed_filter_category">종류</string>
-    <string name="feed_filter_hook">빠지는 포인트</string>
     <string name="feed_filter_all">전체</string>
     <string name="feed_post_count">소개 글 %1$s개</string>
     <string name="feed_empty_message">이 조건에 맞는 소개 글이 아직 없어요.</string>
@@ -39,6 +35,8 @@
     <!-- 소개 글 -->
     <string name="post_title_eul">나의 %1$s을 소개합니다</string>
     <string name="post_title_reul">나의 %1$s를 소개합니다</string>
+    <string name="post_author_favorite">%1$s의 최애</string>
+    <string name="post_hooks_fallen">%1$s에 빠졌어요</string>
     <string name="post_thanks_count">덕분에 빠진 사람 %1$s명</string>
     <string name="post_hidden_badge">숨겨진 글</string>
     <string name="post_category_idol">아이돌</string>

@@ -17,6 +17,7 @@ import com.neup.presentation.ui.component.NeupButton
 import com.neup.presentation.ui.component.NeupEmptyPlaceholder
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.component.NeupPagingGrid
+import com.neup.presentation.ui.component.NeupPagingGridType
 import com.neup.presentation.ui.feed.component.PostCard
 import com.neup.presentation.ui.feed.component.PostCardSkeleton
 import com.neup.presentation.ui.feed.model.PostUiModel
@@ -94,6 +95,7 @@ private fun RelatedPostsContent(
         onEndReach = { onAction(RelatedPostsUiAction.EndReach) },
         onLoadMoreClick = { onAction(RelatedPostsUiAction.LoadMoreClick) },
         modifier = modifier,
+        type = NeupPagingGridType.LIST,
         notFoundContent = {
             RelatedPostsNotFoundSection(
                 onFeedClick = { onAction(RelatedPostsUiAction.FeedClick) }
