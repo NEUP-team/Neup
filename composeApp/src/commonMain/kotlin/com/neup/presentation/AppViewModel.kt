@@ -31,6 +31,7 @@ class AppViewModel(
     private val restoreLoginUseCase: RestoreLoginUseCase,
     private val getUnseenReactionCountUseCase: GetUnseenReactionCountUseCase,
     private val loginSession: LoginSession,
+    private val loginGuide: LoginGuide,
     private val reactionChangeBus: ReactionChangeBus
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AppUiState())
@@ -43,21 +44,22 @@ class AppViewModel(
         observeLoginState()
         observeLoggedIn()
         observeWithdrawal()
+        observeLoginGuide()
         observeReactionChange()
         observeAnalyticsUser()
         restoreLogin()
     }
 
     fun onAction(action: AppUiAction) {
-        _uiState.update { reduce(it, action) }
-        handleSideEffect(action)
-    }
-
-    private fun handleSideEffect(action: AppUiAction) {
         when (action) {
-            is AppUiAction.StateOnly -> Unit
+            AppUiAction.LoginGuideRequest -> loginGuide.show()
 
-            AppUiAction.LoginGuideConfirm -> sendEvent(AppUiEvent.NavigateToLogin)
+            AppUiAction.LoginGuideConfirm -> {
+                loginGuide.hide()
+                sendEvent(AppUiEvent.NavigateToLogin)
+            }
+
+            AppUiAction.LoginGuideDismiss -> loginGuide.hide()
         }
     }
 
@@ -86,6 +88,14 @@ class AppViewModel(
             loginSession.withdrawals.collect {
                 sendEvent(AppUiEvent.NavigateToFeed)
                 sendEvent(AppUiEvent.ShowWithdrawnSnackbar)
+            }
+        }
+    }
+
+    private fun observeLoginGuide() {
+        viewModelScope.launch {
+            loginGuide.isVisible.collect { isVisible ->
+                _uiState.update { reduce(it, AppMutation.LoginGuideChanged(isVisible)) }
             }
         }
     }

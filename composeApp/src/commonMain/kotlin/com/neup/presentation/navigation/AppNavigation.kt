@@ -70,9 +70,6 @@ fun AppNavigation(
         browserNavigation.clearReturnRoute()
         navigateTo(AppRoute.Nickname)
     }
-    val requestLoginGuide: () -> Unit = {
-        viewModel.onAction(AppUiAction.LoginGuideRequest)
-    }
 
     LaunchedEffect(navController, browserNavigation, leaveConfirmation) {
         browserNavigation.bind(navController, leaveConfirmation)
@@ -101,7 +98,7 @@ fun AppNavigation(
             onMenuClick = { item ->
                 val isLoggedOut = uiState.loginState == LoginState.LoggedOut
                 if (item == MenuItem.POST_WRITE && isLoggedOut) {
-                    requestLoginGuide()
+                    viewModel.onAction(AppUiAction.LoginGuideRequest)
                 } else {
                     leaveConfirmation.requestLeave { navController.navigateToMenu(item) }
                 }
@@ -137,7 +134,6 @@ fun AppNavigation(
                     }
                 )
                 feedGraph(
-                    isLoginGuideVisible = { uiState.isLoginGuideDialogVisible },
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.PostDetail(postId))
                     },
@@ -149,14 +145,12 @@ fun AppNavigation(
                         navigateTo(AppRoute.RelatedPosts(postId))
                     },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
-                    onLoginGuideRequest = requestLoginGuide,
                     onNavigateBackToPostDetail = { postId ->
                         navigateBackOrTo(AppRoute.PostDetail(postId))
                     }
                 )
                 myPageGraph(
                     loginState = { uiState.loginState },
-                    isLoginGuideVisible = { uiState.isLoginGuideDialogVisible },
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.MyPagePostDetail(postId))
                     },
@@ -172,7 +166,6 @@ fun AppNavigation(
                         navigateTo(AppRoute.MyPageRelatedPosts(postId))
                     },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
-                    onLoginGuideRequest = requestLoginGuide,
                     onNavigateBackToPostDetail = { postId ->
                         navigateBackOrTo(AppRoute.MyPagePostDetail(postId))
                     }
@@ -181,12 +174,10 @@ fun AppNavigation(
                     onNavigateToPostDetail = { postId ->
                         replaceCurrentWith(AppRoute.PostDetail(postId))
                     },
-                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
-                    onLoginGuideRequest = requestLoginGuide
+                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) }
                 )
                 reactionGraph(
                     loginState = { uiState.loginState },
-                    isLoginGuideVisible = { uiState.isLoginGuideDialogVisible },
                     onNavigateToLogin = navigateToLogin,
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.ReactionPostDetail(postId))
@@ -199,7 +190,6 @@ fun AppNavigation(
                         navigateTo(AppRoute.ReactionRelatedPosts(postId))
                     },
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
-                    onLoginGuideRequest = requestLoginGuide,
                     onNavigateBackToPostDetail = { postId ->
                         navigateBackOrTo(AppRoute.ReactionPostDetail(postId))
                     }

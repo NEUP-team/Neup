@@ -1,6 +1,7 @@
 package com.neup.di
 
 import com.neup.presentation.AppViewModel
+import com.neup.presentation.LoginGuide
 import com.neup.presentation.LoginSession
 import com.neup.presentation.ui.feed.FeedViewModel
 import com.neup.presentation.ui.feed.PostChangeBus
@@ -20,10 +21,11 @@ import org.koin.dsl.module
 
 val viewModelModule = module {
     single { LoginSession() }
+    single { LoginGuide() }
     single { PostChangeBus() }
     single { ReactionChangeBus() }
 
-    viewModel { AppViewModel(get(), get(), get(), get()) }
+    viewModel { AppViewModel(get(), get(), get(), get(), get()) }
     viewModel { LoginViewModel() }
     viewModel { params ->
         LoginCallbackViewModel(
@@ -34,7 +36,7 @@ val viewModelModule = module {
         )
     }
     viewModel { NicknameViewModel(get(), get()) }
-    viewModel { FeedViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { FeedViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { params ->
         PostDetailViewModel(
             savedStateHandle = get(),
@@ -51,6 +53,7 @@ val viewModelModule = module {
             reportPostUseCase = get(),
             reportCommentUseCase = get(),
             loginSession = get(),
+            loginGuide = get(),
             postChangeBus = get(),
             uriHandler = params.get()
         )
@@ -67,6 +70,7 @@ val viewModelModule = module {
             createPostUseCase = get(),
             updatePostUseCase = get(),
             loginSession = get(),
+            loginGuide = get(),
             postChangeBus = get()
         )
     }

@@ -22,7 +22,6 @@ import org.jetbrains.compose.resources.stringResource
 
 fun NavGraphBuilder.myPageGraph(
     loginState: () -> LoginState,
-    isLoginGuideVisible: () -> Boolean,
     onNavigateToPostDetail: (Long) -> Unit,
     onNavigateToNickname: () -> Unit,
     onNavigateToLogin: () -> Unit,
@@ -32,7 +31,6 @@ fun NavGraphBuilder.myPageGraph(
     onNavigateToPostEdit: (Long) -> Unit,
     onNavigateToRelatedPosts: (Long) -> Unit,
     onNavigateToFeed: () -> Unit,
-    onLoginGuideRequest: () -> Unit,
     onNavigateBackToPostDetail: (Long) -> Unit
 ) {
     composable<AppRoute.MyPage> {
@@ -89,7 +87,6 @@ fun NavGraphBuilder.myPageGraph(
 
     composable<AppRoute.MyPagePostDetail> {
         PostDetailScreen(
-            isLoginGuideVisible = isLoginGuideVisible(),
             onNavigateBack = dropUnlessResumed { onNavigateBack() },
             onNavigateToPostEdit = dropUnlessResumedWith { postId -> onNavigateToPostEdit(postId) },
             onNavigateToPostDetail = dropUnlessResumedWith { postId ->
@@ -98,8 +95,7 @@ fun NavGraphBuilder.myPageGraph(
             onNavigateToRelatedPosts = dropUnlessResumedWith { postId ->
                 onNavigateToRelatedPosts(postId)
             },
-            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() },
-            onLoginGuideRequest = onLoginGuideRequest
+            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
         )
     }
 
@@ -107,8 +103,7 @@ fun NavGraphBuilder.myPageGraph(
         PostWriteScreen(
             mode = PostWriteMode.EDIT,
             onNavigateToPostDetail = onNavigateBackToPostDetail,
-            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() },
-            onLoginGuideRequest = onLoginGuideRequest
+            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
         )
     }
 

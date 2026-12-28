@@ -10,6 +10,7 @@ import com.neup.domain.feature.post.usecase.CancelThanksUseCase
 import com.neup.domain.feature.post.usecase.GetPostsUseCase
 import com.neup.domain.feature.post.usecase.RemoveBookmarkUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
+import com.neup.presentation.LoginGuide
 import com.neup.presentation.LoginSession
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.trackEvent
@@ -41,6 +42,7 @@ class FeedViewModel(
     private val addBookmarkUseCase: AddBookmarkUseCase,
     private val removeBookmarkUseCase: RemoveBookmarkUseCase,
     private val loginSession: LoginSession,
+    private val loginGuide: LoginGuide,
     private val postChangeBus: PostChangeBus
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(FeedUiState())
@@ -276,22 +278,21 @@ class FeedViewModel(
 
     private fun showLoginGuideIfLoggedOut(state: FeedUiState): Boolean {
         val isLoggedOut = state.loginState == LoginState.LoggedOut
-        if (isLoggedOut) sendEvent(FeedUiEvent.ShowLoginGuide)
+        if (isLoggedOut) loginGuide.show()
 
         return isLoggedOut
     }
 
     private fun handleRequestFailure(exception: Throwable, failedEvent: FeedUiEvent) {
-        val event = when ((exception as? ApiErrorException)?.code) {
-            PostErrorCode.UNAUTHORIZED,
-            PostErrorCode.INVALID_REFRESH_TOKEN -> FeedUiEvent.ShowLoginGuide
-
-            PostErrorCode.TOO_MANY_REQUESTS -> FeedUiEvent.ShowTooManyRequestsSnackbar
-
-            else -> failedEvent
-        }
         _uiState.update { reduce(it, FeedMutation.RequestFailed) }
-        sendEvent(event)
+        when ((exception as? ApiErrorException)?.code) {
+            PostErrorCode.UNAUTHORIZED,
+            PostErrorCode.INVALID_REFRESH_TOKEN -> loginGuide.show()
+
+            PostErrorCode.TOO_MANY_REQUESTS -> sendEvent(FeedUiEvent.ShowTooManyRequestsSnackbar)
+
+            else -> sendEvent(failedEvent)
+        }
     }
 
     private fun movePage(state: FeedUiState, page: Int) {

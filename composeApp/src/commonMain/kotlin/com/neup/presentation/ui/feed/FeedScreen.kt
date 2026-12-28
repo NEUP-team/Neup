@@ -81,7 +81,6 @@ private const val SKELETON_CARD_COUNT = 3
 @Composable
 fun FeedScreen(
     onNavigateToPostDetail: (Long) -> Unit,
-    onLoginGuideRequest: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FeedViewModel = koinViewModel()
 ) {
@@ -93,8 +92,6 @@ fun FeedScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 is FeedUiEvent.NavigateToPostDetail -> onNavigateToPostDetail(event.postId)
-
-                FeedUiEvent.ShowLoginGuide -> onLoginGuideRequest()
 
                 FeedUiEvent.ShowLoadFailedSnackbar -> {
                     snackbar.show(getString(Res.string.feed_load_failed))

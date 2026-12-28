@@ -11,27 +11,23 @@ import com.neup.presentation.ui.postwrite.PostWriteScreen
 import com.neup.presentation.ui.postwrite.model.PostWriteMode
 
 fun NavGraphBuilder.feedGraph(
-    isLoginGuideVisible: () -> Boolean,
     onNavigateToPostDetail: (Long) -> Unit,
     onNavigateBack: () -> Unit,
     onNavigateToPostEdit: (Long) -> Unit,
     onNavigateToRelatedPosts: (Long) -> Unit,
     onNavigateToFeed: () -> Unit,
-    onLoginGuideRequest: () -> Unit,
     onNavigateBackToPostDetail: (Long) -> Unit
 ) {
     composable<AppRoute.Feed> {
         FeedScreen(
             onNavigateToPostDetail = dropUnlessResumedWith { postId ->
                 onNavigateToPostDetail(postId)
-            },
-            onLoginGuideRequest = onLoginGuideRequest
+            }
         )
     }
 
     composable<AppRoute.PostDetail> {
         PostDetailScreen(
-            isLoginGuideVisible = isLoginGuideVisible(),
             onNavigateBack = dropUnlessResumed { onNavigateBack() },
             onNavigateToPostEdit = dropUnlessResumedWith { postId -> onNavigateToPostEdit(postId) },
             onNavigateToPostDetail = dropUnlessResumedWith { postId ->
@@ -40,8 +36,7 @@ fun NavGraphBuilder.feedGraph(
             onNavigateToRelatedPosts = dropUnlessResumedWith { postId ->
                 onNavigateToRelatedPosts(postId)
             },
-            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() },
-            onLoginGuideRequest = onLoginGuideRequest
+            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
         )
     }
 
@@ -49,8 +44,7 @@ fun NavGraphBuilder.feedGraph(
         PostWriteScreen(
             mode = PostWriteMode.EDIT,
             onNavigateToPostDetail = onNavigateBackToPostDetail,
-            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() },
-            onLoginGuideRequest = onLoginGuideRequest
+            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
         )
     }
 

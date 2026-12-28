@@ -121,7 +121,6 @@ fun PostWriteScreen(
     mode: PostWriteMode,
     onNavigateToPostDetail: (Long) -> Unit,
     onNavigateToFeed: () -> Unit,
-    onLoginGuideRequest: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PostWriteViewModel = koinViewModel(parameters = { parametersOf(mode) })
 ) {
@@ -141,8 +140,6 @@ fun PostWriteScreen(
                 is PostWriteUiEvent.NavigateToPostDetail -> onNavigateToPostDetail(event.postId)
 
                 PostWriteUiEvent.NavigateToFeed -> onNavigateToFeed()
-
-                PostWriteUiEvent.ShowLoginGuide -> onLoginGuideRequest()
 
                 PostWriteUiEvent.ShowLoadFailedSnackbar -> {
                     snackbar.show(getString(Res.string.post_detail_load_failed))

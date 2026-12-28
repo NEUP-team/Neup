@@ -11,6 +11,7 @@ import com.neup.domain.feature.post.model.PostWriteBoard
 import com.neup.domain.feature.post.usecase.CreatePostUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.UpdatePostUseCase
+import com.neup.presentation.LoginGuide
 import com.neup.presentation.LoginSession
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.trackEvent
@@ -45,6 +46,7 @@ class PostWriteViewModel(
     private val createPostUseCase: CreatePostUseCase,
     private val updatePostUseCase: UpdatePostUseCase,
     private val loginSession: LoginSession,
+    private val loginGuide: LoginGuide,
     private val postChangeBus: PostChangeBus
 ) : ViewModel() {
     private val editPostId: Long? = when (mode) {
@@ -218,19 +220,18 @@ class PostWriteViewModel(
             return
         }
 
-        val event = when (code) {
-            PostErrorCode.INVALID_REQUEST -> PostWriteUiEvent.ShowInputInvalidSnackbar
+        _uiState.update { reduce(it, PostWriteMutation.RequestFailed) }
+        when (code) {
+            PostErrorCode.INVALID_REQUEST -> sendEvent(PostWriteUiEvent.ShowInputInvalidSnackbar)
 
-            PostErrorCode.POST_HIDDEN -> PostWriteUiEvent.ShowPostHiddenSnackbar
+            PostErrorCode.POST_HIDDEN -> sendEvent(PostWriteUiEvent.ShowPostHiddenSnackbar)
 
             PostErrorCode.UNAUTHORIZED,
-            PostErrorCode.INVALID_REFRESH_TOKEN -> PostWriteUiEvent.ShowLoginGuide
+            PostErrorCode.INVALID_REFRESH_TOKEN -> loginGuide.show()
 
-            PostErrorCode.TOO_MANY_REQUESTS -> PostWriteUiEvent.ShowTooManyRequestsSnackbar
+            PostErrorCode.TOO_MANY_REQUESTS -> sendEvent(PostWriteUiEvent.ShowTooManyRequestsSnackbar)
 
-            else -> failedEvent
+            else -> sendEvent(failedEvent)
         }
-        _uiState.update { reduce(it, PostWriteMutation.RequestFailed) }
-        sendEvent(event)
     }
 }
