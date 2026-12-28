@@ -1,5 +1,6 @@
 package com.neup.presentation.ui.postwrite.model
 
+import com.neup.presentation.model.LoginState
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostGuideFormat
@@ -9,6 +10,7 @@ import com.neup.presentation.ui.model.loadedValue
 data class PostWriteUiState(
     val mode: PostWriteMode = PostWriteMode.WRITE,
     val loadState: LoadState<PostWriteInputUiModel> = LoadState.Loaded(PostWriteInputUiModel()),
+    val loginState: LoginState = LoginState.Checking,
     val form: PostWriteFormSummary = PostWriteFormSummary(),
     val category: PostCategory? = null,
     val guideFormats: List<PostGuideFormat> = PostGuideFormat.entries
@@ -18,6 +20,9 @@ data class PostWriteUiState(
     val isRequesting: Boolean = false,
     val isLeaveDialogVisible: Boolean = false
 ) {
+    val authorNickname: String?
+        get() = (loginState as? LoginState.LoggedIn)?.nickname
+
     val isSubjectNameErrorVisible: Boolean
         get() = isSubmitAttempted && form.isSubjectNameBlank
 

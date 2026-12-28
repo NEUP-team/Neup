@@ -11,6 +11,7 @@ import com.neup.domain.feature.post.model.PostWriteBoard
 import com.neup.domain.feature.post.usecase.CreatePostUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.UpdatePostUseCase
+import com.neup.presentation.LoginSession
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.trackEvent
 import com.neup.presentation.navigation.AppRoute
@@ -43,6 +44,7 @@ class PostWriteViewModel(
     private val getPostDetailUseCase: GetPostDetailUseCase,
     private val createPostUseCase: CreatePostUseCase,
     private val updatePostUseCase: UpdatePostUseCase,
+    private val loginSession: LoginSession,
     private val postChangeBus: PostChangeBus
 ) : ViewModel() {
     private val editPostId: Long? = when (mode) {
@@ -65,6 +67,7 @@ class PostWriteViewModel(
 
     init {
         observeForm()
+        observeLoginState()
         trackPostWriteOpen()
         fetchPost()
     }
@@ -100,6 +103,14 @@ class PostWriteViewModel(
                     val mutation = PostWriteMutation.FormEdited(form)
                     _uiState.update { reduce(it, mutation) }
                 }
+        }
+    }
+
+    private fun observeLoginState() {
+        viewModelScope.launch {
+            loginSession.loginState.collect { loginState ->
+                _uiState.update { reduce(it, PostWriteMutation.LoginStateChanged(loginState)) }
+            }
         }
     }
 

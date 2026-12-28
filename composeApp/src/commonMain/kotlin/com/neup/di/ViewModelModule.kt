@@ -66,6 +66,7 @@ val viewModelModule = module {
             getPostDetailUseCase = get(),
             createPostUseCase = get(),
             updatePostUseCase = get(),
+            loginSession = get(),
             postChangeBus = get()
         )
     }

@@ -71,6 +71,8 @@ internal fun reduce(state: PostWriteUiState, mutation: PostWriteMutation): PostW
         PostWriteMutation.PostLoadFailed -> state.copy(loadState = LoadState.Failed)
 
         is PostWriteMutation.FormEdited -> state.copy(form = mutation.form)
+
+        is PostWriteMutation.LoginStateChanged -> state.copy(loginState = mutation.loginState)
     }
 
     return if (mutation is PostWriteMutation.RequestFinished) {

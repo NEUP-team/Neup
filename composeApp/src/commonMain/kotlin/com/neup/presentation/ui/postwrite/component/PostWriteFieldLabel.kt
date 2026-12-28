@@ -29,7 +29,7 @@ fun PostWriteFieldLabel(
             modifier = Modifier
                 .weight(1f)
                 .alignByBaseline(),
-            style = NeupTheme.typography.bodyMdBold
+            style = NeupTheme.typography.bodyLgBold
         )
         countText?.let {
             Text(
@@ -46,7 +46,7 @@ fun PostWriteFieldLabel(
 @Composable
 private fun PostWriteFieldLabelPreview() {
     NeupTheme {
-        PostWriteFieldLabel(label = "무엇을 소개하나요")
+        PostWriteFieldLabel(label = "어떤 종류인가요")
     }
 }
 
@@ -55,7 +55,7 @@ private fun PostWriteFieldLabelPreview() {
 private fun PostWriteFieldLabelCountPreview() {
     NeupTheme {
         PostWriteFieldLabel(
-            label = "빠진 이유",
+            label = "이래서 빠졌어요",
             countText = "12 / 200자"
         )
     }
