@@ -46,13 +46,17 @@ fun NeupFilterChip(
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
     val shape = RoundedCornerShape(NeupFilterChipDimens.radius)
     val containerColor = if (selected) {
-        NeupTheme.colors.surfaceInverse
+        NeupTheme.colors.surfaceSelected
     } else {
         NeupTheme.colors.surfaceDefault
     }
-    val contentColor = if (selected) NeupTheme.colors.textInverse else NeupTheme.colors.textDefault
+    val contentColor = if (selected) {
+        NeupTheme.colors.primaryDefault
+    } else {
+        NeupTheme.colors.textDefault
+    }
     val borderColor = if (selected) {
-        NeupTheme.colors.surfaceInverse
+        NeupTheme.colors.primaryDefault
     } else {
         NeupTheme.colors.borderStrong
     }
