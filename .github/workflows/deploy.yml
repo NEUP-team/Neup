@@ -125,6 +125,23 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy ${{ env.DIST_DIR }} --project-name=${{ env.CLOUDFLARE_PROJECT_NAME }} --branch=${{ steps.target.outputs.branch }}
 
+      - name: 정식 배포 확인
+        if: github.ref == 'refs/heads/release'
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          fetch() {
+            curl -fsS --max-time 40 --retry 5 --retry-delay 5 --retry-all-errors "$DEPLOYMENT_URL$1"
+          }
+          if ! fetch / | grep -q 'composeApp.js'; then
+            echo "::error::첫 화면이 열리지 않습니다. Cloudflare Pages에서 이전 배포로 되돌릴 수 있습니다."
+            exit 1
+          fi
+          if ! fetch '/api/v1/posts?page=1&size=1' | jq -e '.items | type == "array"' > /dev/null; then
+            echo "::error::글 목록을 불러오지 못합니다. Cloudflare의 Production 환경 변수와 운영 서버를 확인하세요."
+            exit 1
+          fi
+
       - name: 주소 남기기
         env:
           GH_TOKEN: ${{ github.token }}
