@@ -138,6 +138,7 @@ private const val RELATED_COLUMN_WEIGHT = 1f
 
 @Composable
 fun PostDetailScreen(
+    isLoginGuideVisible: Boolean,
     onNavigateBack: () -> Unit,
     onNavigateToPostEdit: (Long) -> Unit,
     onNavigateToPostDetail: (Long) -> Unit,
@@ -219,6 +220,7 @@ fun PostDetailScreen(
 
     PostDetailContent(
         uiState = uiState,
+        isLoginGuideVisible = isLoginGuideVisible,
         commentFieldState = viewModel.commentFieldState,
         reportDetailFieldState = viewModel.reportDetailFieldState,
         onAction = viewModel::onAction,
@@ -229,6 +231,7 @@ fun PostDetailScreen(
 @Composable
 private fun PostDetailContent(
     uiState: PostDetailUiState,
+    isLoginGuideVisible: Boolean,
     commentFieldState: TextFieldState,
     reportDetailFieldState: TextFieldState,
     onAction: (PostDetailUiAction) -> Unit,
@@ -264,7 +267,7 @@ private fun PostDetailContent(
                     isPostReported = uiState.isPostReported,
                     reportedCommentIds = uiState.reportedCommentIds,
                     expandedGuideOrders = uiState.expandedGuideOrders,
-                    isGuideEmbedVisible = uiState.dialog == null,
+                    isDialogVisible = uiState.dialog != null || isLoginGuideVisible,
                     commentFieldState = commentFieldState,
                     isThanksRequestEnabled = uiState.isThanksRequestEnabled,
                     isBookmarkRequestEnabled = uiState.isBookmarkRequestEnabled,
@@ -375,7 +378,7 @@ private fun PostDetailBody(
     isPostReported: Boolean,
     reportedCommentIds: Set<Long>,
     expandedGuideOrders: Set<Int>,
-    isGuideEmbedVisible: Boolean,
+    isDialogVisible: Boolean,
     commentFieldState: TextFieldState,
     isThanksRequestEnabled: Boolean,
     isBookmarkRequestEnabled: Boolean,
@@ -435,7 +438,7 @@ private fun PostDetailBody(
             PostGuidesSection(
                 post = post,
                 expandedGuideOrders = expandedGuideOrders,
-                isEmbedVisible = isGuideEmbedVisible,
+                isDialogVisible = isDialogVisible,
                 onGuideToggle = onGuideToggle,
                 onGuideLinkClick = onGuideLinkClick
             )
@@ -530,7 +533,7 @@ private fun PostDetailBody(
                     PostGuidesSection(
                         post = post,
                         expandedGuideOrders = expandedGuideOrders,
-                        isEmbedVisible = isGuideEmbedVisible,
+                        isDialogVisible = isDialogVisible,
                         onGuideToggle = onGuideToggle,
                         onGuideLinkClick = onGuideLinkClick
                     )
@@ -633,7 +636,7 @@ private fun PostHeaderSection(
 private fun PostGuidesSection(
     post: PostDetailUiModel,
     expandedGuideOrders: Set<Int>,
-    isEmbedVisible: Boolean,
+    isDialogVisible: Boolean,
     onGuideToggle: (Int) -> Unit,
     onGuideLinkClick: (Int, String) -> Unit,
     modifier: Modifier = Modifier
@@ -650,7 +653,7 @@ private fun PostGuidesSection(
                         isExpanded = guide.order in expandedGuideOrders,
                         onToggle = { onGuideToggle(guide.order) },
                         guide = guide,
-                        isEmbedVisible = isEmbedVisible,
+                        isDialogVisible = isDialogVisible,
                         onLinkClick = { url -> onGuideLinkClick(guide.order, url) }
                     )
                 }
@@ -896,6 +899,7 @@ private fun PostDetailContentWebPreview() {
     NeupTheme {
         PostDetailContent(
             uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
+            isLoginGuideVisible = false,
             commentFieldState = commentFieldState,
             reportDetailFieldState = reportDetailFieldState,
             onAction = {}
@@ -918,6 +922,7 @@ private fun PostDetailContentPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         PostDetailContent(
             uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
+            isLoginGuideVisible = false,
             commentFieldState = commentFieldState,
             reportDetailFieldState = reportDetailFieldState,
             onAction = {}
@@ -944,6 +949,7 @@ private fun PostDetailContentThankedPreview() {
     NeupTheme {
         PostDetailContent(
             uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
+            isLoginGuideVisible = false,
             commentFieldState = commentFieldState,
             reportDetailFieldState = reportDetailFieldState,
             onAction = {}
@@ -967,6 +973,7 @@ private fun PostDetailContentBookmarkedPreview() {
     NeupTheme {
         PostDetailContent(
             uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
+            isLoginGuideVisible = false,
             commentFieldState = commentFieldState,
             reportDetailFieldState = reportDetailFieldState,
             onAction = {}
@@ -992,6 +999,7 @@ private fun PostDetailContentReportedPreview() {
                 loadState = LoadState.Loaded(data),
                 isPostReported = true
             ),
+            isLoginGuideVisible = false,
             commentFieldState = commentFieldState,
             reportDetailFieldState = reportDetailFieldState,
             onAction = {}
@@ -1015,6 +1023,7 @@ private fun PostDetailContentMinePreview() {
     NeupTheme {
         PostDetailContent(
             uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
+            isLoginGuideVisible = false,
             commentFieldState = commentFieldState,
             reportDetailFieldState = reportDetailFieldState,
             onAction = {}
@@ -1038,6 +1047,7 @@ private fun PostDetailContentHiddenPreview() {
     NeupTheme {
         PostDetailContent(
             uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
+            isLoginGuideVisible = false,
             commentFieldState = commentFieldState,
             reportDetailFieldState = reportDetailFieldState,
             onAction = {}
@@ -1065,6 +1075,7 @@ private fun PostDetailContentEmptyPreview() {
     NeupTheme {
         PostDetailContent(
             uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
+            isLoginGuideVisible = false,
             commentFieldState = commentFieldState,
             reportDetailFieldState = reportDetailFieldState,
             onAction = {}
@@ -1081,6 +1092,7 @@ private fun PostDetailContentLoadingPreview() {
     NeupTheme {
         PostDetailContent(
             uiState = PostDetailUiState(),
+            isLoginGuideVisible = false,
             commentFieldState = commentFieldState,
             reportDetailFieldState = reportDetailFieldState,
             onAction = {}
@@ -1097,6 +1109,7 @@ private fun PostDetailContentNotFoundPreview() {
     NeupTheme {
         PostDetailContent(
             uiState = PostDetailUiState(loadState = LoadState.NotFound),
+            isLoginGuideVisible = false,
             commentFieldState = commentFieldState,
             reportDetailFieldState = reportDetailFieldState,
             onAction = {}
@@ -1113,6 +1126,7 @@ private fun PostDetailContentFailedPreview() {
     NeupTheme {
         PostDetailContent(
             uiState = PostDetailUiState(loadState = LoadState.Failed),
+            isLoginGuideVisible = false,
             commentFieldState = commentFieldState,
             reportDetailFieldState = reportDetailFieldState,
             onAction = {}

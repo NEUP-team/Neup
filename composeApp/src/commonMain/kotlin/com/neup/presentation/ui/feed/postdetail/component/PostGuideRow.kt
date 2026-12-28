@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +39,6 @@ private object PostGuideRowDimens {
     val orderMinWidth = 16.dp
     val textSpacing = 2.dp
     val embedLinkSpacing = 8.dp
-    val hiddenEmbedSize = 0.dp
     const val VIDEO_ASPECT_RATIO = 16f / 9f
     const val PHOTO_ASPECT_RATIO = 4f / 3f
 }
@@ -50,7 +48,7 @@ fun PostGuideRow(
     isExpanded: Boolean,
     onToggle: () -> Unit,
     guide: PostGuideUiModel,
-    isEmbedVisible: Boolean,
+    isDialogVisible: Boolean,
     onLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -127,7 +125,7 @@ fun PostGuideRow(
             GuideEmbedContent(
                 open = guide.open,
                 title = guide.title,
-                isVisible = isEmbedVisible,
+                isDialogVisible = isDialogVisible,
                 onLinkClick = onLinkClick,
                 modifier = Modifier.padding(bottom = PostGuideRowDimens.verticalPadding)
             )
@@ -139,16 +137,10 @@ fun PostGuideRow(
 private fun GuideEmbedContent(
     open: PostGuideOpen,
     title: String,
-    isVisible: Boolean,
+    isDialogVisible: Boolean,
     onLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val embedModifier = if (isVisible) {
-        Modifier.fillMaxSize()
-    } else {
-        Modifier.size(PostGuideRowDimens.hiddenEmbedSize)
-    }
-
     when (open) {
         is PostGuideOpen.Video -> {
             Column(
@@ -163,8 +155,8 @@ private fun GuideEmbedContent(
                 ) {
                     GuideVideoEmbed(
                         embedUrl = open.embedUrl,
-                        isPaused = !isVisible,
-                        modifier = embedModifier
+                        isDialogVisible = isDialogVisible,
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
 
@@ -189,7 +181,7 @@ private fun GuideEmbedContent(
                 GuidePhotoEmbed(
                     url = open.url,
                     description = title,
-                    modifier = embedModifier
+                    modifier = Modifier.fillMaxSize()
                 )
             }
         }
@@ -220,7 +212,7 @@ private fun PostGuideRowWebPreview() {
             isExpanded = false,
             onToggle = {},
             guide = DummyData.dummyPostDetail.guides.first(),
-            isEmbedVisible = true,
+            isDialogVisible = false,
             onLinkClick = {}
         )
     }
@@ -234,7 +226,7 @@ private fun PostGuideRowPhonePreview() {
             isExpanded = false,
             onToggle = {},
             guide = DummyData.dummyPostDetail.guides.first(),
-            isEmbedVisible = true,
+            isDialogVisible = false,
             onLinkClick = {}
         )
     }

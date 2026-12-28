@@ -22,6 +22,7 @@ import org.jetbrains.compose.resources.stringResource
 
 fun NavGraphBuilder.myPageGraph(
     loginState: () -> LoginState,
+    isLoginGuideVisible: () -> Boolean,
     onNavigateToPostDetail: (Long) -> Unit,
     onNavigateToNickname: () -> Unit,
     onNavigateToLogin: () -> Unit,
@@ -88,6 +89,7 @@ fun NavGraphBuilder.myPageGraph(
 
     composable<AppRoute.MyPagePostDetail> {
         PostDetailScreen(
+            isLoginGuideVisible = isLoginGuideVisible(),
             onNavigateBack = dropUnlessResumed { onNavigateBack() },
             onNavigateToPostEdit = dropUnlessResumedWith { postId -> onNavigateToPostEdit(postId) },
             onNavigateToPostDetail = dropUnlessResumedWith { postId ->

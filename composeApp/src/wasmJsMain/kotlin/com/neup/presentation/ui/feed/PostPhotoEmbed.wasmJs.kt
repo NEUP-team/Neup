@@ -12,11 +12,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.viewinterop.HtmlElementView
+import com.neup.presentation.util.placeBehindCanvas
 import kotlinx.browser.document
-import org.w3c.dom.HTMLElement
 import org.w3c.dom.HTMLImageElement
-
-private const val BEHIND_CANVAS_Z_INDEX = "-1"
 
 @Composable
 actual fun PostPhotoEmbed(
@@ -48,8 +46,4 @@ actual fun PostPhotoEmbed(
             update = { image -> image.placeBehindCanvas() }
         )
     }
-}
-
-private fun HTMLImageElement.placeBehindCanvas() {
-    (parentElement as? HTMLElement)?.style?.zIndex = BEHIND_CANVAS_Z_INDEX
 }

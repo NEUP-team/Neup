@@ -11,6 +11,7 @@ import com.neup.presentation.ui.postwrite.PostWriteScreen
 import com.neup.presentation.ui.postwrite.model.PostWriteMode
 
 fun NavGraphBuilder.feedGraph(
+    isLoginGuideVisible: () -> Boolean,
     onNavigateToPostDetail: (Long) -> Unit,
     onNavigateBack: () -> Unit,
     onNavigateToPostEdit: (Long) -> Unit,
@@ -30,6 +31,7 @@ fun NavGraphBuilder.feedGraph(
 
     composable<AppRoute.PostDetail> {
         PostDetailScreen(
+            isLoginGuideVisible = isLoginGuideVisible(),
             onNavigateBack = dropUnlessResumed { onNavigateBack() },
             onNavigateToPostEdit = dropUnlessResumedWith { postId -> onNavigateToPostEdit(postId) },
             onNavigateToPostDetail = dropUnlessResumedWith { postId ->

@@ -18,6 +18,7 @@ import org.jetbrains.compose.resources.stringResource
 
 fun NavGraphBuilder.reactionGraph(
     loginState: () -> LoginState,
+    isLoginGuideVisible: () -> Boolean,
     onNavigateToLogin: () -> Unit,
     onNavigateToPostDetail: (Long) -> Unit,
     onNavigateBack: () -> Unit,
@@ -44,6 +45,7 @@ fun NavGraphBuilder.reactionGraph(
 
     composable<AppRoute.ReactionPostDetail> {
         PostDetailScreen(
+            isLoginGuideVisible = isLoginGuideVisible(),
             onNavigateBack = dropUnlessResumed { onNavigateBack() },
             onNavigateToPostEdit = dropUnlessResumedWith { postId -> onNavigateToPostEdit(postId) },
             onNavigateToPostDetail = dropUnlessResumedWith { postId ->

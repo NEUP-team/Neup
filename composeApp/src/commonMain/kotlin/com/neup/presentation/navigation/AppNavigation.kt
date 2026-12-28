@@ -137,6 +137,7 @@ fun AppNavigation(
                     }
                 )
                 feedGraph(
+                    isLoginGuideVisible = { uiState.isLoginGuideDialogVisible },
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.PostDetail(postId))
                     },
@@ -155,6 +156,7 @@ fun AppNavigation(
                 )
                 myPageGraph(
                     loginState = { uiState.loginState },
+                    isLoginGuideVisible = { uiState.isLoginGuideDialogVisible },
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.MyPagePostDetail(postId))
                     },
@@ -184,6 +186,7 @@ fun AppNavigation(
                 )
                 reactionGraph(
                     loginState = { uiState.loginState },
+                    isLoginGuideVisible = { uiState.isLoginGuideDialogVisible },
                     onNavigateToLogin = navigateToLogin,
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.ReactionPostDetail(postId))
