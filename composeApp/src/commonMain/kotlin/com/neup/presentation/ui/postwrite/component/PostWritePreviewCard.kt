@@ -17,6 +17,7 @@ import com.neup.presentation.ui.feed.component.PostTitle
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
+import com.neup.presentation.util.afterFirstSentence
 import com.neup.resources.Res
 import com.neup.resources.post_write_preview_reason_empty
 import com.neup.resources.post_write_preview_subject_name_empty
@@ -63,7 +64,7 @@ fun PostWritePreviewCard(
             PostLead(reason = previewReason)
 
             PostReason(
-                reason = previewReason,
+                reason = previewReason.afterFirstSentence(),
                 hooks = hooks
             )
         }

@@ -61,6 +61,7 @@ import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
+import com.neup.presentation.util.afterFirstSentence
 import com.neup.presentation.util.formatCount
 import com.neup.resources.Res
 import com.neup.resources.ic_arrow_back
@@ -426,7 +427,7 @@ private fun PostDetailBody(
                 PostLead(reason = post.reason)
 
                 PostReason(
-                    reason = post.reason,
+                    reason = post.reason.afterFirstSentence(),
                     hooks = post.hooks
                 )
             }
@@ -503,7 +504,7 @@ private fun PostDetailBody(
                         PostLead(reason = post.reason)
 
                         PostReason(
-                            reason = post.reason,
+                            reason = post.reason.afterFirstSentence(),
                             hooks = post.hooks
                         )
 

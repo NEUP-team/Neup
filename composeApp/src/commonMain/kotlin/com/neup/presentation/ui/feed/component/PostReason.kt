@@ -13,7 +13,6 @@ import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.model.labelRes
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
-import com.neup.presentation.util.afterFirstSentence
 import com.neup.resources.Res
 import com.neup.resources.post_hooks_fallen
 import org.jetbrains.compose.resources.stringResource
@@ -39,7 +38,6 @@ fun PostReason(
         NeupTheme.typography.bodyXlRegular
     }
     val hooksText = hookLabels.joinToString(HOOK_SEPARATOR)
-    val restReason = reason.afterFirstSentence()
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -52,9 +50,9 @@ fun PostReason(
                 style = NeupTheme.typography.bodyMdBold
             )
         }
-        if (restReason.isNotEmpty()) {
+        if (reason.isNotEmpty()) {
             Text(
-                text = restReason,
+                text = reason,
                 style = reasonStyle
             )
         }

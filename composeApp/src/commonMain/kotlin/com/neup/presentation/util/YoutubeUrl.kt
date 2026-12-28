@@ -1,6 +1,8 @@
 package com.neup.presentation.util
 
 private const val EMBED_URL_PREFIX = "https://www.youtube.com/embed/"
+private const val THUMBNAIL_URL_PREFIX = "https://i.ytimg.com/vi/"
+private const val THUMBNAIL_FILE_NAME = "hqdefault.jpg"
 private const val SHORT_LINK_HOST = "youtu.be"
 private const val SECONDS_PER_HOUR = 3600
 private const val SECONDS_PER_MINUTE = 60
@@ -47,6 +49,13 @@ fun String.toYoutubeEmbedUrl(): String? {
     } else {
         embedUrl
     }
+}
+
+fun String.toYoutubeThumbnailUrl(): String? {
+    val videoId = toYoutubeEmbedUrl()?.removePrefix(EMBED_URL_PREFIX)?.substringBefore("?")
+        ?: return null
+
+    return "$THUMBNAIL_URL_PREFIX$videoId/$THUMBNAIL_FILE_NAME"
 }
 
 private fun String.toStartSeconds(): Int? {

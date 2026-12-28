@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -18,6 +22,7 @@ import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
+import com.neup.presentation.util.afterFirstSentence
 import com.neup.presentation.util.formatCount
 import com.neup.resources.Res
 import com.neup.resources.post_thanks_count
@@ -41,6 +46,11 @@ fun PostCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var isPhotoFailed by rememberSaveable(post.photoUrl) { mutableStateOf(false) }
+
+    val photoUrl = post.photoUrl.takeUnless { isPhotoFailed }
+    val bodyReason = if (photoUrl != null) post.reason else post.reason.afterFirstSentence()
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -61,17 +71,26 @@ fun PostCard(
                     subjectName = post.subjectName
                 )
 
-                PostLead(reason = post.reason)
+                PostCardLead(
+                    post = post,
+                    photoUrl = photoUrl,
+                    onPhotoLoadFail = { isPhotoFailed = true }
+                )
 
-                PostCardBody(post = post)
+                PostCardBody(
+                    post = post,
+                    reason = bodyReason
+                )
             }
         } else {
             Row(
                 modifier = Modifier.padding(top = PostCardDimens.webTopPadding),
                 horizontalArrangement = Arrangement.spacedBy(PostCardDimens.webColumnSpacing)
             ) {
-                PostLead(
-                    reason = post.reason,
+                PostCardLead(
+                    post = post,
+                    photoUrl = photoUrl,
+                    onPhotoLoadFail = { isPhotoFailed = true },
                     modifier = Modifier.weight(LEAD_COLUMN_WEIGHT)
                 )
 
@@ -84,7 +103,10 @@ fun PostCard(
                         subjectName = post.subjectName
                     )
 
-                    PostCardBody(post = post)
+                    PostCardBody(
+                        post = post,
+                        reason = bodyReason
+                    )
                 }
             }
         }
@@ -92,8 +114,31 @@ fun PostCard(
 }
 
 @Composable
+private fun PostCardLead(
+    post: PostUiModel,
+    photoUrl: String?,
+    onPhotoLoadFail: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (photoUrl != null) {
+        PostPhoto(
+            url = photoUrl,
+            description = post.subjectName,
+            onLoadFail = onPhotoLoadFail,
+            modifier = modifier
+        )
+    } else {
+        PostLead(
+            reason = post.reason,
+            modifier = modifier
+        )
+    }
+}
+
+@Composable
 private fun PostCardBody(
     post: PostUiModel,
+    reason: String,
     modifier: Modifier = Modifier
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
@@ -109,7 +154,7 @@ private fun PostCardBody(
         verticalArrangement = Arrangement.spacedBy(itemSpacing)
     ) {
         PostReason(
-            reason = post.reason,
+            reason = reason,
             hooks = post.hooks
         )
 
@@ -138,6 +183,17 @@ private fun PostCardPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         PostCard(
             post = DummyData.dummyPosts.first(),
+            onClick = {}
+        )
+    }
+}
+
+@Preview(name = "사진 없음")
+@Composable
+private fun PostCardNoPhotoPreview() {
+    NeupTheme {
+        PostCard(
+            post = DummyData.dummyPosts.first().copy(photoUrl = null),
             onClick = {}
         )
     }

@@ -18,6 +18,7 @@ internal data class PostResponse(
     val category: String,
     val reason: String,
     val hooks: List<String>,
+    val firstGuide: PostGuideResponse?,
     val thanksCount: Int,
     val isHidden: Boolean,
     val createdAt: String
@@ -103,6 +104,7 @@ internal fun PostResponse.toDomainModel(): PostBoard =
         category = category,
         reason = reason,
         hooks = hooks,
+        firstGuide = firstGuide?.toDomainModel(),
         thanksCount = thanksCount,
         isHidden = isHidden,
         createdAt = createdAt
