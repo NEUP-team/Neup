@@ -39,6 +39,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: 프록시 테스트
+        run: node --test tests/proxy/proxy.test.js
+
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
