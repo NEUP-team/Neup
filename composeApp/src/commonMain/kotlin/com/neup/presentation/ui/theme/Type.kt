@@ -11,7 +11,6 @@ import androidx.compose.ui.unit.sp
 @Immutable
 data class NeupTypography(
     val displayXlExtraBold: TextStyle,
-    val headingXlExtraBold: TextStyle,
     val headingLgExtraBold: TextStyle,
     val headingMdExtraBold: TextStyle,
     val headingSmExtraBold: TextStyle,
@@ -27,11 +26,8 @@ data class NeupTypography(
     val bodySmBold: TextStyle,
     val bodySmExtraBold: TextStyle,
     val captionLgRegular: TextStyle,
-    val captionLgBold: TextStyle,
     val captionLgExtraBold: TextStyle,
-    val captionMdRegular: TextStyle,
-    val captionMdBold: TextStyle,
-    val captionMdExtraBold: TextStyle
+    val captionMdBold: TextStyle
 )
 
 private object NeupTypographyDimens {
@@ -44,13 +40,6 @@ private object NeupTypographyDimens {
 internal fun neupTypography(fontFamily: FontFamily) = NeupTypography(
     displayXlExtraBold = TextStyle(
         fontSize = 72.sp,
-        fontWeight = FontWeight.ExtraBold,
-        fontFamily = fontFamily,
-        letterSpacing = NeupTypographyDimens.headingLargeLetterSpacing,
-        lineHeight = NeupTypographyDimens.headingLineHeight
-    ),
-    headingXlExtraBold = TextStyle(
-        fontSize = 40.sp,
         fontWeight = FontWeight.ExtraBold,
         fontFamily = fontFamily,
         letterSpacing = NeupTypographyDimens.headingLargeLetterSpacing,
@@ -149,33 +138,15 @@ internal fun neupTypography(fontFamily: FontFamily) = NeupTypography(
         fontFamily = fontFamily,
         lineHeight = NeupTypographyDimens.bodyLineHeight
     ),
-    captionLgBold = TextStyle(
-        fontSize = 13.sp,
-        fontWeight = FontWeight.Bold,
-        fontFamily = fontFamily,
-        lineHeight = NeupTypographyDimens.bodyLineHeight
-    ),
     captionLgExtraBold = TextStyle(
         fontSize = 13.sp,
         fontWeight = FontWeight.ExtraBold,
         fontFamily = fontFamily,
         lineHeight = NeupTypographyDimens.bodyLineHeight
     ),
-    captionMdRegular = TextStyle(
-        fontSize = 12.sp,
-        fontWeight = FontWeight.Normal,
-        fontFamily = fontFamily,
-        lineHeight = NeupTypographyDimens.bodyLineHeight
-    ),
     captionMdBold = TextStyle(
         fontSize = 12.sp,
         fontWeight = FontWeight.Bold,
-        fontFamily = fontFamily,
-        lineHeight = NeupTypographyDimens.bodyLineHeight
-    ),
-    captionMdExtraBold = TextStyle(
-        fontSize = 12.sp,
-        fontWeight = FontWeight.ExtraBold,
         fontFamily = fontFamily,
         lineHeight = NeupTypographyDimens.bodyLineHeight
     )
