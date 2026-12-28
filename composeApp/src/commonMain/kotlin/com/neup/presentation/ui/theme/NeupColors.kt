@@ -28,15 +28,7 @@ data class NeupColors(
     val primaryDefault: Color,
     val primarySubtle: Color,
     val primaryStrong: Color,
-    val avatars: List<NeupAvatarColor>,
-    val categoryIdolSurface: Color,
-    val categoryIdolText: Color,
-    val categoryCharacterSurface: Color,
-    val categoryCharacterText: Color,
-    val categoryHobbySurface: Color,
-    val categoryHobbyText: Color,
-    val categoryGoodsSurface: Color,
-    val categoryGoodsText: Color
+    val avatars: List<NeupAvatarColor>
 )
 
 internal val LightNeupColors = NeupColors(
@@ -63,15 +55,7 @@ internal val LightNeupColors = NeupColors(
         NeupAvatarColor(surface = Color(0xFFE6E0C8), text = Color(0xFF514A24)),
         NeupAvatarColor(surface = Color(0xFFCFE3DA), text = Color(0xFF1F4F3F)),
         NeupAvatarColor(surface = Color(0xFFDBE5C6), text = Color(0xFF3F5120))
-    ),
-    categoryIdolSurface = Color(0xFFFFE3EC),
-    categoryIdolText = Color(0xFFA3154A),
-    categoryCharacterSurface = Color(0xFFE3ECFF),
-    categoryCharacterText = Color(0xFF1F3FA3),
-    categoryHobbySurface = Color(0xFFE5F5E9),
-    categoryHobbyText = Color(0xFF1E6B34),
-    categoryGoodsSurface = Color(0xFFFFF1D6),
-    categoryGoodsText = Color(0xFF8A5200)
+    )
 )
 
 internal val LocalNeupColors = staticCompositionLocalOf { LightNeupColors }

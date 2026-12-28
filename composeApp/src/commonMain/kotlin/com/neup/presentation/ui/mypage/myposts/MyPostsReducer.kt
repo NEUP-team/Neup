@@ -46,10 +46,7 @@ internal fun reduce(state: MyPostsUiState, mutation: MyPostsMutation): MyPostsUi
             val loadState = state.loadState.mapLoaded { posts ->
                 val updatedPosts = posts.items.map { post ->
                     if (post.id == updatedPost.id) {
-                        post.copy(
-                            subjectName = updatedPost.subjectName,
-                            category = updatedPost.category
-                        )
+                        post.copy(subjectName = updatedPost.subjectName)
                     } else {
                         post
                     }

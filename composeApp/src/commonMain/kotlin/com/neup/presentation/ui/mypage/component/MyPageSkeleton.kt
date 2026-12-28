@@ -1,7 +1,6 @@
 package com.neup.presentation.ui.mypage.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,8 +8,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,15 +24,14 @@ import com.neup.presentation.ui.theme.NeupTheme
 
 private object MyPageSkeletonDimens {
     val blockRadius = 6.dp
-    val webCardRadius = 16.dp
-    val phoneCardRadius = 14.dp
-    val borderWidth = 1.dp
     val webSectionSpacing = 32.dp
     val phoneSectionSpacing = 24.dp
     val webColumnSpacing = 32.dp
     val statSpacing = 12.dp
-    val webStatHeight = 104.dp
-    val phoneStatHeight = 76.dp
+    val statPadding = 14.dp
+    val statBlockWidth = 64.dp
+    val webStatHeight = 60.dp
+    val phoneStatHeight = 48.dp
     val webItemSpacing = 12.dp
     val phoneItemSpacing = 10.dp
     val titleBlockWidth = 96.dp
@@ -50,11 +50,6 @@ fun MyPageSkeleton(modifier: Modifier = Modifier) {
     } else {
         MyPageSkeletonDimens.webSectionSpacing
     }
-    val cardRadius = if (isPhone) {
-        MyPageSkeletonDimens.phoneCardRadius
-    } else {
-        MyPageSkeletonDimens.webCardRadius
-    }
     val statHeight = if (isPhone) {
         MyPageSkeletonDimens.phoneStatHeight
     } else {
@@ -65,25 +60,30 @@ fun MyPageSkeleton(modifier: Modifier = Modifier) {
     } else {
         MyPageSkeletonDimens.webItemSpacing
     }
-    val cardShape = RoundedCornerShape(cardRadius)
 
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(sectionSpacing)
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(MyPageSkeletonDimens.statSpacing)) {
-            repeat(STAT_COUNT) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(statHeight)
-                        .border(
-                            width = MyPageSkeletonDimens.borderWidth,
-                            color = NeupTheme.colors.borderDefault,
-                            shape = cardShape
+        Column {
+            HorizontalDivider(color = NeupTheme.colors.borderDefault)
+
+            Row(
+                modifier = Modifier.padding(vertical = MyPageSkeletonDimens.statPadding),
+                horizontalArrangement = Arrangement.spacedBy(MyPageSkeletonDimens.statSpacing)
+            ) {
+                repeat(STAT_COUNT) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        SkeletonBlock(
+                            modifier = Modifier
+                                .width(MyPageSkeletonDimens.statBlockWidth)
+                                .height(statHeight)
                         )
-                )
+                    }
+                }
             }
+
+            HorizontalDivider(color = NeupTheme.colors.borderDefault)
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(MyPageSkeletonDimens.webColumnSpacing)) {

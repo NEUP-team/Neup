@@ -61,7 +61,6 @@
 
     <!-- 글 상세 -->
     <string name="post_detail_back">뒤로</string>
-    <string name="post_detail_author">소개한 사람 %1$s</string>
     <string name="post_detail_hidden_notice">지금은 나만 볼 수 있고 고칠 수 없어요.</string>
     <string name="post_detail_report_button">신고</string>
     <string name="post_detail_report_done">신고함</string>
@@ -161,6 +160,7 @@
     <string name="post_edit_leave_dismiss">계속 고치기</string>
 
     <!-- 나의 최애들 -->
+    <string name="my_page_title">%1$s의 최애들</string>
     <string name="my_page_nickname_button">닉네임 정하기</string>
     <string name="my_page_logout_button">로그아웃</string>
     <string name="my_page_logout_failed">로그아웃하지 못했어요. 다시 시도해 주세요.</string>
@@ -173,7 +173,7 @@
     <string name="my_page_withdrawal_failed">탈퇴하지 못했어요. 다시 시도해 주세요.</string>
     <string name="my_page_post_count_label">소개한 최애</string>
     <string name="my_page_post_count">%1$s개</string>
-    <string name="my_page_thanks_count_label">내 소개 덕분에 빠진 사람</string>
+    <string name="my_page_thanks_count_label">덕분에 빠진 사람</string>
     <string name="my_page_thanks_count">%1$s명</string>
     <string name="my_page_bookmark_count_label">담아 둔 것</string>
     <string name="my_page_bookmark_count">%1$s개</string>

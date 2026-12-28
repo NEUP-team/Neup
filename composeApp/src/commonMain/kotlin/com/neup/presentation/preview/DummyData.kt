@@ -201,14 +201,12 @@ object DummyData {
         MyPostUiModel(
             id = 7L,
             subjectName = "필름 카메라",
-            category = PostCategory.HOBBY,
             thanksCount = 5,
             isHidden = false
         ),
         MyPostUiModel(
             id = 13L,
             subjectName = "엽서 모으기 1",
-            category = PostCategory.GOODS,
             thanksCount = 2,
             isHidden = false
         )
@@ -218,13 +216,11 @@ object DummyData {
         MyBookmarkUiModel(
             id = 2L,
             subjectName = "최애 캐릭터 카이",
-            category = PostCategory.CHARACTER,
             authorNickname = "서리"
         ),
         MyBookmarkUiModel(
             id = 6L,
             subjectName = "최애 캐릭터 미루",
-            category = PostCategory.CHARACTER,
             authorNickname = "도토리"
         )
     )

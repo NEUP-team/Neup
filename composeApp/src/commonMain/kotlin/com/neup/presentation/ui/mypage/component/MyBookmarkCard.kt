@@ -1,6 +1,5 @@
 package com.neup.presentation.ui.mypage.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -15,16 +14,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.preview.DummyData
-import com.neup.presentation.ui.feed.component.surfaceColor
-import com.neup.presentation.ui.feed.component.textColor
-import com.neup.presentation.ui.model.PostCategory
-import com.neup.presentation.ui.model.labelRes
-import com.neup.presentation.ui.model.postTitleRes
 import com.neup.presentation.ui.mypage.model.MyBookmarkUiModel
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
-import com.neup.resources.post_detail_author
+import com.neup.resources.post_author_favorite
 import org.jetbrains.compose.resources.stringResource
 
 private object MyBookmarkCardDimens {
@@ -34,7 +28,6 @@ private object MyBookmarkCardDimens {
     val webPadding = PaddingValues(horizontal = 20.dp, vertical = 18.dp)
     val phonePadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
     val titleTopPadding = 4.dp
-    val authorTopPadding = 8.dp
 }
 
 @Composable
@@ -51,23 +44,6 @@ fun MyBookmarkCard(
     } else {
         MyBookmarkCardDimens.webPadding
     }
-    val categoryStyle = if (isPhone) {
-        NeupTheme.typography.captionMdExtraBold
-    } else {
-        NeupTheme.typography.captionLgExtraBold
-    }
-    val titleStyle = if (isPhone) {
-        NeupTheme.typography.bodyLgBold
-    } else {
-        NeupTheme.typography.bodyXlBold
-    }
-    val authorStyle = if (isPhone) {
-        NeupTheme.typography.captionMdRegular
-    } else {
-        NeupTheme.typography.captionLgRegular
-    }
-    val categoryLabelRes = bookmark.category.labelRes()
-    val titleRes = postTitleRes(bookmark.subjectName)
 
     Column(
         modifier = modifier
@@ -78,27 +54,18 @@ fun MyBookmarkCard(
                 color = NeupTheme.colors.borderDefault,
                 shape = shape
             )
-            .background(bookmark.category.surfaceColor())
             .clickable(onClick = onClick)
             .padding(padding)
     ) {
-        categoryLabelRes?.let {
-            Text(
-                text = stringResource(it),
-                color = bookmark.category.textColor(),
-                style = categoryStyle
-            )
-        }
         Text(
-            text = stringResource(titleRes, bookmark.subjectName),
-            modifier = Modifier.padding(top = MyBookmarkCardDimens.titleTopPadding),
-            style = titleStyle
+            text = stringResource(Res.string.post_author_favorite, bookmark.authorNickname),
+            color = NeupTheme.colors.textMuted,
+            style = NeupTheme.typography.bodySmRegular
         )
         Text(
-            text = stringResource(Res.string.post_detail_author, bookmark.authorNickname),
-            modifier = Modifier.padding(top = MyBookmarkCardDimens.authorTopPadding),
-            color = NeupTheme.colors.textSubtle,
-            style = authorStyle
+            text = bookmark.subjectName,
+            modifier = Modifier.padding(top = MyBookmarkCardDimens.titleTopPadding),
+            style = NeupTheme.typography.bodyXlBold
         )
     }
 }
@@ -120,17 +87,6 @@ private fun MyBookmarkCardPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         MyBookmarkCard(
             bookmark = DummyData.dummyMyBookmarks.first(),
-            onClick = {}
-        )
-    }
-}
-
-@Preview(name = "모르는 종류")
-@Composable
-private fun MyBookmarkCardUnknownPreview() {
-    NeupTheme {
-        MyBookmarkCard(
-            bookmark = DummyData.dummyMyBookmarks.first().copy(category = PostCategory.UNKNOWN),
             onClick = {}
         )
     }
