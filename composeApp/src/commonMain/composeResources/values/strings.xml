@@ -196,7 +196,7 @@
 
     <!-- 로그인 -->
     <string name="login_title">로그인</string>
-    <string name="login_subtitle">로그인하고 나의 최애를 소개해 보세요.</string>
+    <string name="login_headline">당신의 최애도\n소개해 주세요</string>
     <string name="login_kakao">카카오 로그인</string>
     <string name="login_google">Google 계정으로 로그인</string>
     <string name="login_callback_message">로그인하고 있어요</string>

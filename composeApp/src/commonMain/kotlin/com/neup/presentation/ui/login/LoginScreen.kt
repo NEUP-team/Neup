@@ -3,10 +3,8 @@ package com.neup.presentation.ui.login
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -25,8 +23,8 @@ import com.neup.presentation.ui.login.model.LoginUiEvent
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
-import com.neup.resources.login_subtitle
-import com.neup.resources.login_title
+import com.neup.resources.login_guide_message
+import com.neup.resources.login_headline
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -34,10 +32,10 @@ private object LoginScreenDimens {
     val webHorizontalPadding = 24.dp
     val webVerticalPadding = 64.dp
     val phoneHorizontalPadding = 16.dp
-    val phoneVerticalPadding = 40.dp
+    val phoneVerticalPadding = 32.dp
     val headerButtonSpacing = 32.dp
-    val buttonSpacing = 12.dp
-    val buttonMaxWidth = 360.dp
+    val buttonSpacing = 10.dp
+    val contentMaxWidth = 360.dp
 }
 
 @Composable
@@ -70,7 +68,8 @@ private fun LoginContent(
 ) {
     val scrollState = rememberScrollState()
 
-    val contentPadding = if (NeupTheme.layoutType == NeupLayoutType.PHONE) {
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+    val contentPadding = if (isPhone) {
         PaddingValues(
             horizontal = LoginScreenDimens.phoneHorizontalPadding,
             vertical = LoginScreenDimens.phoneVerticalPadding
@@ -81,25 +80,30 @@ private fun LoginContent(
             vertical = LoginScreenDimens.webVerticalPadding
         )
     }
+    val verticalArrangement = if (isPhone) Arrangement.SpaceBetween else Arrangement.Center
+    val headerAlignment = if (isPhone) Alignment.Start else Alignment.CenterHorizontally
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
             .padding(contentPadding),
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = verticalArrangement,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         NeupPageHeader(
-            title = stringResource(Res.string.login_title),
-            subtitle = stringResource(Res.string.login_subtitle),
-            horizontalAlignment = Alignment.CenterHorizontally
+            title = stringResource(Res.string.login_headline),
+            modifier = Modifier
+                .widthIn(max = LoginScreenDimens.contentMaxWidth)
+                .fillMaxWidth()
+                .padding(bottom = LoginScreenDimens.headerButtonSpacing),
+            subtitle = stringResource(Res.string.login_guide_message),
+            horizontalAlignment = headerAlignment
         )
 
-        Spacer(modifier = Modifier.height(LoginScreenDimens.headerButtonSpacing))
         Column(
             modifier = Modifier
-                .widthIn(max = LoginScreenDimens.buttonMaxWidth)
+                .widthIn(max = LoginScreenDimens.contentMaxWidth)
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(LoginScreenDimens.buttonSpacing)
         ) {
