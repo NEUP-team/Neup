@@ -4,12 +4,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
@@ -18,58 +22,55 @@ import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 
 private object ReactionSkeletonDimens {
-    val webRadius = 16.dp
-    val phoneRadius = 14.dp
-    val webColumnSpacing = 32.dp
-    val webItemSpacing = 12.dp
-    val phoneItemSpacing = 10.dp
-    val webItemHeight = 56.dp
-    val phoneItemHeight = 50.dp
+    val webPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp)
+    val phonePadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
+    val spacing = 12.dp
+    val webAvatarSize = 52.dp
+    val phoneAvatarSize = 44.dp
+    val textHeight = 68.dp
+    val textRadius = 6.dp
 }
 
-private const val SKELETON_ITEM_COUNT = 3
+private const val SKELETON_ITEM_COUNT = 5
 
 @Composable
 fun ReactionSkeleton(modifier: Modifier = Modifier) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val radius = if (isPhone) {
-        ReactionSkeletonDimens.phoneRadius
+    val padding = if (isPhone) {
+        ReactionSkeletonDimens.phonePadding
     } else {
-        ReactionSkeletonDimens.webRadius
+        ReactionSkeletonDimens.webPadding
     }
-    val itemSpacing = if (isPhone) {
-        ReactionSkeletonDimens.phoneItemSpacing
+    val avatarSize = if (isPhone) {
+        ReactionSkeletonDimens.phoneAvatarSize
     } else {
-        ReactionSkeletonDimens.webItemSpacing
+        ReactionSkeletonDimens.webAvatarSize
     }
-    val itemHeight = if (isPhone) {
-        ReactionSkeletonDimens.phoneItemHeight
-    } else {
-        ReactionSkeletonDimens.webItemHeight
-    }
-    val shape = RoundedCornerShape(radius)
 
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(ReactionSkeletonDimens.webColumnSpacing)
-    ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(itemSpacing)
-        ) {
-            repeat(SKELETON_ITEM_COUNT) {
+    Column(modifier = modifier) {
+        repeat(SKELETON_ITEM_COUNT) {
+            Row(
+                modifier = Modifier.padding(padding),
+                horizontalArrangement = Arrangement.spacedBy(ReactionSkeletonDimens.spacing),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(itemHeight)
-                        .clip(shape)
+                        .size(avatarSize)
+                        .clip(CircleShape)
+                        .background(NeupTheme.colors.surfaceSubtle)
+                )
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(ReactionSkeletonDimens.textHeight)
+                        .clip(RoundedCornerShape(ReactionSkeletonDimens.textRadius))
                         .background(NeupTheme.colors.surfaceSubtle)
                 )
             }
-        }
 
-        if (!isPhone) {
-            Spacer(modifier = Modifier.weight(1f))
+            HorizontalDivider(color = NeupTheme.colors.borderDefault)
         }
     }
 }

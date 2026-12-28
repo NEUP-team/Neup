@@ -33,8 +33,6 @@
     <string name="feed_page_input_dismiss">취소</string>
 
     <!-- 소개 글 -->
-    <string name="post_title_eul">나의 %1$s을 소개합니다</string>
-    <string name="post_title_reul">나의 %1$s를 소개합니다</string>
     <string name="post_author_favorite">%1$s의 최애</string>
     <string name="post_hooks_fallen">%1$s에 빠졌어요</string>
     <string name="post_thanks_count">덕분에 빠진 사람 %1$s명</string>
@@ -186,12 +184,12 @@
     <string name="my_page_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>
 
     <!-- 새 소식 -->
-    <string name="reaction_thanks">%1$s님이 ‘%2$s’ 덕분에 빠졌어요</string>
-    <string name="reaction_comment">%1$s님이 댓글을 남겼어요: %2$s</string>
-    <string name="reaction_post_hidden">‘%1$s’ 글이 숨겨졌어요</string>
-    <string name="reaction_post_restored">‘%1$s’ 글이 다시 보여요</string>
-    <string name="reaction_comment_hidden">내 댓글이 숨겨졌어요: %1$s</string>
-    <string name="reaction_comment_restored">내 댓글이 다시 보여요: %1$s</string>
+    <string name="reaction_thanks">%1$s님이 덕분에 빠졌어요</string>
+    <string name="reaction_comment">%1$s님이 댓글을 남겼어요</string>
+    <string name="reaction_post_hidden">글이 숨겨졌어요</string>
+    <string name="reaction_post_restored">글이 다시 보여요</string>
+    <string name="reaction_comment_hidden">내 댓글이 숨겨졌어요</string>
+    <string name="reaction_comment_restored">내 댓글이 다시 보여요</string>
     <string name="reaction_empty">아직 새 소식이 없어요</string>
     <string name="reaction_login_guide">로그인하면 내 소개에 온 새 소식을 볼 수 있어요.</string>
     <string name="reaction_load_failed">새 소식을 불러오지 못했어요. 다시 시도해 주세요.</string>
