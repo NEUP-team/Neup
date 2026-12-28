@@ -39,6 +39,22 @@ internal fun reduce(state: FeedUiState, action: FeedUiAction): FeedUiState =
             )
         }
 
+        is FeedUiAction.ThanksClick -> {
+            if (state.isReactionRequestable) state.copy(isRequesting = true) else state
+        }
+
+        is FeedUiAction.ThanksCancelClick -> {
+            if (state.isReactionRequestable) state.copy(isRequesting = true) else state
+        }
+
+        is FeedUiAction.BookmarkClick -> {
+            if (state.isReactionRequestable) state.copy(isRequesting = true) else state
+        }
+
+        is FeedUiAction.BookmarkCancelClick -> {
+            if (state.isReactionRequestable) state.copy(isRequesting = true) else state
+        }
+
         is FeedUiAction.PageClick -> {
             if (state.isPageRequestEnabled) state.copy(isListLoading = true) else state
         }
@@ -50,8 +66,10 @@ internal fun reduce(state: FeedUiState, action: FeedUiAction): FeedUiState =
         FeedUiAction.PageInputDismiss -> state.copy(isPageInputDialogVisible = false)
     }
 
-internal fun reduce(state: FeedUiState, mutation: FeedMutation): FeedUiState =
-    when (mutation) {
+internal fun reduce(state: FeedUiState, mutation: FeedMutation): FeedUiState {
+    val reduced = when (mutation) {
+        FeedMutation.RequestFailed -> state
+
         is FeedMutation.PostsLoaded -> {
             val displayedPage = state.loadState.loadedValue?.page
             val isPageMoved = displayedPage != null && displayedPage != mutation.postPage.page
@@ -70,11 +88,61 @@ internal fun reduce(state: FeedUiState, mutation: FeedMutation): FeedUiState =
 
         FeedMutation.PageLoadFailed -> state.copy(isListLoading = false)
 
+        is FeedMutation.LoginStateChanged -> state.copy(loginState = mutation.loginState)
+
+        is FeedMutation.ThanksChanged -> {
+            val loadState = state.loadState.mapLoaded { postPage ->
+                val posts = postPage.items.map { post ->
+                    if (post.id == mutation.postId) {
+                        post.copy(
+                            thanksCount = mutation.thanksCount,
+                            isThanked = mutation.isThanked
+                        )
+                    } else {
+                        post
+                    }
+                }
+                postPage.copy(items = posts)
+            }
+            state.copy(loadState = loadState)
+        }
+
+        is FeedMutation.BookmarkChanged -> {
+            val loadState = state.loadState.mapLoaded { postPage ->
+                val posts = postPage.items.map { post ->
+                    if (post.id == mutation.postId) {
+                        post.copy(isBookmarked = mutation.isBookmarked)
+                    } else {
+                        post
+                    }
+                }
+                postPage.copy(items = posts)
+            }
+            state.copy(loadState = loadState)
+        }
+
         is FeedMutation.PostThanksChanged -> {
             val loadState = state.loadState.mapLoaded { postPage ->
                 val posts = postPage.items.map { post ->
                     if (post.id == mutation.postId) {
-                        post.copy(thanksCount = mutation.thanksCount)
+                        post.copy(
+                            thanksCount = mutation.thanksCount,
+                            isThanked = mutation.isThanked
+                        )
+                    } else {
+                        post
+                    }
+                }
+                postPage.copy(items = posts)
+            }
+            state.copy(loadState = loadState)
+        }
+
+        is FeedMutation.PostBookmarkChanged -> {
+            val loadState = state.loadState.mapLoaded { postPage ->
+                val posts = postPage.items.map { post ->
+                    if (post.id == mutation.postId) {
+                        post.copy(isBookmarked = mutation.isBookmarked)
                     } else {
                         post
                     }
@@ -121,3 +189,10 @@ internal fun reduce(state: FeedUiState, mutation: FeedMutation): FeedUiState =
             state.copy(loadState = loadState)
         }
     }
+
+    return if (mutation is FeedMutation.RequestFinished) {
+        reduced.copy(isRequesting = false)
+    } else {
+        reduced
+    }
+}

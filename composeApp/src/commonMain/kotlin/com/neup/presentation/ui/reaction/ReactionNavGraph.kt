@@ -24,7 +24,6 @@ fun NavGraphBuilder.reactionGraph(
     onNavigateToPostEdit: (Long) -> Unit,
     onNavigateToRelatedPosts: (Long) -> Unit,
     onNavigateToFeed: () -> Unit,
-    onLoginGuideRequest: () -> Unit,
     onNavigateBackToPostDetail: (Long) -> Unit
 ) {
     composable<AppRoute.Reaction> {
@@ -52,8 +51,7 @@ fun NavGraphBuilder.reactionGraph(
             onNavigateToRelatedPosts = dropUnlessResumedWith { postId ->
                 onNavigateToRelatedPosts(postId)
             },
-            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() },
-            onLoginGuideRequest = onLoginGuideRequest
+            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
         )
     }
 
@@ -61,8 +59,7 @@ fun NavGraphBuilder.reactionGraph(
         PostWriteScreen(
             mode = PostWriteMode.EDIT,
             onNavigateToPostDetail = onNavigateBackToPostDetail,
-            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() },
-            onLoginGuideRequest = onLoginGuideRequest
+            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
         )
     }
 

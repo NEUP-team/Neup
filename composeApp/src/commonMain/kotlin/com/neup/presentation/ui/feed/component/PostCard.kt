@@ -1,185 +1,174 @@
 package com.neup.presentation.ui.feed.component
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
-import com.neup.presentation.ui.model.labelRes
-import com.neup.presentation.ui.model.postTitleRes
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
+import com.neup.presentation.util.afterFirstSentence
 import com.neup.presentation.util.formatCount
 import com.neup.resources.Res
 import com.neup.resources.post_thanks_count
 import org.jetbrains.compose.resources.stringResource
 
 private object PostCardDimens {
-    val webRadius = 18.dp
-    val phoneRadius = 16.dp
-    val borderWidth = 1.dp
-    val webHeaderPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 18.dp)
-    val phoneHeaderPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
-    val webHeaderSpacing = 6.dp
-    val phoneHeaderSpacing = 4.dp
-    val webBodyPadding = PaddingValues(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 18.dp)
-    val phoneBodyPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 14.dp)
-    val webHookRowTopPadding = 12.dp
-    val phoneHookRowTopPadding = 10.dp
-    val hookSpacing = 6.dp
-    val webFooterTopPadding = 16.dp
-    val phoneFooterTopPadding = 12.dp
-    val footerSpacing = 12.dp
+    val dividerThickness = 1.dp
+    val webTopPadding = 36.dp
+    val phoneTopPadding = 26.dp
+    val webColumnSpacing = 52.dp
+    val webItemSpacing = 16.dp
+    val phoneItemSpacing = 14.dp
 }
 
-private const val REASON_MAX_LINES = 3
+private const val LEAD_COLUMN_WEIGHT = 5f
+private const val BODY_COLUMN_WEIGHT = 4f
 
 @Composable
 fun PostCard(
     post: PostUiModel,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    actionContent: @Composable () -> Unit = {}
 ) {
-    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val radius = if (isPhone) PostCardDimens.phoneRadius else PostCardDimens.webRadius
-    val shape = RoundedCornerShape(radius)
-    val headerPadding = if (isPhone) {
-        PostCardDimens.phoneHeaderPadding
-    } else {
-        PostCardDimens.webHeaderPadding
-    }
-    val headerSpacing = if (isPhone) {
-        PostCardDimens.phoneHeaderSpacing
-    } else {
-        PostCardDimens.webHeaderSpacing
-    }
-    val bodyPadding = if (isPhone) {
-        PostCardDimens.phoneBodyPadding
-    } else {
-        PostCardDimens.webBodyPadding
-    }
-    val hookRowTopPadding = if (isPhone) {
-        PostCardDimens.phoneHookRowTopPadding
-    } else {
-        PostCardDimens.webHookRowTopPadding
-    }
-    val footerTopPadding = if (isPhone) {
-        PostCardDimens.phoneFooterTopPadding
-    } else {
-        PostCardDimens.webFooterTopPadding
-    }
-    val categoryStyle = if (isPhone) {
-        NeupTheme.typography.captionMdExtraBold
-    } else {
-        NeupTheme.typography.captionLgExtraBold
-    }
-    val titleStyle = if (isPhone) {
-        NeupTheme.typography.bodyXlBold
-    } else {
-        NeupTheme.typography.headingSmExtraBold
-    }
-    val reasonStyle = if (isPhone) {
-        NeupTheme.typography.bodySmRegular
-    } else {
-        NeupTheme.typography.bodyMdRegular
-    }
-    val footerStyle = if (isPhone) {
-        NeupTheme.typography.captionMdRegular
-    } else {
-        NeupTheme.typography.captionLgRegular
-    }
-    val categoryLabelRes = post.category.labelRes()
-    val titleRes = postTitleRes(post.subjectName)
-    val hookLabelResList = post.hooks.mapNotNull { it.labelRes() }
-    val thanksCountText = formatCount(post.thanksCount)
+    var isPhotoFailed by rememberSaveable(post.photoUrl) { mutableStateOf(false) }
+
+    val photoUrl = post.photoUrl.takeUnless { isPhotoFailed }
+    val bodyReason = if (photoUrl != null) post.reason else post.reason.afterFirstSentence()
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .border(
-                width = PostCardDimens.borderWidth,
-                color = NeupTheme.colors.borderDefault,
-                shape = shape
-            )
-            .clickable(onClick = onClick)
+            .clickable(interactionSource = null, indication = null, onClick = onClick)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(post.category.surfaceColor())
-                .padding(headerPadding),
-            verticalArrangement = Arrangement.spacedBy(headerSpacing)
-        ) {
-            categoryLabelRes?.let {
-                Text(
-                    text = stringResource(it),
-                    color = post.category.textColor(),
-                    style = categoryStyle
+        HorizontalDivider(
+            thickness = PostCardDimens.dividerThickness,
+            color = NeupTheme.colors.borderDefault
+        )
+
+        if (NeupTheme.layoutType == NeupLayoutType.PHONE) {
+            Column(
+                modifier = Modifier.padding(top = PostCardDimens.phoneTopPadding),
+                verticalArrangement = Arrangement.spacedBy(PostCardDimens.phoneItemSpacing)
+            ) {
+                PostTitle(
+                    authorNickname = post.authorNickname,
+                    subjectName = post.subjectName
+                )
+
+                PostCardLead(
+                    post = post,
+                    photoUrl = photoUrl,
+                    onPhotoLoadFail = { isPhotoFailed = true }
+                )
+
+                PostCardBody(
+                    post = post,
+                    reason = bodyReason,
+                    actionContent = actionContent
                 )
             }
-            Text(
-                text = stringResource(titleRes, post.subjectName),
-                style = titleStyle
-            )
-        }
+        } else {
+            Row(
+                modifier = Modifier.padding(top = PostCardDimens.webTopPadding),
+                horizontalArrangement = Arrangement.spacedBy(PostCardDimens.webColumnSpacing)
+            ) {
+                PostCardLead(
+                    post = post,
+                    photoUrl = photoUrl,
+                    onPhotoLoadFail = { isPhotoFailed = true },
+                    modifier = Modifier.weight(LEAD_COLUMN_WEIGHT)
+                )
 
-        Column(modifier = Modifier.padding(bodyPadding)) {
-            Text(
-                text = post.reason,
-                overflow = TextOverflow.Ellipsis,
-                maxLines = REASON_MAX_LINES,
-                style = reasonStyle
-            )
-
-            if (hookLabelResList.isNotEmpty()) {
-                FlowRow(
-                    modifier = Modifier.padding(top = hookRowTopPadding),
-                    horizontalArrangement = Arrangement.spacedBy(PostCardDimens.hookSpacing),
-                    verticalArrangement = Arrangement.spacedBy(PostCardDimens.hookSpacing)
+                Column(
+                    modifier = Modifier.weight(BODY_COLUMN_WEIGHT),
+                    verticalArrangement = Arrangement.spacedBy(PostCardDimens.webItemSpacing)
                 ) {
-                    hookLabelResList.forEach { labelRes ->
-                        PostHookTag(label = stringResource(labelRes))
-                    }
+                    PostTitle(
+                        authorNickname = post.authorNickname,
+                        subjectName = post.subjectName
+                    )
+
+                    PostCardBody(
+                        post = post,
+                        reason = bodyReason,
+                        actionContent = actionContent
+                    )
                 }
             }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = footerTopPadding),
-                horizontalArrangement = Arrangement.spacedBy(PostCardDimens.footerSpacing)
-            ) {
-                Text(
-                    text = post.authorNickname,
-                    modifier = Modifier.weight(1f),
-                    color = NeupTheme.colors.textMuted,
-                    style = footerStyle
-                )
-                Text(
-                    text = stringResource(Res.string.post_thanks_count, thanksCountText),
-                    color = NeupTheme.colors.textMuted,
-                    style = footerStyle
-                )
-            }
         }
+    }
+}
+
+@Composable
+private fun PostCardLead(
+    post: PostUiModel,
+    photoUrl: String?,
+    onPhotoLoadFail: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (photoUrl != null) {
+        PostPhoto(
+            url = photoUrl,
+            description = post.subjectName,
+            onLoadFail = onPhotoLoadFail,
+            modifier = modifier
+        )
+    } else {
+        PostLead(
+            reason = post.reason,
+            modifier = modifier
+        )
+    }
+}
+
+@Composable
+private fun PostCardBody(
+    post: PostUiModel,
+    reason: String,
+    modifier: Modifier = Modifier,
+    actionContent: @Composable () -> Unit
+) {
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+    val itemSpacing = if (isPhone) {
+        PostCardDimens.phoneItemSpacing
+    } else {
+        PostCardDimens.webItemSpacing
+    }
+    val thanksCountText = formatCount(post.thanksCount)
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(itemSpacing)
+    ) {
+        PostReason(
+            reason = reason,
+            hooks = post.hooks
+        )
+
+        Text(
+            text = stringResource(Res.string.post_thanks_count, thanksCountText),
+            color = NeupTheme.colors.textMuted,
+            style = NeupTheme.typography.bodySmRegular
+        )
+
+        actionContent()
     }
 }
 
@@ -200,6 +189,17 @@ private fun PostCardPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         PostCard(
             post = DummyData.dummyPosts.first(),
+            onClick = {}
+        )
+    }
+}
+
+@Preview(name = "사진 없음")
+@Composable
+private fun PostCardNoPhotoPreview() {
+    NeupTheme {
+        PostCard(
+            post = DummyData.dummyPosts.first().copy(photoUrl = null),
             onClick = {}
         )
     }

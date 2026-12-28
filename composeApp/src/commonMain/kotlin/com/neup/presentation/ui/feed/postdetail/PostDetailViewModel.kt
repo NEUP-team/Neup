@@ -23,6 +23,7 @@ import com.neup.domain.feature.post.usecase.RemoveBookmarkUseCase
 import com.neup.domain.feature.post.usecase.ReportCommentUseCase
 import com.neup.domain.feature.post.usecase.ReportPostUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
+import com.neup.presentation.LoginGuide
 import com.neup.presentation.LoginSession
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.RelatedPostSource
@@ -69,6 +70,7 @@ class PostDetailViewModel(
     private val reportPostUseCase: ReportPostUseCase,
     private val reportCommentUseCase: ReportCommentUseCase,
     private val loginSession: LoginSession,
+    private val loginGuide: LoginGuide,
     private val postChangeBus: PostChangeBus,
     private val uriHandler: UriHandler
 ) : ViewModel() {
@@ -84,9 +86,10 @@ class PostDetailViewModel(
     val reportDetailFieldState = TextFieldState()
 
     init {
-        observeThanksCount()
+        observeThanks()
         observeCommentInput()
         observeLoginState()
+        observeLoginGuide()
         observePostChange()
         fetchPostDetail()
     }
@@ -135,13 +138,13 @@ class PostDetailViewModel(
                 sendEvent(PostDetailUiEvent.NavigateToRelatedPosts(postId))
             }
 
-            PostDetailUiAction.DisabledCommentInputClick -> {
-                sendEvent(PostDetailUiEvent.ShowLoginGuide)
-            }
+            PostDetailUiAction.DisabledCommentInputClick -> loginGuide.show()
 
             PostDetailUiAction.CommentSubmitClick -> createComment(state)
 
             is PostDetailUiAction.CommentReportClick -> prepareReport(state)
+
+            PostDetailUiAction.CommentsEndReach -> fetchNextCommentsAtEnd(state)
 
             PostDetailUiAction.CommentsLoadMoreClick -> fetchNextComments(state)
 
@@ -161,14 +164,15 @@ class PostDetailViewModel(
         viewModelScope.launch { _uiEvent.send(event) }
     }
 
-    private fun observeThanksCount() {
+    private fun observeThanks() {
         viewModelScope.launch {
             _uiState
                 .mapNotNull { state -> state.loadState.loadedValue?.post }
                 .map { post ->
                     PostChange.ThanksChanged(
                         postId = post.id,
-                        thanksCount = post.thanksCount
+                        thanksCount = post.thanksCount,
+                        isThanked = post.isThanked
                     )
                 }
                 .distinctUntilChanged()
@@ -190,6 +194,14 @@ class PostDetailViewModel(
         viewModelScope.launch {
             loginSession.loginState.collect { loginState ->
                 _uiState.update { reduce(it, PostDetailMutation.LoginStateChanged(loginState)) }
+            }
+        }
+    }
+
+    private fun observeLoginGuide() {
+        viewModelScope.launch {
+            loginGuide.isVisible.collect { isVisible ->
+                _uiState.update { reduce(it, PostDetailMutation.LoginGuideChanged(isVisible)) }
             }
         }
     }
@@ -275,6 +287,12 @@ class PostDetailViewModel(
         }
     }
 
+    private fun fetchNextCommentsAtEnd(state: PostDetailUiState) {
+        if (!state.isCommentsEndReachEnabled) return
+
+        fetchNextComments(state)
+    }
+
     private fun fetchNextComments(state: PostDetailUiState) {
         if (!state.isCommentsLoadMoreEnabled) return
 
@@ -308,7 +326,7 @@ class PostDetailViewModel(
 
     private fun showLoginGuideIfLoggedOut(state: PostDetailUiState): Boolean {
         val isLoggedOut = state.loginState == LoginState.LoggedOut
-        if (isLoggedOut) sendEvent(PostDetailUiEvent.ShowLoginGuide)
+        if (isLoggedOut) loginGuide.show()
 
         return isLoggedOut
     }
@@ -544,15 +562,14 @@ class PostDetailViewModel(
             return
         }
 
-        val event = when (code) {
-            PostErrorCode.UNAUTHORIZED,
-            PostErrorCode.INVALID_REFRESH_TOKEN -> PostDetailUiEvent.ShowLoginGuide
-
-            PostErrorCode.TOO_MANY_REQUESTS -> PostDetailUiEvent.ShowTooManyRequestsSnackbar
-
-            else -> failedEvent
-        }
         _uiState.update { reduce(it, PostDetailMutation.RequestFailed) }
-        sendEvent(event)
+        when (code) {
+            PostErrorCode.UNAUTHORIZED,
+            PostErrorCode.INVALID_REFRESH_TOKEN -> loginGuide.show()
+
+            PostErrorCode.TOO_MANY_REQUESTS -> sendEvent(PostDetailUiEvent.ShowTooManyRequestsSnackbar)
+
+            else -> sendEvent(failedEvent)
+        }
     }
 }

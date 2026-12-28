@@ -6,7 +6,8 @@ sealed interface PostChange {
 
     data class ThanksChanged(
         val postId: Long,
-        val thanksCount: Int
+        val thanksCount: Int,
+        val isThanked: Boolean
     ) : PostChange
 
     data class BookmarkChanged(val post: PostDetailUiModel) : PostChange

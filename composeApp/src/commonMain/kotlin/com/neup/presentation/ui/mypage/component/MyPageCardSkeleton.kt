@@ -16,8 +16,8 @@ import com.neup.presentation.ui.theme.NeupTheme
 private object MyPageCardSkeletonDimens {
     val webRadius = 16.dp
     val phoneRadius = 14.dp
-    val webHeight = 110.dp
-    val phoneHeight = 96.dp
+    val webHeight = 86.dp
+    val phoneHeight = 78.dp
 }
 
 @Composable

@@ -1,6 +1,5 @@
 package com.neup.presentation.ui.postwrite.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.DropdownMenu
@@ -47,8 +46,8 @@ import org.jetbrains.compose.resources.stringResource
 
 private object PostWriteGuideRowDimens {
     val spacing = 8.dp
-    val orderSize = 30.dp
-    val urlStartPadding = 38.dp
+    val orderWidth = 16.dp
+    val urlStartPadding = 24.dp
     val kindMinHeight = 50.dp
     val kindRadius = 12.dp
     val kindBorderWidth = 1.dp
@@ -75,19 +74,12 @@ fun PostWriteGuideRow(
             horizontalArrangement = Arrangement.spacedBy(PostWriteGuideRowDimens.spacing),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(PostWriteGuideRowDimens.orderSize)
-                    .clip(CircleShape)
-                    .background(NeupTheme.colors.surfaceInverse),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = order.toString(),
-                    color = NeupTheme.colors.textInverse,
-                    style = NeupTheme.typography.bodySmExtraBold
-                )
-            }
+            Text(
+                text = order.toString(),
+                modifier = Modifier.width(PostWriteGuideRowDimens.orderWidth),
+                color = NeupTheme.colors.primaryDefault,
+                style = NeupTheme.typography.headingSmExtraBold
+            )
 
             PostWriteGuideFormatSelect(
                 format = format,

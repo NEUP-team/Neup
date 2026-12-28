@@ -48,10 +48,10 @@ private object NicknameScreenDimens {
     val webHorizontalPadding = 24.dp
     val webVerticalPadding = 64.dp
     val phoneHorizontalPadding = 16.dp
-    val phoneVerticalPadding = 40.dp
+    val phoneVerticalPadding = 32.dp
     val headerFormSpacing = 32.dp
     val fieldButtonSpacing = 12.dp
-    val formMaxWidth = 360.dp
+    val contentMaxWidth = 360.dp
 }
 
 @Composable
@@ -96,7 +96,8 @@ private fun NicknameContent(
 ) {
     val scrollState = rememberScrollState()
 
-    val contentPadding = if (NeupTheme.layoutType == NeupLayoutType.PHONE) {
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+    val contentPadding = if (isPhone) {
         PaddingValues(
             horizontal = NicknameScreenDimens.phoneHorizontalPadding,
             vertical = NicknameScreenDimens.phoneVerticalPadding
@@ -107,6 +108,8 @@ private fun NicknameContent(
             vertical = NicknameScreenDimens.webVerticalPadding
         )
     }
+    val verticalArrangement = if (isPhone) Arrangement.Top else Arrangement.Center
+    val headerAlignment = if (isPhone) Alignment.Start else Alignment.CenterHorizontally
     val errorRes = if (uiState.visibleError == NicknameError.DUPLICATED) {
         Res.string.nickname_duplicated_error
     } else {
@@ -118,19 +121,22 @@ private fun NicknameContent(
             .fillMaxSize()
             .verticalScroll(scrollState)
             .padding(contentPadding),
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = verticalArrangement,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         NeupPageHeader(
             title = stringResource(Res.string.nickname_title),
+            modifier = Modifier
+                .widthIn(max = NicknameScreenDimens.contentMaxWidth)
+                .fillMaxWidth(),
             subtitle = stringResource(Res.string.nickname_subtitle),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = headerAlignment
         )
 
         Spacer(modifier = Modifier.height(NicknameScreenDimens.headerFormSpacing))
         Column(
             modifier = Modifier
-                .widthIn(max = NicknameScreenDimens.formMaxWidth)
+                .widthIn(max = NicknameScreenDimens.contentMaxWidth)
                 .fillMaxWidth()
         ) {
             NeupTextField(

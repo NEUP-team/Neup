@@ -1,6 +1,5 @@
 package com.neup.presentation.ui.mypage.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,11 +19,6 @@ import androidx.compose.ui.unit.dp
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.NeupBadge
 import com.neup.presentation.ui.component.NeupBadgeColor
-import com.neup.presentation.ui.feed.component.surfaceColor
-import com.neup.presentation.ui.feed.component.textColor
-import com.neup.presentation.ui.model.PostCategory
-import com.neup.presentation.ui.model.labelRes
-import com.neup.presentation.ui.model.postTitleRes
 import com.neup.presentation.ui.mypage.model.MyPostUiModel
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
@@ -40,9 +34,8 @@ private object MyPostCardDimens {
     val borderWidth = 1.dp
     val webPadding = PaddingValues(horizontal = 20.dp, vertical = 18.dp)
     val phonePadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
-    val headerSpacing = 6.dp
-    val titleTopPadding = 4.dp
-    val thanksTopPadding = 8.dp
+    val titleSpacing = 8.dp
+    val thanksTopPadding = 4.dp
 }
 
 @Composable
@@ -55,23 +48,6 @@ fun MyPostCard(
     val radius = if (isPhone) MyPostCardDimens.phoneRadius else MyPostCardDimens.webRadius
     val shape = RoundedCornerShape(radius)
     val padding = if (isPhone) MyPostCardDimens.phonePadding else MyPostCardDimens.webPadding
-    val categoryStyle = if (isPhone) {
-        NeupTheme.typography.captionMdExtraBold
-    } else {
-        NeupTheme.typography.captionLgExtraBold
-    }
-    val titleStyle = if (isPhone) {
-        NeupTheme.typography.bodyLgBold
-    } else {
-        NeupTheme.typography.bodyXlBold
-    }
-    val thanksStyle = if (isPhone) {
-        NeupTheme.typography.captionMdRegular
-    } else {
-        NeupTheme.typography.captionLgRegular
-    }
-    val categoryLabelRes = post.category.labelRes()
-    val titleRes = postTitleRes(post.subjectName)
     val thanksCountText = formatCount(post.thanksCount)
 
     Column(
@@ -83,21 +59,18 @@ fun MyPostCard(
                 color = NeupTheme.colors.borderDefault,
                 shape = shape
             )
-            .background(post.category.surfaceColor())
             .clickable(onClick = onClick)
             .padding(padding)
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(MyPostCardDimens.headerSpacing),
+            horizontalArrangement = Arrangement.spacedBy(MyPostCardDimens.titleSpacing),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            categoryLabelRes?.let {
-                Text(
-                    text = stringResource(it),
-                    color = post.category.textColor(),
-                    style = categoryStyle
-                )
-            }
+            Text(
+                text = post.subjectName,
+                modifier = Modifier.weight(weight = 1f, fill = false),
+                style = NeupTheme.typography.bodyXlBold
+            )
 
             if (post.isHidden) {
                 NeupBadge(
@@ -108,15 +81,10 @@ fun MyPostCard(
         }
 
         Text(
-            text = stringResource(titleRes, post.subjectName),
-            modifier = Modifier.padding(top = MyPostCardDimens.titleTopPadding),
-            style = titleStyle
-        )
-        Text(
             text = stringResource(Res.string.post_thanks_count, thanksCountText),
             modifier = Modifier.padding(top = MyPostCardDimens.thanksTopPadding),
-            color = NeupTheme.colors.textSubtle,
-            style = thanksStyle
+            color = NeupTheme.colors.textMuted,
+            style = NeupTheme.typography.bodySmRegular
         )
     }
 }
@@ -138,17 +106,6 @@ private fun MyPostCardPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         MyPostCard(
             post = DummyData.dummyMyPosts.first(),
-            onClick = {}
-        )
-    }
-}
-
-@Preview(name = "모르는 종류")
-@Composable
-private fun MyPostCardUnknownPreview() {
-    NeupTheme {
-        MyPostCard(
-            post = DummyData.dummyMyPosts.first().copy(category = PostCategory.UNKNOWN),
             onClick = {}
         )
     }

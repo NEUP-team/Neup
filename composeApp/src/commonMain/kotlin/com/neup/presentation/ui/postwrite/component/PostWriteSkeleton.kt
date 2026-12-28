@@ -7,11 +7,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -22,11 +25,15 @@ private object PostWriteSkeletonDimens {
     val blockRadius = 6.dp
     val sectionSpacing = 24.dp
     val webColumnSpacing = 40.dp
-    val headerSpacing = 10.dp
+    val subjectSpacing = 12.dp
+    val subjectLineSpacing = 8.dp
+    val webAvatarSize = 52.dp
+    val phoneAvatarSize = 44.dp
+    val authorBlockWidth = 80.dp
+    val authorBlockHeight = 16.dp
     val fieldSpacing = 8.dp
     val webTitleBlockHeight = 40.dp
     val phoneTitleBlockHeight = 30.dp
-    val subtitleBlockHeight = 18.dp
     val labelBlockWidth = 96.dp
     val labelBlockHeight = 16.dp
     val fieldBlockHeight = 48.dp
@@ -36,7 +43,6 @@ private object PostWriteSkeletonDimens {
 }
 
 private const val TITLE_WIDTH_FRACTION = 0.6f
-private const val SUBTITLE_WIDTH_FRACTION = 0.8f
 
 @Composable
 fun PostWriteSkeleton(modifier: Modifier = Modifier) {
@@ -68,27 +74,44 @@ private fun SkeletonForm(modifier: Modifier = Modifier) {
     } else {
         PostWriteSkeletonDimens.webTitleBlockHeight
     }
+    val avatarSize = if (isPhone) {
+        PostWriteSkeletonDimens.phoneAvatarSize
+    } else {
+        PostWriteSkeletonDimens.webAvatarSize
+    }
 
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(PostWriteSkeletonDimens.sectionSpacing)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(PostWriteSkeletonDimens.headerSpacing)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(PostWriteSkeletonDimens.subjectSpacing)) {
             SkeletonBlock(
-                modifier = Modifier
-                    .fillMaxWidth(TITLE_WIDTH_FRACTION)
-                    .height(titleBlockHeight)
+                modifier = Modifier.size(avatarSize),
+                shape = CircleShape
             )
-            SkeletonBlock(
-                modifier = Modifier
-                    .fillMaxWidth(SUBTITLE_WIDTH_FRACTION)
-                    .height(PostWriteSkeletonDimens.subtitleBlockHeight)
-            )
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(
+                    PostWriteSkeletonDimens.subjectLineSpacing
+                )
+            ) {
+                SkeletonBlock(
+                    modifier = Modifier
+                        .width(PostWriteSkeletonDimens.authorBlockWidth)
+                        .height(PostWriteSkeletonDimens.authorBlockHeight)
+                )
+                SkeletonBlock(
+                    modifier = Modifier
+                        .fillMaxWidth(TITLE_WIDTH_FRACTION)
+                        .height(titleBlockHeight)
+                )
+            }
         }
 
         SkeletonField(fieldHeight = PostWriteSkeletonDimens.fieldBlockHeight)
-        SkeletonField(fieldHeight = PostWriteSkeletonDimens.fieldBlockHeight)
         SkeletonField(fieldHeight = PostWriteSkeletonDimens.reasonBlockHeight)
+        SkeletonField(fieldHeight = PostWriteSkeletonDimens.fieldBlockHeight)
     }
 }
 
@@ -115,10 +138,13 @@ private fun SkeletonField(
 }
 
 @Composable
-private fun SkeletonBlock(modifier: Modifier = Modifier) {
+private fun SkeletonBlock(
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(PostWriteSkeletonDimens.blockRadius)
+) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(PostWriteSkeletonDimens.blockRadius))
+            .clip(shape)
             .background(NeupTheme.colors.surfaceSubtle)
     )
 }

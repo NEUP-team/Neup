@@ -6,8 +6,6 @@ sealed interface PostWriteUiEvent {
 
     data object NavigateToFeed : PostWriteUiEvent
 
-    data object ShowLoginGuide : PostWriteUiEvent
-
     data object ShowLoadFailedSnackbar : PostWriteUiEvent
 
     data object ShowTooManyRequestsSnackbar : PostWriteUiEvent

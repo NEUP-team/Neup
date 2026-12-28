@@ -41,6 +41,8 @@ sealed interface PostDetailUiAction {
 
     data class CommentReportClick(val commentId: Long) : PostDetailUiAction
 
+    data object CommentsEndReach : PostDetailUiAction
+
     data object CommentsLoadMoreClick : PostDetailUiAction
 
     data object FeedClick : SideEffectOnly

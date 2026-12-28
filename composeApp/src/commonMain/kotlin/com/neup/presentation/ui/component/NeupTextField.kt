@@ -24,10 +24,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 
 private object NeupTextFieldDimens {
@@ -35,6 +40,13 @@ private object NeupTextFieldDimens {
     val radius = 12.dp
     val borderWidth = 1.dp
     val padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
+    val titleLineWidth = 2.dp
+    val titlePadding = PaddingValues(top = 2.dp, bottom = 8.dp)
+}
+
+enum class NeupTextFieldType {
+    BOX,
+    TITLE
 }
 
 @Composable
@@ -43,6 +55,7 @@ fun NeupTextField(
     placeholder: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    type: NeupTextFieldType = NeupTextFieldType.BOX,
     maxLength: Int? = null,
     lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine,
     isDigitsOnly: Boolean = false,
@@ -61,13 +74,14 @@ fun NeupTextField(
     } else {
         Alignment.TopStart
     }
+    val textStyle = type.textStyle()
 
     BasicTextField(
         state = state,
         modifier = modifier,
         enabled = enabled,
         inputTransformation = inputTransformation,
-        textStyle = NeupTheme.typography.bodyLgRegular,
+        textStyle = textStyle,
         keyboardOptions = keyboardOptions,
         onKeyboardAction = onKeyboardAction,
         lineLimits = lineLimits,
@@ -76,6 +90,8 @@ fun NeupTextField(
             NeupTextFieldFrame(
                 isEmpty = state.text.isEmpty(),
                 placeholder = placeholder,
+                type = type,
+                textStyle = textStyle,
                 contentAlignment = contentAlignment,
                 innerTextField = innerTextField
             )
@@ -87,33 +103,64 @@ fun NeupTextField(
 private fun NeupTextFieldFrame(
     isEmpty: Boolean,
     placeholder: String,
+    type: NeupTextFieldType,
+    textStyle: TextStyle,
     contentAlignment: Alignment,
     modifier: Modifier = Modifier,
     innerTextField: @Composable () -> Unit
 ) {
+    val lineColor = NeupTheme.colors.primaryDefault
+
     val shape = RoundedCornerShape(NeupTextFieldDimens.radius)
+    val frameModifier = when (type) {
+        NeupTextFieldType.BOX -> {
+            Modifier
+                .heightIn(min = NeupTextFieldDimens.minHeight)
+                .border(
+                    width = NeupTextFieldDimens.borderWidth,
+                    color = NeupTheme.colors.borderInput,
+                    shape = shape
+                )
+                .padding(NeupTextFieldDimens.padding)
+        }
+
+        NeupTextFieldType.TITLE -> {
+            Modifier
+                .drawBehind {
+                    val lineWidth = NeupTextFieldDimens.titleLineWidth.toPx()
+                    val lineTop = size.height - lineWidth
+                    drawRect(
+                        color = lineColor,
+                        topLeft = Offset(x = 0f, y = lineTop),
+                        size = Size(width = size.width, height = lineWidth)
+                    )
+                }
+                .padding(NeupTextFieldDimens.titlePadding)
+        }
+    }
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = NeupTextFieldDimens.minHeight)
-            .border(
-                width = NeupTextFieldDimens.borderWidth,
-                color = NeupTheme.colors.borderInput,
-                shape = shape
-            )
-            .padding(NeupTextFieldDimens.padding),
+            .then(frameModifier),
         contentAlignment = contentAlignment
     ) {
         if (isEmpty) {
             Text(
                 text = placeholder,
                 color = NeupTheme.colors.textMuted,
-                style = NeupTheme.typography.bodyLgRegular
+                style = textStyle
             )
         }
         innerTextField()
     }
+}
+
+@Composable
+private fun NeupTextFieldType.textStyle(): TextStyle = when {
+    this == NeupTextFieldType.BOX -> NeupTheme.typography.bodyLgRegular
+    NeupTheme.layoutType == NeupLayoutType.PHONE -> NeupTheme.typography.headingMdExtraBold
+    else -> NeupTheme.typography.headingLgExtraBold
 }
 
 private object DigitsOnlyFilter : InputTransformation {
@@ -154,6 +201,11 @@ private fun NeupTextFieldPreview() {
                 placeholder = "어디에 빠졌나요.",
                 maxLength = 200,
                 lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 5)
+            )
+            NeupTextField(
+                state = rememberTextFieldState("뜨개질"),
+                placeholder = "무엇을 소개하나요",
+                type = NeupTextFieldType.TITLE
             )
         }
     }

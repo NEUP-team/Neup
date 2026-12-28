@@ -29,7 +29,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private object LoginProviderButtonDimens {
-    val minHeight = 48.dp
+    val minHeight = 52.dp
     val horizontalPadding = 12.dp
     val radius = 12.dp
     val borderWidth = 1.dp
@@ -92,7 +92,7 @@ fun LoginProviderButton(
         Spacer(modifier = Modifier.width(LoginProviderButtonDimens.symbolTextSpacing))
         Text(
             text = stringResource(labelRes),
-            style = NeupTheme.typography.bodySmMedium
+            style = NeupTheme.typography.bodyLgBold
         )
     }
 }

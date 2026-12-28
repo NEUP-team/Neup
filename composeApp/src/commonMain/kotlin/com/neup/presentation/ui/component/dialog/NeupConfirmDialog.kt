@@ -19,7 +19,7 @@ import com.neup.presentation.ui.theme.NeupTheme
 
 private object NeupConfirmDialogDimens {
     val maxWidth = 400.dp
-    val radius = 16.dp
+    val radius = 18.dp
     val padding = 24.dp
     val textSpacing = 8.dp
     val buttonTopPadding = 24.dp
@@ -65,7 +65,7 @@ fun NeupConfirmDialog(
                     text = dismissText,
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f),
-                    color = NeupButtonColor.SECONDARY
+                    color = NeupButtonColor.SUBTLE
                 )
                 NeupButton(
                     text = confirmText,

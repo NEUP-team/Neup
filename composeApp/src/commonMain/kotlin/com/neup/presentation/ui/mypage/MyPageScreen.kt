@@ -2,21 +2,20 @@ package com.neup.presentation.ui.mypage
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.TextStyle
@@ -26,15 +25,15 @@ import com.neup.presentation.model.LoginState
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
-import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.mypage.component.MyBookmarkCard
+import com.neup.presentation.ui.mypage.component.MyPageAccountActions
 import com.neup.presentation.ui.mypage.component.MyPageListHeader
-import com.neup.presentation.ui.mypage.component.MyPageProfileRow
 import com.neup.presentation.ui.mypage.component.MyPageSkeleton
-import com.neup.presentation.ui.mypage.component.MyPageStatCard
+import com.neup.presentation.ui.mypage.component.MyPageStatItem
+import com.neup.presentation.ui.mypage.component.MyPageTitle
 import com.neup.presentation.ui.mypage.component.MyPostCard
 import com.neup.presentation.ui.mypage.model.MyBookmarkUiModel
 import com.neup.presentation.ui.mypage.model.MyPageData
@@ -47,7 +46,6 @@ import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.presentation.util.formatCount
 import com.neup.resources.Res
-import com.neup.resources.menu_my_page
 import com.neup.resources.my_page_bookmark_count
 import com.neup.resources.my_page_bookmark_count_label
 import com.neup.resources.my_page_bookmarks_empty
@@ -73,7 +71,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 private object MyPageScreenDimens {
-    val headerProfileSpacing = 8.dp
     val webHorizontalPadding = 24.dp
     val webTopPadding = 40.dp
     val webBottomPadding = 64.dp
@@ -84,6 +81,7 @@ private object MyPageScreenDimens {
     val phoneSectionSpacing = 24.dp
     val webColumnSpacing = 32.dp
     val statSpacing = 12.dp
+    val statPadding = 14.dp
     val webItemSpacing = 12.dp
     val phoneItemSpacing = 10.dp
 }
@@ -144,6 +142,8 @@ private fun MyPageContent(
     onAction: (MyPageUiAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val loggedInState = uiState.loginState as? LoginState.LoggedIn
+
     if (NeupTheme.layoutType == NeupLayoutType.PHONE) {
         val sectionPadding =
             MyPageScreenDimens.phoneSectionSpacing - MyPageScreenDimens.phoneItemSpacing
@@ -160,12 +160,8 @@ private fun MyPageContent(
             userScrollEnabled = uiState.loadState !is LoadState.Loading
         ) {
             item {
-                MyPageHeaderSection(
-                    loginState = uiState.loginState,
-                    isActionEnabled = !uiState.isRequesting,
-                    onNicknameClick = { onAction(MyPageUiAction.NicknameClick) },
-                    onLogoutClick = { onAction(MyPageUiAction.LogoutClick) },
-                    onWithdrawalClick = { onAction(MyPageUiAction.WithdrawalClick) },
+                MyPageTitle(
+                    nickname = loggedInState?.nickname,
                     modifier = Modifier.padding(bottom = sectionPadding)
                 )
             }
@@ -198,6 +194,23 @@ private fun MyPageContent(
 
                 LoadState.NotFound, LoadState.Failed -> item { NeupLoadFailedPlaceholder() }
             }
+
+            loggedInState?.let {
+                item {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(top = sectionPadding),
+                        color = NeupTheme.colors.borderDefault
+                    )
+
+                    MyPageAccountActions(
+                        isNicknameConfirmed = it.isNicknameConfirmed,
+                        isActionEnabled = !uiState.isRequesting,
+                        onNicknameClick = { onAction(MyPageUiAction.NicknameClick) },
+                        onLogoutClick = { onAction(MyPageUiAction.LogoutClick) },
+                        onWithdrawalClick = { onAction(MyPageUiAction.WithdrawalClick) }
+                    )
+                }
+            }
         }
     } else {
         val sectionPadding = PaddingValues(
@@ -207,8 +220,8 @@ private fun MyPageContent(
         )
 
         Column(modifier = modifier.fillMaxSize()) {
-            MyPageHeaderSection(
-                loginState = uiState.loginState,
+            MyPageWebHeaderSection(
+                loggedInState = loggedInState,
                 isActionEnabled = !uiState.isRequesting,
                 onNicknameClick = { onAction(MyPageUiAction.NicknameClick) },
                 onLogoutClick = { onAction(MyPageUiAction.LogoutClick) },
@@ -267,26 +280,30 @@ private fun MyPageContent(
 }
 
 @Composable
-private fun MyPageHeaderSection(
-    loginState: LoginState,
+private fun MyPageWebHeaderSection(
+    loggedInState: LoginState.LoggedIn?,
     isActionEnabled: Boolean,
     onNicknameClick: () -> Unit,
     onLogoutClick: () -> Unit,
     onWithdrawalClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier) {
-        NeupPageHeader(title = stringResource(Res.string.menu_my_page))
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        MyPageTitle(
+            nickname = loggedInState?.nickname,
+            modifier = Modifier.weight(1f)
+        )
 
-        if (loginState is LoginState.LoggedIn) {
-            MyPageProfileRow(
-                nickname = loginState.nickname,
-                isNicknameConfirmed = loginState.isNicknameConfirmed,
+        loggedInState?.let {
+            MyPageAccountActions(
+                isNicknameConfirmed = it.isNicknameConfirmed,
                 isActionEnabled = isActionEnabled,
                 onNicknameClick = onNicknameClick,
                 onLogoutClick = onLogoutClick,
-                onWithdrawalClick = onWithdrawalClick,
-                modifier = Modifier.padding(top = MyPageScreenDimens.headerProfileSpacing)
+                onWithdrawalClick = onWithdrawalClick
             )
         }
     }
@@ -301,33 +318,31 @@ private fun MyPageStatsSection(
     val thanksCountText = formatCount(stats.thanksCount)
     val bookmarkCountText = formatCount(stats.bookmarkCount)
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(MyPageScreenDimens.statSpacing)
-    ) {
-        MyPageStatCard(
-            label = stringResource(Res.string.my_page_post_count_label),
-            value = stringResource(Res.string.my_page_post_count, postCountText),
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-        )
-        MyPageStatCard(
-            label = stringResource(Res.string.my_page_thanks_count_label),
-            value = stringResource(Res.string.my_page_thanks_count, thanksCountText),
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-        )
-        MyPageStatCard(
-            label = stringResource(Res.string.my_page_bookmark_count_label),
-            value = stringResource(Res.string.my_page_bookmark_count, bookmarkCountText),
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-        )
+    Column(modifier = modifier) {
+        HorizontalDivider(color = NeupTheme.colors.borderDefault)
+
+        Row(
+            modifier = Modifier.padding(vertical = MyPageScreenDimens.statPadding),
+            horizontalArrangement = Arrangement.spacedBy(MyPageScreenDimens.statSpacing)
+        ) {
+            MyPageStatItem(
+                label = stringResource(Res.string.my_page_post_count_label),
+                value = stringResource(Res.string.my_page_post_count, postCountText),
+                modifier = Modifier.weight(1f)
+            )
+            MyPageStatItem(
+                label = stringResource(Res.string.my_page_thanks_count_label),
+                value = stringResource(Res.string.my_page_thanks_count, thanksCountText),
+                modifier = Modifier.weight(1f)
+            )
+            MyPageStatItem(
+                label = stringResource(Res.string.my_page_bookmark_count_label),
+                value = stringResource(Res.string.my_page_bookmark_count, bookmarkCountText),
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        HorizontalDivider(color = NeupTheme.colors.borderDefault)
     }
 }
 

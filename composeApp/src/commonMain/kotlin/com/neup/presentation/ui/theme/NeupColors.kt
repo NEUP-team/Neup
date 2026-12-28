@@ -5,6 +5,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 @Immutable
+data class NeupAvatarColor(
+    val surface: Color,
+    val text: Color
+)
+
+@Immutable
 data class NeupColors(
     val surfaceDefault: Color,
     val surfaceInverse: Color,
@@ -18,47 +24,38 @@ data class NeupColors(
     val textError: Color,
     val borderDefault: Color,
     val borderStrong: Color,
-    val borderTag: Color,
     val borderInput: Color,
     val primaryDefault: Color,
     val primarySubtle: Color,
     val primaryStrong: Color,
-    val categoryIdolSurface: Color,
-    val categoryIdolText: Color,
-    val categoryCharacterSurface: Color,
-    val categoryCharacterText: Color,
-    val categoryHobbySurface: Color,
-    val categoryHobbyText: Color,
-    val categoryGoodsSurface: Color,
-    val categoryGoodsText: Color
+    val avatars: List<NeupAvatarColor>
 )
 
 internal val LightNeupColors = NeupColors(
     surfaceDefault = Color(0xFFFFFFFF),
-    surfaceInverse = Color(0xFF1B1B1F),
-    surfaceSubtle = Color(0xFFF3F3F6),
-    surfaceSelected = Color(0xFFEFEFF3),
-    textDefault = Color(0xFF1B1B1F),
-    textSubtle = Color(0xFF3F3F4A),
-    textMuted = Color(0xFF5A5A66),
+    surfaceInverse = Color(0xFF17211E),
+    surfaceSubtle = Color(0xFFEFF4F2),
+    surfaceSelected = Color(0xFFEFF4F2),
+    textDefault = Color(0xFF17211E),
+    textSubtle = Color(0xFF3D4845),
+    textMuted = Color(0xFF5C6965),
     textOnPrimary = Color(0xFFFFFFFF),
     textInverse = Color(0xFFFFFFFF),
     textError = Color(0xFFB3261E),
-    borderDefault = Color(0xFFE4E4EA),
-    borderStrong = Color(0xFFC9C9D3),
-    borderTag = Color(0xFFD5D5DE),
-    borderInput = Color(0xFFA9A9B6),
-    primaryDefault = Color(0xFFC2185B),
-    primarySubtle = Color(0xFFFFE9EF),
-    primaryStrong = Color(0xFF8E1243),
-    categoryIdolSurface = Color(0xFFFFE3EC),
-    categoryIdolText = Color(0xFFA3154A),
-    categoryCharacterSurface = Color(0xFFE3ECFF),
-    categoryCharacterText = Color(0xFF1F3FA3),
-    categoryHobbySurface = Color(0xFFE5F5E9),
-    categoryHobbyText = Color(0xFF1E6B34),
-    categoryGoodsSurface = Color(0xFFFFF1D6),
-    categoryGoodsText = Color(0xFF8A5200)
+    borderDefault = Color(0xFFE1E7E5),
+    borderStrong = Color(0xFFC9D3D0),
+    borderInput = Color(0xFF8FA39D),
+    primaryDefault = Color(0xFF17614E),
+    primarySubtle = Color(0xFFE3EFEA),
+    primaryStrong = Color(0xFF0F4638),
+    avatars = listOf(
+        NeupAvatarColor(surface = Color(0xFFE9DCC9), text = Color(0xFF5A4326)),
+        NeupAvatarColor(surface = Color(0xFFCFDDE8), text = Color(0xFF26425A)),
+        NeupAvatarColor(surface = Color(0xFFE8D3D3), text = Color(0xFF5E2F2F)),
+        NeupAvatarColor(surface = Color(0xFFE6E0C8), text = Color(0xFF514A24)),
+        NeupAvatarColor(surface = Color(0xFFCFE3DA), text = Color(0xFF1F4F3F)),
+        NeupAvatarColor(surface = Color(0xFFDBE5C6), text = Color(0xFF3F5120))
+    )
 )
 
 internal val LocalNeupColors = staticCompositionLocalOf { LightNeupColors }

@@ -31,7 +31,6 @@ fun NavGraphBuilder.myPageGraph(
     onNavigateToPostEdit: (Long) -> Unit,
     onNavigateToRelatedPosts: (Long) -> Unit,
     onNavigateToFeed: () -> Unit,
-    onLoginGuideRequest: () -> Unit,
     onNavigateBackToPostDetail: (Long) -> Unit
 ) {
     composable<AppRoute.MyPage> {
@@ -96,8 +95,7 @@ fun NavGraphBuilder.myPageGraph(
             onNavigateToRelatedPosts = dropUnlessResumedWith { postId ->
                 onNavigateToRelatedPosts(postId)
             },
-            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() },
-            onLoginGuideRequest = onLoginGuideRequest
+            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
         )
     }
 
@@ -105,8 +103,7 @@ fun NavGraphBuilder.myPageGraph(
         PostWriteScreen(
             mode = PostWriteMode.EDIT,
             onNavigateToPostDetail = onNavigateBackToPostDetail,
-            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() },
-            onLoginGuideRequest = onLoginGuideRequest
+            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
         )
     }
 

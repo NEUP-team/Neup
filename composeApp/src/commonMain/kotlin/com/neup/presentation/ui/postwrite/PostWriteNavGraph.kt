@@ -8,15 +8,13 @@ import com.neup.presentation.ui.postwrite.model.PostWriteMode
 
 fun NavGraphBuilder.postWriteGraph(
     onNavigateToPostDetail: (Long) -> Unit,
-    onNavigateToFeed: () -> Unit,
-    onLoginGuideRequest: () -> Unit
+    onNavigateToFeed: () -> Unit
 ) {
     composable<AppRoute.PostWrite> {
         PostWriteScreen(
             mode = PostWriteMode.WRITE,
             onNavigateToPostDetail = onNavigateToPostDetail,
-            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() },
-            onLoginGuideRequest = onLoginGuideRequest
+            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
         )
     }
 }

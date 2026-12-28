@@ -31,7 +31,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private object FeedPageInputDialogDimens {
     val maxWidth = 400.dp
-    val radius = 16.dp
+    val radius = 18.dp
     val padding = 24.dp
     val spacing = 16.dp
     val buttonSpacing = 8.dp
@@ -82,7 +82,7 @@ fun FeedPageInputDialog(
                     text = stringResource(Res.string.feed_page_input_dismiss),
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f),
-                    color = NeupButtonColor.SECONDARY
+                    color = NeupButtonColor.SUBTLE
                 )
                 NeupButton(
                     text = stringResource(Res.string.feed_page_input_submit),

@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
@@ -32,9 +33,16 @@ private object NeupPagingGridDimens {
     val phoneTopPadding = 16.dp
     val phoneBottomPadding = 24.dp
     val phoneItemSpacing = 12.dp
+    val webListItemSpacing = 36.dp
+    val phoneListItemSpacing = 26.dp
 }
 
-private const val PHONE_COLUMN_COUNT = 1
+enum class NeupPagingGridType {
+    CARD,
+    LIST
+}
+
+private const val SINGLE_COLUMN_COUNT = 1
 private const val SKELETON_ITEM_COUNT = 6
 
 @Composable
@@ -47,18 +55,20 @@ fun <T> NeupPagingGrid(
     onEndReach: () -> Unit,
     onLoadMoreClick: () -> Unit,
     modifier: Modifier = Modifier,
+    type: NeupPagingGridType = NeupPagingGridType.CARD,
     notFoundContent: @Composable () -> Unit = { NeupLoadFailedPlaceholder() },
     skeletonContent: @Composable () -> Unit,
     emptyContent: @Composable () -> Unit,
     itemContent: @Composable (T) -> Unit
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val columns = if (isPhone) GridCells.Fixed(PHONE_COLUMN_COUNT) else NeupCardGridCells
-    val itemSpacing = if (isPhone) {
-        NeupPagingGridDimens.phoneItemSpacing
+    val isList = type == NeupPagingGridType.LIST
+    val columns = if (isPhone || isList) {
+        GridCells.Fixed(SINGLE_COLUMN_COUNT)
     } else {
-        NeupPagingGridDimens.webItemSpacing
+        NeupCardGridCells
     }
+    val itemSpacing = pagingItemSpacing(isPhone = isPhone, type = type)
     val contentPadding = if (isPhone) {
         PaddingValues(
             start = NeupPagingGridDimens.phoneHorizontalPadding,
@@ -157,6 +167,24 @@ private fun <T> LazyGridScope.pagingItems(
                 isLoading = !isListLoadFailed,
                 onLoadMoreClick = onLoadMoreClick
             )
+        }
+    }
+}
+
+private fun pagingItemSpacing(isPhone: Boolean, type: NeupPagingGridType): Dp = when (type) {
+    NeupPagingGridType.CARD -> {
+        if (isPhone) {
+            NeupPagingGridDimens.phoneItemSpacing
+        } else {
+            NeupPagingGridDimens.webItemSpacing
+        }
+    }
+
+    NeupPagingGridType.LIST -> {
+        if (isPhone) {
+            NeupPagingGridDimens.phoneListItemSpacing
+        } else {
+            NeupPagingGridDimens.webListItemSpacing
         }
     }
 }

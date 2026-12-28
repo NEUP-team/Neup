@@ -13,14 +13,9 @@
     <string name="menu_feed">구경하기</string>
     <string name="menu_my_page">나의 최애들</string>
     <string name="menu_post_write">내 최애 소개하기</string>
-    <string name="menu_post_write_short">소개하기</string>
     <string name="menu_reaction">새 소식</string>
 
     <!-- 구경하기 -->
-    <string name="feed_title">다음에 빠질 것을 찾아서</string>
-    <string name="feed_subtitle">누군가의 최애를 구경하다 보면, 다음 최애를 만나게 됩니다.</string>
-    <string name="feed_filter_category">종류</string>
-    <string name="feed_filter_hook">빠지는 포인트</string>
     <string name="feed_filter_all">전체</string>
     <string name="feed_post_count">소개 글 %1$s개</string>
     <string name="feed_empty_message">이 조건에 맞는 소개 글이 아직 없어요.</string>
@@ -38,9 +33,10 @@
     <string name="feed_page_input_dismiss">취소</string>
 
     <!-- 소개 글 -->
-    <string name="post_title_eul">나의 %1$s을 소개합니다</string>
-    <string name="post_title_reul">나의 %1$s를 소개합니다</string>
+    <string name="post_author_favorite">%1$s의 최애</string>
+    <string name="post_hooks_fallen">%1$s에 빠졌어요</string>
     <string name="post_thanks_count">덕분에 빠진 사람 %1$s명</string>
+    <string name="post_comment_view">댓글 보기</string>
     <string name="post_hidden_badge">숨겨진 글</string>
     <string name="post_category_idol">아이돌</string>
     <string name="post_category_character">캐릭터</string>
@@ -64,7 +60,6 @@
 
     <!-- 글 상세 -->
     <string name="post_detail_back">뒤로</string>
-    <string name="post_detail_author">소개한 사람 %1$s</string>
     <string name="post_detail_hidden_notice">지금은 나만 볼 수 있고 고칠 수 없어요.</string>
     <string name="post_detail_report_button">신고</string>
     <string name="post_detail_report_done">신고함</string>
@@ -81,10 +76,9 @@
     <string name="post_detail_report_confirm">신고하기</string>
     <string name="post_detail_reported">신고했어요</string>
     <string name="post_detail_report_failed">신고하지 못했어요. 다시 시도해 주세요.</string>
-    <string name="post_detail_reason_title">빠진 이유</string>
-    <string name="post_detail_guides_title">입문 자료, 이 순서로 보세요</string>
+    <string name="post_detail_guides_title">여기부터 보세요</string>
     <string name="post_detail_guides_empty">아직 적은 입문 자료가 없어요.</string>
-    <string name="post_detail_next_step_title">다음 한 걸음</string>
+    <string name="post_detail_next_step_title">그다음엔</string>
     <string name="post_detail_next_step_empty">아직 적은 다음 한 걸음이 없어요.</string>
     <string name="post_detail_thanks_count">이 소개 덕분에 빠진 사람 %1$s명</string>
     <string name="post_detail_thanks_button">덕분에 빠졌어요</string>
@@ -108,7 +102,7 @@
     <string name="post_detail_related_posts_title">같은 포인트로 빠진 다른 최애</string>
     <string name="post_detail_related_posts_more">더보기</string>
     <string name="post_detail_comments_title">댓글 %1$s</string>
-    <string name="post_detail_comment_placeholder">이 소개에 대한 생각을 남겨 보세요</string>
+    <string name="post_detail_comment_placeholder">같이 좋아하는 마음을 남겨 주세요</string>
     <string name="post_detail_comments_empty">아직 댓글이 없어요. 처음으로 남겨 보세요.</string>
     <string name="post_detail_comments_empty_hidden">아직 댓글이 없어요.</string>
     <string name="post_detail_comment_author_badge">소개한 사람</string>
@@ -126,24 +120,22 @@
     <string name="related_posts_empty">같은 포인트로 빠진 다른 최애가 아직 없어요.</string>
 
     <!-- 소개하기 -->
-    <string name="post_write_title">나의 최애를 소개합니다</string>
-    <string name="post_write_subtitle">처음 보는 사람이 따라올 수 있게 써 주세요.</string>
-    <string name="post_write_subject_name_label">무엇을 소개하나요</string>
-    <string name="post_write_subject_name_placeholder">예: 뜨개질, 좋아하는 캐릭터 이름</string>
+    <string name="post_write_author_empty">나</string>
+    <string name="post_write_subject_name_placeholder">무엇을 소개하나요</string>
     <string name="post_write_subject_name_error">소개할 대상을 적어 주세요.</string>
     <string name="post_write_category_label">어떤 종류인가요</string>
     <string name="post_write_category_error">어떤 종류인지 골라 주세요.</string>
-    <string name="post_write_reason_label">빠진 이유</string>
+    <string name="post_write_reason_label">이래서 빠졌어요</string>
     <string name="post_write_reason_count">%1$d / %2$d자</string>
     <string name="post_write_reason_placeholder">어디에 빠졌나요. 처음 본 순간, 계속 보게 되는 이유를 적어 주세요.</string>
     <string name="post_write_reason_error">빠진 이유를 적어 주세요.</string>
-    <string name="post_write_guides_label">입문 자료 %1$d개, 볼 순서대로</string>
+    <string name="post_write_guides_label">여기부터 보세요</string>
     <string name="post_write_guide_title_placeholder_first">처음 볼 것의 제목</string>
     <string name="post_write_guide_title_placeholder_second">그다음에 볼 것</string>
     <string name="post_write_guide_title_placeholder_last">마지막으로 볼 것</string>
     <string name="post_write_guide_url_placeholder">링크 주소를 붙여 넣어 주세요</string>
     <string name="post_write_guide_error">제목과 링크를 함께 적어 주세요.</string>
-    <string name="post_write_next_step_label">다음 한 걸음 (선택)</string>
+    <string name="post_write_next_step_label">그다음엔 (선택)</string>
     <string name="post_write_next_step_placeholder">입문 자료를 다 본 사람에게 권할 것</string>
     <string name="post_write_hooks_label">빠지는 포인트</string>
     <string name="post_write_hook_count">%1$d / %2$d개</string>
@@ -151,8 +143,7 @@
     <string name="post_write_input_invalid">적은 내용과 자료 주소를 다시 확인해 주세요.</string>
     <string name="post_write_submit_failed">올리지 못했어요. 다시 시도해 주세요.</string>
     <string name="post_write_preview_title">피드에 이렇게 보여요</string>
-    <string name="post_write_preview_note">피드에서는 빠진 이유가 세 줄까지 보이고, 글을 열면 전부 보여요.</string>
-    <string name="post_write_preview_subject_name_empty">나의 최애를 소개합니다</string>
+    <string name="post_write_preview_subject_name_empty">최애 이름</string>
     <string name="post_write_preview_reason_empty">빠진 이유가 여기에 보여요.</string>
     <string name="post_write_leave_title">소개를 그만 쓸까요?</string>
     <string name="post_write_leave_message">적은 내용은 저장되지 않아요.</string>
@@ -160,7 +151,6 @@
     <string name="post_write_leave_confirm">나가기</string>
 
     <!-- 소개 고치기 -->
-    <string name="post_edit_title">소개 고치기</string>
     <string name="post_edit_submit">고치기</string>
     <string name="post_edit_submit_failed">고치지 못했어요. 다시 시도해 주세요.</string>
     <string name="post_edit_hidden">숨겨진 글은 고칠 수 없어요.</string>
@@ -169,6 +159,7 @@
     <string name="post_edit_leave_dismiss">계속 고치기</string>
 
     <!-- 나의 최애들 -->
+    <string name="my_page_title">%1$s의 최애들</string>
     <string name="my_page_nickname_button">닉네임 정하기</string>
     <string name="my_page_logout_button">로그아웃</string>
     <string name="my_page_logout_failed">로그아웃하지 못했어요. 다시 시도해 주세요.</string>
@@ -181,7 +172,7 @@
     <string name="my_page_withdrawal_failed">탈퇴하지 못했어요. 다시 시도해 주세요.</string>
     <string name="my_page_post_count_label">소개한 최애</string>
     <string name="my_page_post_count">%1$s개</string>
-    <string name="my_page_thanks_count_label">내 소개 덕분에 빠진 사람</string>
+    <string name="my_page_thanks_count_label">덕분에 빠진 사람</string>
     <string name="my_page_thanks_count">%1$s명</string>
     <string name="my_page_bookmark_count_label">담아 둔 것</string>
     <string name="my_page_bookmark_count">%1$s개</string>
@@ -194,19 +185,19 @@
     <string name="my_page_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>
 
     <!-- 새 소식 -->
-    <string name="reaction_thanks">%1$s님이 ‘%2$s’ 덕분에 빠졌어요</string>
-    <string name="reaction_comment">%1$s님이 댓글을 남겼어요: %2$s</string>
-    <string name="reaction_post_hidden">‘%1$s’ 글이 숨겨졌어요</string>
-    <string name="reaction_post_restored">‘%1$s’ 글이 다시 보여요</string>
-    <string name="reaction_comment_hidden">내 댓글이 숨겨졌어요: %1$s</string>
-    <string name="reaction_comment_restored">내 댓글이 다시 보여요: %1$s</string>
+    <string name="reaction_thanks">%1$s님이 덕분에 빠졌어요</string>
+    <string name="reaction_comment">%1$s님이 댓글을 남겼어요</string>
+    <string name="reaction_post_hidden">글이 숨겨졌어요</string>
+    <string name="reaction_post_restored">글이 다시 보여요</string>
+    <string name="reaction_comment_hidden">내 댓글이 숨겨졌어요</string>
+    <string name="reaction_comment_restored">내 댓글이 다시 보여요</string>
     <string name="reaction_empty">아직 새 소식이 없어요</string>
     <string name="reaction_login_guide">로그인하면 내 소개에 온 새 소식을 볼 수 있어요.</string>
     <string name="reaction_load_failed">새 소식을 불러오지 못했어요. 다시 시도해 주세요.</string>
 
     <!-- 로그인 -->
     <string name="login_title">로그인</string>
-    <string name="login_subtitle">로그인하고 나의 최애를 소개해 보세요.</string>
+    <string name="login_headline">당신의 최애도\n소개해 주세요</string>
     <string name="login_kakao">카카오 로그인</string>
     <string name="login_google">Google 계정으로 로그인</string>
     <string name="login_callback_message">로그인하고 있어요</string>

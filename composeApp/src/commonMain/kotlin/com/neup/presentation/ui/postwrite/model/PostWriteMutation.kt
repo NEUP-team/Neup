@@ -1,5 +1,7 @@
 package com.neup.presentation.ui.postwrite.model
 
+import com.neup.presentation.model.LoginState
+
 internal sealed interface PostWriteMutation {
 
     sealed interface RequestFinished : PostWriteMutation
@@ -16,4 +18,6 @@ internal sealed interface PostWriteMutation {
     data object PostLoadFailed : PostWriteMutation
 
     data class FormEdited(val form: PostWriteFormSummary) : PostWriteMutation
+
+    data class LoginStateChanged(val loginState: LoginState) : PostWriteMutation
 }

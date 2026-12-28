@@ -6,6 +6,7 @@ import com.neup.presentation.ui.model.loadedValue
 
 data class PostDetailUiState(
     val loginState: LoginState = LoginState.Checking,
+    val isLoginGuideDialogVisible: Boolean = false,
     val loadState: LoadState<PostDetailData> = LoadState.Loading,
     val isCommentInputFilled: Boolean = false,
     val isPostReported: Boolean = false,
@@ -16,7 +17,8 @@ data class PostDetailUiState(
     val deleteTargetCommentId: Long? = null,
     val reportTargetCommentId: Long? = null,
     val isRequesting: Boolean = false,
-    val isCommentListLoading: Boolean = false
+    val isCommentListLoading: Boolean = false,
+    val isCommentListLoadFailed: Boolean = false
 ) {
     internal val isReportable: Boolean
         get() = loginState != LoginState.LoggedOut
@@ -39,6 +41,9 @@ data class PostDetailUiState(
     internal val isCommentSubmittable: Boolean
         get() = isCommentSubmitEnabled && loginState != LoginState.LoggedOut
 
+    val isAnyDialogVisible: Boolean
+        get() = dialog != null || isLoginGuideDialogVisible
+
     val isReportSubmitEnabled: Boolean
         get() = selectedReportReason != null && !isRequesting
 
@@ -47,6 +52,9 @@ data class PostDetailUiState(
 
     internal val isCommentDeleteRequestEnabled: Boolean
         get() = deleteTargetCommentId != null && !isRequesting
+
+    internal val isCommentsEndReachEnabled: Boolean
+        get() = isCommentsLoadMoreEnabled && !isCommentListLoadFailed
 
     internal val isCommentsLoadMoreEnabled: Boolean
         get() = loadState.loadedValue?.comments?.hasNext == true && !isCommentListLoading

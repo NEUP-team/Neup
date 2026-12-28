@@ -1,166 +1,160 @@
 package com.neup.presentation.ui.feed.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 
 private object PostCardSkeletonDimens {
-    val webRadius = 18.dp
-    val phoneRadius = 16.dp
-    val borderWidth = 1.dp
-    val webHeaderPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 18.dp)
-    val phoneHeaderPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
-    val webBodyPadding = PaddingValues(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 18.dp)
-    val phoneBodyPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 14.dp)
+    val dividerThickness = 1.dp
+    val webTopPadding = 36.dp
+    val phoneTopPadding = 26.dp
+    val webColumnSpacing = 52.dp
+    val itemSpacing = 14.dp
+    val webAvatarSize = 52.dp
+    val phoneAvatarSize = 44.dp
+    val authorSpacing = 12.dp
+    val lineSpacing = 8.dp
     val blockRadius = 6.dp
-    val headerSpacing = 8.dp
-    val categoryBlockWidth = 40.dp
-    val categoryBlockHeight = 14.dp
+    val authorBlockWidth = 80.dp
+    val titleBlockWidth = 160.dp
     val titleBlockHeight = 24.dp
-    val reasonLineSpacing = 8.dp
-    val reasonLineHeight = 16.dp
-    val hookRowTopPadding = 12.dp
-    val hookSpacing = 6.dp
-    val hookBlockWidth = 64.dp
-    val hookBlockHeight = 24.dp
-    val footerTopPadding = 16.dp
-    val footerBlockWidth = 96.dp
-    val footerBlockHeight = 14.dp
+    val leadLineHeight = 26.dp
+    val lineHeight = 16.dp
 }
 
-private const val TITLE_WIDTH_FRACTION = 0.7f
-private const val LAST_REASON_LINE_WIDTH_FRACTION = 0.6f
+private const val LEAD_COLUMN_WEIGHT = 5f
+private const val BODY_COLUMN_WEIGHT = 4f
+private const val LAST_LINE_WIDTH_FRACTION = 0.6f
 
 @Composable
 fun PostCardSkeleton(modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        HorizontalDivider(
+            thickness = PostCardSkeletonDimens.dividerThickness,
+            color = NeupTheme.colors.borderDefault
+        )
+
+        if (NeupTheme.layoutType == NeupLayoutType.PHONE) {
+            Column(
+                modifier = Modifier.padding(top = PostCardSkeletonDimens.phoneTopPadding),
+                verticalArrangement = Arrangement.spacedBy(PostCardSkeletonDimens.itemSpacing)
+            ) {
+                SkeletonTitle()
+
+                SkeletonLines(lineHeight = PostCardSkeletonDimens.leadLineHeight)
+
+                SkeletonLines(lineHeight = PostCardSkeletonDimens.lineHeight)
+            }
+        } else {
+            Row(
+                modifier = Modifier.padding(top = PostCardSkeletonDimens.webTopPadding),
+                horizontalArrangement = Arrangement.spacedBy(
+                    PostCardSkeletonDimens.webColumnSpacing
+                )
+            ) {
+                SkeletonLines(
+                    lineHeight = PostCardSkeletonDimens.leadLineHeight,
+                    modifier = Modifier.weight(LEAD_COLUMN_WEIGHT)
+                )
+
+                Column(
+                    modifier = Modifier.weight(BODY_COLUMN_WEIGHT),
+                    verticalArrangement = Arrangement.spacedBy(PostCardSkeletonDimens.itemSpacing)
+                ) {
+                    SkeletonTitle()
+
+                    SkeletonLines(lineHeight = PostCardSkeletonDimens.lineHeight)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SkeletonTitle(modifier: Modifier = Modifier) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val radius = if (isPhone) {
-        PostCardSkeletonDimens.phoneRadius
+    val avatarSize = if (isPhone) {
+        PostCardSkeletonDimens.phoneAvatarSize
     } else {
-        PostCardSkeletonDimens.webRadius
-    }
-    val shape = RoundedCornerShape(radius)
-    val headerPadding = if (isPhone) {
-        PostCardSkeletonDimens.phoneHeaderPadding
-    } else {
-        PostCardSkeletonDimens.webHeaderPadding
-    }
-    val bodyPadding = if (isPhone) {
-        PostCardSkeletonDimens.phoneBodyPadding
-    } else {
-        PostCardSkeletonDimens.webBodyPadding
+        PostCardSkeletonDimens.webAvatarSize
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .border(
-                width = PostCardSkeletonDimens.borderWidth,
-                color = NeupTheme.colors.borderDefault,
-                shape = shape
-            )
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(PostCardSkeletonDimens.authorSpacing),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(NeupTheme.colors.surfaceSubtle)
-                .padding(headerPadding),
-            verticalArrangement = Arrangement.spacedBy(PostCardSkeletonDimens.headerSpacing)
-        ) {
+        SkeletonBlock(
+            modifier = Modifier.size(avatarSize),
+            shape = CircleShape
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(PostCardSkeletonDimens.lineSpacing)) {
             SkeletonBlock(
-                color = NeupTheme.colors.surfaceDefault,
                 modifier = Modifier
-                    .width(PostCardSkeletonDimens.categoryBlockWidth)
-                    .height(PostCardSkeletonDimens.categoryBlockHeight)
+                    .width(PostCardSkeletonDimens.authorBlockWidth)
+                    .height(PostCardSkeletonDimens.lineHeight)
             )
             SkeletonBlock(
-                color = NeupTheme.colors.surfaceDefault,
                 modifier = Modifier
-                    .fillMaxWidth(TITLE_WIDTH_FRACTION)
+                    .width(PostCardSkeletonDimens.titleBlockWidth)
                     .height(PostCardSkeletonDimens.titleBlockHeight)
             )
         }
+    }
+}
 
-        Column(modifier = Modifier.padding(bodyPadding)) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(PostCardSkeletonDimens.reasonLineSpacing)
-            ) {
-                SkeletonBlock(
-                    color = NeupTheme.colors.surfaceSubtle,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(PostCardSkeletonDimens.reasonLineHeight)
-                )
-                SkeletonBlock(
-                    color = NeupTheme.colors.surfaceSubtle,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(PostCardSkeletonDimens.reasonLineHeight)
-                )
-                SkeletonBlock(
-                    color = NeupTheme.colors.surfaceSubtle,
-                    modifier = Modifier
-                        .fillMaxWidth(LAST_REASON_LINE_WIDTH_FRACTION)
-                        .height(PostCardSkeletonDimens.reasonLineHeight)
-                )
-            }
-
-            Row(
-                modifier = Modifier.padding(top = PostCardSkeletonDimens.hookRowTopPadding),
-                horizontalArrangement = Arrangement.spacedBy(PostCardSkeletonDimens.hookSpacing)
-            ) {
-                SkeletonBlock(
-                    color = NeupTheme.colors.surfaceSubtle,
-                    modifier = Modifier
-                        .width(PostCardSkeletonDimens.hookBlockWidth)
-                        .height(PostCardSkeletonDimens.hookBlockHeight)
-                )
-                SkeletonBlock(
-                    color = NeupTheme.colors.surfaceSubtle,
-                    modifier = Modifier
-                        .width(PostCardSkeletonDimens.hookBlockWidth)
-                        .height(PostCardSkeletonDimens.hookBlockHeight)
-                )
-            }
-
-            SkeletonBlock(
-                color = NeupTheme.colors.surfaceSubtle,
-                modifier = Modifier
-                    .padding(top = PostCardSkeletonDimens.footerTopPadding)
-                    .width(PostCardSkeletonDimens.footerBlockWidth)
-                    .height(PostCardSkeletonDimens.footerBlockHeight)
-            )
-        }
+@Composable
+private fun SkeletonLines(
+    lineHeight: Dp,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(PostCardSkeletonDimens.lineSpacing)
+    ) {
+        SkeletonBlock(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(lineHeight)
+        )
+        SkeletonBlock(
+            modifier = Modifier
+                .fillMaxWidth(LAST_LINE_WIDTH_FRACTION)
+                .height(lineHeight)
+        )
     }
 }
 
 @Composable
 private fun SkeletonBlock(
-    color: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(PostCardSkeletonDimens.blockRadius)
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(PostCardSkeletonDimens.blockRadius))
-            .background(color)
+            .clip(shape)
+            .background(NeupTheme.colors.surfaceSubtle)
     )
 }
 

@@ -4,26 +4,22 @@ import com.neup.domain.common.model.CursorPageBoard
 import com.neup.domain.feature.post.model.PostBoard
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 import com.neup.presentation.ui.model.CursorPageUiModel
-import com.neup.presentation.ui.model.PostCategory
 
 data class MyBookmarkUiModel(
     val id: Long,
     val subjectName: String,
-    val category: PostCategory,
     val authorNickname: String
 )
 
 fun PostBoard.toMyBookmarkUiModel(): MyBookmarkUiModel = MyBookmarkUiModel(
     id = id,
     subjectName = subjectName,
-    category = PostCategory.from(category),
     authorNickname = author.nickname
 )
 
 fun PostDetailUiModel.toMyBookmarkUiModel(): MyBookmarkUiModel = MyBookmarkUiModel(
     id = id,
     subjectName = subjectName,
-    category = category,
     authorNickname = authorNickname
 )
 

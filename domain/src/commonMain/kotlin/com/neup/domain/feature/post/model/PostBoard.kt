@@ -7,7 +7,11 @@ data class PostBoard(
     val category: String,
     val reason: String,
     val hooks: List<String>,
+    val firstGuide: PostGuideBoard?,
     val thanksCount: Int,
+    val commentCount: Int,
+    val isThanked: Boolean,
+    val isBookmarked: Boolean,
     val isHidden: Boolean,
     val createdAt: String
 )

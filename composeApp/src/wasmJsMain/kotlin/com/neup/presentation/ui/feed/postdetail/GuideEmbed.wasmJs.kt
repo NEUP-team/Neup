@@ -2,7 +2,12 @@ package com.neup.presentation.ui.feed.postdetail
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.viewinterop.HtmlElementView
+import com.neup.presentation.util.placeBehindCanvas
+import com.neup.presentation.util.placeInFrontOfCanvas
 import kotlinx.browser.document
 import org.w3c.dom.HTMLIFrameElement
 import org.w3c.dom.HTMLImageElement
@@ -17,7 +22,7 @@ private const val VIDEO_ALLOW =
 @Composable
 actual fun GuideVideoEmbed(
     embedUrl: String,
-    isPaused: Boolean,
+    isDialogVisible: Boolean,
     modifier: Modifier
 ) {
     HtmlElementView(
@@ -32,8 +37,17 @@ actual fun GuideVideoEmbed(
             iframe.style.setProperty("height", "100%")
             iframe
         },
-        modifier = modifier,
-        update = { iframe -> if (isPaused) iframe.pauseVideo() }
+        modifier = modifier.drawBehind {
+            drawRect(color = Color.Transparent, blendMode = BlendMode.Clear)
+        },
+        update = { iframe ->
+            if (isDialogVisible) {
+                iframe.pauseVideo()
+                iframe.placeBehindCanvas()
+            } else {
+                iframe.placeInFrontOfCanvas()
+            }
+        }
     )
 }
 
@@ -53,7 +67,10 @@ actual fun GuidePhotoEmbed(
             image.style.setProperty("object-fit", "contain")
             image
         },
-        modifier = modifier
+        modifier = modifier.drawBehind {
+            drawRect(color = Color.Transparent, blendMode = BlendMode.Clear)
+        },
+        update = { image -> image.placeBehindCanvas() }
     )
 }
 

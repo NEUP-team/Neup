@@ -26,7 +26,8 @@ private const val DISABLED_CONTENT_ALPHA = 0.5f
 enum class NeupButtonColor {
     PRIMARY,
     SECONDARY,
-    SELECTED
+    SELECTED,
+    SUBTLE
 }
 
 @Composable
@@ -41,10 +42,12 @@ fun NeupButton(
     val contentPadding = PaddingValues(horizontal = NeupButtonDimens.horizontalPadding)
     val contentColor = when (color) {
         NeupButtonColor.PRIMARY -> NeupTheme.colors.textOnPrimary
-        NeupButtonColor.SECONDARY, NeupButtonColor.SELECTED -> NeupTheme.colors.textDefault
+        NeupButtonColor.SECONDARY,
+        NeupButtonColor.SELECTED,
+        NeupButtonColor.SUBTLE -> NeupTheme.colors.textDefault
     }
     val border = when (color) {
-        NeupButtonColor.PRIMARY -> null
+        NeupButtonColor.PRIMARY, NeupButtonColor.SUBTLE -> null
 
         NeupButtonColor.SECONDARY, NeupButtonColor.SELECTED -> {
             BorderStroke(
@@ -80,6 +83,7 @@ private fun NeupButtonColor.containerColor(): Color = when (this) {
     NeupButtonColor.PRIMARY -> NeupTheme.colors.primaryDefault
     NeupButtonColor.SECONDARY -> NeupTheme.colors.surfaceDefault
     NeupButtonColor.SELECTED -> NeupTheme.colors.surfaceSelected
+    NeupButtonColor.SUBTLE -> NeupTheme.colors.surfaceSubtle
 }
 
 @Preview(name = "기본")
@@ -113,6 +117,18 @@ private fun NeupButtonSelectedPreview() {
             text = "담아 둠",
             onClick = {},
             color = NeupButtonColor.SELECTED
+        )
+    }
+}
+
+@Preview(name = "연한 바탕")
+@Composable
+private fun NeupButtonSubtlePreview() {
+    NeupTheme {
+        NeupButton(
+            text = "취소",
+            onClick = {},
+            color = NeupButtonColor.SUBTLE
         )
     }
 }

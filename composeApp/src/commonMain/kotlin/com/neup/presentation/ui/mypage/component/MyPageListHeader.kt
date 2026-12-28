@@ -12,7 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
 import com.neup.resources.post_detail_related_posts_more
@@ -29,12 +28,6 @@ fun MyPageListHeader(
     onViewAllClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val textStyle = if (NeupTheme.layoutType == NeupLayoutType.PHONE) {
-        NeupTheme.typography.captionLgExtraBold
-    } else {
-        NeupTheme.typography.bodySmExtraBold
-    }
-
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -44,8 +37,7 @@ fun MyPageListHeader(
         Text(
             text = title,
             modifier = Modifier.weight(1f),
-            color = NeupTheme.colors.textMuted,
-            style = textStyle
+            style = NeupTheme.typography.headingSmExtraBold
         )
 
         Box(
@@ -61,27 +53,17 @@ fun MyPageListHeader(
         ) {
             Text(
                 text = stringResource(Res.string.post_detail_related_posts_more),
-                style = textStyle
+                color = NeupTheme.colors.primaryDefault,
+                style = NeupTheme.typography.bodySmBold
             )
         }
     }
 }
 
-@Preview(name = "웹사이트")
+@Preview
 @Composable
-private fun MyPageListHeaderWebPreview() {
+private fun MyPageListHeaderPreview() {
     NeupTheme {
-        MyPageListHeader(
-            title = "내가 소개한 것",
-            onViewAllClick = {}
-        )
-    }
-}
-
-@Preview(name = "휴대폰")
-@Composable
-private fun MyPageListHeaderPhonePreview() {
-    NeupTheme(layoutType = NeupLayoutType.PHONE) {
         MyPageListHeader(
             title = "내가 소개한 것",
             onViewAllClick = {}
