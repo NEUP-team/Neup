@@ -23,7 +23,8 @@ fun NavGraphBuilder.feedGraph(
         FeedScreen(
             onNavigateToPostDetail = dropUnlessResumedWith { postId ->
                 onNavigateToPostDetail(postId)
-            }
+            },
+            onLoginGuideRequest = onLoginGuideRequest
         )
     }
 

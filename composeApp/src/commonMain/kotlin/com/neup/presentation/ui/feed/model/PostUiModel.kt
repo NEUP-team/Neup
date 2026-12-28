@@ -11,24 +11,30 @@ import com.neup.presentation.util.toYoutubeThumbnailUrl
 
 data class PostUiModel(
     val id: Long,
+    val authorId: Long,
     val authorNickname: String,
     val subjectName: String,
     val category: PostCategory,
     val reason: String,
     val hooks: List<PostHook>,
     val photoUrl: String?,
-    val thanksCount: Int
+    val thanksCount: Int,
+    val isThanked: Boolean,
+    val isBookmarked: Boolean
 )
 
 fun PostBoard.toUiModel(): PostUiModel = PostUiModel(
     id = id,
+    authorId = author.id,
     authorNickname = author.nickname,
     subjectName = subjectName,
     category = PostCategory.from(category),
     reason = reason,
     hooks = hooks.map { PostHook.from(it) },
     photoUrl = firstGuide?.photoUrl(),
-    thanksCount = thanksCount
+    thanksCount = thanksCount,
+    isThanked = isThanked,
+    isBookmarked = isBookmarked
 )
 
 private fun PostGuideBoard.photoUrl(): String? = when (PostGuideFormat.from(kind)) {

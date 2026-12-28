@@ -44,7 +44,8 @@ private const val BODY_COLUMN_WEIGHT = 4f
 fun PostCard(
     post: PostUiModel,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    actionContent: @Composable () -> Unit = {}
 ) {
     var isPhotoFailed by rememberSaveable(post.photoUrl) { mutableStateOf(false) }
 
@@ -79,7 +80,8 @@ fun PostCard(
 
                 PostCardBody(
                     post = post,
-                    reason = bodyReason
+                    reason = bodyReason,
+                    actionContent = actionContent
                 )
             }
         } else {
@@ -105,7 +107,8 @@ fun PostCard(
 
                     PostCardBody(
                         post = post,
-                        reason = bodyReason
+                        reason = bodyReason,
+                        actionContent = actionContent
                     )
                 }
             }
@@ -139,7 +142,8 @@ private fun PostCardLead(
 private fun PostCardBody(
     post: PostUiModel,
     reason: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    actionContent: @Composable () -> Unit
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
     val itemSpacing = if (isPhone) {
@@ -163,6 +167,8 @@ private fun PostCardBody(
             color = NeupTheme.colors.textMuted,
             style = NeupTheme.typography.bodySmRegular
         )
+
+        actionContent()
     }
 }
 

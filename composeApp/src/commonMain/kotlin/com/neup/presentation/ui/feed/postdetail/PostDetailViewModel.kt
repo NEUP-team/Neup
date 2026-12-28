@@ -84,7 +84,7 @@ class PostDetailViewModel(
     val reportDetailFieldState = TextFieldState()
 
     init {
-        observeThanksCount()
+        observeThanks()
         observeCommentInput()
         observeLoginState()
         observePostChange()
@@ -163,14 +163,15 @@ class PostDetailViewModel(
         viewModelScope.launch { _uiEvent.send(event) }
     }
 
-    private fun observeThanksCount() {
+    private fun observeThanks() {
         viewModelScope.launch {
             _uiState
                 .mapNotNull { state -> state.loadState.loadedValue?.post }
                 .map { post ->
                     PostChange.ThanksChanged(
                         postId = post.id,
-                        thanksCount = post.thanksCount
+                        thanksCount = post.thanksCount,
+                        isThanked = post.isThanked
                     )
                 }
                 .distinctUntilChanged()

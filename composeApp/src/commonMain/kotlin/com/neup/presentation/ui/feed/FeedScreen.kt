@@ -32,6 +32,7 @@ import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.feed.component.FeedCategoryTab
 import com.neup.presentation.ui.feed.component.FeedPageBar
 import com.neup.presentation.ui.feed.component.FeedPageInputDialog
+import com.neup.presentation.ui.feed.component.PostActionBar
 import com.neup.presentation.ui.feed.component.PostCard
 import com.neup.presentation.ui.feed.component.PostCardSkeleton
 import com.neup.presentation.ui.feed.model.FeedUiAction
@@ -52,6 +53,9 @@ import com.neup.resources.feed_empty_message
 import com.neup.resources.feed_filter_all
 import com.neup.resources.feed_load_failed
 import com.neup.resources.feed_post_count
+import com.neup.resources.post_detail_action_failed
+import com.neup.resources.post_detail_bookmark_failed
+import com.neup.resources.too_many_requests
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -77,6 +81,7 @@ private const val SKELETON_CARD_COUNT = 3
 @Composable
 fun FeedScreen(
     onNavigateToPostDetail: (Long) -> Unit,
+    onLoginGuideRequest: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FeedViewModel = koinViewModel()
 ) {
@@ -89,8 +94,22 @@ fun FeedScreen(
             when (event) {
                 is FeedUiEvent.NavigateToPostDetail -> onNavigateToPostDetail(event.postId)
 
+                FeedUiEvent.ShowLoginGuide -> onLoginGuideRequest()
+
                 FeedUiEvent.ShowLoadFailedSnackbar -> {
                     snackbar.show(getString(Res.string.feed_load_failed))
+                }
+
+                FeedUiEvent.ShowTooManyRequestsSnackbar -> {
+                    snackbar.show(getString(Res.string.too_many_requests))
+                }
+
+                FeedUiEvent.ShowActionFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_detail_action_failed))
+                }
+
+                FeedUiEvent.ShowBookmarkFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.post_detail_bookmark_failed))
                 }
             }
         }
@@ -160,10 +179,19 @@ private fun FeedContent(
             is LoadState.Loaded -> {
                 postItems(
                     postPage = loadState.value,
+                    loggedInUserId = uiState.loggedInUserId,
                     pageInputFieldState = pageInputFieldState,
                     isListLoading = uiState.isListLoading,
                     onClearFiltersClick = { onAction(FeedUiAction.ClearFiltersClick) },
                     onPostClick = { postId -> onAction(FeedUiAction.PostClick(postId)) },
+                    onThanksClick = { postId -> onAction(FeedUiAction.ThanksClick(postId)) },
+                    onThanksCancelClick = { postId ->
+                        onAction(FeedUiAction.ThanksCancelClick(postId))
+                    },
+                    onBookmarkClick = { postId -> onAction(FeedUiAction.BookmarkClick(postId)) },
+                    onBookmarkCancelClick = { postId ->
+                        onAction(FeedUiAction.BookmarkCancelClick(postId))
+                    },
                     onPageClick = { targetPage -> onAction(FeedUiAction.PageClick(targetPage)) },
                     onPageInputClick = { onAction(FeedUiAction.PageInputClick) },
                     onPageInputSubmit = { onAction(FeedUiAction.PageInputSubmit) }
@@ -241,10 +269,15 @@ private fun FeedFilterSection(
 
 private fun LazyListScope.postItems(
     postPage: PostPageUiModel,
+    loggedInUserId: Long?,
     pageInputFieldState: TextFieldState,
     isListLoading: Boolean,
     onClearFiltersClick: () -> Unit,
     onPostClick: (Long) -> Unit,
+    onThanksClick: (Long) -> Unit,
+    onThanksCancelClick: (Long) -> Unit,
+    onBookmarkClick: (Long) -> Unit,
+    onBookmarkCancelClick: (Long) -> Unit,
     onPageClick: (Int) -> Unit,
     onPageInputClick: () -> Unit,
     onPageInputSubmit: () -> Unit
@@ -272,7 +305,17 @@ private fun LazyListScope.postItems(
             PostCard(
                 post = post,
                 onClick = { onPostClick(post.id) }
-            )
+            ) {
+                PostActionBar(
+                    post = post,
+                    isMine = post.authorId == loggedInUserId,
+                    onThanksClick = { onThanksClick(post.id) },
+                    onThanksCancelClick = { onThanksCancelClick(post.id) },
+                    onCommentClick = { onPostClick(post.id) },
+                    onBookmarkClick = { onBookmarkClick(post.id) },
+                    onBookmarkCancelClick = { onBookmarkCancelClick(post.id) }
+                )
+            }
         }
     }
 

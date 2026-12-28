@@ -4,14 +4,22 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.neup.domain.common.exception.ApiErrorException
+import com.neup.domain.feature.post.usecase.AddBookmarkUseCase
+import com.neup.domain.feature.post.usecase.CancelThanksUseCase
 import com.neup.domain.feature.post.usecase.GetPostsUseCase
+import com.neup.domain.feature.post.usecase.RemoveBookmarkUseCase
+import com.neup.domain.feature.post.usecase.SendThanksUseCase
+import com.neup.presentation.LoginSession
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.trackEvent
+import com.neup.presentation.model.LoginState
 import com.neup.presentation.ui.feed.model.FeedMutation
 import com.neup.presentation.ui.feed.model.FeedUiAction
 import com.neup.presentation.ui.feed.model.FeedUiEvent
 import com.neup.presentation.ui.feed.model.FeedUiState
 import com.neup.presentation.ui.feed.model.PostChange
+import com.neup.presentation.ui.feed.model.PostErrorCode
 import com.neup.presentation.ui.feed.model.toUiModel
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostHook
@@ -28,6 +36,11 @@ import kotlinx.coroutines.launch
 
 class FeedViewModel(
     private val getPostsUseCase: GetPostsUseCase,
+    private val sendThanksUseCase: SendThanksUseCase,
+    private val cancelThanksUseCase: CancelThanksUseCase,
+    private val addBookmarkUseCase: AddBookmarkUseCase,
+    private val removeBookmarkUseCase: RemoveBookmarkUseCase,
+    private val loginSession: LoginSession,
     private val postChangeBus: PostChangeBus
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(FeedUiState())
@@ -41,6 +54,7 @@ class FeedViewModel(
     private var fetchPostsJob: Job? = null
 
     init {
+        observeLoginState()
         observePostChange()
         fetchPosts()
     }
@@ -69,6 +83,14 @@ class FeedViewModel(
 
             is FeedUiAction.PostClick -> sendEvent(FeedUiEvent.NavigateToPostDetail(action.postId))
 
+            is FeedUiAction.ThanksClick -> sendThanks(state, action.postId)
+
+            is FeedUiAction.ThanksCancelClick -> cancelThanks(state, action.postId)
+
+            is FeedUiAction.BookmarkClick -> addBookmark(state, action.postId)
+
+            is FeedUiAction.BookmarkCancelClick -> removeBookmark(state, action.postId)
+
             is FeedUiAction.PageClick -> movePage(state, action.page)
 
             FeedUiAction.PageInputSubmit -> submitPageInput(state)
@@ -81,6 +103,14 @@ class FeedViewModel(
         viewModelScope.launch { _uiEvent.send(event) }
     }
 
+    private fun observeLoginState() {
+        viewModelScope.launch {
+            loginSession.loginState.collect { loginState ->
+                _uiState.update { reduce(it, FeedMutation.LoginStateChanged(loginState)) }
+            }
+        }
+    }
+
     private fun observePostChange() {
         viewModelScope.launch {
             postChangeBus.changes.collect { change ->
@@ -88,12 +118,19 @@ class FeedViewModel(
                     is PostChange.ThanksChanged -> {
                         val mutation = FeedMutation.PostThanksChanged(
                             postId = change.postId,
-                            thanksCount = change.thanksCount
+                            thanksCount = change.thanksCount,
+                            isThanked = change.isThanked
                         )
                         _uiState.update { reduce(it, mutation) }
                     }
 
-                    is PostChange.BookmarkChanged -> Unit
+                    is PostChange.BookmarkChanged -> {
+                        val mutation = FeedMutation.PostBookmarkChanged(
+                            postId = change.post.id,
+                            isBookmarked = change.post.isBookmarked
+                        )
+                        _uiState.update { reduce(it, mutation) }
+                    }
 
                     is PostChange.Updated -> {
                         val mutation = FeedMutation.PostUpdated(change.post)
@@ -161,6 +198,100 @@ class FeedViewModel(
         if (hook == state.selectedHook) return
 
         trackEvent(AnalyticsEvent.FilterSelect(hook = hook))
+    }
+
+    private fun sendThanks(state: FeedUiState, postId: Long) {
+        if (showLoginGuideIfLoggedOut(state)) return
+        if (!state.isReactionRequestable) return
+
+        val post = state.loadState.loadedValue?.items?.find { post -> post.id == postId }
+
+        viewModelScope.launch {
+            sendThanksUseCase(postId)
+                .onSuccess { thanks ->
+                    post?.let { trackEvent(AnalyticsEvent.ThanksSend(postId, it.category)) }
+                    handleThanksSuccess(postId, thanks.thanksCount, thanks.isThanked)
+                }
+                .onFailure { exception ->
+                    handleRequestFailure(exception, FeedUiEvent.ShowActionFailedSnackbar)
+                }
+        }
+    }
+
+    private fun cancelThanks(state: FeedUiState, postId: Long) {
+        if (showLoginGuideIfLoggedOut(state)) return
+        if (!state.isReactionRequestable) return
+
+        viewModelScope.launch {
+            cancelThanksUseCase(postId)
+                .onSuccess { thanks ->
+                    handleThanksSuccess(postId, thanks.thanksCount, thanks.isThanked)
+                }
+                .onFailure { exception ->
+                    handleRequestFailure(exception, FeedUiEvent.ShowActionFailedSnackbar)
+                }
+        }
+    }
+
+    private fun handleThanksSuccess(postId: Long, thanksCount: Int, isThanked: Boolean) {
+        val mutation = FeedMutation.ThanksChanged(
+            postId = postId,
+            thanksCount = thanksCount,
+            isThanked = isThanked
+        )
+        _uiState.update { reduce(it, mutation) }
+    }
+
+    private fun addBookmark(state: FeedUiState, postId: Long) {
+        if (showLoginGuideIfLoggedOut(state)) return
+        if (!state.isReactionRequestable) return
+
+        viewModelScope.launch {
+            addBookmarkUseCase(postId)
+                .onSuccess { bookmark ->
+                    val mutation = FeedMutation.BookmarkChanged(postId, bookmark.isBookmarked)
+                    _uiState.update { reduce(it, mutation) }
+                }
+                .onFailure { exception ->
+                    handleRequestFailure(exception, FeedUiEvent.ShowBookmarkFailedSnackbar)
+                }
+        }
+    }
+
+    private fun removeBookmark(state: FeedUiState, postId: Long) {
+        if (showLoginGuideIfLoggedOut(state)) return
+        if (!state.isReactionRequestable) return
+
+        viewModelScope.launch {
+            removeBookmarkUseCase(postId)
+                .onSuccess { bookmark ->
+                    val mutation = FeedMutation.BookmarkChanged(postId, bookmark.isBookmarked)
+                    _uiState.update { reduce(it, mutation) }
+                }
+                .onFailure { exception ->
+                    handleRequestFailure(exception, FeedUiEvent.ShowBookmarkFailedSnackbar)
+                }
+        }
+    }
+
+    private fun showLoginGuideIfLoggedOut(state: FeedUiState): Boolean {
+        val isLoggedOut = state.loginState == LoginState.LoggedOut
+        if (isLoggedOut) sendEvent(FeedUiEvent.ShowLoginGuide)
+
+        return isLoggedOut
+    }
+
+    private fun handleRequestFailure(exception: Throwable, failedEvent: FeedUiEvent) {
+        val event = when ((exception as? ApiErrorException)?.code) {
+            PostErrorCode.UNAUTHORIZED,
+            PostErrorCode.INVALID_REFRESH_TOKEN -> FeedUiEvent.ShowLoginGuide
+
+            PostErrorCode.TOO_MANY_REQUESTS -> FeedUiEvent.ShowTooManyRequestsSnackbar
+
+            else -> failedEvent
+        }
+        _uiState.update { reduce(it, FeedMutation.RequestFailed) }
+        sendEvent(event)
     }
 
     private fun movePage(state: FeedUiState, page: Int) {

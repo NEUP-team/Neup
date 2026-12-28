@@ -20,6 +20,9 @@ internal data class PostResponse(
     val hooks: List<String>,
     val firstGuide: PostGuideResponse?,
     val thanksCount: Int,
+    val isThanked: Boolean,
+    val isBookmarked: Boolean,
+    val commentCount: Int,
     val isHidden: Boolean,
     val createdAt: String
 )
@@ -106,6 +109,9 @@ internal fun PostResponse.toDomainModel(): PostBoard =
         hooks = hooks,
         firstGuide = firstGuide?.toDomainModel(),
         thanksCount = thanksCount,
+        commentCount = commentCount,
+        isThanked = isThanked,
+        isBookmarked = isBookmarked,
         isHidden = isHidden,
         createdAt = createdAt
     )

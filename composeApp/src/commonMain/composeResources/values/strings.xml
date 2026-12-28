@@ -36,6 +36,7 @@
     <string name="post_author_favorite">%1$s의 최애</string>
     <string name="post_hooks_fallen">%1$s에 빠졌어요</string>
     <string name="post_thanks_count">덕분에 빠진 사람 %1$s명</string>
+    <string name="post_comment_view">댓글 보기</string>
     <string name="post_hidden_badge">숨겨진 글</string>
     <string name="post_category_idol">아이돌</string>
     <string name="post_category_character">캐릭터</string>
