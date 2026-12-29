@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -25,6 +26,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.navigation.MenuItem
@@ -57,6 +61,9 @@ private object NeupMenuScaffoldDimens {
     val topBarVerticalPadding = 12.dp
     val topBarSpacing = 8.dp
     val topBarItemMinHeight = 44.dp
+    val profileHorizontalPadding = 8.dp
+    val profileSpacing = 8.dp
+    val profileNicknameMaxWidth = 160.dp
     val phoneTopBarMinHeight = 56.dp
     val phoneTopBarHorizontalPadding = 16.dp
     val phoneTopBarSpacing = 8.dp
@@ -65,9 +72,7 @@ private object NeupMenuScaffoldDimens {
     val dividerThickness = 1.dp
 }
 
-private val topBarIconMenus = listOf(MenuItem.SEARCH, MenuItem.REACTION, MenuItem.MY_PAGE)
-
-private val phoneTopBarIconMenus = listOf(MenuItem.SEARCH, MenuItem.REACTION)
+private val topBarIconMenus = listOf(MenuItem.SEARCH, MenuItem.REACTION)
 
 private val bottomBarMenus = listOf(MenuItem.FEED, MenuItem.POST_WRITE, MenuItem.MY_PAGE)
 
@@ -77,6 +82,7 @@ fun NeupMenuScaffold(
     selectedMenu: MenuItem?,
     hasNewReaction: Boolean,
     isLoginVisible: Boolean,
+    nickname: String?,
     onMenuClick: (MenuItem) -> Unit,
     onLoginClick: () -> Unit,
     snackbarHostState: SnackbarHostState,
@@ -95,6 +101,7 @@ fun NeupMenuScaffold(
                 selectedMenu = selectedMenu,
                 hasNewReaction = hasNewReaction,
                 isLoginVisible = isLoginVisible,
+                nickname = nickname,
                 onMenuClick = onMenuClick,
                 onLoginClick = onLoginClick,
                 onLogoClick = onLogoClick
@@ -141,6 +148,7 @@ private fun NeupMenuTopBar(
     selectedMenu: MenuItem?,
     hasNewReaction: Boolean,
     isLoginVisible: Boolean,
+    nickname: String?,
     onMenuClick: (MenuItem) -> Unit,
     onLoginClick: () -> Unit,
     onLogoClick: () -> Unit,
@@ -168,6 +176,14 @@ private fun NeupMenuTopBar(
                         item = item,
                         modifier = Modifier.size(NeupMenuScaffoldDimens.topBarItemMinHeight),
                         hasBadge = item == MenuItem.REACTION && hasNewReaction
+                    )
+                }
+
+                nickname?.let {
+                    NeupMenuProfileItem(
+                        selected = selectedMenu == MenuItem.MY_PAGE,
+                        onClick = { onMenuClick(MenuItem.MY_PAGE) },
+                        nickname = it
                     )
                 }
 
@@ -222,7 +238,7 @@ private fun NeupMenuPhoneTopBar(
                     ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    phoneTopBarIconMenus.forEach { item ->
+                    topBarIconMenus.forEach { item ->
                         NeupMenuIconItem(
                             selected = selectedMenu == item,
                             onClick = { onMenuClick(item) },
@@ -341,6 +357,50 @@ private fun NeupMenuIconItem(
     }
 }
 
+@Composable
+private fun NeupMenuProfileItem(
+    selected: Boolean,
+    onClick: () -> Unit,
+    nickname: String,
+    modifier: Modifier = Modifier
+) {
+    val myPageText = stringResource(MenuItem.MY_PAGE.labelRes())
+
+    Row(
+        modifier = modifier
+            .heightIn(min = NeupMenuScaffoldDimens.topBarItemMinHeight)
+            .selectable(
+                selected = selected,
+                interactionSource = null,
+                indication = null,
+                role = Role.Tab,
+                onClick = onClick
+            )
+            .semantics { contentDescription = myPageText }
+            .padding(horizontal = NeupMenuScaffoldDimens.profileHorizontalPadding),
+        horizontalArrangement = Arrangement.spacedBy(NeupMenuScaffoldDimens.profileSpacing),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        NeupAvatar(
+            nickname = nickname,
+            size = NeupAvatarSize.SMALL
+        )
+
+        Text(
+            text = nickname,
+            modifier = Modifier.widthIn(max = NeupMenuScaffoldDimens.profileNicknameMaxWidth),
+            color = if (selected) {
+                NeupTheme.colors.primaryDefault
+            } else {
+                NeupTheme.colors.textDefault
+            },
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+            style = NeupTheme.typography.bodyMdBold
+        )
+    }
+}
+
 private fun MenuItem.labelRes(): StringResource = when (this) {
     MenuItem.FEED -> Res.string.menu_feed
     MenuItem.SEARCH -> Res.string.menu_search
@@ -376,6 +436,29 @@ private fun NeupMenuScaffoldWebPreview() {
             selectedMenu = MenuItem.FEED,
             hasNewReaction = true,
             isLoginVisible = true,
+            nickname = null,
+            onMenuClick = {},
+            onLoginClick = {},
+            snackbarHostState = snackbarHostState,
+            onLogoClick = {}
+        ) {
+            Text(text = "본문")
+        }
+    }
+}
+
+@Preview(name = "웹사이트, 로그인함")
+@Composable
+private fun NeupMenuScaffoldLoggedInPreview() {
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    NeupTheme {
+        NeupMenuScaffold(
+            isMenuVisible = true,
+            selectedMenu = MenuItem.MY_PAGE,
+            hasNewReaction = false,
+            isLoginVisible = false,
+            nickname = "뜨개구리",
             onMenuClick = {},
             onLoginClick = {},
             snackbarHostState = snackbarHostState,
@@ -397,6 +480,7 @@ private fun NeupMenuScaffoldPhonePreview() {
             selectedMenu = MenuItem.FEED,
             hasNewReaction = true,
             isLoginVisible = true,
+            nickname = null,
             onMenuClick = {},
             onLoginClick = {},
             snackbarHostState = snackbarHostState,

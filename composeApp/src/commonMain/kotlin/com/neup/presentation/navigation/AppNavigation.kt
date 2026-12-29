@@ -97,6 +97,7 @@ fun AppNavigation(
             selectedMenu = selectedMenu,
             hasNewReaction = uiState.hasNewReaction,
             isLoginVisible = uiState.loginState == LoginState.LoggedOut,
+            nickname = (uiState.loginState as? LoginState.LoggedIn)?.nickname,
             onMenuClick = { item ->
                 val isLoggedOut = uiState.loginState == LoginState.LoggedOut
                 if (item == MenuItem.POST_WRITE && isLoggedOut) {
