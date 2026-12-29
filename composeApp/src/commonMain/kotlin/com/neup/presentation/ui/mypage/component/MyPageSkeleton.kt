@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.neup.presentation.ui.component.neupShimmer
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 
@@ -62,7 +63,9 @@ fun MyPageSkeleton(modifier: Modifier = Modifier) {
     }
 
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .neupShimmer(),
         verticalArrangement = Arrangement.spacedBy(sectionSpacing)
     ) {
         Column {

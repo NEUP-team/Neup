@@ -10,6 +10,7 @@ import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupEmptyPlaceholder
 import com.neup.presentation.ui.component.NeupPagingGrid
+import com.neup.presentation.ui.component.neupShimmer
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.mypage.component.MyBookmarkCard
@@ -75,7 +76,7 @@ private fun MyBookmarksContent(
         onEndReach = { onAction(MyBookmarksUiAction.EndReach) },
         onLoadMoreClick = { onAction(MyBookmarksUiAction.LoadMoreClick) },
         modifier = modifier,
-        skeletonContent = { MyPageCardSkeleton() },
+        skeletonContent = { MyPageCardSkeleton(modifier = Modifier.neupShimmer()) },
         emptyContent = {
             NeupEmptyPlaceholder(message = stringResource(Res.string.my_page_bookmarks_empty))
         }

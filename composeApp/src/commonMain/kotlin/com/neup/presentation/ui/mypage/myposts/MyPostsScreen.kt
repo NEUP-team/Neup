@@ -10,6 +10,7 @@ import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupEmptyPlaceholder
 import com.neup.presentation.ui.component.NeupPagingGrid
+import com.neup.presentation.ui.component.neupShimmer
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.mypage.component.MyPageCardSkeleton
@@ -82,7 +83,7 @@ private fun MyPostsContent(
         onEndReach = { onAction(MyPostsUiAction.EndReach) },
         onLoadMoreClick = { onAction(MyPostsUiAction.LoadMoreClick) },
         modifier = modifier,
-        skeletonContent = { MyPageCardSkeleton() },
+        skeletonContent = { MyPageCardSkeleton(modifier = Modifier.neupShimmer()) },
         emptyContent = { NeupEmptyPlaceholder(message = stringResource(emptyRes)) }
     ) { post ->
         MyPostCard(

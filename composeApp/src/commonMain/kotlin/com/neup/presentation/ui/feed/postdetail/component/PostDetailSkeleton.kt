@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.neup.presentation.ui.component.neupShimmer
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 
@@ -62,7 +63,9 @@ fun PostDetailSkeleton(modifier: Modifier = Modifier) {
     val sectionSpacing = skeletonSectionSpacing(isPhone)
 
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .neupShimmer(),
         verticalArrangement = Arrangement.spacedBy(sectionSpacing)
     ) {
         if (isPhone) {
