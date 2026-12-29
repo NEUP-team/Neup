@@ -60,6 +60,7 @@ fun NavController.replaceCurrentWith(
 }
 
 fun NavDestination.menuItem(): MenuItem? = when {
+    hasRoute(AppRoute.MyThanks::class) -> MenuItem.MY_PAGE
     hasRoute(AppRoute.MyPosts::class) -> MenuItem.MY_PAGE
     hasRoute(AppRoute.MyBookmarks::class) -> MenuItem.MY_PAGE
     hasRoute(AppRoute.Settings::class) -> MenuItem.MY_PAGE

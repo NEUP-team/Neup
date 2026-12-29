@@ -8,7 +8,8 @@ import kotlinx.serialization.Serializable
 internal data class UserResponse(
     val id: Long,
     val nickname: String?,
-    val isNicknameConfirmed: Boolean
+    val isNicknameConfirmed: Boolean,
+    val nicknameChangeableAt: String?
 )
 
 @Serializable
@@ -18,7 +19,8 @@ internal fun UserResponse.toDomainModel(): UserBoard =
     UserBoard(
         id = id,
         nickname = nickname,
-        isNicknameConfirmed = isNicknameConfirmed
+        isNicknameConfirmed = isNicknameConfirmed,
+        nicknameChangeableAt = nicknameChangeableAt
     )
 
 internal fun UserUpdateBoard.toDataModel(): UserUpdateRequest =

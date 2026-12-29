@@ -167,6 +167,20 @@ class PostRepositoryImpl(
             }
         }
 
+    override suspend fun getThankedPosts(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostBoard>> =
+        apiCall("덕분에 빠진 최애를 불러오지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.getThankedPosts(
+                    accessToken = accessToken,
+                    cursor = cursor,
+                    size = size
+                ).toDomainModel()
+            }
+        }
+
     override suspend fun getBookmarkedPosts(
         cursor: String?,
         size: Int

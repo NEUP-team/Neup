@@ -10,6 +10,8 @@ sealed interface PostChange {
         val isThanked: Boolean
     ) : PostChange
 
+    data class ThanksToggled(val post: PostDetailUiModel) : PostChange
+
     data class BookmarkChanged(val post: PostDetailUiModel) : PostChange
 
     data class Updated(val post: PostDetailUiModel) : PostChange

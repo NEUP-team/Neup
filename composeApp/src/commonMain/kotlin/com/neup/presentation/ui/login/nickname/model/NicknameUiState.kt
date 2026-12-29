@@ -1,15 +1,21 @@
 package com.neup.presentation.ui.login.nickname.model
 
+import kotlin.time.Instant
+
 data class NicknameUiState(
     val mode: NicknameMode = NicknameMode.SET,
+    val changeableAt: Instant? = null,
     val isInputValid: Boolean = false,
     val isInputChanged: Boolean = false,
     val rejectedError: NicknameError? = null,
     val isSubmitAttempted: Boolean = false,
     val isRequesting: Boolean = false
 ) {
+    val isChangeLimited: Boolean
+        get() = mode == NicknameMode.EDIT && changeableAt != null
+
     val isSubmitEnabled: Boolean
-        get() = (mode == NicknameMode.SET || isInputChanged) && !isRequesting
+        get() = (mode == NicknameMode.SET || isInputChanged) && !isChangeLimited && !isRequesting
 
     internal val isSubmittable: Boolean
         get() = isInputValid && isSubmitEnabled

@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,8 +25,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupButton
 import com.neup.presentation.ui.component.NeupFieldError
+import com.neup.presentation.ui.component.NeupIconButton
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.component.NeupTextField
+import com.neup.presentation.ui.component.NeupTextFieldType
 import com.neup.presentation.ui.login.nickname.model.NicknameError
 import com.neup.presentation.ui.login.nickname.model.NicknameMode
 import com.neup.presentation.ui.login.nickname.model.NicknameUiAction
@@ -33,7 +36,11 @@ import com.neup.presentation.ui.login.nickname.model.NicknameUiEvent
 import com.neup.presentation.ui.login.nickname.model.NicknameUiState
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
+import com.neup.presentation.util.formatRemainingTime
 import com.neup.resources.Res
+import com.neup.resources.ic_arrow_back
+import com.neup.resources.nickname_change_limited
+import com.neup.resources.nickname_changeable_time
 import com.neup.resources.nickname_daily_limit_exceeded
 import com.neup.resources.nickname_duplicated_error
 import com.neup.resources.nickname_edit_done
@@ -48,21 +55,25 @@ import com.neup.resources.nickname_submit_failed
 import com.neup.resources.nickname_subtitle
 import com.neup.resources.nickname_title
 import com.neup.resources.nickname_write_suspended
+import com.neup.resources.post_detail_back
 import com.neup.resources.too_many_requests
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 
 private object NicknameScreenDimens {
     val webHorizontalPadding = 24.dp
     val webVerticalPadding = 64.dp
-    val webBackVerticalPadding = 24.dp
+    val webBackTopPadding = 24.dp
     val phoneHorizontalPadding = 16.dp
     val phoneVerticalPadding = 32.dp
     val phoneBackVerticalPadding = 16.dp
     val headerFormSpacing = 32.dp
+    val noticeTopPadding = 4.dp
     val fieldButtonSpacing = 12.dp
     val contentMaxWidth = 360.dp
 }
@@ -92,6 +103,10 @@ fun NicknameScreen(
 
                 NicknameUiEvent.ShowSubmitFailedSnackbar -> {
                     snackbar.show(getString(Res.string.nickname_submit_failed))
+                }
+
+                NicknameUiEvent.ShowChangeLimitedSnackbar -> {
+                    snackbar.show(getString(Res.string.nickname_change_limited))
                 }
 
                 NicknameUiEvent.ShowTooManyRequestsSnackbar -> {
@@ -128,11 +143,11 @@ private fun NicknameContent(
 
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
     val isEditMode = uiState.mode == NicknameMode.EDIT
-    val isCentered = !isPhone && !isEditMode
+    val isPhoneEdit = isPhone && isEditMode
     val contentPadding = contentPadding(isPhone = isPhone, isEditMode = isEditMode)
-    val verticalArrangement = if (isCentered) Arrangement.Center else Arrangement.Top
-    val horizontalAlignment = if (isEditMode) Alignment.Start else Alignment.CenterHorizontally
-    val headerAlignment = if (isCentered) Alignment.CenterHorizontally else Alignment.Start
+    val verticalArrangement = if (isPhone) Arrangement.Top else Arrangement.Center
+    val horizontalAlignment = if (isPhoneEdit) Alignment.Start else Alignment.CenterHorizontally
+    val headerAlignment = if (isPhone) Alignment.Start else Alignment.CenterHorizontally
     val titleRes = if (isEditMode) Res.string.nickname_edit_title else Res.string.nickname_title
     val subtitleRes = if (isEditMode) {
         Res.string.nickname_edit_subtitle
@@ -140,52 +155,89 @@ private fun NicknameContent(
         Res.string.nickname_subtitle
     }
     val submitRes = if (isEditMode) Res.string.nickname_edit_submit else Res.string.nickname_submit
+    val fieldType = if (uiState.isChangeLimited) {
+        NeupTextFieldType.LOCKED
+    } else {
+        NeupTextFieldType.BOX
+    }
+    val changeableAt = uiState.changeableAt.takeIf { uiState.isChangeLimited }
     val onBackClick = { onAction(NicknameUiAction.BackClick) }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
-            .padding(contentPadding),
-        verticalArrangement = verticalArrangement,
-        horizontalAlignment = horizontalAlignment
-    ) {
-        NeupPageHeader(
-            title = stringResource(titleRes),
-            modifier = Modifier
-                .widthIn(max = NicknameScreenDimens.contentMaxWidth)
-                .fillMaxWidth(),
-            subtitle = stringResource(subtitleRes),
-            horizontalAlignment = headerAlignment,
-            onBackClick = onBackClick.takeIf { isEditMode }
-        )
+    Column(modifier = modifier.fillMaxSize()) {
+        if (isEditMode && !isPhone) {
+            NeupIconButton(
+                icon = Res.drawable.ic_arrow_back,
+                contentDescription = stringResource(Res.string.post_detail_back),
+                onClick = onBackClick,
+                modifier = Modifier.padding(
+                    start = NicknameScreenDimens.webHorizontalPadding,
+                    top = NicknameScreenDimens.webBackTopPadding
+                )
+            )
+        }
 
-        Spacer(modifier = Modifier.height(NicknameScreenDimens.headerFormSpacing))
         Column(
             modifier = Modifier
-                .widthIn(max = NicknameScreenDimens.contentMaxWidth)
+                .weight(1f)
                 .fillMaxWidth()
+                .verticalScroll(scrollState)
+                .padding(contentPadding),
+            verticalArrangement = verticalArrangement,
+            horizontalAlignment = horizontalAlignment
         ) {
-            NeupTextField(
-                state = inputFieldState,
-                placeholder = stringResource(Res.string.nickname_placeholder),
-                modifier = Modifier.fillMaxWidth(),
-                maxLength = NicknameUiState.NICKNAME_MAX_LENGTH,
-                onKeyboardAction = { onAction(NicknameUiAction.SubmitClick) }
+            NeupPageHeader(
+                title = stringResource(titleRes),
+                modifier = Modifier
+                    .widthIn(max = NicknameScreenDimens.contentMaxWidth)
+                    .fillMaxWidth(),
+                subtitle = stringResource(subtitleRes),
+                horizontalAlignment = headerAlignment,
+                onBackClick = onBackClick.takeIf { isPhoneEdit }
             )
 
-            NeupFieldError(
-                message = stringResource(uiState.visibleError.messageRes()),
-                isVisible = uiState.visibleError != null
-            )
+            Spacer(modifier = Modifier.height(NicknameScreenDimens.headerFormSpacing))
+            Column(
+                modifier = Modifier
+                    .widthIn(max = NicknameScreenDimens.contentMaxWidth)
+                    .fillMaxWidth()
+            ) {
+                NeupTextField(
+                    state = inputFieldState,
+                    placeholder = stringResource(Res.string.nickname_placeholder),
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !uiState.isChangeLimited,
+                    type = fieldType,
+                    maxLength = NicknameUiState.NICKNAME_MAX_LENGTH,
+                    onKeyboardAction = { onAction(NicknameUiAction.SubmitClick) }
+                )
 
-            Spacer(modifier = Modifier.height(NicknameScreenDimens.fieldButtonSpacing))
-            NeupButton(
-                text = stringResource(submitRes),
-                onClick = { onAction(NicknameUiAction.SubmitClick) },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = uiState.isSubmitEnabled
-            )
+                if (changeableAt == null) {
+                    NeupFieldError(
+                        message = stringResource(uiState.visibleError.messageRes()),
+                        isVisible = uiState.visibleError != null
+                    )
+                } else {
+                    val remainingTimeText = formatRemainingTime(changeableAt)
+
+                    Text(
+                        text = stringResource(
+                            Res.string.nickname_changeable_time,
+                            remainingTimeText
+                        ),
+                        modifier = Modifier.padding(top = NicknameScreenDimens.noticeTopPadding),
+                        color = NeupTheme.colors.textMuted,
+                        style = NeupTheme.typography.bodySmRegular
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(NicknameScreenDimens.fieldButtonSpacing))
+                NeupButton(
+                    text = stringResource(submitRes),
+                    onClick = { onAction(NicknameUiAction.SubmitClick) },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = uiState.isSubmitEnabled
+                )
+            }
         }
     }
 }
@@ -202,13 +254,6 @@ private fun contentPadding(isPhone: Boolean, isEditMode: Boolean): PaddingValues
         PaddingValues(
             horizontal = NicknameScreenDimens.phoneHorizontalPadding,
             vertical = NicknameScreenDimens.phoneVerticalPadding
-        )
-    }
-
-    isEditMode -> {
-        PaddingValues(
-            horizontal = NicknameScreenDimens.webHorizontalPadding,
-            vertical = NicknameScreenDimens.webBackVerticalPadding
         )
     }
 
@@ -277,6 +322,24 @@ private fun NicknameContentEditPhonePreview() {
                 isInputChanged = true
             ),
             inputFieldState = rememberTextFieldState("뜨개하는개구리"),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "아직 바꿀 수 없음")
+@Composable
+private fun NicknameContentChangeLimitedPreview() {
+    val changeableAt = Clock.System.now() + 28.days
+
+    NeupTheme {
+        NicknameContent(
+            uiState = NicknameUiState(
+                mode = NicknameMode.EDIT,
+                changeableAt = changeableAt,
+                isInputValid = true
+            ),
+            inputFieldState = rememberTextFieldState("뜨개구리"),
             onAction = {}
         )
     }

@@ -1,5 +1,6 @@
 package com.neup.presentation.ui.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +47,7 @@ private object NeupTextFieldDimens {
 
 enum class NeupTextFieldType {
     BOX,
+    LOCKED,
     TITLE
 }
 
@@ -110,10 +112,42 @@ private fun NeupTextFieldFrame(
     modifier: Modifier = Modifier,
     innerTextField: @Composable () -> Unit
 ) {
-    val lineColor = NeupTheme.colors.primaryDefault
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(type.frameModifier()),
+        contentAlignment = contentAlignment
+    ) {
+        if (isEmpty) {
+            Text(
+                text = placeholder,
+                color = NeupTheme.colors.textMuted,
+                style = textStyle
+            )
+        }
+        innerTextField()
+    }
+}
 
+@Composable
+private fun NeupTextFieldType.textStyle(): TextStyle = when {
+    this == NeupTextFieldType.BOX -> NeupTheme.typography.bodyLgRegular
+
+    this == NeupTextFieldType.LOCKED -> {
+        NeupTheme.typography.bodyLgRegular.copy(color = NeupTheme.colors.textMuted)
+    }
+
+    NeupTheme.layoutType == NeupLayoutType.PHONE -> NeupTheme.typography.headingMdExtraBold
+
+    else -> NeupTheme.typography.headingLgExtraBold
+}
+
+@Composable
+private fun NeupTextFieldType.frameModifier(): Modifier {
+    val lineColor = NeupTheme.colors.primaryDefault
     val shape = RoundedCornerShape(NeupTextFieldDimens.radius)
-    val frameModifier = when (type) {
+
+    return when (this) {
         NeupTextFieldType.BOX -> {
             Modifier
                 .heightIn(min = NeupTextFieldDimens.minHeight)
@@ -122,6 +156,13 @@ private fun NeupTextFieldFrame(
                     color = NeupTheme.colors.borderInput,
                     shape = shape
                 )
+                .padding(NeupTextFieldDimens.padding)
+        }
+
+        NeupTextFieldType.LOCKED -> {
+            Modifier
+                .heightIn(min = NeupTextFieldDimens.minHeight)
+                .background(color = NeupTheme.colors.surfaceSubtle, shape = shape)
                 .padding(NeupTextFieldDimens.padding)
         }
 
@@ -139,29 +180,6 @@ private fun NeupTextFieldFrame(
                 .padding(NeupTextFieldDimens.titlePadding)
         }
     }
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(frameModifier),
-        contentAlignment = contentAlignment
-    ) {
-        if (isEmpty) {
-            Text(
-                text = placeholder,
-                color = NeupTheme.colors.textMuted,
-                style = textStyle
-            )
-        }
-        innerTextField()
-    }
-}
-
-@Composable
-private fun NeupTextFieldType.textStyle(): TextStyle = when {
-    this == NeupTextFieldType.BOX -> NeupTheme.typography.bodyLgRegular
-    NeupTheme.layoutType == NeupLayoutType.PHONE -> NeupTheme.typography.headingMdExtraBold
-    else -> NeupTheme.typography.headingLgExtraBold
 }
 
 private object DigitsOnlyFilter : InputTransformation {
@@ -207,6 +225,12 @@ private fun NeupTextFieldPreview() {
                 state = rememberTextFieldState("뜨개질"),
                 placeholder = "무엇을 소개하나요",
                 type = NeupTextFieldType.TITLE
+            )
+            NeupTextField(
+                state = rememberTextFieldState("뜨개구리"),
+                placeholder = "2~12자, 한글·영문·숫자·밑줄(_)",
+                enabled = false,
+                type = NeupTextFieldType.LOCKED
             )
         }
     }

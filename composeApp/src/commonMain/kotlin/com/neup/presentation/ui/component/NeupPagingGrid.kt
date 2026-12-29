@@ -33,16 +33,20 @@ private object NeupPagingGridDimens {
     val phoneTopPadding = 16.dp
     val phoneBottomPadding = 24.dp
     val phoneItemSpacing = 12.dp
+    val webPhotoCardRowSpacing = 28.dp
+    val phonePhotoCardRowSpacing = 20.dp
     val webListItemSpacing = 36.dp
     val phoneListItemSpacing = 26.dp
 }
 
 enum class NeupPagingGridType {
     CARD,
+    PHOTO_CARD,
     LIST
 }
 
 private const val SINGLE_COLUMN_COUNT = 1
+private const val PHONE_PHOTO_CARD_COLUMN_COUNT = 2
 private const val SKELETON_ITEM_COUNT = 6
 
 @Composable
@@ -62,13 +66,13 @@ fun <T> NeupPagingGrid(
     itemContent: @Composable (T) -> Unit
 ) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
-    val isList = type == NeupPagingGridType.LIST
-    val columns = if (isPhone || isList) {
-        GridCells.Fixed(SINGLE_COLUMN_COUNT)
+    val columns = pagingColumns(isPhone = isPhone, type = type)
+    val rowSpacing = pagingRowSpacing(isPhone = isPhone, type = type)
+    val columnSpacing = if (isPhone) {
+        NeupPagingGridDimens.phoneItemSpacing
     } else {
-        NeupCardGridCells
+        NeupPagingGridDimens.webItemSpacing
     }
-    val itemSpacing = pagingItemSpacing(isPhone = isPhone, type = type)
     val contentPadding = if (isPhone) {
         PaddingValues(
             start = NeupPagingGridDimens.phoneHorizontalPadding,
@@ -104,8 +108,8 @@ fun <T> NeupPagingGrid(
                 .weight(1f)
                 .fillMaxWidth(),
             contentPadding = contentPadding,
-            verticalArrangement = Arrangement.spacedBy(itemSpacing),
-            horizontalArrangement = Arrangement.spacedBy(itemSpacing),
+            verticalArrangement = Arrangement.spacedBy(rowSpacing),
+            horizontalArrangement = Arrangement.spacedBy(columnSpacing),
             userScrollEnabled = loadState !is LoadState.Loading
         ) {
             if (isPhone) {
@@ -171,12 +175,32 @@ private fun <T> LazyGridScope.pagingItems(
     }
 }
 
-private fun pagingItemSpacing(isPhone: Boolean, type: NeupPagingGridType): Dp = when (type) {
+private fun pagingColumns(isPhone: Boolean, type: NeupPagingGridType): GridCells = when (type) {
+    NeupPagingGridType.CARD -> {
+        if (isPhone) GridCells.Fixed(SINGLE_COLUMN_COUNT) else NeupCardGridCells
+    }
+
+    NeupPagingGridType.PHOTO_CARD -> {
+        if (isPhone) GridCells.Fixed(PHONE_PHOTO_CARD_COLUMN_COUNT) else NeupCardGridCells
+    }
+
+    NeupPagingGridType.LIST -> GridCells.Fixed(SINGLE_COLUMN_COUNT)
+}
+
+private fun pagingRowSpacing(isPhone: Boolean, type: NeupPagingGridType): Dp = when (type) {
     NeupPagingGridType.CARD -> {
         if (isPhone) {
             NeupPagingGridDimens.phoneItemSpacing
         } else {
             NeupPagingGridDimens.webItemSpacing
+        }
+    }
+
+    NeupPagingGridType.PHOTO_CARD -> {
+        if (isPhone) {
+            NeupPagingGridDimens.phonePhotoCardRowSpacing
+        } else {
+            NeupPagingGridDimens.webPhotoCardRowSpacing
         }
     }
 

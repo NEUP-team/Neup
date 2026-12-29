@@ -32,7 +32,13 @@ class UserRepositoryImplTest {
     private var expiredCount = 0
     private val requests = mutableListOf<String>()
     private val bodies = mutableListOf<String>()
-    private val user = UserBoard(id = 1L, nickname = null, isNicknameConfirmed = false)
+    private var responseContent = """{"id":1,"isNicknameConfirmed":false}"""
+    private val user = UserBoard(
+        id = 1L,
+        nickname = null,
+        isNicknameConfirmed = false,
+        nicknameChangeableAt = null
+    )
 
     @BeforeTest
     fun setUp() = clearLoginRecord()
@@ -43,6 +49,22 @@ class UserRepositoryImplTest {
     @Test
     fun `닉네임이 없는 사람의 정보도 읽는다`() = runTest {
         assertEquals(Result.success(user), createRepositories().user.getMyInfo())
+    }
+
+    @Test
+    fun `닉네임을 다시 바꿀 수 있는 때를 읽고 null이면 없는 것으로 본다`() = runTest {
+        val changeableAt = "2027-01-28T08:00:00Z"
+        responseContent = """{"id":1,"isNicknameConfirmed":false,"nicknameChangeableAt":null}"""
+        val unlimitedResult = createRepositories().user.getMyInfo()
+        responseContent =
+            """{"id":1,"isNicknameConfirmed":false,"nicknameChangeableAt":"$changeableAt"}"""
+        val limitedResult = createRepositories().user.getMyInfo()
+
+        assertEquals(Result.success(user), unlimitedResult)
+        assertEquals(
+            Result.success(user.copy(nicknameChangeableAt = changeableAt)),
+            limitedResult
+        )
     }
 
     @Test
@@ -126,7 +148,7 @@ class UserRepositoryImplTest {
                 requests += "${request.method.value} ${request.url.encodedPath}"
                 bodies += request.body.toByteArray().decodeToString()
                 respondJson(
-                    content = """{"id":1,"isNicknameConfirmed":false}""",
+                    content = responseContent,
                     status = responseStatus
                 )
             }

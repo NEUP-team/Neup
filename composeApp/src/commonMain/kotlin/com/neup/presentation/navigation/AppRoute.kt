@@ -21,6 +21,10 @@ sealed interface AppRoute {
     data object MyPage : AppRoute
 
     @Serializable
+    @SerialName("my-page/thanks")
+    data object MyThanks : AppRoute
+
+    @Serializable
     @SerialName("my-page/posts")
     data object MyPosts : AppRoute
 

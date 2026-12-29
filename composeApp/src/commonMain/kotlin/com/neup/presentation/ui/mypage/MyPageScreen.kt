@@ -2,19 +2,22 @@ package com.neup.presentation.ui.mypage
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -26,15 +29,16 @@ import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupIconButton
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
+import com.neup.presentation.ui.feed.component.PostSummaryCard
+import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
-import com.neup.presentation.ui.mypage.component.MyBookmarkCard
+import com.neup.presentation.ui.mypage.component.MyPageBookmarksItem
 import com.neup.presentation.ui.mypage.component.MyPageListHeader
 import com.neup.presentation.ui.mypage.component.MyPageSkeleton
 import com.neup.presentation.ui.mypage.component.MyPageStatItem
 import com.neup.presentation.ui.mypage.component.MyPageTitle
 import com.neup.presentation.ui.mypage.component.MyPostCard
-import com.neup.presentation.ui.mypage.model.MyBookmarkUiModel
 import com.neup.presentation.ui.mypage.model.MyPageData
 import com.neup.presentation.ui.mypage.model.MyPageStatsUiModel
 import com.neup.presentation.ui.mypage.model.MyPageUiAction
@@ -48,8 +52,6 @@ import com.neup.resources.Res
 import com.neup.resources.ic_settings
 import com.neup.resources.my_page_bookmark_count
 import com.neup.resources.my_page_bookmark_count_label
-import com.neup.resources.my_page_bookmarks_empty
-import com.neup.resources.my_page_bookmarks_title
 import com.neup.resources.my_page_load_failed
 import com.neup.resources.my_page_post_count
 import com.neup.resources.my_page_post_count_label
@@ -58,8 +60,9 @@ import com.neup.resources.my_page_posts_empty_web
 import com.neup.resources.my_page_posts_title
 import com.neup.resources.my_page_thanks_count
 import com.neup.resources.my_page_thanks_count_label
+import com.neup.resources.my_page_thanks_empty
+import com.neup.resources.my_page_thanks_title
 import com.neup.resources.settings_title
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -73,17 +76,26 @@ private object MyPageScreenDimens {
     val phoneBottomPadding = 24.dp
     val webSectionSpacing = 32.dp
     val phoneSectionSpacing = 24.dp
-    val webColumnSpacing = 32.dp
     val statSpacing = 12.dp
     val statPadding = 14.dp
     val webItemSpacing = 12.dp
     val phoneItemSpacing = 10.dp
+    val webThanksColumnSpacing = 20.dp
+    val phoneThanksColumnSpacing = 12.dp
+    val thanksRowSpacing = 20.dp
 }
+
+private const val WEB_COLUMN_COUNT = 3
+private const val PHONE_POST_COLUMN_COUNT = 1
+private const val PHONE_THANKS_COLUMN_COUNT = 2
+private const val WEB_THANKS_ROW_COUNT = 1
+private const val PHONE_THANKS_ROW_COUNT = 2
 
 @Composable
 fun MyPageScreen(
     onNavigateToPostDetail: (Long) -> Unit,
     onNavigateToSettings: () -> Unit,
+    onNavigateToMyThanks: () -> Unit,
     onNavigateToMyPosts: () -> Unit,
     onNavigateToMyBookmarks: () -> Unit,
     modifier: Modifier = Modifier,
@@ -97,6 +109,8 @@ fun MyPageScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 MyPageUiEvent.NavigateToSettings -> onNavigateToSettings()
+
+                MyPageUiEvent.NavigateToMyThanks -> onNavigateToMyThanks()
 
                 MyPageUiEvent.NavigateToMyPosts -> onNavigateToMyPosts()
 
@@ -124,109 +138,77 @@ private fun MyPageContent(
     onAction: (MyPageUiAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+    val sectionSpacing = if (isPhone) {
+        MyPageScreenDimens.phoneSectionSpacing
+    } else {
+        MyPageScreenDimens.webSectionSpacing
+    }
+    val contentPadding = if (isPhone) {
+        PaddingValues(
+            start = MyPageScreenDimens.phoneHorizontalPadding,
+            top = MyPageScreenDimens.phoneTopPadding,
+            end = MyPageScreenDimens.phoneHorizontalPadding,
+            bottom = MyPageScreenDimens.phoneBottomPadding
+        )
+    } else {
+        PaddingValues(
+            start = MyPageScreenDimens.webHorizontalPadding,
+            top = MyPageScreenDimens.webTopPadding,
+            end = MyPageScreenDimens.webHorizontalPadding,
+            bottom = MyPageScreenDimens.webBottomPadding
+        )
+    }
     val loggedInState = uiState.loginState as? LoginState.LoggedIn
 
-    if (NeupTheme.layoutType == NeupLayoutType.PHONE) {
-        val sectionPadding =
-            MyPageScreenDimens.phoneSectionSpacing - MyPageScreenDimens.phoneItemSpacing
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = contentPadding,
+        verticalArrangement = Arrangement.spacedBy(sectionSpacing),
+        userScrollEnabled = uiState.loadState !is LoadState.Loading
+    ) {
+        item {
+            MyPageHeaderSection(
+                nickname = loggedInState?.nickname,
+                onSettingsClick = { onAction(MyPageUiAction.SettingsClick) }
+            )
+        }
 
-        LazyColumn(
-            modifier = modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = MyPageScreenDimens.phoneHorizontalPadding,
-                top = MyPageScreenDimens.phoneTopPadding,
-                end = MyPageScreenDimens.phoneHorizontalPadding,
-                bottom = MyPageScreenDimens.phoneBottomPadding
-            ),
-            verticalArrangement = Arrangement.spacedBy(MyPageScreenDimens.phoneItemSpacing),
-            userScrollEnabled = uiState.loadState !is LoadState.Loading
-        ) {
-            item {
-                MyPageHeaderSection(
-                    nickname = loggedInState?.nickname,
-                    onSettingsClick = { onAction(MyPageUiAction.SettingsClick) },
-                    modifier = Modifier.padding(bottom = sectionPadding)
-                )
-            }
+        when (val loadState = uiState.loadState) {
+            LoadState.Loading -> item { MyPageSkeleton() }
 
-            when (val loadState = uiState.loadState) {
-                LoadState.Loading -> item { MyPageSkeleton() }
+            is LoadState.Loaded -> {
+                val stats = loadState.value.stats
 
-                is LoadState.Loaded -> {
-                    item {
-                        MyPageStatsSection(
-                            stats = loadState.value.stats,
-                            modifier = Modifier.padding(bottom = sectionPadding)
-                        )
-                    }
+                item { MyPageStatsSection(stats = stats) }
 
-                    myPostItems(
+                item {
+                    MyPageThanksSection(
+                        posts = uiState.thankedPosts,
+                        postCount = stats.thankedPostCount,
+                        onPostClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
+                        onViewAllClick = { onAction(MyPageUiAction.ThanksViewAllClick) }
+                    )
+                }
+
+                item {
+                    MyPagePostsSection(
                         posts = uiState.posts,
-                        emptyMessage = Res.string.my_page_posts_empty_phone,
+                        postCount = stats.postCount,
                         onPostClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
                         onViewAllClick = { onAction(MyPageUiAction.PostsViewAllClick) }
                     )
-
-                    bookmarkItems(
-                        bookmarks = uiState.bookmarks,
-                        onBookmarkClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
-                        onViewAllClick = { onAction(MyPageUiAction.BookmarksViewAllClick) },
-                        headerModifier = Modifier.padding(top = sectionPadding)
-                    )
                 }
 
-                LoadState.NotFound, LoadState.Failed -> item { NeupLoadFailedPlaceholder() }
-            }
-        }
-    } else {
-        val sectionPadding = PaddingValues(
-            start = MyPageScreenDimens.webHorizontalPadding,
-            top = MyPageScreenDimens.webSectionSpacing,
-            end = MyPageScreenDimens.webHorizontalPadding
-        )
-
-        Column(modifier = modifier.fillMaxSize()) {
-            MyPageHeaderSection(
-                nickname = loggedInState?.nickname,
-                onSettingsClick = { onAction(MyPageUiAction.SettingsClick) },
-                modifier = Modifier.padding(
-                    start = MyPageScreenDimens.webHorizontalPadding,
-                    top = MyPageScreenDimens.webTopPadding,
-                    end = MyPageScreenDimens.webHorizontalPadding
-                )
-            )
-
-            when (val loadState = uiState.loadState) {
-                LoadState.Loading -> MyPageSkeleton(modifier = Modifier.padding(sectionPadding))
-
-                is LoadState.Loaded -> {
-                    MyPageStatsSection(
-                        stats = loadState.value.stats,
-                        modifier = Modifier.padding(sectionPadding)
-                    )
-
-                    MyPageWebListSection(
-                        posts = uiState.posts,
-                        bookmarks = uiState.bookmarks,
-                        onPostClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
-                        onPostsViewAllClick = { onAction(MyPageUiAction.PostsViewAllClick) },
-                        onBookmarksViewAllClick = {
-                            onAction(MyPageUiAction.BookmarksViewAllClick)
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(sectionPadding)
-                    )
-                }
-
-                LoadState.NotFound, LoadState.Failed -> {
-                    NeupLoadFailedPlaceholder(
-                        modifier = Modifier.padding(
-                            horizontal = MyPageScreenDimens.webHorizontalPadding
-                        )
+                item {
+                    MyPageBookmarksItem(
+                        bookmarkCount = stats.bookmarkCount,
+                        onClick = { onAction(MyPageUiAction.BookmarksViewAllClick) }
                     )
                 }
             }
+
+            LoadState.NotFound, LoadState.Failed -> item { NeupLoadFailedPlaceholder() }
         }
     }
 }
@@ -292,106 +274,128 @@ private fun MyPageStatsSection(
 }
 
 @Composable
-private fun MyPageWebListSection(
-    posts: List<MyPostUiModel>,
-    bookmarks: List<MyBookmarkUiModel>,
+private fun MyPageThanksSection(
+    posts: List<PostUiModel>,
+    postCount: Int?,
     onPostClick: (Long) -> Unit,
-    onPostsViewAllClick: () -> Unit,
-    onBookmarksViewAllClick: () -> Unit,
+    onViewAllClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val contentPadding = PaddingValues(bottom = MyPageScreenDimens.webBottomPadding)
-
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(MyPageScreenDimens.webColumnSpacing)
-    ) {
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            contentPadding = contentPadding,
-            verticalArrangement = Arrangement.spacedBy(MyPageScreenDimens.webItemSpacing)
-        ) {
-            myPostItems(
-                posts = posts,
-                emptyMessage = Res.string.my_page_posts_empty_web,
-                onPostClick = onPostClick,
-                onViewAllClick = onPostsViewAllClick
-            )
-        }
-
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            contentPadding = contentPadding,
-            verticalArrangement = Arrangement.spacedBy(MyPageScreenDimens.webItemSpacing)
-        ) {
-            bookmarkItems(
-                bookmarks = bookmarks,
-                onBookmarkClick = onPostClick,
-                onViewAllClick = onBookmarksViewAllClick
-            )
-        }
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+    val columnCount = if (isPhone) PHONE_THANKS_COLUMN_COUNT else WEB_COLUMN_COUNT
+    val rowCount = if (isPhone) PHONE_THANKS_ROW_COUNT else WEB_THANKS_ROW_COUNT
+    val headerSpacing = if (isPhone) {
+        MyPageScreenDimens.phoneItemSpacing
+    } else {
+        MyPageScreenDimens.webItemSpacing
     }
-}
+    val columnSpacing = if (isPhone) {
+        MyPageScreenDimens.phoneThanksColumnSpacing
+    } else {
+        MyPageScreenDimens.webThanksColumnSpacing
+    }
+    val postRows = posts.chunked(columnCount).take(rowCount)
 
-private fun LazyListScope.myPostItems(
-    posts: List<MyPostUiModel>,
-    emptyMessage: StringResource,
-    onPostClick: (Long) -> Unit,
-    onViewAllClick: () -> Unit
-) {
-    item {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(headerSpacing)
+    ) {
         MyPageListHeader(
-            title = stringResource(Res.string.my_page_posts_title),
+            title = stringResource(Res.string.my_page_thanks_title),
+            count = postCount,
             onViewAllClick = onViewAllClick
         )
-    }
 
-    if (posts.isEmpty()) {
-        item {
+        if (posts.isEmpty()) {
             Text(
-                text = stringResource(emptyMessage),
+                text = stringResource(Res.string.my_page_thanks_empty),
                 color = NeupTheme.colors.textMuted,
                 style = myPageEmptyStyle()
             )
-        }
-    } else {
-        items(items = posts, key = { post -> post.id }) { post ->
-            MyPostCard(
-                post = post,
-                onClick = { onPostClick(post.id) }
-            )
+        } else {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(MyPageScreenDimens.thanksRowSpacing)
+            ) {
+                postRows.forEach { rowPosts ->
+                    val emptyColumnCount = columnCount - rowPosts.size
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(columnSpacing)) {
+                        rowPosts.forEach { post ->
+                            key(post.id) {
+                                PostSummaryCard(
+                                    post = post,
+                                    onClick = { onPostClick(post.id) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+
+                        repeat(emptyColumnCount) { Spacer(modifier = Modifier.weight(1f)) }
+                    }
+                }
+            }
         }
     }
 }
 
-private fun LazyListScope.bookmarkItems(
-    bookmarks: List<MyBookmarkUiModel>,
-    onBookmarkClick: (Long) -> Unit,
+@Composable
+private fun MyPagePostsSection(
+    posts: List<MyPostUiModel>,
+    postCount: Int,
+    onPostClick: (Long) -> Unit,
     onViewAllClick: () -> Unit,
-    headerModifier: Modifier = Modifier
+    modifier: Modifier = Modifier
 ) {
-    item {
-        MyPageListHeader(
-            title = stringResource(Res.string.my_page_bookmarks_title),
-            onViewAllClick = onViewAllClick,
-            modifier = headerModifier
-        )
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+    val columnCount = if (isPhone) PHONE_POST_COLUMN_COUNT else WEB_COLUMN_COUNT
+    val itemSpacing = if (isPhone) {
+        MyPageScreenDimens.phoneItemSpacing
+    } else {
+        MyPageScreenDimens.webItemSpacing
+    }
+    val emptyMessageRes = if (isPhone) {
+        Res.string.my_page_posts_empty_phone
+    } else {
+        Res.string.my_page_posts_empty_web
     }
 
-    if (bookmarks.isEmpty()) {
-        item {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(itemSpacing)
+    ) {
+        MyPageListHeader(
+            title = stringResource(Res.string.my_page_posts_title),
+            count = postCount,
+            onViewAllClick = onViewAllClick
+        )
+
+        if (posts.isEmpty()) {
             Text(
-                text = stringResource(Res.string.my_page_bookmarks_empty),
+                text = stringResource(emptyMessageRes),
                 color = NeupTheme.colors.textMuted,
                 style = myPageEmptyStyle()
             )
         }
-    } else {
-        items(items = bookmarks, key = { bookmark -> "bookmark-${bookmark.id}" }) { bookmark ->
-            MyBookmarkCard(
-                bookmark = bookmark,
-                onClick = { onBookmarkClick(bookmark.id) }
-            )
+
+        posts.chunked(columnCount).forEach { rowPosts ->
+            val emptyColumnCount = columnCount - rowPosts.size
+
+            Row(
+                modifier = Modifier.height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(itemSpacing)
+            ) {
+                rowPosts.forEach { post ->
+                    MyPostCard(
+                        post = post,
+                        onClick = { onPostClick(post.id) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    )
+                }
+
+                repeat(emptyColumnCount) { Spacer(modifier = Modifier.weight(1f)) }
+            }
         }
     }
 }
@@ -440,18 +444,19 @@ private fun MyPageContentPhonePreview() {
     }
 }
 
-@Preview(name = "소개한 글·담아 둔 글 없음")
+@Preview(name = "목록이 비어 있음")
 @Composable
 private fun MyPageContentEmptyPreview() {
     val stats = MyPageStatsUiModel(
         postCount = 0,
         thanksCount = 0,
+        thankedPostCount = 0,
         bookmarkCount = 0
     )
     val data = MyPageData(
         stats = stats,
-        posts = CursorPageUiModel(items = emptyList(), nextCursor = null),
-        bookmarks = CursorPageUiModel(items = emptyList(), nextCursor = null)
+        thankedPosts = CursorPageUiModel(items = emptyList(), nextCursor = null),
+        posts = CursorPageUiModel(items = emptyList(), nextCursor = null)
     )
 
     NeupTheme {

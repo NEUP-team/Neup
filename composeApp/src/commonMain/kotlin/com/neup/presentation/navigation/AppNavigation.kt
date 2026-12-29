@@ -176,6 +176,7 @@ fun AppNavigation(
                     onNavigateToSettings = { navigateTo(AppRoute.Settings) },
                     onNavigateToNicknameEdit = { navigateTo(AppRoute.NicknameEdit) },
                     onNavigateToLogin = navigateToLogin,
+                    onNavigateToMyThanks = { navigateTo(AppRoute.MyThanks) },
                     onNavigateToMyPosts = { navigateTo(AppRoute.MyPosts) },
                     onNavigateToMyBookmarks = { navigateTo(AppRoute.MyBookmarks) },
                     onNavigateBack = { navigateBackOrTo(MenuItem.MY_PAGE.route) },

@@ -70,6 +70,8 @@ class ReactionViewModel(
                 when (change) {
                     is PostChange.ThanksChanged -> Unit
 
+                    is PostChange.ThanksToggled -> Unit
+
                     is PostChange.BookmarkChanged -> Unit
 
                     is PostChange.Updated -> {

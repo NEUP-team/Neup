@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -17,9 +18,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.component.neupShimmer
+import com.neup.presentation.ui.feed.component.PostSummaryCardSkeleton
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 
@@ -27,7 +28,6 @@ private object MyPageSkeletonDimens {
     val blockRadius = 6.dp
     val webSectionSpacing = 32.dp
     val phoneSectionSpacing = 24.dp
-    val webColumnSpacing = 32.dp
     val statSpacing = 12.dp
     val statPadding = 14.dp
     val statBlockWidth = 64.dp
@@ -35,13 +35,21 @@ private object MyPageSkeletonDimens {
     val phoneStatHeight = 48.dp
     val webItemSpacing = 12.dp
     val phoneItemSpacing = 10.dp
+    val webThanksColumnSpacing = 20.dp
+    val phoneThanksColumnSpacing = 12.dp
+    val thanksRowSpacing = 20.dp
     val titleBlockWidth = 96.dp
     val titleBlockHeight = 16.dp
     val titleMinHeight = 44.dp
+    val bookmarksItemHeight = 60.dp
 }
 
 private const val STAT_COUNT = 3
 private const val SKELETON_CARD_COUNT = 3
+private const val WEB_THANKS_COLUMN_COUNT = 3
+private const val PHONE_THANKS_COLUMN_COUNT = 2
+private const val WEB_THANKS_ROW_COUNT = 1
+private const val PHONE_THANKS_ROW_COUNT = 2
 
 @Composable
 fun MyPageSkeleton(modifier: Modifier = Modifier) {
@@ -55,11 +63,6 @@ fun MyPageSkeleton(modifier: Modifier = Modifier) {
         MyPageSkeletonDimens.phoneStatHeight
     } else {
         MyPageSkeletonDimens.webStatHeight
-    }
-    val itemSpacing = if (isPhone) {
-        MyPageSkeletonDimens.phoneItemSpacing
-    } else {
-        MyPageSkeletonDimens.webItemSpacing
     }
 
     Column(
@@ -89,43 +92,95 @@ fun MyPageSkeleton(modifier: Modifier = Modifier) {
             HorizontalDivider(color = NeupTheme.colors.borderDefault)
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(MyPageSkeletonDimens.webColumnSpacing)) {
-            SkeletonListColumn(
-                itemSpacing = itemSpacing,
-                modifier = Modifier.weight(1f)
-            )
+        SkeletonThanksList(isPhone = isPhone)
 
-            if (!isPhone) {
-                SkeletonListColumn(
-                    itemSpacing = itemSpacing,
-                    modifier = Modifier.weight(1f)
-                )
+        SkeletonPostList(isPhone = isPhone)
+
+        Column {
+            HorizontalDivider(color = NeupTheme.colors.borderDefault)
+
+            Spacer(modifier = Modifier.height(MyPageSkeletonDimens.bookmarksItemHeight))
+            HorizontalDivider(color = NeupTheme.colors.borderDefault)
+        }
+    }
+}
+
+@Composable
+private fun SkeletonThanksList(
+    isPhone: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val columnCount = if (isPhone) PHONE_THANKS_COLUMN_COUNT else WEB_THANKS_COLUMN_COUNT
+    val rowCount = if (isPhone) PHONE_THANKS_ROW_COUNT else WEB_THANKS_ROW_COUNT
+    val headerSpacing = if (isPhone) {
+        MyPageSkeletonDimens.phoneItemSpacing
+    } else {
+        MyPageSkeletonDimens.webItemSpacing
+    }
+    val columnSpacing = if (isPhone) {
+        MyPageSkeletonDimens.phoneThanksColumnSpacing
+    } else {
+        MyPageSkeletonDimens.webThanksColumnSpacing
+    }
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(headerSpacing)
+    ) {
+        SkeletonTitle()
+
+        Column(verticalArrangement = Arrangement.spacedBy(MyPageSkeletonDimens.thanksRowSpacing)) {
+            repeat(rowCount) {
+                Row(horizontalArrangement = Arrangement.spacedBy(columnSpacing)) {
+                    repeat(columnCount) {
+                        PostSummaryCardSkeleton(modifier = Modifier.weight(1f))
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun SkeletonListColumn(
-    itemSpacing: Dp,
+private fun SkeletonPostList(
+    isPhone: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val itemSpacing = if (isPhone) {
+        MyPageSkeletonDimens.phoneItemSpacing
+    } else {
+        MyPageSkeletonDimens.webItemSpacing
+    }
+
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(itemSpacing)
     ) {
-        Box(
-            modifier = Modifier.heightIn(min = MyPageSkeletonDimens.titleMinHeight),
-            contentAlignment = Alignment.Center
-        ) {
-            SkeletonBlock(
-                modifier = Modifier
-                    .width(MyPageSkeletonDimens.titleBlockWidth)
-                    .height(MyPageSkeletonDimens.titleBlockHeight)
-            )
-        }
+        SkeletonTitle()
 
-        repeat(SKELETON_CARD_COUNT) { MyPageCardSkeleton() }
+        if (isPhone) {
+            repeat(SKELETON_CARD_COUNT) { MyPageCardSkeleton() }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(itemSpacing)) {
+                repeat(SKELETON_CARD_COUNT) {
+                    MyPageCardSkeleton(modifier = Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SkeletonTitle(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.heightIn(min = MyPageSkeletonDimens.titleMinHeight),
+        contentAlignment = Alignment.Center
+    ) {
+        SkeletonBlock(
+            modifier = Modifier
+                .width(MyPageSkeletonDimens.titleBlockWidth)
+                .height(MyPageSkeletonDimens.titleBlockHeight)
+        )
     }
 }
 

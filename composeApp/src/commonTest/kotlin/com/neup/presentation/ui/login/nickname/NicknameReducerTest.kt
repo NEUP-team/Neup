@@ -10,9 +10,18 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 class NicknameReducerTest {
     private val validState = NicknameUiState(isInputValid = true)
+    private val changedState = NicknameUiState(
+        mode = NicknameMode.EDIT,
+        isInputValid = true,
+        isInputChanged = true
+    )
+    private val now = Instant.parse("2026-12-30T00:00:00Z")
 
     @Test
     fun `아직 저장을 누르지 않았으면 형식 오류를 보여 주지 않는다`() {
@@ -125,5 +134,39 @@ class NicknameReducerTest {
     @Test
     fun `뒤로 가기는 상태를 바꾸지 않는다`() {
         assertEquals(validState, reduce(validState, NicknameUiAction.BackClick))
+    }
+
+    @Test
+    fun `바꿀 수 있는 때가 아직 오지 않았으면 고쳐도 저장할 수 없다`() {
+        val limitedState = reduce(
+            changedState,
+            NicknameMutation.ChangeableAtLoaded(changeableAt = now + 1.seconds, now = now)
+        )
+
+        assertTrue(limitedState.isChangeLimited)
+        assertFalse(limitedState.isSubmitEnabled)
+        assertEquals(limitedState, reduce(limitedState, NicknameUiAction.SubmitClick))
+    }
+
+    @Test
+    fun `바꿀 수 있는 때가 됐거나 지났거나 값이 없으면 막지 않는다`() {
+        listOf(now, now - 1.seconds, null).forEach { changeableAt ->
+            val mutation = NicknameMutation.ChangeableAtLoaded(
+                changeableAt = changeableAt,
+                now = now
+            )
+
+            assertEquals(changedState, reduce(changedState, mutation))
+        }
+    }
+
+    @Test
+    fun `처음 정할 때는 바꿀 수 있는 때와 상관없이 저장할 수 있다`() {
+        val mutation = NicknameMutation.ChangeableAtLoaded(changeableAt = now + 1.days, now = now)
+
+        val state = reduce(validState, mutation)
+
+        assertFalse(state.isChangeLimited)
+        assertTrue(state.isSubmittable)
     }
 }

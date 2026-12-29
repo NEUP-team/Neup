@@ -9,8 +9,14 @@ import com.neup.resources.relative_time_months
 import com.neup.resources.relative_time_now
 import com.neup.resources.relative_time_weeks
 import com.neup.resources.relative_time_years
+import com.neup.resources.remaining_time_days
+import com.neup.resources.remaining_time_days_hours
+import com.neup.resources.remaining_time_hours
+import com.neup.resources.remaining_time_minutes
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 private const val DIGIT_GROUP_SIZE = 3
@@ -60,3 +66,43 @@ fun formatRelativeTime(time: Instant): String {
         }
     }
 }
+
+@Composable
+fun formatRemainingTime(time: Instant): String {
+    val remaining = (time - Clock.System.now()).toRemainingTime()
+
+    return when {
+        remaining.days > 0 && remaining.hours > 0 -> {
+            stringResource(Res.string.remaining_time_days_hours, remaining.days, remaining.hours)
+        }
+
+        remaining.days > 0 -> stringResource(Res.string.remaining_time_days, remaining.days)
+
+        remaining.hours > 0 -> stringResource(Res.string.remaining_time_hours, remaining.hours)
+
+        else -> stringResource(Res.string.remaining_time_minutes, remaining.minutes)
+    }
+}
+
+internal fun Duration.toRemainingTime(): RemainingTime {
+    val wholeMinutes = inWholeMinutes
+    val totalMinutes = if (this > wholeMinutes.minutes) wholeMinutes + 1 else wholeMinutes
+    if (totalMinutes < MINUTES_PER_HOUR) {
+        return RemainingTime(days = 0, hours = 0, minutes = totalMinutes.coerceAtLeast(1))
+    }
+
+    val wholeHours = totalMinutes / MINUTES_PER_HOUR
+    val totalHours = if (totalMinutes % MINUTES_PER_HOUR > 0) wholeHours + 1 else wholeHours
+
+    return RemainingTime(
+        days = totalHours / HOURS_PER_DAY,
+        hours = totalHours % HOURS_PER_DAY,
+        minutes = 0
+    )
+}
+
+internal data class RemainingTime(
+    val days: Long,
+    val hours: Long,
+    val minutes: Long
+)

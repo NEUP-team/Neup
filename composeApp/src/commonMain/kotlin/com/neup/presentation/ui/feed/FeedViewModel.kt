@@ -142,6 +142,8 @@ class FeedViewModel(
                         _uiState.update { reduce(it, mutation) }
                     }
 
+                    is PostChange.ThanksToggled -> Unit
+
                     is PostChange.BookmarkChanged -> {
                         val mutation = FeedMutation.PostBookmarkChanged(
                             postId = change.post.id,

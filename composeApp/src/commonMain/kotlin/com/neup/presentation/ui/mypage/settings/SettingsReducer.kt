@@ -8,7 +8,13 @@ internal fun reduce(state: SettingsUiState, action: SettingsUiAction): SettingsU
     when (action) {
         is SettingsUiAction.SideEffectOnly -> state
 
-        SettingsUiAction.LogoutClick -> state.copy(isRequesting = true)
+        SettingsUiAction.LogoutClick -> state.copy(isLogoutDialogVisible = true)
+
+        SettingsUiAction.LogoutConfirm -> {
+            state.copy(isRequesting = true, isLogoutDialogVisible = false)
+        }
+
+        SettingsUiAction.LogoutDismiss -> state.copy(isLogoutDialogVisible = false)
 
         SettingsUiAction.WithdrawalClick -> state.copy(isWithdrawalDialogVisible = true)
 

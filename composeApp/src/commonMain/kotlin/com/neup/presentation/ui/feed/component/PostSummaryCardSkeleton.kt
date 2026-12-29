@@ -1,4 +1,4 @@
-package com.neup.presentation.ui.search.component
+package com.neup.presentation.ui.feed.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +17,7 @@ import com.neup.presentation.ui.component.neupShimmer
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 
-private object SearchPostCardSkeletonDimens {
+private object PostSummaryCardSkeletonDimens {
     val photoRadius = 14.dp
     val lineRadius = 6.dp
     val spacing = 8.dp
@@ -29,18 +29,18 @@ private const val AUTHOR_WIDTH_FRACTION = 0.4f
 private const val SUBJECT_NAME_WIDTH_FRACTION = 0.7f
 
 @Composable
-fun SearchPostCardSkeleton(modifier: Modifier = Modifier) {
+fun PostSummaryCardSkeleton(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()
             .neupShimmer(),
-        verticalArrangement = Arrangement.spacedBy(SearchPostCardSkeletonDimens.spacing)
+        verticalArrangement = Arrangement.spacedBy(PostSummaryCardSkeletonDimens.spacing)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(PHOTO_ASPECT_RATIO)
-                .clip(RoundedCornerShape(SearchPostCardSkeletonDimens.photoRadius))
+                .clip(RoundedCornerShape(PostSummaryCardSkeletonDimens.photoRadius))
                 .background(NeupTheme.colors.surfaceSubtle)
         )
 
@@ -54,16 +54,16 @@ fun SearchPostCardSkeleton(modifier: Modifier = Modifier) {
 private fun SkeletonLine(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .height(SearchPostCardSkeletonDimens.lineHeight)
-            .clip(RoundedCornerShape(SearchPostCardSkeletonDimens.lineRadius))
+            .height(PostSummaryCardSkeletonDimens.lineHeight)
+            .clip(RoundedCornerShape(PostSummaryCardSkeletonDimens.lineRadius))
             .background(NeupTheme.colors.surfaceSubtle)
     )
 }
 
 @Preview
 @Composable
-private fun SearchPostCardSkeletonPreview() {
+private fun PostSummaryCardSkeletonPreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
-        SearchPostCardSkeleton()
+        PostSummaryCardSkeleton()
     }
 }

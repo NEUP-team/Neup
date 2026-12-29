@@ -19,11 +19,24 @@ class SettingsReducerTest {
     )
 
     @Test
-    fun `로그아웃을 누르면 요청 중이 되고 실패하면 다시 누를 수 있다`() {
-        val requestingState = reduce(loggedInState, SettingsUiAction.LogoutClick)
+    fun `로그아웃은 확인을 눌러야 요청한다`() {
+        val openedState = reduce(loggedInState, SettingsUiAction.LogoutClick)
+        val dismissedState = reduce(openedState, SettingsUiAction.LogoutDismiss)
+        val confirmedState = reduce(openedState, SettingsUiAction.LogoutConfirm)
 
-        assertTrue(requestingState.isRequesting)
-        assertEquals(requestingState, reduce(requestingState, SettingsUiAction.LogoutClick))
+        assertTrue(openedState.isLogoutDialogVisible)
+        assertFalse(openedState.isRequesting)
+        assertEquals(loggedInState, dismissedState)
+        assertFalse(confirmedState.isLogoutDialogVisible)
+        assertTrue(confirmedState.isRequesting)
+    }
+
+    @Test
+    fun `로그아웃에 실패하면 창은 닫힌 채 다시 시도할 수 있다`() {
+        val openedState = reduce(loggedInState, SettingsUiAction.LogoutClick)
+        val requestingState = reduce(openedState, SettingsUiAction.LogoutConfirm)
+
+        assertEquals(requestingState, reduce(requestingState, SettingsUiAction.LogoutConfirm))
         assertEquals(loggedInState, reduce(requestingState, SettingsMutation.RequestFailed))
     }
 

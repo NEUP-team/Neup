@@ -143,6 +143,17 @@ class PostApi(private val httpClient: NeupHttpClient) {
             bearerAuth(accessToken)
         }.body()
 
+    internal suspend fun getThankedPosts(
+        accessToken: String,
+        cursor: String?,
+        size: Int
+    ): PostListResponse =
+        httpClient.client.get("/api/v1/users/me/thanks") {
+            bearerAuth(accessToken)
+            parameter("cursor", cursor)
+            parameter("size", size)
+        }.body()
+
     internal suspend fun getBookmarkedPosts(
         accessToken: String,
         cursor: String?,

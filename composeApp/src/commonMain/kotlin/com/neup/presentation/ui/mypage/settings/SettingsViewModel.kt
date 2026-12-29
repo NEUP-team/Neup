@@ -59,7 +59,7 @@ class SettingsViewModel(
                 linkOpener.open(LegalUrls.PRIVACY_POLICY)
             }
 
-            SettingsUiAction.LogoutClick -> logout(state)
+            SettingsUiAction.LogoutConfirm -> logout(state)
 
             SettingsUiAction.WithdrawalConfirm -> withdraw(state)
         }

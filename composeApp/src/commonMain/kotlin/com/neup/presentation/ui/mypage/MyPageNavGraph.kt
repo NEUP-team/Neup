@@ -13,6 +13,7 @@ import com.neup.presentation.ui.login.nickname.NicknameScreen
 import com.neup.presentation.ui.login.nickname.model.NicknameMode
 import com.neup.presentation.ui.mypage.mybookmarks.MyBookmarksScreen
 import com.neup.presentation.ui.mypage.myposts.MyPostsScreen
+import com.neup.presentation.ui.mypage.mythanks.MyThanksScreen
 import com.neup.presentation.ui.mypage.settings.SettingsScreen
 import com.neup.presentation.ui.postwrite.PostWriteScreen
 import com.neup.presentation.ui.postwrite.model.PostWriteMode
@@ -21,6 +22,7 @@ import com.neup.resources.menu_my_page
 import com.neup.resources.my_page_bookmarks_title
 import com.neup.resources.my_page_login_guide
 import com.neup.resources.my_page_posts_title
+import com.neup.resources.my_page_thanks_title
 import com.neup.resources.nickname_edit_title
 import com.neup.resources.settings_login_guide
 import com.neup.resources.settings_title
@@ -32,6 +34,7 @@ fun NavGraphBuilder.myPageGraph(
     onNavigateToSettings: () -> Unit,
     onNavigateToNicknameEdit: () -> Unit,
     onNavigateToLogin: () -> Unit,
+    onNavigateToMyThanks: () -> Unit,
     onNavigateToMyPosts: () -> Unit,
     onNavigateToMyBookmarks: () -> Unit,
     onNavigateBack: () -> Unit,
@@ -53,8 +56,26 @@ fun NavGraphBuilder.myPageGraph(
                     onNavigateToPostDetail(postId)
                 },
                 onNavigateToSettings = dropUnlessResumed { onNavigateToSettings() },
+                onNavigateToMyThanks = dropUnlessResumed { onNavigateToMyThanks() },
                 onNavigateToMyPosts = dropUnlessResumed { onNavigateToMyPosts() },
                 onNavigateToMyBookmarks = dropUnlessResumed { onNavigateToMyBookmarks() }
+            )
+        }
+    }
+
+    composable<AppRoute.MyThanks> {
+        NeupLoginRequired(
+            loginState = loginState(),
+            title = stringResource(Res.string.my_page_thanks_title),
+            guideMessage = stringResource(Res.string.my_page_login_guide),
+            onLoginClick = dropUnlessResumed { onNavigateToLogin() },
+            onBackClick = dropUnlessResumed { onNavigateBack() }
+        ) {
+            MyThanksScreen(
+                onNavigateBack = dropUnlessResumed { onNavigateBack() },
+                onNavigateToPostDetail = dropUnlessResumedWith { postId ->
+                    onNavigateToPostDetail(postId)
+                }
             )
         }
     }
