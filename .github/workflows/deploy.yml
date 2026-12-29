@@ -48,6 +48,9 @@ jobs:
           java-version: 17
           cache: gradle
 
+      - name: 화면 코드 테스트
+        run: ./gradlew wasmJsBrowserTest --continue --console=plain
+
       - name: 웹 앱 빌드
         env:
           MIXPANEL_TOKEN: ${{ github.ref_name == 'release' && vars.MIXPANEL_TOKEN || vars.MIXPANEL_DEV_TOKEN }}

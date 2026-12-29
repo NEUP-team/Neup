@@ -7,7 +7,7 @@ const nodeModulesDir = path.resolve(__dirname, "../../node_modules");
 
 config.resolve.modules.push(nodeModulesDir);
 config.resolve.alias = { ...config.resolve.alias, "sentry-capture": sentryCaptureFile };
-config.entry.main.unshift(sentryInitFile);
+config.entry?.main?.unshift(sentryInitFile);
 config.plugins.push(
     new webpack.DefinePlugin({
         SENTRY_DSN: JSON.stringify(process.env.SENTRY_DSN ?? ""),
