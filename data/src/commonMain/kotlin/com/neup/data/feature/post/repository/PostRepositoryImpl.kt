@@ -31,13 +31,16 @@ class PostRepositoryImpl(
         size: Int
     ): Result<PostPageBoard> =
         apiCall("소개 글 목록을 불러오지 못했습니다.") {
-            postApi.getPosts(
-                category = category,
-                hook = hook,
-                keyword = keyword,
-                page = page,
-                size = size
-            ).toDomainModel()
+            accessTokenManager.withAccessTokenIfLoggedIn { accessToken ->
+                postApi.getPosts(
+                    accessToken = accessToken,
+                    category = category,
+                    hook = hook,
+                    keyword = keyword,
+                    page = page,
+                    size = size
+                ).toDomainModel()
+            }
         }
 
     override suspend fun getMyPosts(

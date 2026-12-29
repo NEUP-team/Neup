@@ -10,6 +10,7 @@ import com.neup.data.feature.post.api.PostApi
 import com.neup.domain.common.exception.ApiErrorException
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostGuideBoard
+import com.neup.domain.feature.post.model.PostPageBoard
 import com.neup.domain.feature.post.model.PostReportCreateBoard
 import com.neup.domain.feature.post.model.PostWriteBoard
 import com.neup.domain.feature.post.usecase.DeleteCommentUseCase
@@ -31,6 +32,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private const val REFRESH_PATH = "/api/v1/auth/refresh"
+private const val EMPTY_PAGE_JSON =
+    """{"items":[],"page":1,"totalPages":0,"totalCount":0}"""
 private const val POST_JSON = """
     {
         "id": 1,
@@ -50,6 +53,7 @@ private const val POST_JSON = """
 """
 
 class PostRepositoryImplTest {
+    private var refreshStatus = HttpStatusCode.OK
     private var responseStatus = HttpStatusCode.OK
     private var responseContent = "{}"
     private val requests = mutableListOf<String>()
@@ -140,6 +144,32 @@ class PostRepositoryImplTest {
             ),
             requests
         )
+    }
+
+    @Test
+    fun `로그인했으면 내 반응이 보이게 토큰과 함께 목록을 부른다`() = runTest {
+        saveLoginRecord()
+
+        createRepository().getPostList()
+
+        assertEquals(listOf<String?>("Bearer token"), authorizations)
+    }
+
+    @Test
+    fun `로그인하지 않았으면 토큰 없이 목록을 부른다`() = runTest {
+        createRepository().getPostList()
+
+        assertEquals(listOf<String?>(null), authorizations)
+    }
+
+    @Test
+    fun `로그인이 만료돼도 목록은 열린다`() = runTest {
+        saveLoginRecord()
+        refreshStatus = HttpStatusCode.Unauthorized
+        responseContent = EMPTY_PAGE_JSON
+
+        assertTrue(createRepository().getPostList().isSuccess)
+        assertEquals(listOf<String?>(null), authorizations)
     }
 
     @Test
@@ -240,6 +270,14 @@ class PostRepositoryImplTest {
         }
     }
 
+    private suspend fun PostRepositoryImpl.getPostList(): Result<PostPageBoard> = getPosts(
+        category = null,
+        hook = null,
+        keyword = null,
+        page = 1,
+        size = 24
+    )
+
     private fun respondError(code: String, status: HttpStatusCode = HttpStatusCode.NotFound) {
         responseContent = """{"code":"$code","message":"실패"}"""
         responseStatus = status
@@ -248,7 +286,10 @@ class PostRepositoryImplTest {
     private fun TestScope.createRepository(): PostRepositoryImpl {
         val httpClient = testHttpClient { request ->
             if (request.url.encodedPath == REFRESH_PATH) {
-                respondJson("""{"accessToken":"token","expiresAt":""}""")
+                respondJson(
+                    content = """{"accessToken":"token","expiresAt":""}""",
+                    status = refreshStatus
+                )
             } else {
                 requests += "${request.method.value} ${request.url.encodedPathAndQuery}"
                 authorizations += request.headers[HttpHeaders.Authorization]
