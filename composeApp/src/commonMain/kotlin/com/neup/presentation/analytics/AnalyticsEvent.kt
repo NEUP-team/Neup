@@ -29,6 +29,11 @@ sealed interface AnalyticsEvent {
         }
     }
 
+    data class PostSearch(val resultCount: Int) : AnalyticsEvent {
+        override val name = "post_search"
+        override val properties = mapOf("result_count" to resultCount)
+    }
+
     data class PostOpen(
         val postId: Long,
         val category: PostCategory,

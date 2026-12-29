@@ -59,6 +59,7 @@ fun NeupTextField(
     maxLength: Int? = null,
     lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine,
     isDigitsOnly: Boolean = false,
+    imeAction: ImeAction = ImeAction.Go,
     onKeyboardAction: KeyboardActionHandler? = null
 ) {
     val inputTransformation = remember(maxLength, isDigitsOnly) {
@@ -67,7 +68,7 @@ fun NeupTextField(
     }
     val keyboardOptions = KeyboardOptions(
         keyboardType = if (isDigitsOnly) KeyboardType.Number else KeyboardType.Unspecified,
-        imeAction = if (onKeyboardAction == null) ImeAction.Unspecified else ImeAction.Go
+        imeAction = if (onKeyboardAction == null) ImeAction.Unspecified else imeAction
     )
     val contentAlignment = if (lineLimits == TextFieldLineLimits.SingleLine) {
         Alignment.CenterStart

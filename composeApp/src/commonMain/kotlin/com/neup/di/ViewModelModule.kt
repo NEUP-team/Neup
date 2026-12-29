@@ -16,6 +16,7 @@ import com.neup.presentation.ui.mypage.myposts.MyPostsViewModel
 import com.neup.presentation.ui.postwrite.PostWriteViewModel
 import com.neup.presentation.ui.reaction.ReactionChangeBus
 import com.neup.presentation.ui.reaction.ReactionViewModel
+import com.neup.presentation.ui.search.SearchViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -37,6 +38,7 @@ val viewModelModule = module {
     }
     viewModel { NicknameViewModel(get(), get()) }
     viewModel { FeedViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { SearchViewModel(get(), get()) }
     viewModel { params ->
         PostDetailViewModel(
             savedStateHandle = get(),

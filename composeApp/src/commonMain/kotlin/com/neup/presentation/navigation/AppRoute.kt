@@ -13,6 +13,10 @@ sealed interface AppRoute {
     data object Feed : AppRoute
 
     @Serializable
+    @SerialName("search")
+    data object Search : AppRoute
+
+    @Serializable
     @SerialName("my-page")
     data object MyPage : AppRoute
 
@@ -37,6 +41,10 @@ sealed interface AppRoute {
     data class PostDetail(val postId: Long) : AppRoute
 
     @Serializable
+    @SerialName("search/post")
+    data class SearchPostDetail(val postId: Long) : AppRoute
+
+    @Serializable
     @SerialName("my-page/post")
     data class MyPagePostDetail(val postId: Long) : AppRoute
 
@@ -49,6 +57,10 @@ sealed interface AppRoute {
     data class PostEdit(val postId: Long) : AppRoute
 
     @Serializable
+    @SerialName("search/post-edit")
+    data class SearchPostEdit(val postId: Long) : AppRoute
+
+    @Serializable
     @SerialName("my-page/post-edit")
     data class MyPagePostEdit(val postId: Long) : AppRoute
 
@@ -59,6 +71,10 @@ sealed interface AppRoute {
     @Serializable
     @SerialName("related-posts")
     data class RelatedPosts(val postId: Long) : AppRoute
+
+    @Serializable
+    @SerialName("search/related-posts")
+    data class SearchRelatedPosts(val postId: Long) : AppRoute
 
     @Serializable
     @SerialName("my-page/related-posts")

@@ -26,6 +26,7 @@ import com.neup.presentation.ui.mypage.myPageGraph
 import com.neup.presentation.ui.notfound.notFoundGraph
 import com.neup.presentation.ui.postwrite.postWriteGraph
 import com.neup.presentation.ui.reaction.reactionGraph
+import com.neup.presentation.ui.search.searchGraph
 import com.neup.resources.Res
 import com.neup.resources.login_guide_confirm
 import com.neup.resources.login_guide_dismiss
@@ -147,6 +148,22 @@ fun AppNavigation(
                     onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
                     onNavigateBackToPostDetail = { postId ->
                         navigateBackOrTo(AppRoute.PostDetail(postId))
+                    }
+                )
+                searchGraph(
+                    onNavigateToPostDetail = { postId ->
+                        navigateTo(AppRoute.SearchPostDetail(postId))
+                    },
+                    onNavigateBack = { navigateBackOrTo(MenuItem.SEARCH.route) },
+                    onNavigateToPostEdit = { postId ->
+                        navigateTo(AppRoute.SearchPostEdit(postId))
+                    },
+                    onNavigateToRelatedPosts = { postId ->
+                        navigateTo(AppRoute.SearchRelatedPosts(postId))
+                    },
+                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
+                    onNavigateBackToPostDetail = { postId ->
+                        navigateBackOrTo(AppRoute.SearchPostDetail(postId))
                     }
                 )
                 myPageGraph(

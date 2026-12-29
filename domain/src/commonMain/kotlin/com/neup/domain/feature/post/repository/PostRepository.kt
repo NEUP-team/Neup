@@ -17,6 +17,7 @@ interface PostRepository {
     suspend fun getPosts(
         category: String?,
         hook: String?,
+        keyword: String?,
         page: Int,
         size: Int
     ): Result<PostPageBoard>
