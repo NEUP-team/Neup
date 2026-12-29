@@ -38,11 +38,11 @@ import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageBar
 import com.neup.presentation.ui.component.NeupTextField
 import com.neup.presentation.ui.component.dialog.NeupPageInputDialog
+import com.neup.presentation.ui.feed.component.PostSummaryCard
+import com.neup.presentation.ui.feed.component.PostSummaryCardSkeleton
 import com.neup.presentation.ui.feed.model.PostPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.loadedValue
-import com.neup.presentation.ui.search.component.SearchPostCard
-import com.neup.presentation.ui.search.component.SearchPostCardSkeleton
 import com.neup.presentation.ui.search.model.SearchUiAction
 import com.neup.presentation.ui.search.model.SearchUiEvent
 import com.neup.presentation.ui.search.model.SearchUiState
@@ -188,7 +188,7 @@ private fun SearchContent(
         } else {
             when (val loadState = uiState.loadState) {
                 LoadState.Loading -> {
-                    items(count = SKELETON_CARD_COUNT) { SearchPostCardSkeleton() }
+                    items(count = SKELETON_CARD_COUNT) { PostSummaryCardSkeleton() }
                 }
 
                 is LoadState.Loaded -> {
@@ -296,7 +296,7 @@ private fun LazyGridScope.postItems(
         }
 
         items(items = postPage.items, key = { post -> post.id }) { post ->
-            SearchPostCard(
+            PostSummaryCard(
                 post = post,
                 onClick = { onPostClick(post.id) }
             )

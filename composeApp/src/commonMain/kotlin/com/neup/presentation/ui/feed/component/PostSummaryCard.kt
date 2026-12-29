@@ -1,4 +1,4 @@
-package com.neup.presentation.ui.search.component
+package com.neup.presentation.ui.feed.component
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -17,8 +17,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.preview.DummyData
-import com.neup.presentation.ui.feed.component.PostLead
-import com.neup.presentation.ui.feed.component.PostPhoto
 import com.neup.presentation.ui.feed.model.PostMediaType
 import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.theme.NeupLayoutType
@@ -28,7 +26,7 @@ import com.neup.resources.Res
 import com.neup.resources.post_author_favorite
 import org.jetbrains.compose.resources.stringResource
 
-private object SearchPostCardDimens {
+private object PostSummaryCardDimens {
     val authorTopPadding = 8.dp
     val reasonTopPadding = 4.dp
 }
@@ -38,7 +36,7 @@ private const val SUBJECT_NAME_MAX_LINES = 2
 private const val REASON_MAX_LINES = 2
 
 @Composable
-fun SearchPostCard(
+fun PostSummaryCard(
     post: PostUiModel,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -75,7 +73,7 @@ fun SearchPostCard(
 
         Text(
             text = stringResource(Res.string.post_author_favorite, post.authorNickname),
-            modifier = Modifier.padding(top = SearchPostCardDimens.authorTopPadding),
+            modifier = Modifier.padding(top = PostSummaryCardDimens.authorTopPadding),
             color = NeupTheme.colors.textMuted,
             overflow = TextOverflow.Ellipsis,
             maxLines = 1,
@@ -90,7 +88,7 @@ fun SearchPostCard(
         if (bodyReason.isNotEmpty()) {
             Text(
                 text = bodyReason,
-                modifier = Modifier.padding(top = SearchPostCardDimens.reasonTopPadding),
+                modifier = Modifier.padding(top = PostSummaryCardDimens.reasonTopPadding),
                 overflow = TextOverflow.Ellipsis,
                 maxLines = REASON_MAX_LINES,
                 style = NeupTheme.typography.bodySmRegular
@@ -101,9 +99,9 @@ fun SearchPostCard(
 
 @Preview(name = "웹사이트, 사진 있음")
 @Composable
-private fun SearchPostCardPhotoPreview() {
+private fun PostSummaryCardPhotoPreview() {
     NeupTheme {
-        SearchPostCard(
+        PostSummaryCard(
             post = DummyData.dummyPosts.first(),
             onClick = {}
         )
@@ -112,9 +110,9 @@ private fun SearchPostCardPhotoPreview() {
 
 @Preview(name = "웹사이트, 사진 없음")
 @Composable
-private fun SearchPostCardLeadWebPreview() {
+private fun PostSummaryCardLeadWebPreview() {
     NeupTheme {
-        SearchPostCard(
+        PostSummaryCard(
             post = DummyData.dummyPosts.last(),
             onClick = {}
         )
@@ -123,9 +121,9 @@ private fun SearchPostCardLeadWebPreview() {
 
 @Preview(name = "휴대폰, 사진 없음")
 @Composable
-private fun SearchPostCardLeadPhonePreview() {
+private fun PostSummaryCardLeadPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
-        SearchPostCard(
+        PostSummaryCard(
             post = DummyData.dummyPosts.last(),
             onClick = {}
         )
