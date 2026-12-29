@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,6 +29,8 @@ import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupIconButton
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
+import com.neup.presentation.ui.feed.component.PostSummaryCard
+import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.mypage.component.MyPageBookmarksItem
@@ -57,6 +60,8 @@ import com.neup.resources.my_page_posts_empty_web
 import com.neup.resources.my_page_posts_title
 import com.neup.resources.my_page_thanks_count
 import com.neup.resources.my_page_thanks_count_label
+import com.neup.resources.my_page_thanks_empty
+import com.neup.resources.my_page_thanks_title
 import com.neup.resources.settings_title
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -75,15 +80,22 @@ private object MyPageScreenDimens {
     val statPadding = 14.dp
     val webItemSpacing = 12.dp
     val phoneItemSpacing = 10.dp
+    val webThanksColumnSpacing = 20.dp
+    val phoneThanksColumnSpacing = 12.dp
+    val thanksRowSpacing = 20.dp
 }
 
 private const val WEB_COLUMN_COUNT = 3
 private const val PHONE_POST_COLUMN_COUNT = 1
+private const val PHONE_THANKS_COLUMN_COUNT = 2
+private const val WEB_THANKS_ROW_COUNT = 1
+private const val PHONE_THANKS_ROW_COUNT = 2
 
 @Composable
 fun MyPageScreen(
     onNavigateToPostDetail: (Long) -> Unit,
     onNavigateToSettings: () -> Unit,
+    onNavigateToMyThanks: () -> Unit,
     onNavigateToMyPosts: () -> Unit,
     onNavigateToMyBookmarks: () -> Unit,
     modifier: Modifier = Modifier,
@@ -97,6 +109,8 @@ fun MyPageScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 MyPageUiEvent.NavigateToSettings -> onNavigateToSettings()
+
+                MyPageUiEvent.NavigateToMyThanks -> onNavigateToMyThanks()
 
                 MyPageUiEvent.NavigateToMyPosts -> onNavigateToMyPosts()
 
@@ -167,6 +181,15 @@ private fun MyPageContent(
                 val stats = loadState.value.stats
 
                 item { MyPageStatsSection(stats = stats) }
+
+                item {
+                    MyPageThanksSection(
+                        posts = uiState.thankedPosts,
+                        postCount = stats.thankedPostCount,
+                        onPostClick = { postId -> onAction(MyPageUiAction.PostClick(postId)) },
+                        onViewAllClick = { onAction(MyPageUiAction.ThanksViewAllClick) }
+                    )
+                }
 
                 item {
                     MyPagePostsSection(
@@ -247,6 +270,71 @@ private fun MyPageStatsSection(
         }
 
         HorizontalDivider(color = NeupTheme.colors.borderDefault)
+    }
+}
+
+@Composable
+private fun MyPageThanksSection(
+    posts: List<PostUiModel>,
+    postCount: Int?,
+    onPostClick: (Long) -> Unit,
+    onViewAllClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+    val columnCount = if (isPhone) PHONE_THANKS_COLUMN_COUNT else WEB_COLUMN_COUNT
+    val rowCount = if (isPhone) PHONE_THANKS_ROW_COUNT else WEB_THANKS_ROW_COUNT
+    val headerSpacing = if (isPhone) {
+        MyPageScreenDimens.phoneItemSpacing
+    } else {
+        MyPageScreenDimens.webItemSpacing
+    }
+    val columnSpacing = if (isPhone) {
+        MyPageScreenDimens.phoneThanksColumnSpacing
+    } else {
+        MyPageScreenDimens.webThanksColumnSpacing
+    }
+    val postRows = posts.chunked(columnCount).take(rowCount)
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(headerSpacing)
+    ) {
+        MyPageListHeader(
+            title = stringResource(Res.string.my_page_thanks_title),
+            count = postCount,
+            onViewAllClick = onViewAllClick
+        )
+
+        if (posts.isEmpty()) {
+            Text(
+                text = stringResource(Res.string.my_page_thanks_empty),
+                color = NeupTheme.colors.textMuted,
+                style = myPageEmptyStyle()
+            )
+        } else {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(MyPageScreenDimens.thanksRowSpacing)
+            ) {
+                postRows.forEach { rowPosts ->
+                    val emptyColumnCount = columnCount - rowPosts.size
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(columnSpacing)) {
+                        rowPosts.forEach { post ->
+                            key(post.id) {
+                                PostSummaryCard(
+                                    post = post,
+                                    onClick = { onPostClick(post.id) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+
+                        repeat(emptyColumnCount) { Spacer(modifier = Modifier.weight(1f)) }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -356,16 +444,18 @@ private fun MyPageContentPhonePreview() {
     }
 }
 
-@Preview(name = "소개한 글 없음")
+@Preview(name = "목록이 비어 있음")
 @Composable
 private fun MyPageContentEmptyPreview() {
     val stats = MyPageStatsUiModel(
         postCount = 0,
         thanksCount = 0,
+        thankedPostCount = 0,
         bookmarkCount = 0
     )
     val data = MyPageData(
         stats = stats,
+        thankedPosts = CursorPageUiModel(items = emptyList(), nextCursor = null),
         posts = CursorPageUiModel(items = emptyList(), nextCursor = null)
     )
 

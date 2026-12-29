@@ -95,6 +95,9 @@ class PostRepositoryImplTest {
             },
             "POST /api/v1/posts/7/thanks" to { repository.sendThanks(7L) },
             "DELETE /api/v1/posts/7/thanks" to { repository.cancelThanks(7L) },
+            "GET /api/v1/users/me/thanks?cursor=5&size=24" to {
+                repository.getThankedPosts("5", 24)
+            },
             "GET /api/v1/users/me/bookmarks?cursor=5&size=24" to {
                 repository.getBookmarkedPosts("5", 24)
             },
@@ -228,6 +231,21 @@ class PostRepositoryImplTest {
         val result = createRepository().getMyPosts(cursor = null, size = 24)
 
         assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun `덕분에 빠진 글의 개수는 서버가 주면 읽고 주지 않으면 비워 둔다`() = runTest {
+        val repository = createRepository()
+
+        responseContent = """{"postCount":1,"thanksCount":2,"thankedPostCount":3,""" +
+            """"bookmarkCount":4,"topHooks":[]}"""
+        val stats = repository.getMyStats().getOrThrow()
+        responseContent =
+            """{"postCount":1,"thanksCount":2,"bookmarkCount":4,"topHooks":[]}"""
+        val oldStats = repository.getMyStats().getOrThrow()
+
+        assertEquals(3, stats.thankedPostCount)
+        assertNull(oldStats.thankedPostCount)
     }
 
     @Test

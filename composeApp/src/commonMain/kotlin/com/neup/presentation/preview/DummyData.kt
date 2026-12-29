@@ -161,6 +161,7 @@ object DummyData {
 
     val dummyPostDetail: PostDetailUiModel = PostDetailUiModel(
         id = 1L,
+        authorId = 1L,
         authorNickname = "모카",
         subjectName = "뜨개질",
         category = PostCategory.HOBBY,
@@ -266,8 +267,10 @@ object DummyData {
         stats = MyPageStatsUiModel(
             postCount = 1,
             thanksCount = 5,
+            thankedPostCount = 14,
             bookmarkCount = 2
         ),
+        thankedPosts = CursorPageUiModel(items = dummyPosts.take(4), nextCursor = "4"),
         posts = CursorPageUiModel(items = dummyMyPosts, nextCursor = "13")
     )
 

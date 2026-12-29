@@ -4,6 +4,8 @@ sealed interface MyPageUiAction {
 
     data object SettingsClick : MyPageUiAction
 
+    data object ThanksViewAllClick : MyPageUiAction
+
     data object PostsViewAllClick : MyPageUiAction
 
     data class PostClick(val postId: Long) : MyPageUiAction

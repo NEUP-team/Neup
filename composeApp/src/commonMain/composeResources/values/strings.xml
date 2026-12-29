@@ -187,6 +187,8 @@
     <string name="my_page_bookmark_count_label">담아 둔 것</string>
     <string name="my_page_bookmark_count">%1$s개</string>
     <string name="my_page_list_count">%1$s개</string>
+    <string name="my_page_thanks_title">덕분에 빠진 것</string>
+    <string name="my_page_thanks_empty">‘덕분에 빠졌어요’를 누른 글이 여기에 모여요.</string>
     <string name="my_page_posts_title">내가 소개한 것</string>
     <string name="my_page_posts_empty_web">아직 소개한 최애가 없어요. 위의 ‘내 최애 소개하기’에서 첫 소개를 올려 보세요.</string>
     <string name="my_page_posts_empty_phone">아직 소개한 최애가 없어요. 아래 ‘소개하기’에서 첫 소개를 올려 보세요.</string>

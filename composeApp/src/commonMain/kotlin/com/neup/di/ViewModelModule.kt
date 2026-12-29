@@ -13,6 +13,7 @@ import com.neup.presentation.ui.login.nickname.NicknameViewModel
 import com.neup.presentation.ui.mypage.MyPageViewModel
 import com.neup.presentation.ui.mypage.mybookmarks.MyBookmarksViewModel
 import com.neup.presentation.ui.mypage.myposts.MyPostsViewModel
+import com.neup.presentation.ui.mypage.mythanks.MyThanksViewModel
 import com.neup.presentation.ui.mypage.settings.SettingsViewModel
 import com.neup.presentation.ui.postwrite.PostWriteViewModel
 import com.neup.presentation.ui.reaction.ReactionChangeBus
@@ -48,8 +49,9 @@ val viewModelModule = module {
     viewModel { SearchViewModel(get(), get()) }
     viewModel { PostDetailViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { RelatedPostsViewModel(get(), get(), get()) }
-    viewModel { MyPageViewModel(get(), get(), get(), get()) }
+    viewModel { MyPageViewModel(get(), get(), get(), get(), get()) }
     viewModel { MyPostsViewModel(get(), get()) }
+    viewModel { MyThanksViewModel(get(), get()) }
     viewModel { MyBookmarksViewModel(get(), get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get()) }
     viewModel { params ->

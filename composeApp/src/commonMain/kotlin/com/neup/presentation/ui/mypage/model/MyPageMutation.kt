@@ -11,6 +11,8 @@ internal sealed interface MyPageMutation {
 
     data class LoginStateChanged(val loginState: LoginState) : MyPageMutation
 
+    data class ThanksToggled(val post: PostDetailUiModel) : MyPageMutation
+
     data class BookmarkChanged(val isBookmarked: Boolean) : MyPageMutation
 
     data class PostUpdated(val post: PostDetailUiModel) : MyPageMutation

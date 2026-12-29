@@ -89,6 +89,8 @@ class RelatedPostsViewModel(
                         _uiState.update { reduce(it, mutation) }
                     }
 
+                    is PostChange.ThanksToggled -> Unit
+
                     is PostChange.BookmarkChanged -> Unit
 
                     is PostChange.Updated -> Unit

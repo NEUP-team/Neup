@@ -2,6 +2,7 @@ package com.neup.presentation.ui.feed.postdetail.model
 
 import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.model.PostGuideBoard
+import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.feed.model.photoUrl
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostGuideFormat
@@ -10,6 +11,7 @@ import com.neup.presentation.util.toYoutubeEmbedUrl
 
 data class PostDetailUiModel(
     val id: Long,
+    val authorId: Long,
     val authorNickname: String,
     val subjectName: String,
     val category: PostCategory,
@@ -35,6 +37,7 @@ data class PostGuideUiModel(
 
 fun PostDetailBoard.toUiModel(): PostDetailUiModel = PostDetailUiModel(
     id = id,
+    authorId = author.id,
     authorNickname = author.nickname,
     subjectName = subjectName,
     category = PostCategory.from(category),
@@ -49,6 +52,20 @@ fun PostDetailBoard.toUiModel(): PostDetailUiModel = PostDetailUiModel(
     isBookmarked = isBookmarked,
     isMine = isMine,
     isHidden = isHidden
+)
+
+fun PostDetailUiModel.toPostUiModel(): PostUiModel = PostUiModel(
+    id = id,
+    authorId = authorId,
+    authorNickname = authorNickname,
+    subjectName = subjectName,
+    category = category,
+    reason = reason,
+    hooks = hooks,
+    photoUrl = photoUrl,
+    thanksCount = thanksCount,
+    isThanked = isThanked,
+    isBookmarked = isBookmarked
 )
 
 fun PostGuideBoard.toUiModel(): PostGuideUiModel {

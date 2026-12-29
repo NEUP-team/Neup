@@ -2,6 +2,7 @@ package com.neup.presentation.ui.mypage
 
 import com.neup.presentation.model.LoginState
 import com.neup.presentation.preview.DummyData
+import com.neup.presentation.ui.feed.postdetail.model.toPostUiModel
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.loadedValue
@@ -15,9 +16,20 @@ import kotlin.test.assertEquals
 class MyPageReducerTest {
     private val post = DummyData.dummyMyPosts.first().copy(id = 1L, thanksCount = 5)
     private val otherPost = post.copy(id = 2L, thanksCount = 2)
-    private val stats = MyPageStatsUiModel(postCount = 4, thanksCount = 20, bookmarkCount = 1)
+    private val thankedPost = DummyData.dummyPosts.first().copy(id = 11L)
+    private val otherThankedPost = thankedPost.copy(id = 12L)
+    private val stats = MyPageStatsUiModel(
+        postCount = 4,
+        thanksCount = 20,
+        thankedPostCount = 2,
+        bookmarkCount = 1
+    )
     private val data = MyPageData(
         stats = stats,
+        thankedPosts = CursorPageUiModel(
+            items = listOf(thankedPost, otherThankedPost),
+            nextCursor = null
+        ),
         posts = CursorPageUiModel(items = listOf(post, otherPost), nextCursor = "2")
     )
     private val loadedState = MyPageUiState(loadState = LoadState.Loaded(data))
@@ -30,6 +42,7 @@ class MyPageReducerTest {
         val longState = reduce(MyPageUiState(), MyPageMutation.MyPageLoaded(longData))
 
         assertEquals(emptyList(), MyPageUiState().posts)
+        assertEquals(emptyList(), MyPageUiState().thankedPosts)
         assertEquals(posts.take(3), longState.posts)
     }
 
@@ -51,6 +64,47 @@ class MyPageReducerTest {
         val changedState = reduce(loadedState, MyPageMutation.LoginStateChanged(loginState))
 
         assertEquals(loadedState.copy(loginState = loginState), changedState)
+    }
+
+    @Test
+    fun `덕분에 빠졌어요를 누른 글은 맨 앞에 넣고 전체 개수를 더한다`() {
+        val post = DummyData.dummyPostDetail.copy(id = 13L, isThanked = true)
+
+        val toggledState = reduce(loadedState, MyPageMutation.ThanksToggled(post))
+
+        assertEquals(
+            listOf(post.toPostUiModel(), thankedPost, otherThankedPost),
+            toggledState.thankedPosts
+        )
+        assertEquals(
+            stats.copy(thankedPostCount = 3),
+            toggledState.loadState.loadedValue?.stats
+        )
+    }
+
+    @Test
+    fun `덕분에 빠졌어요를 취소한 글은 빼고 전체 개수를 줄인다`() {
+        val post = DummyData.dummyPostDetail.copy(id = thankedPost.id, isThanked = false)
+
+        val toggledState = reduce(loadedState, MyPageMutation.ThanksToggled(post))
+
+        assertEquals(listOf(otherThankedPost), toggledState.thankedPosts)
+        assertEquals(
+            stats.copy(thankedPostCount = 1),
+            toggledState.loadState.loadedValue?.stats
+        )
+    }
+
+    @Test
+    fun `서버가 전체 개수를 주지 않았으면 목록만 바꾸고 개수는 비워 둔다`() {
+        val unknownStats = stats.copy(thankedPostCount = null)
+        val state = MyPageUiState(loadState = LoadState.Loaded(data.copy(stats = unknownStats)))
+        val post = DummyData.dummyPostDetail.copy(id = 13L, isThanked = true)
+
+        val toggledState = reduce(state, MyPageMutation.ThanksToggled(post))
+
+        assertEquals(3, toggledState.thankedPosts.size)
+        assertEquals(unknownStats, toggledState.loadState.loadedValue?.stats)
     }
 
     @Test
@@ -97,6 +151,7 @@ class MyPageReducerTest {
     @Test
     fun `불러오기 전에 온 변화는 버린다`() {
         val mutations = listOf(
+            MyPageMutation.ThanksToggled(DummyData.dummyPostDetail),
             MyPageMutation.BookmarkChanged(isBookmarked = true),
             MyPageMutation.PostUpdated(DummyData.dummyPostDetail),
             MyPageMutation.PostDeleted(postId = 1L, thanksCount = 1)

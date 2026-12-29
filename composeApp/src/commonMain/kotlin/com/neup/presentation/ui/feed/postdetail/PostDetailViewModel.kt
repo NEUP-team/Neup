@@ -218,6 +218,8 @@ class PostDetailViewModel(
                 when (change) {
                     is PostChange.ThanksChanged -> Unit
 
+                    is PostChange.ThanksToggled -> Unit
+
                     is PostChange.BookmarkChanged -> Unit
 
                     is PostChange.Updated -> {
@@ -360,13 +362,17 @@ class PostDetailViewModel(
         if (showLoginGuideIfLoggedOut(state)) return
         if (!state.isThanksRequestEnabled) return
 
-        val category = state.loadState.loadedValue?.post?.category ?: return
+        val post = state.loadState.loadedValue?.post ?: return
 
         viewModelScope.launch {
             sendThanksUseCase(postId)
                 .onSuccess { thanks ->
-                    trackEvent(AnalyticsEvent.ThanksSend(postId, category))
-                    handleThanksSuccess(thanks.thanksCount, thanks.isThanked)
+                    trackEvent(AnalyticsEvent.ThanksSend(postId, post.category))
+                    handleThanksSuccess(
+                        post = post,
+                        thanksCount = thanks.thanksCount,
+                        isThanked = thanks.isThanked
+                    )
                 }
                 .onFailure { exception ->
                     handleRequestFailure(exception, PostDetailUiEvent.ShowActionFailedSnackbar)
@@ -377,10 +383,16 @@ class PostDetailViewModel(
     private fun cancelThanks(state: PostDetailUiState) {
         if (!state.isThanksRequestEnabled) return
 
+        val post = state.loadState.loadedValue?.post ?: return
+
         viewModelScope.launch {
             cancelThanksUseCase(postId)
                 .onSuccess { thanks ->
-                    handleThanksSuccess(thanks.thanksCount, thanks.isThanked)
+                    handleThanksSuccess(
+                        post = post,
+                        thanksCount = thanks.thanksCount,
+                        isThanked = thanks.isThanked
+                    )
                 }
                 .onFailure { exception ->
                     handleRequestFailure(exception, PostDetailUiEvent.ShowActionFailedSnackbar)
@@ -388,12 +400,18 @@ class PostDetailViewModel(
         }
     }
 
-    private fun handleThanksSuccess(thanksCount: Int, isThanked: Boolean) {
+    private suspend fun handleThanksSuccess(
+        post: PostDetailUiModel,
+        thanksCount: Int,
+        isThanked: Boolean
+    ) {
         val mutation = PostDetailMutation.ThanksChanged(
             thanksCount = thanksCount,
             isThanked = isThanked
         )
+        val updatedPost = post.copy(thanksCount = thanksCount, isThanked = isThanked)
         _uiState.update { reduce(it, mutation) }
+        postChangeBus.send(PostChange.ThanksToggled(updatedPost))
     }
 
     private fun sharePost(state: PostDetailUiState) {

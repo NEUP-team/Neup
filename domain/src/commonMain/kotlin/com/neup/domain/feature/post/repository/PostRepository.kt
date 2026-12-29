@@ -60,6 +60,11 @@ interface PostRepository {
 
     suspend fun cancelThanks(postId: Long): Result<PostThanksBoard>
 
+    suspend fun getThankedPosts(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<PostBoard>>
+
     suspend fun getBookmarkedPosts(
         cursor: String?,
         size: Int
