@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.neup.presentation.ui.component.NeupLegalLinks
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.login.component.LoginProviderButton
 import com.neup.presentation.ui.login.model.LoginProvider
@@ -100,6 +101,12 @@ private fun LoginContent(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
+
+            NeupLegalLinks(
+                onTermsClick = { onAction(LoginUiAction.TermsClick) },
+                onPrivacyPolicyClick = { onAction(LoginUiAction.PrivacyPolicyClick) },
+                modifier = Modifier.align(headerAlignment)
+            )
         }
     }
 }

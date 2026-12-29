@@ -251,6 +251,10 @@
     <string name="login_guide_dismiss">취소</string>
     <string name="login_guide_confirm">로그인</string>
 
+    <!-- 이용약관과 개인정보 처리방침 -->
+    <string name="legal_terms">이용약관</string>
+    <string name="legal_privacy_policy">개인정보 처리방침</string>
+
     <!-- 없는 페이지 -->
     <string name="not_found_code">404</string>
     <string name="not_found_title">페이지를 찾을 수 없어요</string>

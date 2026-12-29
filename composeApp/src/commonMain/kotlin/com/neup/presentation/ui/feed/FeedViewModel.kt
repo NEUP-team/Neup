@@ -17,7 +17,9 @@ import com.neup.presentation.LoginGuide
 import com.neup.presentation.LoginSession
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.trackEvent
+import com.neup.presentation.link.LinkOpener
 import com.neup.presentation.model.LoginState
+import com.neup.presentation.ui.component.NeupLegalLinksDefaults
 import com.neup.presentation.ui.feed.model.FeedMutation
 import com.neup.presentation.ui.feed.model.FeedUiAction
 import com.neup.presentation.ui.feed.model.FeedUiEvent
@@ -52,6 +54,7 @@ class FeedViewModel(
     private val loginSession: LoginSession,
     private val loginGuide: LoginGuide,
     private val postChangeBus: PostChangeBus,
+    private val linkOpener: LinkOpener,
     private val postSharer: PostSharer
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(FeedUiState())
@@ -106,6 +109,12 @@ class FeedViewModel(
             is FeedUiAction.BookmarkCancelClick -> removeBookmark(state, action.postId)
 
             is FeedUiAction.PageClick -> movePage(state, action.page)
+
+            FeedUiAction.TermsClick -> linkOpener.open(NeupLegalLinksDefaults.TERMS_URL)
+
+            FeedUiAction.PrivacyPolicyClick -> {
+                linkOpener.open(NeupLegalLinksDefaults.PRIVACY_POLICY_URL)
+            }
 
             FeedUiAction.WelcomeHideTodayClick -> hideWelcomeToday()
 
