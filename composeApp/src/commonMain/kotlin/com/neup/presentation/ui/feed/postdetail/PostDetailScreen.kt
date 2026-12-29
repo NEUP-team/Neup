@@ -21,7 +21,6 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onVisibilityChanged
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -116,7 +115,6 @@ import com.neup.resources.too_many_requests
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 
 private object PostDetailScreenDimens {
     val webContentPadding = PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 64.dp)
@@ -148,9 +146,7 @@ fun PostDetailScreen(
     onNavigateToRelatedPosts: (Long) -> Unit,
     onNavigateToFeed: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: PostDetailViewModel = LocalUriHandler.current.let { uriHandler ->
-        koinViewModel(parameters = { parametersOf(uriHandler) })
-    }
+    viewModel: PostDetailViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 

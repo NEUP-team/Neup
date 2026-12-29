@@ -10,6 +10,10 @@ sealed interface SettingsUiAction {
 
     data object NicknameClick : SideEffectOnly
 
+    data object TermsClick : SideEffectOnly
+
+    data object PrivacyPolicyClick : SideEffectOnly
+
     data object LogoutClick : SettingsUiAction
 
     data object WithdrawalClick : StateOnly

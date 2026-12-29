@@ -24,6 +24,8 @@ import com.neup.presentation.ui.mypage.settings.model.SettingsUiState
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
+import com.neup.resources.legal_privacy_policy
+import com.neup.resources.legal_terms
 import com.neup.resources.settings_logout_button
 import com.neup.resources.settings_logout_failed
 import com.neup.resources.settings_nickname_label
@@ -137,6 +139,22 @@ private fun SettingsContent(
             title = stringResource(Res.string.settings_nickname_label),
             onClick = { onAction(SettingsUiAction.NicknameClick) },
             value = loggedInState?.nickname,
+            isArrowVisible = true
+        )
+
+        HorizontalDivider(color = NeupTheme.colors.borderDefault)
+
+        SettingsItem(
+            title = stringResource(Res.string.legal_terms),
+            onClick = { onAction(SettingsUiAction.TermsClick) },
+            isArrowVisible = true
+        )
+
+        HorizontalDivider(color = NeupTheme.colors.borderDefault)
+
+        SettingsItem(
+            title = stringResource(Res.string.legal_privacy_policy),
+            onClick = { onAction(SettingsUiAction.PrivacyPolicyClick) },
             isArrowVisible = true
         )
 
