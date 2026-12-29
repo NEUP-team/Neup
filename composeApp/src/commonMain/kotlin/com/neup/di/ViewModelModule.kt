@@ -38,7 +38,7 @@ val viewModelModule = module {
     }
     viewModel { NicknameViewModel(get(), get()) }
     viewModel { FeedViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { SearchViewModel(get()) }
+    viewModel { SearchViewModel(get(), get()) }
     viewModel { params ->
         PostDetailViewModel(
             savedStateHandle = get(),

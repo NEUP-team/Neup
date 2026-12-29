@@ -8,6 +8,8 @@ sealed interface SearchUiAction {
 
     data object SearchClick : SideEffectOnly
 
+    data class PostClick(val postId: Long) : SideEffectOnly
+
     data class PageClick(val page: Int) : SearchUiAction
 
     data object PageInputClick : StateOnly

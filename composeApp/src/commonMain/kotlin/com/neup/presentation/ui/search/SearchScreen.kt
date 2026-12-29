@@ -84,6 +84,7 @@ private const val SKELETON_CARD_COUNT = 8
 
 @Composable
 fun SearchScreen(
+    onNavigateToPostDetail: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SearchViewModel = koinViewModel()
 ) {
@@ -95,6 +96,8 @@ fun SearchScreen(
     LaunchedEffect(viewModel) {
         viewModel.uiEvent.collect { event ->
             when (event) {
+                is SearchUiEvent.NavigateToPostDetail -> onNavigateToPostDetail(event.postId)
+
                 SearchUiEvent.HideKeyboard -> focusManager.clearFocus()
 
                 SearchUiEvent.ShowLoadFailedSnackbar -> {
@@ -194,6 +197,7 @@ private fun SearchContent(
                         postPage = loadState.value,
                         pageInputFieldState = pageInputFieldState,
                         isListLoading = uiState.isListLoading,
+                        onPostClick = { postId -> onAction(SearchUiAction.PostClick(postId)) },
                         onPageClick = { targetPage ->
                             onAction(SearchUiAction.PageClick(targetPage))
                         },
@@ -269,6 +273,7 @@ private fun LazyGridScope.postItems(
     postPage: PostPageUiModel,
     pageInputFieldState: TextFieldState,
     isListLoading: Boolean,
+    onPostClick: (Long) -> Unit,
     onPageClick: (Int) -> Unit,
     onPageInputClick: () -> Unit,
     onPageInputSubmit: () -> Unit
@@ -293,7 +298,7 @@ private fun LazyGridScope.postItems(
         items(items = postPage.items, key = { post -> post.id }) { post ->
             SearchPostCard(
                 post = post,
-                onClick = {}
+                onClick = { onPostClick(post.id) }
             )
         }
     }

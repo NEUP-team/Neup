@@ -7,6 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neup.domain.common.exception.ApiErrorException
 import com.neup.domain.feature.post.usecase.GetPostsUseCase
+import com.neup.presentation.ui.feed.PostChangeBus
+import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.feed.model.PostErrorCode
 import com.neup.presentation.ui.feed.model.toUiModel
 import com.neup.presentation.ui.model.loadedValue
@@ -25,7 +27,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class SearchViewModel(
-    private val getPostsUseCase: GetPostsUseCase
+    private val getPostsUseCase: GetPostsUseCase,
+    private val postChangeBus: PostChangeBus
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SearchUiState())
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
@@ -40,6 +43,7 @@ class SearchViewModel(
 
     init {
         observeKeywordInput()
+        observePostChange()
     }
 
     fun onAction(action: SearchUiAction) {
@@ -53,6 +57,10 @@ class SearchViewModel(
             is SearchUiAction.StateOnly -> Unit
 
             SearchUiAction.SearchClick -> searchPosts(state)
+
+            is SearchUiAction.PostClick -> {
+                sendEvent(SearchUiEvent.NavigateToPostDetail(action.postId))
+            }
 
             is SearchUiAction.PageClick -> movePage(state, action.page)
 
@@ -72,6 +80,29 @@ class SearchViewModel(
                 .collect { isFilled ->
                     _uiState.update { reduce(it, SearchMutation.KeywordInputEdited(isFilled)) }
                 }
+        }
+    }
+
+    private fun observePostChange() {
+        viewModelScope.launch {
+            postChangeBus.changes.collect { change ->
+                when (change) {
+                    is PostChange.ThanksChanged -> Unit
+
+                    is PostChange.BookmarkChanged -> Unit
+
+                    is PostChange.Updated -> {
+                        val mutation = SearchMutation.PostUpdated(change.post)
+                        _uiState.update { reduce(it, mutation) }
+                    }
+
+                    is PostChange.Deleted -> {
+                        val mutation = SearchMutation.PostDeleted(change.postId)
+                        _uiState.update { reduce(it, mutation) }
+                        refillEmptyPage()
+                    }
+                }
+            }
         }
     }
 
@@ -139,5 +170,12 @@ class SearchViewModel(
         pageInputFieldState.clearText()
         val targetPage = inputPage.coerceIn(minimumValue = 1, maximumValue = totalPages)
         onAction(SearchUiAction.PageClick(targetPage))
+    }
+
+    private fun refillEmptyPage() {
+        val postPage = _uiState.value.loadState.loadedValue ?: return
+        if (postPage.items.isNotEmpty() || postPage.totalCount == 0) return
+
+        onAction(SearchUiAction.PageClick(postPage.page))
     }
 }

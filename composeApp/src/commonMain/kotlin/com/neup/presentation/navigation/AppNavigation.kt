@@ -150,7 +150,22 @@ fun AppNavigation(
                         navigateBackOrTo(AppRoute.PostDetail(postId))
                     }
                 )
-                searchGraph()
+                searchGraph(
+                    onNavigateToPostDetail = { postId ->
+                        navigateTo(AppRoute.SearchPostDetail(postId))
+                    },
+                    onNavigateBack = { navigateBackOrTo(MenuItem.SEARCH.route) },
+                    onNavigateToPostEdit = { postId ->
+                        navigateTo(AppRoute.SearchPostEdit(postId))
+                    },
+                    onNavigateToRelatedPosts = { postId ->
+                        navigateTo(AppRoute.SearchRelatedPosts(postId))
+                    },
+                    onNavigateToFeed = { navController.navigateToMenu(MenuItem.FEED) },
+                    onNavigateBackToPostDetail = { postId ->
+                        navigateBackOrTo(AppRoute.SearchPostDetail(postId))
+                    }
+                )
                 myPageGraph(
                     loginState = { uiState.loginState },
                     onNavigateToPostDetail = { postId ->

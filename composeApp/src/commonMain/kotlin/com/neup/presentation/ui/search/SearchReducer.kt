@@ -1,6 +1,7 @@
 package com.neup.presentation.ui.search
 
 import com.neup.presentation.ui.model.LoadState
+import com.neup.presentation.ui.model.mapLoaded
 import com.neup.presentation.ui.search.model.SearchMutation
 import com.neup.presentation.ui.search.model.SearchUiAction
 import com.neup.presentation.ui.search.model.SearchUiState
@@ -43,5 +44,34 @@ internal fun reduce(state: SearchUiState, mutation: SearchMutation): SearchUiSta
                 loadState = LoadState.Loading,
                 isListLoading = false
             )
+        }
+
+        is SearchMutation.PostUpdated -> {
+            val updatedPost = mutation.post
+            val loadState = state.loadState.mapLoaded { postPage ->
+                val posts = postPage.items.map { post ->
+                    if (post.id == updatedPost.id) {
+                        post.copy(
+                            subjectName = updatedPost.subjectName,
+                            category = updatedPost.category,
+                            reason = updatedPost.reason,
+                            hooks = updatedPost.hooks
+                        )
+                    } else {
+                        post
+                    }
+                }
+                postPage.copy(items = posts)
+            }
+            state.copy(loadState = loadState)
+        }
+
+        is SearchMutation.PostDeleted -> {
+            val loadState = state.loadState.mapLoaded { postPage ->
+                val posts = postPage.items.filter { post -> post.id != mutation.postId }
+                val removedCount = postPage.items.size - posts.size
+                postPage.copy(items = posts, totalCount = postPage.totalCount - removedCount)
+            }
+            state.copy(loadState = loadState)
         }
     }
