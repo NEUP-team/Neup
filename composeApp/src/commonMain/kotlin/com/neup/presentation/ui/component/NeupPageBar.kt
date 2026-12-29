@@ -145,7 +145,7 @@ fun NeupPageBar(
     }
 }
 
-private fun visiblePages(page: Int, totalPages: Int): IntRange {
+internal fun visiblePages(page: Int, totalPages: Int): IntRange {
     val lastStartPage = (totalPages - VISIBLE_PAGE_COUNT + 1).coerceAtLeast(1)
     val centeredStartPage = page - VISIBLE_PAGE_COUNT / 2
     val startPage = centeredStartPage.coerceIn(
