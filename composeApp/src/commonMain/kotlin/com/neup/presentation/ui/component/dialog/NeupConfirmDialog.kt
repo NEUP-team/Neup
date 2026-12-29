@@ -29,7 +29,7 @@ private object NeupConfirmDialogDimens {
 @Composable
 fun NeupConfirmDialog(
     title: String,
-    message: String,
+    message: String?,
     dismissText: String,
     confirmText: String,
     onDismiss: () -> Unit,
@@ -51,11 +51,13 @@ fun NeupConfirmDialog(
                 color = NeupTheme.colors.textDefault,
                 style = NeupTheme.typography.headingSmExtraBold
             )
-            Text(
-                text = message,
-                color = NeupTheme.colors.textSubtle,
-                style = NeupTheme.typography.bodyMdRegular
-            )
+            message?.let {
+                Text(
+                    text = it,
+                    color = NeupTheme.colors.textSubtle,
+                    style = NeupTheme.typography.bodyMdRegular
+                )
+            }
 
             Row(
                 modifier = Modifier.padding(top = NeupConfirmDialogDimens.buttonTopPadding),
@@ -77,7 +79,7 @@ fun NeupConfirmDialog(
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
+@Preview(name = "설명 있음", showBackground = true, showSystemUi = true)
 @Composable
 private fun NeupConfirmDialogPreview() {
     NeupTheme {
@@ -86,6 +88,21 @@ private fun NeupConfirmDialogPreview() {
             message = "적은 내용은 저장되지 않아요.",
             dismissText = "계속 쓰기",
             confirmText = "나가기",
+            onDismiss = {},
+            onConfirm = {}
+        )
+    }
+}
+
+@Preview(name = "설명 없음", showBackground = true, showSystemUi = true)
+@Composable
+private fun NeupConfirmDialogTitleOnlyPreview() {
+    NeupTheme {
+        NeupConfirmDialog(
+            title = "로그아웃할까요?",
+            message = null,
+            dismissText = "취소",
+            confirmText = "로그아웃",
             onDismiss = {},
             onConfirm = {}
         )

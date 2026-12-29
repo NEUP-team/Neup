@@ -14,7 +14,11 @@ sealed interface SettingsUiAction {
 
     data object PrivacyPolicyClick : SideEffectOnly
 
-    data object LogoutClick : SettingsUiAction
+    data object LogoutClick : StateOnly
+
+    data object LogoutConfirm : SettingsUiAction
+
+    data object LogoutDismiss : StateOnly
 
     data object WithdrawalClick : StateOnly
 

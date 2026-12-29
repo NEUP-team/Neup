@@ -27,7 +27,9 @@ import com.neup.resources.Res
 import com.neup.resources.legal_privacy_policy
 import com.neup.resources.legal_terms
 import com.neup.resources.settings_logout_button
+import com.neup.resources.settings_logout_dismiss
 import com.neup.resources.settings_logout_failed
+import com.neup.resources.settings_logout_title
 import com.neup.resources.settings_nickname_label
 import com.neup.resources.settings_title
 import com.neup.resources.settings_withdrawal_button
@@ -177,6 +179,17 @@ private fun SettingsContent(
         HorizontalDivider(color = NeupTheme.colors.borderDefault)
     }
 
+    if (uiState.isLogoutDialogVisible) {
+        NeupConfirmDialog(
+            title = stringResource(Res.string.settings_logout_title),
+            message = null,
+            dismissText = stringResource(Res.string.settings_logout_dismiss),
+            confirmText = stringResource(Res.string.settings_logout_button),
+            onDismiss = { onAction(SettingsUiAction.LogoutDismiss) },
+            onConfirm = { onAction(SettingsUiAction.LogoutConfirm) }
+        )
+    }
+
     if (uiState.isWithdrawalDialogVisible) {
         NeupConfirmDialog(
             title = stringResource(Res.string.settings_withdrawal_title),
@@ -218,6 +231,23 @@ private fun SettingsContentPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         SettingsContent(
             uiState = SettingsUiState(loginState = loginState),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "로그아웃 확인 창")
+@Composable
+private fun SettingsContentLogoutDialogPreview() {
+    val loginState = LoginState.LoggedIn(
+        userId = 1L,
+        nickname = "뜨개구리",
+        isNicknameConfirmed = true
+    )
+
+    NeupTheme {
+        SettingsContent(
+            uiState = SettingsUiState(loginState = loginState, isLogoutDialogVisible = true),
             onAction = {}
         )
     }

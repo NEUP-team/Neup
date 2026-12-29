@@ -199,6 +199,8 @@
     <string name="settings_login_guide">로그인하면 내 계정을 관리할 수 있어요.</string>
     <string name="settings_nickname_label">닉네임</string>
     <string name="settings_logout_button">로그아웃</string>
+    <string name="settings_logout_title">로그아웃할까요?</string>
+    <string name="settings_logout_dismiss">취소</string>
     <string name="settings_logout_done">로그아웃했어요.</string>
     <string name="settings_logout_failed">로그아웃하지 못했어요. 다시 시도해 주세요.</string>
     <string name="settings_withdrawal_button">탈퇴</string>
