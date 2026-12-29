@@ -7,6 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neup.domain.common.exception.ApiErrorException
 import com.neup.domain.feature.post.usecase.GetPostsUseCase
+import com.neup.presentation.analytics.AnalyticsEvent
+import com.neup.presentation.analytics.trackEvent
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.feed.model.PostErrorCode
@@ -111,6 +113,7 @@ class SearchViewModel(
         fetchPostsJob = viewModelScope.launch {
             getPostsUseCase(category = null, hook = null, keyword = keyword)
                 .onSuccess { postPage ->
+                    trackEvent(AnalyticsEvent.PostSearch(resultCount = postPage.totalCount))
                     val mutation = SearchMutation.PostsLoaded(postPage.toUiModel())
                     _uiState.update { reduce(it, mutation) }
                 }
