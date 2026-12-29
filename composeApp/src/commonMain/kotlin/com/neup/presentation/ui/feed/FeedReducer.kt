@@ -168,7 +168,8 @@ internal fun reduce(state: FeedUiState, mutation: FeedMutation): FeedUiState {
                                 subjectName = updatedPost.subjectName,
                                 category = updatedPost.category,
                                 reason = updatedPost.reason,
-                                hooks = updatedPost.hooks
+                                hooks = updatedPost.hooks,
+                                photoUrl = updatedPost.photoUrl
                             )
                         } else {
                             post

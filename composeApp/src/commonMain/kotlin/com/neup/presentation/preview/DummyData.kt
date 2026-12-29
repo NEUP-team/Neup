@@ -166,6 +166,7 @@ object DummyData {
         category = PostCategory.HOBBY,
         reason = "실 한 타래가 목도리가 되는 걸 보면 멈출 수가 없어요. 손은 바쁜데 머리는 조용해지는 시간이 좋아서, 퇴근하고 한 단씩 뜨다 보니 겨울이 기다려지기 시작했어요.",
         hooks = listOf(PostHook.HANDMADE_JOY, PostHook.COMFORT),
+        photoUrl = "https://i.ytimg.com/vi/xa0nTVffjYs/hqdefault.jpg",
         guides = listOf(
             PostGuideUiModel(
                 order = 1,

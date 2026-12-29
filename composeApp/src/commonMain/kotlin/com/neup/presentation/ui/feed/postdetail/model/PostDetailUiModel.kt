@@ -2,6 +2,7 @@ package com.neup.presentation.ui.feed.postdetail.model
 
 import com.neup.domain.feature.post.model.PostDetailBoard
 import com.neup.domain.feature.post.model.PostGuideBoard
+import com.neup.presentation.ui.feed.model.photoUrl
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostGuideFormat
 import com.neup.presentation.ui.model.PostHook
@@ -14,6 +15,7 @@ data class PostDetailUiModel(
     val category: PostCategory,
     val reason: String,
     val hooks: List<PostHook>,
+    val photoUrl: String?,
     val guides: List<PostGuideUiModel>,
     val nextStep: String?,
     val thanksCount: Int,
@@ -38,6 +40,7 @@ fun PostDetailBoard.toUiModel(): PostDetailUiModel = PostDetailUiModel(
     category = PostCategory.from(category),
     reason = reason,
     hooks = hooks.map { PostHook.from(it) },
+    photoUrl = guides.firstNotNullOfOrNull { it.photoUrl() },
     guides = guides.map { it.toUiModel() },
     nextStep = nextStep,
     thanksCount = thanksCount,

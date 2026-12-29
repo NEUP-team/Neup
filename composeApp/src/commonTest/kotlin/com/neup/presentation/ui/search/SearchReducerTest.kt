@@ -10,6 +10,7 @@ import com.neup.presentation.ui.search.model.SearchUiState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SearchReducerTest {
@@ -98,11 +99,17 @@ class SearchReducerTest {
 
     @Test
     fun `고친 글은 검색어와 맞지 않아도 결과에 남는다`() {
-        val postDetail = DummyData.dummyPostDetail.copy(id = post.id, subjectName = "고친 이름")
+        val postDetail = DummyData.dummyPostDetail.copy(
+            id = post.id,
+            subjectName = "고친 이름",
+            photoUrl = null
+        )
 
         val updatedState = reduce(loadedState, SearchMutation.PostUpdated(postDetail))
 
-        assertEquals("고친 이름", updatedState.loadState.loadedValue?.items?.single()?.subjectName)
+        val updatedPost = updatedState.loadState.loadedValue?.items?.single()
+        assertEquals("고친 이름", updatedPost?.subjectName)
+        assertNull(updatedPost?.photoUrl)
     }
 
     @Test

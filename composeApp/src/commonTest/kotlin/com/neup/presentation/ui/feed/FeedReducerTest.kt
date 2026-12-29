@@ -37,7 +37,8 @@ class FeedReducerTest {
         id = post.id,
         subjectName = "고친 이름",
         category = PostCategory.HOBBY,
-        hooks = listOf(PostHook.COMFORT)
+        hooks = listOf(PostHook.COMFORT),
+        photoUrl = "https://example.com/new.jpg"
     )
 
     @Test
@@ -314,6 +315,7 @@ class FeedReducerTest {
 
         val updatedPage = updatedState.loadState.loadedValue
         assertEquals("고친 이름", updatedPage?.items?.first()?.subjectName)
+        assertEquals("https://example.com/new.jpg", updatedPage?.items?.first()?.photoUrl)
         assertEquals(otherPost, updatedPage?.items?.last())
         assertEquals(2, updatedPage?.totalCount)
     }

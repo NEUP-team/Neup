@@ -37,7 +37,7 @@ fun PostBoard.toUiModel(): PostUiModel = PostUiModel(
     isBookmarked = isBookmarked
 )
 
-private fun PostGuideBoard.photoUrl(): String? = when (PostGuideFormat.from(kind)) {
+internal fun PostGuideBoard.photoUrl(): String? = when (PostGuideFormat.from(kind)) {
     PostGuideFormat.VIDEO -> url.toYoutubeThumbnailUrl()
     PostGuideFormat.PHOTO -> url.trim().ifEmpty { null }
     PostGuideFormat.LINK, PostGuideFormat.UNKNOWN -> null
