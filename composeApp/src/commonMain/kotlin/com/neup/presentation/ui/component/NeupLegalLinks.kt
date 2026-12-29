@@ -4,8 +4,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,7 +29,8 @@ object NeupLegalLinksDefaults {
 
 private object NeupLegalLinksDimens {
     val minHeight = 44.dp
-    val spacing = 22.dp
+    val spacing = 12.dp
+    val dividerHeight = 12.dp
 }
 
 @Composable
@@ -38,12 +41,19 @@ fun NeupLegalLinks(
 ) {
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(NeupLegalLinksDimens.spacing)
+        horizontalArrangement = Arrangement.spacedBy(NeupLegalLinksDimens.spacing),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         LegalLink(
             text = stringResource(Res.string.legal_terms),
             onClick = onTermsClick
         )
+
+        VerticalDivider(
+            modifier = Modifier.height(NeupLegalLinksDimens.dividerHeight),
+            color = NeupTheme.colors.borderDefault
+        )
+
         LegalLink(
             text = stringResource(Res.string.legal_privacy_policy),
             onClick = onPrivacyPolicyClick

@@ -105,7 +105,7 @@ private fun LoginContent(
             NeupLegalLinks(
                 onTermsClick = { onAction(LoginUiAction.TermsClick) },
                 onPrivacyPolicyClick = { onAction(LoginUiAction.PrivacyPolicyClick) },
-                modifier = Modifier.align(headerAlignment)
+                modifier = Modifier.align(Alignment.CenterHorizontally)
             )
         }
     }
