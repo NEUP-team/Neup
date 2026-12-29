@@ -137,14 +137,28 @@ jobs:
         env:
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
         run: |
+          deadline=$((SECONDS + 120))
           fetch() {
-            curl -fsS --max-time 40 --retry 5 --retry-delay 5 --retry-all-errors "$DEPLOYMENT_URL$1"
+            curl -fsS --max-time 40 "$DEPLOYMENT_URL$1"
           }
-          if ! fetch / | grep -q 'composeApp.js'; then
+          is_home_open() {
+            fetch / | grep -q 'composeApp.js'
+          }
+          is_feed_open() {
+            fetch '/api/v1/posts?page=1&size=1' | jq -e '.items | type == "array"' > /dev/null
+          }
+          wait_until() {
+            while [ "$SECONDS" -lt "$deadline" ]; do
+              if "$1"; then return 0; fi
+              sleep 5
+            done
+            return 1
+          }
+          if ! wait_until is_home_open; then
             echo "::error::첫 화면이 열리지 않습니다. Cloudflare Pages에서 이전 배포로 되돌릴 수 있습니다."
             exit 1
           fi
-          if ! fetch '/api/v1/posts?page=1&size=1' | jq -e '.items | type == "array"' > /dev/null; then
+          if ! wait_until is_feed_open; then
             echo "::error::글 목록을 불러오지 못합니다. Cloudflare의 Production 환경 변수와 운영 서버를 확인하세요."
             exit 1
           fi
