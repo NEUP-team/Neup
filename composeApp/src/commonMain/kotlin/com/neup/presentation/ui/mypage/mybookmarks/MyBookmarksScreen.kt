@@ -91,7 +91,8 @@ private fun MyBookmarksContent(
 @Preview(name = "웹사이트")
 @Composable
 private fun MyBookmarksContentWebPreview() {
-    val loadState = LoadState.Loaded(DummyData.dummyMyPage.bookmarks)
+    val bookmarks = CursorPageUiModel(items = DummyData.dummyMyBookmarks, nextCursor = "6")
+    val loadState = LoadState.Loaded(bookmarks)
 
     NeupTheme {
         MyBookmarksContent(
@@ -104,7 +105,8 @@ private fun MyBookmarksContentWebPreview() {
 @Preview(name = "휴대폰")
 @Composable
 private fun MyBookmarksContentPhonePreview() {
-    val loadState = LoadState.Loaded(DummyData.dummyMyPage.bookmarks)
+    val bookmarks = CursorPageUiModel(items = DummyData.dummyMyBookmarks, nextCursor = "6")
+    val loadState = LoadState.Loaded(bookmarks)
 
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         MyBookmarksContent(

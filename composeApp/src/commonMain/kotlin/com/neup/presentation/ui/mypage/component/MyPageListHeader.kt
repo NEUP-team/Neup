@@ -13,9 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.theme.NeupTheme
-import com.neup.resources.Res
-import com.neup.resources.post_detail_related_posts_more
-import org.jetbrains.compose.resources.stringResource
 
 private object MyPageListHeaderDimens {
     val minHeight = 44.dp
@@ -25,6 +22,7 @@ private object MyPageListHeaderDimens {
 @Composable
 fun MyPageListHeader(
     title: String,
+    count: Int?,
     onViewAllClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -51,11 +49,7 @@ fun MyPageListHeader(
                 .padding(start = MyPageListHeaderDimens.viewAllStartPadding),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = stringResource(Res.string.post_detail_related_posts_more),
-                color = NeupTheme.colors.primaryDefault,
-                style = NeupTheme.typography.bodySmBold
-            )
+            MyPageCountLabel(count = count)
         }
     }
 }
@@ -66,6 +60,7 @@ private fun MyPageListHeaderPreview() {
     NeupTheme {
         MyPageListHeader(
             title = "내가 소개한 것",
+            count = 5,
             onViewAllClick = {}
         )
     }

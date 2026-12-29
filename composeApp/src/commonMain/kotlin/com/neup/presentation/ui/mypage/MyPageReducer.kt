@@ -4,7 +4,6 @@ import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.mapLoaded
 import com.neup.presentation.ui.mypage.model.MyPageMutation
 import com.neup.presentation.ui.mypage.model.MyPageUiState
-import com.neup.presentation.ui.mypage.model.updateBookmark
 
 internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiState =
     when (mutation) {
@@ -16,13 +15,9 @@ internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiSta
 
         is MyPageMutation.BookmarkChanged -> {
             val loadState = state.loadState.mapLoaded { data ->
-                val countChange = if (mutation.post.isBookmarked) 1 else -1
+                val countChange = if (mutation.isBookmarked) 1 else -1
                 val bookmarkCount = data.stats.bookmarkCount + countChange
-                val bookmarks = data.bookmarks.updateBookmark(mutation.post)
-                data.copy(
-                    stats = data.stats.copy(bookmarkCount = bookmarkCount),
-                    bookmarks = bookmarks
-                )
+                data.copy(stats = data.stats.copy(bookmarkCount = bookmarkCount))
             }
             state.copy(loadState = loadState)
         }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -17,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.component.neupShimmer
 import com.neup.presentation.ui.theme.NeupLayoutType
@@ -27,7 +27,6 @@ private object MyPageSkeletonDimens {
     val blockRadius = 6.dp
     val webSectionSpacing = 32.dp
     val phoneSectionSpacing = 24.dp
-    val webColumnSpacing = 32.dp
     val statSpacing = 12.dp
     val statPadding = 14.dp
     val statBlockWidth = 64.dp
@@ -38,6 +37,7 @@ private object MyPageSkeletonDimens {
     val titleBlockWidth = 96.dp
     val titleBlockHeight = 16.dp
     val titleMinHeight = 44.dp
+    val bookmarksItemHeight = 60.dp
 }
 
 private const val STAT_COUNT = 3
@@ -55,11 +55,6 @@ fun MyPageSkeleton(modifier: Modifier = Modifier) {
         MyPageSkeletonDimens.phoneStatHeight
     } else {
         MyPageSkeletonDimens.webStatHeight
-    }
-    val itemSpacing = if (isPhone) {
-        MyPageSkeletonDimens.phoneItemSpacing
-    } else {
-        MyPageSkeletonDimens.webItemSpacing
     }
 
     Column(
@@ -89,43 +84,57 @@ fun MyPageSkeleton(modifier: Modifier = Modifier) {
             HorizontalDivider(color = NeupTheme.colors.borderDefault)
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(MyPageSkeletonDimens.webColumnSpacing)) {
-            SkeletonListColumn(
-                itemSpacing = itemSpacing,
-                modifier = Modifier.weight(1f)
-            )
+        SkeletonPostList(isPhone = isPhone)
 
-            if (!isPhone) {
-                SkeletonListColumn(
-                    itemSpacing = itemSpacing,
-                    modifier = Modifier.weight(1f)
-                )
+        Column {
+            HorizontalDivider(color = NeupTheme.colors.borderDefault)
+
+            Spacer(modifier = Modifier.height(MyPageSkeletonDimens.bookmarksItemHeight))
+            HorizontalDivider(color = NeupTheme.colors.borderDefault)
+        }
+    }
+}
+
+@Composable
+private fun SkeletonPostList(
+    isPhone: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val itemSpacing = if (isPhone) {
+        MyPageSkeletonDimens.phoneItemSpacing
+    } else {
+        MyPageSkeletonDimens.webItemSpacing
+    }
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(itemSpacing)
+    ) {
+        SkeletonTitle()
+
+        if (isPhone) {
+            repeat(SKELETON_CARD_COUNT) { MyPageCardSkeleton() }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(itemSpacing)) {
+                repeat(SKELETON_CARD_COUNT) {
+                    MyPageCardSkeleton(modifier = Modifier.weight(1f))
+                }
             }
         }
     }
 }
 
 @Composable
-private fun SkeletonListColumn(
-    itemSpacing: Dp,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(itemSpacing)
+private fun SkeletonTitle(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.heightIn(min = MyPageSkeletonDimens.titleMinHeight),
+        contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier.heightIn(min = MyPageSkeletonDimens.titleMinHeight),
-            contentAlignment = Alignment.Center
-        ) {
-            SkeletonBlock(
-                modifier = Modifier
-                    .width(MyPageSkeletonDimens.titleBlockWidth)
-                    .height(MyPageSkeletonDimens.titleBlockHeight)
-            )
-        }
-
-        repeat(SKELETON_CARD_COUNT) { MyPageCardSkeleton() }
+        SkeletonBlock(
+            modifier = Modifier
+                .width(MyPageSkeletonDimens.titleBlockWidth)
+                .height(MyPageSkeletonDimens.titleBlockHeight)
+        )
     }
 }
 

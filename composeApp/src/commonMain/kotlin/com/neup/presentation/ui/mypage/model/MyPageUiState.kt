@@ -12,7 +12,4 @@ data class MyPageUiState(
 ) {
     val posts: List<MyPostUiModel>
         get() = loadState.loadedValue?.posts?.items?.take(PREVIEW_COUNT) ?: emptyList()
-
-    val bookmarks: List<MyBookmarkUiModel>
-        get() = loadState.loadedValue?.bookmarks?.items?.take(PREVIEW_COUNT) ?: emptyList()
 }

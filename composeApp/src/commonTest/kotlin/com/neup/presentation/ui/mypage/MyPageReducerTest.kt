@@ -9,37 +9,28 @@ import com.neup.presentation.ui.mypage.model.MyPageData
 import com.neup.presentation.ui.mypage.model.MyPageMutation
 import com.neup.presentation.ui.mypage.model.MyPageStatsUiModel
 import com.neup.presentation.ui.mypage.model.MyPageUiState
-import com.neup.presentation.ui.mypage.model.toMyBookmarkUiModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class MyPageReducerTest {
     private val post = DummyData.dummyMyPosts.first().copy(id = 1L, thanksCount = 5)
     private val otherPost = post.copy(id = 2L, thanksCount = 2)
-    private val bookmark = DummyData.dummyMyBookmarks.first().copy(id = 7L)
     private val stats = MyPageStatsUiModel(postCount = 4, thanksCount = 20, bookmarkCount = 1)
     private val data = MyPageData(
         stats = stats,
-        posts = CursorPageUiModel(items = listOf(post, otherPost), nextCursor = "2"),
-        bookmarks = CursorPageUiModel(items = listOf(bookmark), nextCursor = null)
+        posts = CursorPageUiModel(items = listOf(post, otherPost), nextCursor = "2")
     )
     private val loadedState = MyPageUiState(loadState = LoadState.Loaded(data))
 
     @Test
     fun `불러오기 전에는 비어 있고 불러오면 세 개까지만 미리 보여 준다`() {
         val posts = listOf(1L, 2L, 3L, 4L).map { id -> post.copy(id = id) }
-        val bookmarks = listOf(1L, 2L, 3L, 4L).map { id -> bookmark.copy(id = id) }
-        val longData = data.copy(
-            posts = CursorPageUiModel(items = posts, nextCursor = null),
-            bookmarks = CursorPageUiModel(items = bookmarks, nextCursor = null)
-        )
+        val longData = data.copy(posts = CursorPageUiModel(items = posts, nextCursor = null))
 
         val longState = reduce(MyPageUiState(), MyPageMutation.MyPageLoaded(longData))
 
         assertEquals(emptyList(), MyPageUiState().posts)
-        assertEquals(emptyList(), MyPageUiState().bookmarks)
         assertEquals(posts.take(3), longState.posts)
-        assertEquals(bookmarks.take(3), longState.bookmarks)
     }
 
     @Test
@@ -63,18 +54,13 @@ class MyPageReducerTest {
     }
 
     @Test
-    fun `담아 두거나 취소하면 목록과 개수가 함께 바뀐다`() {
-        val postDetail = DummyData.dummyPostDetail.copy(id = 9L, isBookmarked = true)
-        val canceledPost = postDetail.copy(isBookmarked = false)
+    fun `담아 두거나 취소하면 담아 둔 개수만 바뀐다`() {
+        val addedState = reduce(loadedState, MyPageMutation.BookmarkChanged(isBookmarked = true))
+        val canceledState = reduce(addedState, MyPageMutation.BookmarkChanged(isBookmarked = false))
 
-        val addedState = reduce(loadedState, MyPageMutation.BookmarkChanged(postDetail))
-        val canceledState = reduce(addedState, MyPageMutation.BookmarkChanged(canceledPost))
-
-        val addedData = addedState.loadState.loadedValue
-        assertEquals(2, addedData?.stats?.bookmarkCount)
         assertEquals(
-            listOf(postDetail.toMyBookmarkUiModel(), bookmark),
-            addedData?.bookmarks?.items
+            data.copy(stats = stats.copy(bookmarkCount = 2)),
+            addedState.loadState.loadedValue
         )
         assertEquals(loadedState, canceledState)
     }
@@ -111,7 +97,7 @@ class MyPageReducerTest {
     @Test
     fun `불러오기 전에 온 변화는 버린다`() {
         val mutations = listOf(
-            MyPageMutation.BookmarkChanged(DummyData.dummyPostDetail),
+            MyPageMutation.BookmarkChanged(isBookmarked = true),
             MyPageMutation.PostUpdated(DummyData.dummyPostDetail),
             MyPageMutation.PostDeleted(postId = 1L, thanksCount = 1)
         )
