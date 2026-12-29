@@ -16,6 +16,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -140,6 +141,17 @@ class AccessTokenManagerTest {
         refreshStatus = HttpStatusCode.ServiceUnavailable
 
         assertFailsWith<ResponseException> { createSession().request() }
+
+        assertTrue(hasSavedLoginRecord())
+        assertEquals(0, expiredCount)
+    }
+
+    @Test
+    fun `토큰 응답이 오지 않으면 로그인을 유지한 채 실패한다`() = runTest {
+        saveLoginRecord()
+        refreshAllowed = CompletableDeferred()
+
+        assertFailsWith<IOException> { createSession().request() }
 
         assertTrue(hasSavedLoginRecord())
         assertEquals(0, expiredCount)

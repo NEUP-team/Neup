@@ -4,7 +4,10 @@ import com.neup.domain.common.exception.ApiErrorException
 import io.ktor.client.request.get
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import kotlin.test.Test
@@ -43,6 +46,17 @@ class ApiCallTest {
         val result = apiCall<Unit>(FALLBACK_MESSAGE) { throw IOException("끊김") }
 
         assertIs<IOException>(result.exceptionOrNull())
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `응답이 오지 않으면 40초 뒤 네트워크 오류로 끝낸다`() = runTest {
+        val httpClient = testHttpClient { awaitCancellation() }
+
+        val result = apiCall(FALLBACK_MESSAGE) { httpClient.client.get("/api/v1/test") }
+
+        assertIs<IOException>(result.exceptionOrNull())
+        assertEquals(40_000L, currentTime)
     }
 
     @Test
