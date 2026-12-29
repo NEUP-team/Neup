@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -30,6 +31,7 @@ import com.neup.presentation.ui.component.NeupFilterChip
 import com.neup.presentation.ui.component.NeupFilterChipType
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageBar
+import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.component.dialog.NeupPageInputDialog
 import com.neup.presentation.ui.feed.component.FeedCategoryTab
 import com.neup.presentation.ui.feed.component.PostActionBar
@@ -53,6 +55,8 @@ import com.neup.resources.feed_empty_message
 import com.neup.resources.feed_filter_all
 import com.neup.resources.feed_load_failed
 import com.neup.resources.feed_post_count
+import com.neup.resources.feed_subtitle
+import com.neup.resources.feed_title
 import com.neup.resources.post_detail_action_failed
 import com.neup.resources.post_detail_bookmark_failed
 import com.neup.resources.post_share_failed
@@ -69,6 +73,8 @@ private object FeedScreenDimens {
     val phoneHorizontalPadding = 16.dp
     val phoneTopPadding = 8.dp
     val phoneBottomPadding = 24.dp
+    val webHeaderTopPadding = 24.dp
+    val phoneHeaderTopPadding = 12.dp
     val webItemSpacing = 36.dp
     val phoneItemSpacing = 26.dp
     val filterRowSpacing = 8.dp
@@ -77,7 +83,7 @@ private object FeedScreenDimens {
 }
 
 private const val FIRST_PAGE = 1
-private const val LIST_START_INDEX = 1
+private const val LIST_START_INDEX = 2
 private const val SKELETON_CARD_COUNT = 3
 
 @Composable
@@ -143,6 +149,11 @@ private fun FeedContent(
     } else {
         FeedScreenDimens.webItemSpacing
     }
+    val headerTopPadding = if (isPhone) {
+        FeedScreenDimens.phoneHeaderTopPadding
+    } else {
+        FeedScreenDimens.webHeaderTopPadding
+    }
     val contentPadding = if (isPhone) {
         PaddingValues(
             start = FeedScreenDimens.phoneHorizontalPadding,
@@ -171,6 +182,14 @@ private fun FeedContent(
         verticalArrangement = Arrangement.spacedBy(itemSpacing),
         userScrollEnabled = uiState.loadState !is LoadState.Loading
     ) {
+        item {
+            NeupPageHeader(
+                title = stringResource(Res.string.feed_title),
+                modifier = Modifier.padding(top = headerTopPadding),
+                subtitle = stringResource(Res.string.feed_subtitle)
+            )
+        }
+
         item {
             FeedFilterSection(
                 selectedCategory = uiState.selectedCategory,

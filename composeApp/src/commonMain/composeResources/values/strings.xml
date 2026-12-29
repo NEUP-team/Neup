@@ -28,6 +28,8 @@
     <string name="menu_reaction">새 소식</string>
 
     <!-- 구경하기 -->
+    <string name="feed_title">누군가의 최애를 만나는 곳이에요</string>
+    <string name="feed_subtitle">내 최애처럼 아껴 주세요.</string>
     <string name="feed_filter_all">전체</string>
     <string name="feed_post_count">소개 글 %1$s개</string>
     <string name="feed_empty_message">이 조건에 맞는 소개 글이 아직 없어요.</string>
