@@ -30,7 +30,6 @@ import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupEmptyPlaceholder
 import com.neup.presentation.ui.component.NeupFilterChip
 import com.neup.presentation.ui.component.NeupFilterChipType
-import com.neup.presentation.ui.component.NeupLegalLinks
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
 import com.neup.presentation.ui.component.NeupPageBar
 import com.neup.presentation.ui.component.NeupPageHeader
@@ -240,13 +239,6 @@ private fun FeedContent(
                 LoadState.NotFound, LoadState.Failed -> {
                     item { NeupLoadFailedPlaceholder() }
                 }
-            }
-
-            item {
-                NeupLegalLinks(
-                    onTermsClick = { onAction(FeedUiAction.TermsClick) },
-                    onPrivacyPolicyClick = { onAction(FeedUiAction.PrivacyPolicyClick) }
-                )
             }
         }
 
