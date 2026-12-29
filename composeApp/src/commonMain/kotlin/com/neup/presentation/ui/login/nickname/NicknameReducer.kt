@@ -31,6 +31,11 @@ internal fun reduce(state: NicknameUiState, mutation: NicknameMutation): Nicknam
             )
         }
 
+        is NicknameMutation.ChangeableAtLoaded -> {
+            val changeableAt = mutation.changeableAt?.takeIf { it > mutation.now }
+            state.copy(changeableAt = changeableAt)
+        }
+
         is NicknameMutation.NicknameRejected -> state.copy(rejectedError = mutation.error)
     }
 

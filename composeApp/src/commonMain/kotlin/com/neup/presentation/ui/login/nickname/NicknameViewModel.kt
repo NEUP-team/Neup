@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
 class NicknameViewModel(
     private val mode: NicknameMode,
@@ -101,6 +102,12 @@ class NicknameViewModel(
             return
         }
 
+        val mutation = NicknameMutation.ChangeableAtLoaded(
+            changeableAt = loginState.nicknameChangeableAt,
+            now = Clock.System.now()
+        )
+        _uiState.update { reduce(it, mutation) }
+
         val nickname = loginState.nickname ?: return
         inputFieldState.setTextAndPlaceCursorAtEnd(nickname)
     }
@@ -143,6 +150,7 @@ class NicknameViewModel(
 
     private fun submitFailedEvent(code: String?): NicknameUiEvent = when (code) {
         NicknameErrorCode.WRITE_SUSPENDED -> NicknameUiEvent.ShowWriteSuspendedSnackbar
+        NicknameErrorCode.NICKNAME_CHANGE_LIMITED -> NicknameUiEvent.ShowChangeLimitedSnackbar
         NicknameErrorCode.TOO_MANY_REQUESTS -> NicknameUiEvent.ShowTooManyRequestsSnackbar
         NicknameErrorCode.DAILY_LIMIT_EXCEEDED -> NicknameUiEvent.ShowDailyLimitExceededSnackbar
         else -> NicknameUiEvent.ShowSubmitFailedSnackbar

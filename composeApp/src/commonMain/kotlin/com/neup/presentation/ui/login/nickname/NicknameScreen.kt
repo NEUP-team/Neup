@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,6 +28,7 @@ import com.neup.presentation.ui.component.NeupFieldError
 import com.neup.presentation.ui.component.NeupIconButton
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.component.NeupTextField
+import com.neup.presentation.ui.component.NeupTextFieldType
 import com.neup.presentation.ui.login.nickname.model.NicknameError
 import com.neup.presentation.ui.login.nickname.model.NicknameMode
 import com.neup.presentation.ui.login.nickname.model.NicknameUiAction
@@ -34,8 +36,11 @@ import com.neup.presentation.ui.login.nickname.model.NicknameUiEvent
 import com.neup.presentation.ui.login.nickname.model.NicknameUiState
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
+import com.neup.presentation.util.formatRemainingTime
 import com.neup.resources.Res
 import com.neup.resources.ic_arrow_back
+import com.neup.resources.nickname_change_limited
+import com.neup.resources.nickname_changeable_time
 import com.neup.resources.nickname_daily_limit_exceeded
 import com.neup.resources.nickname_duplicated_error
 import com.neup.resources.nickname_edit_done
@@ -57,6 +62,8 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 
 private object NicknameScreenDimens {
     val webHorizontalPadding = 24.dp
@@ -66,6 +73,7 @@ private object NicknameScreenDimens {
     val phoneVerticalPadding = 32.dp
     val phoneBackVerticalPadding = 16.dp
     val headerFormSpacing = 32.dp
+    val noticeTopPadding = 4.dp
     val fieldButtonSpacing = 12.dp
     val contentMaxWidth = 360.dp
 }
@@ -95,6 +103,10 @@ fun NicknameScreen(
 
                 NicknameUiEvent.ShowSubmitFailedSnackbar -> {
                     snackbar.show(getString(Res.string.nickname_submit_failed))
+                }
+
+                NicknameUiEvent.ShowChangeLimitedSnackbar -> {
+                    snackbar.show(getString(Res.string.nickname_change_limited))
                 }
 
                 NicknameUiEvent.ShowTooManyRequestsSnackbar -> {
@@ -143,6 +155,12 @@ private fun NicknameContent(
         Res.string.nickname_subtitle
     }
     val submitRes = if (isEditMode) Res.string.nickname_edit_submit else Res.string.nickname_submit
+    val fieldType = if (uiState.isChangeLimited) {
+        NeupTextFieldType.LOCKED
+    } else {
+        NeupTextFieldType.BOX
+    }
+    val changeableAt = uiState.changeableAt.takeIf { uiState.isChangeLimited }
     val onBackClick = { onAction(NicknameUiAction.BackClick) }
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -187,14 +205,30 @@ private fun NicknameContent(
                     state = inputFieldState,
                     placeholder = stringResource(Res.string.nickname_placeholder),
                     modifier = Modifier.fillMaxWidth(),
+                    enabled = !uiState.isChangeLimited,
+                    type = fieldType,
                     maxLength = NicknameUiState.NICKNAME_MAX_LENGTH,
                     onKeyboardAction = { onAction(NicknameUiAction.SubmitClick) }
                 )
 
-                NeupFieldError(
-                    message = stringResource(uiState.visibleError.messageRes()),
-                    isVisible = uiState.visibleError != null
-                )
+                if (changeableAt == null) {
+                    NeupFieldError(
+                        message = stringResource(uiState.visibleError.messageRes()),
+                        isVisible = uiState.visibleError != null
+                    )
+                } else {
+                    val remainingTimeText = formatRemainingTime(changeableAt)
+
+                    Text(
+                        text = stringResource(
+                            Res.string.nickname_changeable_time,
+                            remainingTimeText
+                        ),
+                        modifier = Modifier.padding(top = NicknameScreenDimens.noticeTopPadding),
+                        color = NeupTheme.colors.textMuted,
+                        style = NeupTheme.typography.bodySmRegular
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(NicknameScreenDimens.fieldButtonSpacing))
                 NeupButton(
@@ -288,6 +322,24 @@ private fun NicknameContentEditPhonePreview() {
                 isInputChanged = true
             ),
             inputFieldState = rememberTextFieldState("뜨개하는개구리"),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "아직 바꿀 수 없음")
+@Composable
+private fun NicknameContentChangeLimitedPreview() {
+    val changeableAt = Clock.System.now() + 28.days
+
+    NeupTheme {
+        NicknameContent(
+            uiState = NicknameUiState(
+                mode = NicknameMode.EDIT,
+                changeableAt = changeableAt,
+                isInputValid = true
+            ),
+            inputFieldState = rememberTextFieldState("뜨개구리"),
             onAction = {}
         )
     }
