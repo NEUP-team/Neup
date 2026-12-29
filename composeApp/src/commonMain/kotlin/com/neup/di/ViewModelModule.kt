@@ -46,28 +46,7 @@ val viewModelModule = module {
     }
     viewModel { FeedViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { SearchViewModel(get(), get()) }
-    viewModel { params ->
-        PostDetailViewModel(
-            savedStateHandle = get(),
-            getPostDetailUseCase = get(),
-            getRelatedPostsUseCase = get(),
-            getCommentsUseCase = get(),
-            sendThanksUseCase = get(),
-            cancelThanksUseCase = get(),
-            addBookmarkUseCase = get(),
-            removeBookmarkUseCase = get(),
-            createCommentUseCase = get(),
-            deleteCommentUseCase = get(),
-            deletePostUseCase = get(),
-            reportPostUseCase = get(),
-            reportCommentUseCase = get(),
-            loginSession = get(),
-            loginGuide = get(),
-            postChangeBus = get(),
-            uriHandler = params.get(),
-            postSharer = get()
-        )
-    }
+    viewModel { PostDetailViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { RelatedPostsViewModel(get(), get(), get()) }
     viewModel { MyPageViewModel(get(), get(), get(), get(), get()) }
     viewModel { MyPostsViewModel(get(), get()) }

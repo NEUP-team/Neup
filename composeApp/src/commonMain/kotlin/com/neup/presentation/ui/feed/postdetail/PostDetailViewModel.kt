@@ -3,7 +3,6 @@ package com.neup.presentation.ui.feed.postdetail
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.platform.UriHandler
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -28,6 +27,7 @@ import com.neup.presentation.LoginSession
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.RelatedPostSource
 import com.neup.presentation.analytics.trackEvent
+import com.neup.presentation.link.LinkOpener
 import com.neup.presentation.model.LoginState
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
@@ -75,7 +75,7 @@ class PostDetailViewModel(
     private val loginSession: LoginSession,
     private val loginGuide: LoginGuide,
     private val postChangeBus: PostChangeBus,
-    private val uriHandler: UriHandler,
+    private val linkOpener: LinkOpener,
     private val postSharer: PostSharer
 ) : ViewModel() {
     private val postId = savedStateHandle.toRoute<AppRoute.PostDetail>().postId
@@ -115,7 +115,7 @@ class PostDetailViewModel(
             is PostDetailUiAction.GuideToggle -> trackGuideOpen(state, action.guideOrder)
 
             is PostDetailUiAction.GuideLinkClick -> {
-                uriHandler.openUri(action.url)
+                linkOpener.open(action.url)
                 trackGuideOpen(state, action.guideOrder)
             }
 
