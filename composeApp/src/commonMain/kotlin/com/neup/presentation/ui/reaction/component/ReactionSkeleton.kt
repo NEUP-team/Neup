@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.neup.presentation.ui.component.neupShimmer
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 
@@ -47,7 +48,7 @@ fun ReactionSkeleton(modifier: Modifier = Modifier) {
         ReactionSkeletonDimens.webAvatarSize
     }
 
-    Column(modifier = modifier) {
+    Column(modifier = modifier.neupShimmer()) {
         repeat(SKELETON_ITEM_COUNT) {
             Row(
                 modifier = Modifier.padding(padding),

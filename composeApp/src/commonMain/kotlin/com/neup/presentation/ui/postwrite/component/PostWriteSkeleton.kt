@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.neup.presentation.ui.component.neupShimmer
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 
@@ -49,10 +50,10 @@ fun PostWriteSkeleton(modifier: Modifier = Modifier) {
     val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
 
     if (isPhone) {
-        SkeletonForm(modifier = modifier)
+        SkeletonForm(modifier = modifier.neupShimmer())
     } else {
         Row(
-            modifier = modifier,
+            modifier = modifier.neupShimmer(),
             horizontalArrangement = Arrangement.spacedBy(PostWriteSkeletonDimens.webColumnSpacing)
         ) {
             SkeletonForm(modifier = Modifier.weight(1f))

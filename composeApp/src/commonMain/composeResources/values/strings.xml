@@ -28,6 +28,8 @@
     <string name="menu_reaction">새 소식</string>
 
     <!-- 구경하기 -->
+    <string name="feed_title">누군가의 최애를 만나는 곳이에요</string>
+    <string name="feed_subtitle">내 최애처럼 아껴 주세요.</string>
     <string name="feed_filter_all">전체</string>
     <string name="feed_post_count">소개 글 %1$s개</string>
     <string name="feed_empty_message">이 조건에 맞는 소개 글이 아직 없어요.</string>
@@ -77,6 +79,8 @@
     <string name="post_detail_report_done">신고함</string>
     <string name="post_detail_report_title">이 소개를 신고할까요?</string>
     <string name="post_detail_report_message">신고한 사람은 알려지지 않아요.</string>
+    <string name="post_detail_report_reason_subject_bashing">최애 비난</string>
+    <string name="post_detail_report_reason_subject_bashing_description">최애를 일방적으로 비난하는 내용을 신고해요.</string>
     <string name="post_detail_report_reason_spam">광고·도배</string>
     <string name="post_detail_report_reason_abuse">욕설·비하·괴롭힘</string>
     <string name="post_detail_report_reason_sexual">음란</string>

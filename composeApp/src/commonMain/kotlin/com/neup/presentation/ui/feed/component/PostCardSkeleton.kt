@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.neup.presentation.ui.component.neupShimmer
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 
@@ -48,7 +49,11 @@ private const val LAST_LINE_WIDTH_FRACTION = 0.6f
 
 @Composable
 fun PostCardSkeleton(modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .neupShimmer()
+    ) {
         HorizontalDivider(
             thickness = PostCardSkeletonDimens.dividerThickness,
             color = NeupTheme.colors.borderDefault
