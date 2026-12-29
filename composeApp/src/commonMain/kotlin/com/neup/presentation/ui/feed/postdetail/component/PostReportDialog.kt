@@ -49,6 +49,8 @@ import com.neup.resources.post_detail_report_reason_other
 import com.neup.resources.post_detail_report_reason_personal_info
 import com.neup.resources.post_detail_report_reason_sexual
 import com.neup.resources.post_detail_report_reason_spam
+import com.neup.resources.post_detail_report_reason_subject_bashing
+import com.neup.resources.post_detail_report_reason_subject_bashing_description
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -64,7 +66,9 @@ private object PostReportDialogDimens {
     val spacing = 16.dp
     val textSpacing = 8.dp
     val reasonMinHeight = 46.dp
+    val reasonPadding = 8.dp
     val reasonSpacing = 12.dp
+    val reasonDescriptionStartPadding = 36.dp
     val buttonSpacing = 10.dp
 }
 
@@ -169,6 +173,7 @@ private fun PostReportForm(
             PostReportReason.entries.forEach { reason ->
                 PostReportReasonRow(
                     label = stringResource(reason.labelRes()),
+                    description = reason.descriptionRes()?.let { stringResource(it) },
                     selected = reason == selectedReason,
                     onClick = { onReasonSelect(reason) }
                 )
@@ -205,6 +210,7 @@ private fun PostReportForm(
 @Composable
 private fun PostReportReasonRow(
     label: String,
+    description: String?,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -215,7 +221,7 @@ private fun PostReportReasonRow(
         NeupTheme.typography.bodyLgRegular
     }
 
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .selectable(
@@ -225,27 +231,44 @@ private fun PostReportReasonRow(
                 role = Role.RadioButton,
                 onClick = onClick
             )
-            .heightIn(min = PostReportDialogDimens.reasonMinHeight),
-        horizontalArrangement = Arrangement.spacedBy(PostReportDialogDimens.reasonSpacing),
-        verticalAlignment = Alignment.CenterVertically
+            .heightIn(min = PostReportDialogDimens.reasonMinHeight)
+            .padding(vertical = PostReportDialogDimens.reasonPadding),
+        verticalArrangement = Arrangement.Center
     ) {
-        RadioButton(
-            selected = selected,
-            onClick = null,
-            colors = RadioButtonDefaults.colors(
-                selectedColor = NeupTheme.colors.primaryDefault,
-                unselectedColor = NeupTheme.colors.borderInput
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(PostReportDialogDimens.reasonSpacing),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RadioButton(
+                selected = selected,
+                onClick = null,
+                colors = RadioButtonDefaults.colors(
+                    selectedColor = NeupTheme.colors.primaryDefault,
+                    unselectedColor = NeupTheme.colors.borderInput
+                )
             )
-        )
-        Text(
-            text = label,
-            color = NeupTheme.colors.textDefault,
-            style = textStyle
-        )
+            Text(
+                text = label,
+                color = NeupTheme.colors.textDefault,
+                style = textStyle
+            )
+        }
+
+        description?.let {
+            Text(
+                text = it,
+                modifier = Modifier.padding(
+                    start = PostReportDialogDimens.reasonDescriptionStartPadding
+                ),
+                color = NeupTheme.colors.textMuted,
+                style = NeupTheme.typography.bodySmRegular
+            )
+        }
     }
 }
 
 private fun PostReportReason.labelRes(): StringResource = when (this) {
+    PostReportReason.SUBJECT_BASHING -> Res.string.post_detail_report_reason_subject_bashing
     PostReportReason.ABUSE -> Res.string.post_detail_report_reason_abuse
     PostReportReason.SPAM -> Res.string.post_detail_report_reason_spam
     PostReportReason.SEXUAL -> Res.string.post_detail_report_reason_sexual
@@ -253,6 +276,13 @@ private fun PostReportReason.labelRes(): StringResource = when (this) {
     PostReportReason.PERSONAL_INFO -> Res.string.post_detail_report_reason_personal_info
     PostReportReason.OTHER -> Res.string.post_detail_report_reason_other
 }
+
+private fun PostReportReason.descriptionRes(): StringResource? =
+    if (this == PostReportReason.SUBJECT_BASHING) {
+        Res.string.post_detail_report_reason_subject_bashing_description
+    } else {
+        null
+    }
 
 @Preview(name = "휴대폰, 고르기 전", showBackground = true, showSystemUi = true)
 @Composable

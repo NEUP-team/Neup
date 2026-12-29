@@ -77,6 +77,8 @@
     <string name="post_detail_report_done">신고함</string>
     <string name="post_detail_report_title">이 소개를 신고할까요?</string>
     <string name="post_detail_report_message">신고한 사람은 알려지지 않아요.</string>
+    <string name="post_detail_report_reason_subject_bashing">최애 비난</string>
+    <string name="post_detail_report_reason_subject_bashing_description">최애를 일방적으로 비난하는 내용을 신고해요.</string>
     <string name="post_detail_report_reason_spam">광고·도배</string>
     <string name="post_detail_report_reason_abuse">욕설·비하·괴롭힘</string>
     <string name="post_detail_report_reason_sexual">음란</string>
