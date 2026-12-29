@@ -31,6 +31,10 @@ sealed interface FeedUiAction {
 
     data object PageInputClick : StateOnly
 
+    data object WelcomeHideTodayClick : FeedUiAction
+
+    data object WelcomeCloseClick : FeedUiAction
+
     data object PageInputSubmit : FeedUiAction
 
     data object PageInputDismiss : FeedUiAction

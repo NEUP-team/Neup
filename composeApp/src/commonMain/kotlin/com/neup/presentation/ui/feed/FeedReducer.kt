@@ -61,6 +61,10 @@ internal fun reduce(state: FeedUiState, action: FeedUiAction): FeedUiState =
 
         FeedUiAction.PageInputClick -> state.copy(isPageInputDialogVisible = true)
 
+        FeedUiAction.WelcomeHideTodayClick -> state.copy(isWelcomeBarVisible = false)
+
+        FeedUiAction.WelcomeCloseClick -> state.copy(isWelcomeBarVisible = false)
+
         FeedUiAction.PageInputSubmit -> state.copy(isPageInputDialogVisible = false)
 
         FeedUiAction.PageInputDismiss -> state.copy(isPageInputDialogVisible = false)
@@ -189,6 +193,8 @@ internal fun reduce(state: FeedUiState, mutation: FeedMutation): FeedUiState {
             }
             state.copy(loadState = loadState)
         }
+
+        FeedMutation.WelcomeShown -> state.copy(isWelcomeBarVisible = true)
     }
 
     return if (mutation is FeedMutation.RequestFinished) {

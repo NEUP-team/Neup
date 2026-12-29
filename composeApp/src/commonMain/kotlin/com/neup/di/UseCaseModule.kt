@@ -27,6 +27,9 @@ import com.neup.domain.feature.post.usecase.UpdatePostUseCase
 import com.neup.domain.feature.user.usecase.GetMyInfoUseCase
 import com.neup.domain.feature.user.usecase.UpdateNicknameUseCase
 import com.neup.domain.feature.user.usecase.WithdrawUseCase
+import com.neup.domain.feature.welcome.usecase.CloseWelcomeUseCase
+import com.neup.domain.feature.welcome.usecase.HideWelcomeTodayUseCase
+import com.neup.domain.feature.welcome.usecase.IsWelcomeHiddenUseCase
 import org.koin.dsl.module
 
 val useCaseModule = module {
@@ -57,4 +60,7 @@ val useCaseModule = module {
     factory { GetMyInfoUseCase(get()) }
     factory { UpdateNicknameUseCase(get()) }
     factory { WithdrawUseCase(get()) }
+    factory { IsWelcomeHiddenUseCase(get()) }
+    factory { CloseWelcomeUseCase(get()) }
+    factory { HideWelcomeTodayUseCase(get()) }
 }

@@ -13,6 +13,7 @@ data class FeedUiState(
     val isRequesting: Boolean = false,
     val isListLoading: Boolean = false,
     val pageMoveCount: Int = 0,
+    val isWelcomeBarVisible: Boolean = false,
     val isPageInputDialogVisible: Boolean = false
 ) {
     internal val isPageRequestEnabled: Boolean

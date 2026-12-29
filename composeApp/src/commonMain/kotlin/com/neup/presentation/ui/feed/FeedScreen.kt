@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -34,6 +35,7 @@ import com.neup.presentation.ui.component.NeupPageBar
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.component.dialog.NeupPageInputDialog
 import com.neup.presentation.ui.feed.component.FeedCategoryTab
+import com.neup.presentation.ui.feed.component.FeedWelcomeBar
 import com.neup.presentation.ui.feed.component.PostActionBar
 import com.neup.presentation.ui.feed.component.PostCard
 import com.neup.presentation.ui.feed.component.PostCardSkeleton
@@ -175,59 +177,76 @@ private fun FeedContent(
         rememberLazyListState(initialFirstVisibleItemIndex = initialItemIndex)
     }
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        state = listState,
-        contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(itemSpacing),
-        userScrollEnabled = uiState.loadState !is LoadState.Loading
-    ) {
-        item {
-            NeupPageHeader(
-                title = stringResource(Res.string.feed_title),
-                modifier = Modifier.padding(top = headerTopPadding),
-                subtitle = stringResource(Res.string.feed_subtitle)
-            )
-        }
-
-        item {
-            FeedFilterSection(
-                selectedCategory = uiState.selectedCategory,
-                onCategoryClick = { category -> onAction(FeedUiAction.CategoryClick(category)) },
-                selectedHook = uiState.selectedHook,
-                onHookClick = { hook -> onAction(FeedUiAction.HookClick(hook)) }
-            )
-        }
-
-        when (val loadState = uiState.loadState) {
-            LoadState.Loading -> items(count = SKELETON_CARD_COUNT) { PostCardSkeleton() }
-
-            is LoadState.Loaded -> {
-                postItems(
-                    postPage = loadState.value,
-                    loggedInUserId = uiState.loggedInUserId,
-                    pageInputFieldState = pageInputFieldState,
-                    isListLoading = uiState.isListLoading,
-                    onClearFiltersClick = { onAction(FeedUiAction.ClearFiltersClick) },
-                    onPostClick = { postId -> onAction(FeedUiAction.PostClick(postId)) },
-                    onThanksClick = { postId -> onAction(FeedUiAction.ThanksClick(postId)) },
-                    onThanksCancelClick = { postId ->
-                        onAction(FeedUiAction.ThanksCancelClick(postId))
-                    },
-                    onShareClick = { postId -> onAction(FeedUiAction.ShareClick(postId)) },
-                    onBookmarkClick = { postId -> onAction(FeedUiAction.BookmarkClick(postId)) },
-                    onBookmarkCancelClick = { postId ->
-                        onAction(FeedUiAction.BookmarkCancelClick(postId))
-                    },
-                    onPageClick = { targetPage -> onAction(FeedUiAction.PageClick(targetPage)) },
-                    onPageInputClick = { onAction(FeedUiAction.PageInputClick) },
-                    onPageInputSubmit = { onAction(FeedUiAction.PageInputSubmit) }
+    Column(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            state = listState,
+            contentPadding = contentPadding,
+            verticalArrangement = Arrangement.spacedBy(itemSpacing),
+            userScrollEnabled = uiState.loadState !is LoadState.Loading
+        ) {
+            item {
+                NeupPageHeader(
+                    title = stringResource(Res.string.feed_title),
+                    modifier = Modifier.padding(top = headerTopPadding),
+                    subtitle = stringResource(Res.string.feed_subtitle)
                 )
             }
 
-            LoadState.NotFound, LoadState.Failed -> {
-                item { NeupLoadFailedPlaceholder() }
+            item {
+                FeedFilterSection(
+                    selectedCategory = uiState.selectedCategory,
+                    onCategoryClick = { category ->
+                        onAction(FeedUiAction.CategoryClick(category))
+                    },
+                    selectedHook = uiState.selectedHook,
+                    onHookClick = { hook -> onAction(FeedUiAction.HookClick(hook)) }
+                )
             }
+
+            when (val loadState = uiState.loadState) {
+                LoadState.Loading -> items(count = SKELETON_CARD_COUNT) { PostCardSkeleton() }
+
+                is LoadState.Loaded -> {
+                    postItems(
+                        postPage = loadState.value,
+                        loggedInUserId = uiState.loggedInUserId,
+                        pageInputFieldState = pageInputFieldState,
+                        isListLoading = uiState.isListLoading,
+                        onClearFiltersClick = { onAction(FeedUiAction.ClearFiltersClick) },
+                        onPostClick = { postId -> onAction(FeedUiAction.PostClick(postId)) },
+                        onThanksClick = { postId -> onAction(FeedUiAction.ThanksClick(postId)) },
+                        onThanksCancelClick = { postId ->
+                            onAction(FeedUiAction.ThanksCancelClick(postId))
+                        },
+                        onShareClick = { postId -> onAction(FeedUiAction.ShareClick(postId)) },
+                        onBookmarkClick = { postId ->
+                            onAction(FeedUiAction.BookmarkClick(postId))
+                        },
+                        onBookmarkCancelClick = { postId ->
+                            onAction(FeedUiAction.BookmarkCancelClick(postId))
+                        },
+                        onPageClick = { targetPage ->
+                            onAction(FeedUiAction.PageClick(targetPage))
+                        },
+                        onPageInputClick = { onAction(FeedUiAction.PageInputClick) },
+                        onPageInputSubmit = { onAction(FeedUiAction.PageInputSubmit) }
+                    )
+                }
+
+                LoadState.NotFound, LoadState.Failed -> {
+                    item { NeupLoadFailedPlaceholder() }
+                }
+            }
+        }
+
+        if (uiState.isWelcomeBarVisible) {
+            FeedWelcomeBar(
+                onHideTodayClick = { onAction(FeedUiAction.WelcomeHideTodayClick) },
+                onCloseClick = { onAction(FeedUiAction.WelcomeCloseClick) }
+            )
         }
     }
 
