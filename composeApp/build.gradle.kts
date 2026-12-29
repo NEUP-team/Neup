@@ -38,6 +38,10 @@ kotlin {
             implementation(projects.data)
         }
 
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
+
         wasmJsMain.dependencies {
             implementation(npm("mixpanel-browser", libs.versions.mixpanelBrowser.get()))
             implementation(npm("@sentry/browser", libs.versions.sentryBrowser.get()))

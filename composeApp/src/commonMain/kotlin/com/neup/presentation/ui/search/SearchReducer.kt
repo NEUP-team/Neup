@@ -55,7 +55,8 @@ internal fun reduce(state: SearchUiState, mutation: SearchMutation): SearchUiSta
                             subjectName = updatedPost.subjectName,
                             category = updatedPost.category,
                             reason = updatedPost.reason,
-                            hooks = updatedPost.hooks
+                            hooks = updatedPost.hooks,
+                            photoUrl = updatedPost.photoUrl
                         )
                     } else {
                         post

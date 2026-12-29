@@ -27,6 +27,7 @@ import io.ktor.http.contentType
 
 class PostApi(private val httpClient: NeupHttpClient) {
     internal suspend fun getPosts(
+        accessToken: String?,
         category: String?,
         hook: String?,
         keyword: String?,
@@ -34,6 +35,7 @@ class PostApi(private val httpClient: NeupHttpClient) {
         size: Int
     ): PostPageResponse =
         httpClient.client.get("/api/v1/posts") {
+            accessToken?.let { bearerAuth(it) }
             parameter("category", category)
             parameter("hook", hook)
             parameter("keyword", keyword)

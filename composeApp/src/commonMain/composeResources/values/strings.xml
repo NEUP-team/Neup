@@ -37,7 +37,7 @@
     <!-- 검색 -->
     <string name="search_placeholder">예: 뜨개질, 귀여운 인형</string>
     <string name="search_submit">검색</string>
-    <string name="search_guide">최애 이름이나 빠진 이유에 있는 말로 찾아보세요.</string>
+    <string name="search_guide">궁금한 최애를 찾아보세요.</string>
     <string name="search_load_failed_message">검색을 다시 눌러 주세요.</string>
     <string name="search_empty_message">‘%1$s’에 맞는 소개 글이 아직 없어요. 다른 말로 찾아보세요.</string>
 
