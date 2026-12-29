@@ -1,0 +1,67 @@
+package com.neup.presentation.ui.mypage.settings
+
+import com.neup.presentation.model.LoginState
+import com.neup.presentation.ui.mypage.settings.model.SettingsMutation
+import com.neup.presentation.ui.mypage.settings.model.SettingsUiAction
+import com.neup.presentation.ui.mypage.settings.model.SettingsUiState
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class SettingsReducerTest {
+    private val loggedInState = SettingsUiState(
+        loginState = LoginState.LoggedIn(
+            userId = 1L,
+            nickname = "모카",
+            isNicknameConfirmed = true
+        )
+    )
+
+    @Test
+    fun `로그아웃을 누르면 요청 중이 되고 실패하면 다시 누를 수 있다`() {
+        val requestingState = reduce(loggedInState, SettingsUiAction.LogoutClick)
+
+        assertTrue(requestingState.isRequesting)
+        assertEquals(requestingState, reduce(requestingState, SettingsUiAction.LogoutClick))
+        assertEquals(loggedInState, reduce(requestingState, SettingsMutation.RequestFailed))
+    }
+
+    @Test
+    fun `탈퇴는 확인을 눌러야 요청한다`() {
+        val openedState = reduce(loggedInState, SettingsUiAction.WithdrawalClick)
+        val dismissedState = reduce(openedState, SettingsUiAction.WithdrawalDismiss)
+        val confirmedState = reduce(openedState, SettingsUiAction.WithdrawalConfirm)
+
+        assertTrue(openedState.isWithdrawalDialogVisible)
+        assertFalse(openedState.isRequesting)
+        assertEquals(loggedInState, dismissedState)
+        assertFalse(confirmedState.isWithdrawalDialogVisible)
+        assertTrue(confirmedState.isRequesting)
+    }
+
+    @Test
+    fun `탈퇴에 실패하면 창은 닫힌 채 다시 시도할 수 있다`() {
+        val openedState = reduce(loggedInState, SettingsUiAction.WithdrawalClick)
+        val requestingState = reduce(openedState, SettingsUiAction.WithdrawalConfirm)
+
+        assertEquals(loggedInState, reduce(requestingState, SettingsMutation.RequestFailed))
+    }
+
+    @Test
+    fun `로그인 상태가 바뀌어도 진행 중인 요청은 풀리지 않는다`() {
+        val requestingState = loggedInState.copy(isRequesting = true)
+        val mutation = SettingsMutation.LoginStateChanged(LoginState.LoggedOut)
+
+        val changedState = reduce(requestingState, mutation)
+
+        assertEquals(LoginState.LoggedOut, changedState.loginState)
+        assertTrue(changedState.isRequesting)
+    }
+
+    @Test
+    fun `화면을 옮기는 누름은 상태를 바꾸지 않는다`() {
+        assertEquals(loggedInState, reduce(loggedInState, SettingsUiAction.BackClick))
+        assertEquals(loggedInState, reduce(loggedInState, SettingsUiAction.NicknameClick))
+    }
+}

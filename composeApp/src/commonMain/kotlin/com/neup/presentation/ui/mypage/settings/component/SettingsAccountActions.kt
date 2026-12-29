@@ -1,4 +1,4 @@
-package com.neup.presentation.ui.mypage.component
+package com.neup.presentation.ui.mypage.settings.component
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,18 +15,18 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
-import com.neup.resources.my_page_logout_button
-import com.neup.resources.my_page_nickname_button
-import com.neup.resources.my_page_withdrawal_button
+import com.neup.resources.settings_logout_button
+import com.neup.resources.settings_nickname_button
+import com.neup.resources.settings_withdrawal_button
 import org.jetbrains.compose.resources.stringResource
 
-private object MyPageAccountActionsDimens {
+private object SettingsAccountActionsDimens {
     val minHeight = 44.dp
     val spacing = 22.dp
 }
 
 @Composable
-fun MyPageAccountActions(
+fun SettingsAccountActions(
     isNicknameConfirmed: Boolean,
     isActionEnabled: Boolean,
     onNicknameClick: () -> Unit,
@@ -36,23 +36,23 @@ fun MyPageAccountActions(
 ) {
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(MyPageAccountActionsDimens.spacing)
+        horizontalArrangement = Arrangement.spacedBy(SettingsAccountActionsDimens.spacing)
     ) {
         if (!isNicknameConfirmed) {
-            MyPageAccountAction(
-                text = stringResource(Res.string.my_page_nickname_button),
+            SettingsAccountAction(
+                text = stringResource(Res.string.settings_nickname_button),
                 enabled = true,
                 onClick = onNicknameClick
             )
         }
 
-        MyPageAccountAction(
-            text = stringResource(Res.string.my_page_logout_button),
+        SettingsAccountAction(
+            text = stringResource(Res.string.settings_logout_button),
             enabled = isActionEnabled,
             onClick = onLogoutClick
         )
-        MyPageAccountAction(
-            text = stringResource(Res.string.my_page_withdrawal_button),
+        SettingsAccountAction(
+            text = stringResource(Res.string.settings_withdrawal_button),
             enabled = isActionEnabled,
             onClick = onWithdrawalClick
         )
@@ -60,7 +60,7 @@ fun MyPageAccountActions(
 }
 
 @Composable
-private fun MyPageAccountAction(
+private fun SettingsAccountAction(
     text: String,
     enabled: Boolean,
     onClick: () -> Unit,
@@ -68,7 +68,7 @@ private fun MyPageAccountAction(
 ) {
     Box(
         modifier = modifier
-            .heightIn(min = MyPageAccountActionsDimens.minHeight)
+            .heightIn(min = SettingsAccountActionsDimens.minHeight)
             .clickable(
                 interactionSource = null,
                 indication = null,
@@ -88,17 +88,17 @@ private fun MyPageAccountAction(
 
 @Preview
 @Composable
-private fun MyPageAccountActionsPreview() {
+private fun SettingsAccountActionsPreview() {
     NeupTheme {
         Column {
-            MyPageAccountActions(
+            SettingsAccountActions(
                 isNicknameConfirmed = true,
                 isActionEnabled = true,
                 onNicknameClick = {},
                 onLogoutClick = {},
                 onWithdrawalClick = {}
             )
-            MyPageAccountActions(
+            SettingsAccountActions(
                 isNicknameConfirmed = false,
                 isActionEnabled = true,
                 onNicknameClick = {},

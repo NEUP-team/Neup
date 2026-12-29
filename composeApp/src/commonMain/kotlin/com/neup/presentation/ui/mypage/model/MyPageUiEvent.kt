@@ -2,7 +2,7 @@ package com.neup.presentation.ui.mypage.model
 
 sealed interface MyPageUiEvent {
 
-    data object NavigateToNickname : MyPageUiEvent
+    data object NavigateToSettings : MyPageUiEvent
 
     data object NavigateToMyPosts : MyPageUiEvent
 
@@ -11,10 +11,4 @@ sealed interface MyPageUiEvent {
     data object NavigateToMyBookmarks : MyPageUiEvent
 
     data object ShowLoadFailedSnackbar : MyPageUiEvent
-
-    data object ShowLogoutFailedSnackbar : MyPageUiEvent
-
-    data object ShowWithdrawalFailedSnackbar : MyPageUiEvent
-
-    data object ShowTooManyRequestsSnackbar : MyPageUiEvent
 }

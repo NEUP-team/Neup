@@ -1,6 +1,7 @@
 package com.neup.presentation
 
 import com.neup.presentation.model.LoginState
+import com.neup.presentation.model.LogoutReason
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,8 +19,8 @@ class LoginSession {
         .map { loginState -> loginState is LoginState.LoggedIn }
         .distinctUntilChanged()
 
-    private val _withdrawals = MutableSharedFlow<Unit>()
-    val withdrawals: SharedFlow<Unit> = _withdrawals.asSharedFlow()
+    private val _logouts = MutableSharedFlow<LogoutReason>()
+    val logouts: SharedFlow<LogoutReason> = _logouts.asSharedFlow()
 
     fun update(loginState: LoginState) {
         _loginState.value = loginState
@@ -29,8 +30,8 @@ class LoginSession {
         _loginState.compareAndSet(expect = LoginState.Checking, update = loginState)
     }
 
-    suspend fun completeWithdrawal() {
+    suspend fun completeLogout(reason: LogoutReason) {
         update(LoginState.LoggedOut)
-        _withdrawals.emit(Unit)
+        _logouts.emit(reason)
     }
 }

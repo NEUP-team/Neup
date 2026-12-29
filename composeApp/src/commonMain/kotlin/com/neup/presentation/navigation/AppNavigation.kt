@@ -32,7 +32,8 @@ import com.neup.resources.login_guide_confirm
 import com.neup.resources.login_guide_dismiss
 import com.neup.resources.login_guide_message
 import com.neup.resources.login_guide_title
-import com.neup.resources.my_page_withdrawal_done
+import com.neup.resources.settings_logout_done
+import com.neup.resources.settings_withdrawal_done
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -83,8 +84,12 @@ fun AppNavigation(
 
                 AppUiEvent.NavigateToFeed -> navController.navigateToMenu(MenuItem.FEED)
 
+                AppUiEvent.ShowLoggedOutSnackbar -> {
+                    snackbar.show(getString(Res.string.settings_logout_done))
+                }
+
                 AppUiEvent.ShowWithdrawnSnackbar -> {
-                    snackbar.show(getString(Res.string.my_page_withdrawal_done))
+                    snackbar.show(getString(Res.string.settings_withdrawal_done))
                 }
             }
         }
@@ -171,6 +176,7 @@ fun AppNavigation(
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.MyPagePostDetail(postId))
                     },
+                    onNavigateToSettings = { navigateTo(AppRoute.Settings) },
                     onNavigateToNickname = navigateToNickname,
                     onNavigateToLogin = navigateToLogin,
                     onNavigateToMyPosts = { navigateTo(AppRoute.MyPosts) },

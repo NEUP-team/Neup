@@ -3,36 +3,16 @@ package com.neup.presentation.ui.mypage
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.mapLoaded
 import com.neup.presentation.ui.mypage.model.MyPageMutation
-import com.neup.presentation.ui.mypage.model.MyPageUiAction
 import com.neup.presentation.ui.mypage.model.MyPageUiState
 import com.neup.presentation.ui.mypage.model.updateBookmark
 
-internal fun reduce(state: MyPageUiState, action: MyPageUiAction): MyPageUiState =
-    when (action) {
-        is MyPageUiAction.SideEffectOnly -> state
-
-        MyPageUiAction.LogoutClick -> state.copy(isRequesting = true)
-
-        MyPageUiAction.WithdrawalClick -> state.copy(isWithdrawalDialogVisible = true)
-
-        MyPageUiAction.WithdrawalConfirm -> {
-            state.copy(isRequesting = true, isWithdrawalDialogVisible = false)
-        }
-
-        MyPageUiAction.WithdrawalDismiss -> state.copy(isWithdrawalDialogVisible = false)
-    }
-
-internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiState {
-    val reduced = when (mutation) {
-        MyPageMutation.RequestFailed -> state
-
+internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiState =
+    when (mutation) {
         is MyPageMutation.MyPageLoaded -> state.copy(loadState = LoadState.Loaded(mutation.data))
 
         MyPageMutation.MyPageLoadFailed -> state.copy(loadState = LoadState.Failed)
 
         is MyPageMutation.LoginStateChanged -> state.copy(loginState = mutation.loginState)
-
-        MyPageMutation.LoggedOut -> state
 
         is MyPageMutation.BookmarkChanged -> {
             val loadState = state.loadState.mapLoaded { data ->
@@ -77,6 +57,3 @@ internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiSta
             state.copy(loadState = loadState)
         }
     }
-
-    return if (mutation is MyPageMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
-}

@@ -6,5 +6,7 @@ sealed interface AppUiEvent {
 
     data object NavigateToFeed : AppUiEvent
 
+    data object ShowLoggedOutSnackbar : AppUiEvent
+
     data object ShowWithdrawnSnackbar : AppUiEvent
 }

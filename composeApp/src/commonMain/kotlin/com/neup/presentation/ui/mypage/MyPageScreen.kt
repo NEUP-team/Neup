@@ -24,12 +24,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neup.presentation.model.LoginState
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
+import com.neup.presentation.ui.component.NeupIconButton
 import com.neup.presentation.ui.component.NeupLoadFailedPlaceholder
-import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.mypage.component.MyBookmarkCard
-import com.neup.presentation.ui.mypage.component.MyPageAccountActions
 import com.neup.presentation.ui.mypage.component.MyPageListHeader
 import com.neup.presentation.ui.mypage.component.MyPageSkeleton
 import com.neup.presentation.ui.mypage.component.MyPageStatItem
@@ -46,12 +45,12 @@ import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.presentation.util.formatCount
 import com.neup.resources.Res
+import com.neup.resources.ic_settings
 import com.neup.resources.my_page_bookmark_count
 import com.neup.resources.my_page_bookmark_count_label
 import com.neup.resources.my_page_bookmarks_empty
 import com.neup.resources.my_page_bookmarks_title
 import com.neup.resources.my_page_load_failed
-import com.neup.resources.my_page_logout_failed
 import com.neup.resources.my_page_post_count
 import com.neup.resources.my_page_post_count_label
 import com.neup.resources.my_page_posts_empty_phone
@@ -59,12 +58,7 @@ import com.neup.resources.my_page_posts_empty_web
 import com.neup.resources.my_page_posts_title
 import com.neup.resources.my_page_thanks_count
 import com.neup.resources.my_page_thanks_count_label
-import com.neup.resources.my_page_withdrawal_confirm
-import com.neup.resources.my_page_withdrawal_dismiss
-import com.neup.resources.my_page_withdrawal_failed
-import com.neup.resources.my_page_withdrawal_message
-import com.neup.resources.my_page_withdrawal_title
-import com.neup.resources.too_many_requests
+import com.neup.resources.settings_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -89,7 +83,7 @@ private object MyPageScreenDimens {
 @Composable
 fun MyPageScreen(
     onNavigateToPostDetail: (Long) -> Unit,
-    onNavigateToNickname: () -> Unit,
+    onNavigateToSettings: () -> Unit,
     onNavigateToMyPosts: () -> Unit,
     onNavigateToMyBookmarks: () -> Unit,
     modifier: Modifier = Modifier,
@@ -102,7 +96,7 @@ fun MyPageScreen(
     LaunchedEffect(viewModel) {
         viewModel.uiEvent.collect { event ->
             when (event) {
-                MyPageUiEvent.NavigateToNickname -> onNavigateToNickname()
+                MyPageUiEvent.NavigateToSettings -> onNavigateToSettings()
 
                 MyPageUiEvent.NavigateToMyPosts -> onNavigateToMyPosts()
 
@@ -112,18 +106,6 @@ fun MyPageScreen(
 
                 MyPageUiEvent.ShowLoadFailedSnackbar -> {
                     snackbar.show(getString(Res.string.my_page_load_failed))
-                }
-
-                MyPageUiEvent.ShowLogoutFailedSnackbar -> {
-                    snackbar.show(getString(Res.string.my_page_logout_failed))
-                }
-
-                MyPageUiEvent.ShowWithdrawalFailedSnackbar -> {
-                    snackbar.show(getString(Res.string.my_page_withdrawal_failed))
-                }
-
-                MyPageUiEvent.ShowTooManyRequestsSnackbar -> {
-                    snackbar.show(getString(Res.string.too_many_requests))
                 }
             }
         }
@@ -160,8 +142,9 @@ private fun MyPageContent(
             userScrollEnabled = uiState.loadState !is LoadState.Loading
         ) {
             item {
-                MyPageTitle(
+                MyPageHeaderSection(
                     nickname = loggedInState?.nickname,
+                    onSettingsClick = { onAction(MyPageUiAction.SettingsClick) },
                     modifier = Modifier.padding(bottom = sectionPadding)
                 )
             }
@@ -194,23 +177,6 @@ private fun MyPageContent(
 
                 LoadState.NotFound, LoadState.Failed -> item { NeupLoadFailedPlaceholder() }
             }
-
-            loggedInState?.let {
-                item {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(top = sectionPadding),
-                        color = NeupTheme.colors.borderDefault
-                    )
-
-                    MyPageAccountActions(
-                        isNicknameConfirmed = it.isNicknameConfirmed,
-                        isActionEnabled = !uiState.isRequesting,
-                        onNicknameClick = { onAction(MyPageUiAction.NicknameClick) },
-                        onLogoutClick = { onAction(MyPageUiAction.LogoutClick) },
-                        onWithdrawalClick = { onAction(MyPageUiAction.WithdrawalClick) }
-                    )
-                }
-            }
         }
     } else {
         val sectionPadding = PaddingValues(
@@ -220,12 +186,9 @@ private fun MyPageContent(
         )
 
         Column(modifier = modifier.fillMaxSize()) {
-            MyPageWebHeaderSection(
-                loggedInState = loggedInState,
-                isActionEnabled = !uiState.isRequesting,
-                onNicknameClick = { onAction(MyPageUiAction.NicknameClick) },
-                onLogoutClick = { onAction(MyPageUiAction.LogoutClick) },
-                onWithdrawalClick = { onAction(MyPageUiAction.WithdrawalClick) },
+            MyPageHeaderSection(
+                nickname = loggedInState?.nickname,
+                onSettingsClick = { onAction(MyPageUiAction.SettingsClick) },
                 modifier = Modifier.padding(
                     start = MyPageScreenDimens.webHorizontalPadding,
                     top = MyPageScreenDimens.webTopPadding,
@@ -266,26 +229,12 @@ private fun MyPageContent(
             }
         }
     }
-
-    if (uiState.isWithdrawalDialogVisible) {
-        NeupConfirmDialog(
-            title = stringResource(Res.string.my_page_withdrawal_title),
-            message = stringResource(Res.string.my_page_withdrawal_message),
-            dismissText = stringResource(Res.string.my_page_withdrawal_dismiss),
-            confirmText = stringResource(Res.string.my_page_withdrawal_confirm),
-            onDismiss = { onAction(MyPageUiAction.WithdrawalDismiss) },
-            onConfirm = { onAction(MyPageUiAction.WithdrawalConfirm) }
-        )
-    }
 }
 
 @Composable
-private fun MyPageWebHeaderSection(
-    loggedInState: LoginState.LoggedIn?,
-    isActionEnabled: Boolean,
-    onNicknameClick: () -> Unit,
-    onLogoutClick: () -> Unit,
-    onWithdrawalClick: () -> Unit,
+private fun MyPageHeaderSection(
+    nickname: String?,
+    onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -293,19 +242,15 @@ private fun MyPageWebHeaderSection(
         verticalAlignment = Alignment.CenterVertically
     ) {
         MyPageTitle(
-            nickname = loggedInState?.nickname,
+            nickname = nickname,
             modifier = Modifier.weight(1f)
         )
 
-        loggedInState?.let {
-            MyPageAccountActions(
-                isNicknameConfirmed = it.isNicknameConfirmed,
-                isActionEnabled = isActionEnabled,
-                onNicknameClick = onNicknameClick,
-                onLogoutClick = onLogoutClick,
-                onWithdrawalClick = onWithdrawalClick
-            )
-        }
+        NeupIconButton(
+            icon = Res.drawable.ic_settings,
+            contentDescription = stringResource(Res.string.settings_title),
+            onClick = onSettingsClick
+        )
     }
 }
 
@@ -489,25 +434,6 @@ private fun MyPageContentPhonePreview() {
                     isNicknameConfirmed = true
                 ),
                 loadState = LoadState.Loaded(DummyData.dummyMyPage)
-            ),
-            onAction = {}
-        )
-    }
-}
-
-@Preview(name = "탈퇴 확인 창")
-@Composable
-private fun MyPageContentWithdrawalDialogPreview() {
-    NeupTheme {
-        MyPageContent(
-            uiState = MyPageUiState(
-                loginState = LoginState.LoggedIn(
-                    userId = 1L,
-                    nickname = "뜨개구리",
-                    isNicknameConfirmed = true
-                ),
-                loadState = LoadState.Loaded(DummyData.dummyMyPage),
-                isWithdrawalDialogVisible = true
             ),
             onAction = {}
         )
