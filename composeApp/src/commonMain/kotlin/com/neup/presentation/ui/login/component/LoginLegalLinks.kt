@@ -1,4 +1,4 @@
-package com.neup.presentation.ui.component
+package com.neup.presentation.ui.login.component
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,28 +20,21 @@ import com.neup.resources.legal_privacy_policy
 import com.neup.resources.legal_terms
 import org.jetbrains.compose.resources.stringResource
 
-object NeupLegalLinksDefaults {
-    const val TERMS_URL =
-        "https://cumbersome-garden-4a4.notion.site/445520b13f1f8166a568cc2f31c39957"
-    const val PRIVACY_POLICY_URL =
-        "https://cumbersome-garden-4a4.notion.site/445520b13f1f81bcbb4ee67b30d25eea"
-}
-
-private object NeupLegalLinksDimens {
+private object LoginLegalLinksDimens {
     val minHeight = 44.dp
     val spacing = 12.dp
     val dividerHeight = 12.dp
 }
 
 @Composable
-fun NeupLegalLinks(
+fun LoginLegalLinks(
     onTermsClick: () -> Unit,
     onPrivacyPolicyClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(NeupLegalLinksDimens.spacing),
+        horizontalArrangement = Arrangement.spacedBy(LoginLegalLinksDimens.spacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
         LegalLink(
@@ -50,7 +43,7 @@ fun NeupLegalLinks(
         )
 
         VerticalDivider(
-            modifier = Modifier.height(NeupLegalLinksDimens.dividerHeight),
+            modifier = Modifier.height(LoginLegalLinksDimens.dividerHeight),
             color = NeupTheme.colors.borderDefault
         )
 
@@ -69,7 +62,7 @@ private fun LegalLink(
 ) {
     Box(
         modifier = modifier
-            .heightIn(min = NeupLegalLinksDimens.minHeight)
+            .heightIn(min = LoginLegalLinksDimens.minHeight)
             .clickable(
                 interactionSource = null,
                 indication = null,
@@ -88,9 +81,9 @@ private fun LegalLink(
 
 @Preview
 @Composable
-private fun NeupLegalLinksPreview() {
+private fun LoginLegalLinksPreview() {
     NeupTheme {
-        NeupLegalLinks(
+        LoginLegalLinks(
             onTermsClick = {},
             onPrivacyPolicyClick = {}
         )

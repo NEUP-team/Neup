@@ -6,9 +6,9 @@ import com.neup.domain.common.exception.ApiErrorException
 import com.neup.domain.feature.auth.usecase.LogoutUseCase
 import com.neup.domain.feature.user.usecase.WithdrawUseCase
 import com.neup.presentation.LoginSession
+import com.neup.presentation.link.LegalUrls
 import com.neup.presentation.link.LinkOpener
 import com.neup.presentation.model.LogoutReason
-import com.neup.presentation.ui.component.NeupLegalLinksDefaults
 import com.neup.presentation.ui.mypage.settings.model.SettingsErrorCode
 import com.neup.presentation.ui.mypage.settings.model.SettingsMutation
 import com.neup.presentation.ui.mypage.settings.model.SettingsUiAction
@@ -53,10 +53,10 @@ class SettingsViewModel(
 
             SettingsUiAction.NicknameClick -> sendEvent(SettingsUiEvent.NavigateToNicknameEdit)
 
-            SettingsUiAction.TermsClick -> linkOpener.open(NeupLegalLinksDefaults.TERMS_URL)
+            SettingsUiAction.TermsClick -> linkOpener.open(LegalUrls.TERMS)
 
             SettingsUiAction.PrivacyPolicyClick -> {
-                linkOpener.open(NeupLegalLinksDefaults.PRIVACY_POLICY_URL)
+                linkOpener.open(LegalUrls.PRIVACY_POLICY)
             }
 
             SettingsUiAction.LogoutClick -> logout(state)
