@@ -9,4 +9,10 @@ kotlin {
     wasmJs {
         browser()
     }
+
+    sourceSets {
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
+    }
 }
