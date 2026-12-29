@@ -35,6 +35,10 @@
     <string name="feed_empty_message">이 조건에 맞는 소개 글이 아직 없어요.</string>
     <string name="feed_clear_filters">조건 지우기</string>
     <string name="feed_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>
+    <string name="feed_welcome_title">여기 있는 건 모두 누군가의 최애예요</string>
+    <string name="feed_welcome_message">취향이 달라도 따뜻하게 봐 주세요.</string>
+    <string name="feed_welcome_hide_today">오늘 그만 보기</string>
+    <string name="feed_welcome_close">닫기</string>
 
     <!-- 검색 -->
     <string name="search_placeholder">예: 뜨개질, 귀여운 인형</string>

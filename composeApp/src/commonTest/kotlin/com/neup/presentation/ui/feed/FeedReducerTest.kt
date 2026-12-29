@@ -130,6 +130,41 @@ class FeedReducerTest {
     }
 
     @Test
+    fun `안내 띠는 처음에 없고 닫거나 오늘 그만 보기를 누르면 사라진다`() {
+        val shownState = reduce(loadedState, FeedMutation.WelcomeShown)
+
+        assertFalse(FeedUiState().isWelcomeBarVisible)
+        assertTrue(shownState.isWelcomeBarVisible)
+        assertEquals(loadedState, reduce(shownState, FeedUiAction.WelcomeCloseClick))
+        assertEquals(loadedState, reduce(shownState, FeedUiAction.WelcomeHideTodayClick))
+    }
+
+    @Test
+    fun `안내 띠가 떠 있는 동안 목록을 불러오거나 조건을 바꿔도 띠는 남는다`() {
+        val shownState = reduce(loadedState, FeedMutation.WelcomeShown)
+        val filteredState = reduce(shownState, FeedUiAction.CategoryClick(PostCategory.HOBBY))
+        val mutations = listOf(
+            FeedMutation.PostsLoaded(postPage),
+            FeedMutation.PostsLoadFailed,
+            FeedMutation.LoginStateChanged(LoginState.LoggedOut)
+        )
+
+        assertTrue(filteredState.isWelcomeBarVisible)
+        mutations.forEach { mutation ->
+            assertTrue(reduce(shownState, mutation).isWelcomeBarVisible)
+        }
+    }
+
+    @Test
+    fun `안내 띠를 닫아도 진행 중인 요청은 그대로다`() {
+        val requestingState = loadedState.copy(isRequesting = true)
+        val shownState = reduce(requestingState, FeedMutation.WelcomeShown)
+
+        assertTrue(shownState.isRequesting)
+        assertEquals(requestingState, reduce(shownState, FeedUiAction.WelcomeCloseClick))
+    }
+
+    @Test
     fun `반응과 취소는 로그인 확인 중에도 시작하고 요청 중에는 다시 시작하지 않는다`() {
         val requestingState = loadedState.copy(isRequesting = true)
         val actions = listOf(

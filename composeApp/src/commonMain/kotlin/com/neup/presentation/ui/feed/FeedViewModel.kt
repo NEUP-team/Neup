@@ -10,6 +10,9 @@ import com.neup.domain.feature.post.usecase.CancelThanksUseCase
 import com.neup.domain.feature.post.usecase.GetPostsUseCase
 import com.neup.domain.feature.post.usecase.RemoveBookmarkUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
+import com.neup.domain.feature.welcome.usecase.CloseWelcomeUseCase
+import com.neup.domain.feature.welcome.usecase.HideWelcomeTodayUseCase
+import com.neup.domain.feature.welcome.usecase.IsWelcomeHiddenUseCase
 import com.neup.presentation.LoginGuide
 import com.neup.presentation.LoginSession
 import com.neup.presentation.analytics.AnalyticsEvent
@@ -43,6 +46,9 @@ class FeedViewModel(
     private val cancelThanksUseCase: CancelThanksUseCase,
     private val addBookmarkUseCase: AddBookmarkUseCase,
     private val removeBookmarkUseCase: RemoveBookmarkUseCase,
+    private val isWelcomeHiddenUseCase: IsWelcomeHiddenUseCase,
+    private val closeWelcomeUseCase: CloseWelcomeUseCase,
+    private val hideWelcomeTodayUseCase: HideWelcomeTodayUseCase,
     private val loginSession: LoginSession,
     private val loginGuide: LoginGuide,
     private val postChangeBus: PostChangeBus,
@@ -62,6 +68,7 @@ class FeedViewModel(
         observeLoginState()
         observePostChange()
         fetchPosts()
+        showWelcome()
     }
 
     fun onAction(action: FeedUiAction) {
@@ -99,6 +106,10 @@ class FeedViewModel(
             is FeedUiAction.BookmarkCancelClick -> removeBookmark(state, action.postId)
 
             is FeedUiAction.PageClick -> movePage(state, action.page)
+
+            FeedUiAction.WelcomeHideTodayClick -> hideWelcomeToday()
+
+            FeedUiAction.WelcomeCloseClick -> closeWelcome()
 
             FeedUiAction.PageInputSubmit -> submitPageInput(state)
 
@@ -192,6 +203,14 @@ class FeedViewModel(
                     _uiState.update { reduce(it, FeedMutation.PageLoadFailed) }
                     sendEvent(FeedUiEvent.ShowLoadFailedSnackbar)
                 }
+        }
+    }
+
+    private fun showWelcome() {
+        viewModelScope.launch {
+            if (!isWelcomeHiddenUseCase()) {
+                _uiState.update { reduce(it, FeedMutation.WelcomeShown) }
+            }
         }
     }
 
@@ -325,6 +344,14 @@ class FeedViewModel(
         if (!state.isPageRequestEnabled) return
 
         fetchPage(page)
+    }
+
+    private fun hideWelcomeToday() {
+        viewModelScope.launch { hideWelcomeTodayUseCase() }
+    }
+
+    private fun closeWelcome() {
+        viewModelScope.launch { closeWelcomeUseCase() }
     }
 
     private fun submitPageInput(state: FeedUiState) {
