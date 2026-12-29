@@ -17,7 +17,6 @@ import com.neup.presentation.model.LoginState
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
-import com.neup.presentation.ui.mypage.settings.component.SettingsAccountActions
 import com.neup.presentation.ui.mypage.settings.component.SettingsItem
 import com.neup.presentation.ui.mypage.settings.model.SettingsUiAction
 import com.neup.presentation.ui.mypage.settings.model.SettingsUiEvent
@@ -25,9 +24,11 @@ import com.neup.presentation.ui.mypage.settings.model.SettingsUiState
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
+import com.neup.resources.settings_logout_button
 import com.neup.resources.settings_logout_failed
 import com.neup.resources.settings_nickname_label
 import com.neup.resources.settings_title
+import com.neup.resources.settings_withdrawal_button
 import com.neup.resources.settings_withdrawal_confirm
 import com.neup.resources.settings_withdrawal_dismiss
 import com.neup.resources.settings_withdrawal_failed
@@ -46,7 +47,6 @@ private object SettingsScreenDimens {
     val phoneTopPadding = 16.dp
     val phoneBottomPadding = 24.dp
     val headerBottomPadding = 12.dp
-    val actionsTopPadding = 12.dp
 }
 
 @Composable
@@ -136,21 +136,27 @@ private fun SettingsContent(
         SettingsItem(
             title = stringResource(Res.string.settings_nickname_label),
             onClick = { onAction(SettingsUiAction.NicknameClick) },
-            value = loggedInState?.nickname
+            value = loggedInState?.nickname,
+            isArrowVisible = true
         )
 
         HorizontalDivider(color = NeupTheme.colors.borderDefault)
 
-        SettingsAccountActions(
-            isActionEnabled = !uiState.isRequesting,
-            onLogoutClick = { onAction(SettingsUiAction.LogoutClick) },
-            onWithdrawalClick = { onAction(SettingsUiAction.WithdrawalClick) },
-            modifier = Modifier.padding(
-                start = horizontalPadding,
-                top = SettingsScreenDimens.actionsTopPadding,
-                end = horizontalPadding
-            )
+        SettingsItem(
+            title = stringResource(Res.string.settings_logout_button),
+            onClick = { onAction(SettingsUiAction.LogoutClick) },
+            enabled = !uiState.isRequesting
         )
+
+        HorizontalDivider(color = NeupTheme.colors.borderDefault)
+
+        SettingsItem(
+            title = stringResource(Res.string.settings_withdrawal_button),
+            onClick = { onAction(SettingsUiAction.WithdrawalClick) },
+            enabled = !uiState.isRequesting
+        )
+
+        HorizontalDivider(color = NeupTheme.colors.borderDefault)
     }
 
     if (uiState.isWithdrawalDialogVisible) {

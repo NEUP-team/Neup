@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -25,6 +26,7 @@ import org.jetbrains.compose.resources.painterResource
 private object SettingsItemDimens {
     val webPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp)
     val phonePadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
+    val contentMinHeight = 45.dp
     val spacing = 12.dp
     val iconSize = 24.dp
 }
@@ -34,7 +36,9 @@ fun SettingsItem(
     title: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    value: String? = null
+    value: String? = null,
+    isArrowVisible: Boolean = false,
+    enabled: Boolean = true
 ) {
     val padding = if (NeupTheme.layoutType == NeupLayoutType.PHONE) {
         SettingsItemDimens.phonePadding
@@ -45,8 +49,9 @@ fun SettingsItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(padding),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(padding)
+            .heightIn(min = SettingsItemDimens.contentMinHeight),
         horizontalArrangement = Arrangement.spacedBy(SettingsItemDimens.spacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -64,12 +69,14 @@ fun SettingsItem(
             }
         }
 
-        Icon(
-            painter = painterResource(Res.drawable.ic_chevron_right),
-            contentDescription = null,
-            modifier = Modifier.size(SettingsItemDimens.iconSize),
-            tint = NeupTheme.colors.textMuted
-        )
+        if (isArrowVisible) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_chevron_right),
+                contentDescription = null,
+                modifier = Modifier.size(SettingsItemDimens.iconSize),
+                tint = NeupTheme.colors.textMuted
+            )
+        }
     }
 }
 
@@ -80,7 +87,8 @@ private fun SettingsItemWebPreview() {
         SettingsItem(
             title = "닉네임",
             onClick = {},
-            value = "뜨개구리"
+            value = "뜨개구리",
+            isArrowVisible = true
         )
     }
 }
@@ -92,17 +100,18 @@ private fun SettingsItemPhonePreview() {
         SettingsItem(
             title = "닉네임",
             onClick = {},
-            value = "뜨개구리"
+            value = "뜨개구리",
+            isArrowVisible = true
         )
     }
 }
 
-@Preview(name = "값 없음")
+@Preview(name = "제목만")
 @Composable
-private fun SettingsItemEmptyPreview() {
+private fun SettingsItemTitleOnlyPreview() {
     NeupTheme {
         SettingsItem(
-            title = "닉네임",
+            title = "로그아웃",
             onClick = {}
         )
     }
