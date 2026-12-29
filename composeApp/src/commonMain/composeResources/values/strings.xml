@@ -22,6 +22,7 @@
 
     <!-- 메뉴 -->
     <string name="menu_feed">구경하기</string>
+    <string name="menu_search">검색</string>
     <string name="menu_my_page">나의 최애들</string>
     <string name="menu_post_write">내 최애 소개하기</string>
     <string name="menu_reaction">새 소식</string>
@@ -32,6 +33,13 @@
     <string name="feed_empty_message">이 조건에 맞는 소개 글이 아직 없어요.</string>
     <string name="feed_clear_filters">조건 지우기</string>
     <string name="feed_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>
+
+    <!-- 검색 -->
+    <string name="search_placeholder">예: 뜨개질, 귀여운 인형</string>
+    <string name="search_submit">검색</string>
+    <string name="search_guide">최애 이름이나 빠진 이유에 있는 말로 찾아보세요.</string>
+    <string name="search_load_failed_message">검색을 다시 눌러 주세요.</string>
+    <string name="search_empty_message">‘%1$s’에 맞는 소개 글이 아직 없어요. 다른 말로 찾아보세요.</string>
 
     <!-- 소개 글 -->
     <string name="post_author_favorite">%1$s의 최애</string>

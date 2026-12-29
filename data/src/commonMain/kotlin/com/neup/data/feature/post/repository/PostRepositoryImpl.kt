@@ -26,6 +26,7 @@ class PostRepositoryImpl(
     override suspend fun getPosts(
         category: String?,
         hook: String?,
+        keyword: String?,
         page: Int,
         size: Int
     ): Result<PostPageBoard> =
@@ -33,6 +34,7 @@ class PostRepositoryImpl(
             postApi.getPosts(
                 category = category,
                 hook = hook,
+                keyword = keyword,
                 page = page,
                 size = size
             ).toDomainModel()

@@ -39,11 +39,14 @@ import com.neup.resources.ic_menu_my_page_filled
 import com.neup.resources.ic_menu_post_write
 import com.neup.resources.ic_menu_reaction
 import com.neup.resources.ic_menu_reaction_filled
+import com.neup.resources.ic_menu_search
+import com.neup.resources.ic_menu_search_filled
 import com.neup.resources.login_title
 import com.neup.resources.menu_feed
 import com.neup.resources.menu_my_page
 import com.neup.resources.menu_post_write
 import com.neup.resources.menu_reaction
+import com.neup.resources.menu_search
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -62,7 +65,9 @@ private object NeupMenuScaffoldDimens {
     val dividerThickness = 1.dp
 }
 
-private val topBarIconMenus = listOf(MenuItem.REACTION, MenuItem.MY_PAGE)
+private val topBarIconMenus = listOf(MenuItem.SEARCH, MenuItem.REACTION, MenuItem.MY_PAGE)
+
+private val phoneTopBarIconMenus = listOf(MenuItem.SEARCH, MenuItem.REACTION)
 
 private val bottomBarMenus = listOf(MenuItem.FEED, MenuItem.POST_WRITE, MenuItem.MY_PAGE)
 
@@ -217,13 +222,15 @@ private fun NeupMenuPhoneTopBar(
                     ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    NeupMenuIconItem(
-                        selected = selectedMenu == MenuItem.REACTION,
-                        onClick = { onMenuClick(MenuItem.REACTION) },
-                        item = MenuItem.REACTION,
-                        modifier = Modifier.size(NeupMenuScaffoldDimens.topBarItemMinHeight),
-                        hasBadge = hasNewReaction
-                    )
+                    phoneTopBarIconMenus.forEach { item ->
+                        NeupMenuIconItem(
+                            selected = selectedMenu == item,
+                            onClick = { onMenuClick(item) },
+                            item = item,
+                            modifier = Modifier.size(NeupMenuScaffoldDimens.topBarItemMinHeight),
+                            hasBadge = item == MenuItem.REACTION && hasNewReaction
+                        )
+                    }
 
                     if (isLoginVisible) {
                         NeupButton(
@@ -336,6 +343,7 @@ private fun NeupMenuIconItem(
 
 private fun MenuItem.labelRes(): StringResource = when (this) {
     MenuItem.FEED -> Res.string.menu_feed
+    MenuItem.SEARCH -> Res.string.menu_search
     MenuItem.MY_PAGE -> Res.string.menu_my_page
     MenuItem.POST_WRITE -> Res.string.menu_post_write
     MenuItem.REACTION -> Res.string.menu_reaction
@@ -343,6 +351,7 @@ private fun MenuItem.labelRes(): StringResource = when (this) {
 
 private fun MenuItem.iconRes(): DrawableResource = when (this) {
     MenuItem.FEED -> Res.drawable.ic_menu_feed
+    MenuItem.SEARCH -> Res.drawable.ic_menu_search
     MenuItem.MY_PAGE -> Res.drawable.ic_menu_my_page
     MenuItem.POST_WRITE -> Res.drawable.ic_menu_post_write
     MenuItem.REACTION -> Res.drawable.ic_menu_reaction
@@ -350,6 +359,7 @@ private fun MenuItem.iconRes(): DrawableResource = when (this) {
 
 private fun MenuItem.selectedIconRes(): DrawableResource = when (this) {
     MenuItem.FEED -> Res.drawable.ic_menu_feed_filled
+    MenuItem.SEARCH -> Res.drawable.ic_menu_search_filled
     MenuItem.MY_PAGE -> Res.drawable.ic_menu_my_page_filled
     MenuItem.POST_WRITE -> Res.drawable.ic_menu_post_write
     MenuItem.REACTION -> Res.drawable.ic_menu_reaction_filled

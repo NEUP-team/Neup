@@ -7,11 +7,13 @@ class GetPostsUseCase(private val postRepository: PostRepository) {
     suspend operator fun invoke(
         category: String?,
         hook: String?,
+        keyword: String? = null,
         page: Int = 1,
         size: Int = 24
     ): Result<PostPageBoard> = postRepository.getPosts(
         category = category,
         hook = hook,
+        keyword = keyword,
         page = page,
         size = size
     )

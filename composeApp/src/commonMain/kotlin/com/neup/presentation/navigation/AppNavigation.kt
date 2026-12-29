@@ -26,6 +26,7 @@ import com.neup.presentation.ui.mypage.myPageGraph
 import com.neup.presentation.ui.notfound.notFoundGraph
 import com.neup.presentation.ui.postwrite.postWriteGraph
 import com.neup.presentation.ui.reaction.reactionGraph
+import com.neup.presentation.ui.search.searchGraph
 import com.neup.resources.Res
 import com.neup.resources.login_guide_confirm
 import com.neup.resources.login_guide_dismiss
@@ -149,6 +150,7 @@ fun AppNavigation(
                         navigateBackOrTo(AppRoute.PostDetail(postId))
                     }
                 )
+                searchGraph()
                 myPageGraph(
                     loginState = { uiState.loginState },
                     onNavigateToPostDetail = { postId ->

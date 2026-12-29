@@ -29,12 +29,14 @@ class PostApi(private val httpClient: NeupHttpClient) {
     internal suspend fun getPosts(
         category: String?,
         hook: String?,
+        keyword: String?,
         page: Int,
         size: Int
     ): PostPageResponse =
         httpClient.client.get("/api/v1/posts") {
             parameter("category", category)
             parameter("hook", hook)
+            parameter("keyword", keyword)
             parameter("page", page)
             parameter("size", size)
         }.body()

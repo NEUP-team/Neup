@@ -13,6 +13,10 @@ sealed interface AppRoute {
     data object Feed : AppRoute
 
     @Serializable
+    @SerialName("search")
+    data object Search : AppRoute
+
+    @Serializable
     @SerialName("my-page")
     data object MyPage : AppRoute
 

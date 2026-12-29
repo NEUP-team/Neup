@@ -23,7 +23,10 @@ private object NeupLoadFailedPlaceholderDimens {
 }
 
 @Composable
-fun NeupLoadFailedPlaceholder(modifier: Modifier = Modifier) {
+fun NeupLoadFailedPlaceholder(
+    modifier: Modifier = Modifier,
+    message: String = stringResource(Res.string.load_failed_message)
+) {
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -37,7 +40,7 @@ fun NeupLoadFailedPlaceholder(modifier: Modifier = Modifier) {
             style = NeupTheme.typography.headingSmExtraBold
         )
         Text(
-            text = stringResource(Res.string.load_failed_message),
+            text = message,
             color = NeupTheme.colors.textMuted,
             textAlign = TextAlign.Center,
             style = NeupTheme.typography.bodySmRegular

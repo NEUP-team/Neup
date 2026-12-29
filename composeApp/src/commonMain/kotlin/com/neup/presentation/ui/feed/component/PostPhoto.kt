@@ -13,6 +13,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.feed.PostPhotoEmbed
+import com.neup.presentation.ui.feed.model.PostMediaType
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 
@@ -21,17 +22,19 @@ private object PostPhotoDimens {
     val radius = 14.dp
 }
 
-private const val PHONE_ASPECT_RATIO = 4f / 3f
+private const val CARD_ASPECT_RATIO = 4f / 3f
 
 @Composable
 fun PostPhoto(
     url: String,
     description: String,
     onLoadFail: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    type: PostMediaType = PostMediaType.WIDE
 ) {
-    val sizeModifier = if (NeupTheme.layoutType == NeupLayoutType.PHONE) {
-        Modifier.aspectRatio(PHONE_ASPECT_RATIO)
+    val isPhone = NeupTheme.layoutType == NeupLayoutType.PHONE
+    val sizeModifier = if (isPhone || type == PostMediaType.CARD) {
+        Modifier.aspectRatio(CARD_ASPECT_RATIO)
     } else {
         Modifier.height(PostPhotoDimens.webHeight)
     }
@@ -72,6 +75,19 @@ private fun PostPhotoPhonePreview() {
             url = "https://example.com/knitting.jpg",
             description = "뜨개질",
             onLoadFail = {}
+        )
+    }
+}
+
+@Preview(name = "카드")
+@Composable
+private fun PostPhotoCardPreview() {
+    NeupTheme {
+        PostPhoto(
+            url = "https://example.com/knitting.jpg",
+            description = "뜨개질",
+            onLoadFail = {},
+            type = PostMediaType.CARD
         )
     }
 }
