@@ -9,6 +9,8 @@ import com.neup.presentation.navigation.dropUnlessResumedWith
 import com.neup.presentation.ui.component.NeupLoginRequired
 import com.neup.presentation.ui.feed.postdetail.PostDetailScreen
 import com.neup.presentation.ui.feed.relatedposts.RelatedPostsScreen
+import com.neup.presentation.ui.login.nickname.NicknameScreen
+import com.neup.presentation.ui.login.nickname.model.NicknameMode
 import com.neup.presentation.ui.mypage.mybookmarks.MyBookmarksScreen
 import com.neup.presentation.ui.mypage.myposts.MyPostsScreen
 import com.neup.presentation.ui.mypage.settings.SettingsScreen
@@ -19,6 +21,7 @@ import com.neup.resources.menu_my_page
 import com.neup.resources.my_page_bookmarks_title
 import com.neup.resources.my_page_login_guide
 import com.neup.resources.my_page_posts_title
+import com.neup.resources.nickname_edit_title
 import com.neup.resources.settings_login_guide
 import com.neup.resources.settings_title
 import org.jetbrains.compose.resources.stringResource
@@ -27,11 +30,12 @@ fun NavGraphBuilder.myPageGraph(
     loginState: () -> LoginState,
     onNavigateToPostDetail: (Long) -> Unit,
     onNavigateToSettings: () -> Unit,
-    onNavigateToNickname: () -> Unit,
+    onNavigateToNicknameEdit: () -> Unit,
     onNavigateToLogin: () -> Unit,
     onNavigateToMyPosts: () -> Unit,
     onNavigateToMyBookmarks: () -> Unit,
     onNavigateBack: () -> Unit,
+    onNavigateBackToSettings: () -> Unit,
     onNavigateToPostEdit: (Long) -> Unit,
     onNavigateToRelatedPosts: (Long) -> Unit,
     onNavigateToFeed: () -> Unit,
@@ -99,7 +103,23 @@ fun NavGraphBuilder.myPageGraph(
         ) {
             SettingsScreen(
                 onNavigateBack = dropUnlessResumed { onNavigateBack() },
-                onNavigateToNickname = dropUnlessResumed { onNavigateToNickname() }
+                onNavigateToNicknameEdit = dropUnlessResumed { onNavigateToNicknameEdit() }
+            )
+        }
+    }
+
+    composable<AppRoute.NicknameEdit> {
+        NeupLoginRequired(
+            loginState = loginState(),
+            title = stringResource(Res.string.nickname_edit_title),
+            guideMessage = stringResource(Res.string.settings_login_guide),
+            onLoginClick = dropUnlessResumed { onNavigateToLogin() },
+            onBackClick = dropUnlessResumed { onNavigateBackToSettings() }
+        ) {
+            NicknameScreen(
+                mode = NicknameMode.EDIT,
+                onNavigateBack = onNavigateBackToSettings,
+                onNavigateToLogin = onNavigateToLogin
             )
         }
     }

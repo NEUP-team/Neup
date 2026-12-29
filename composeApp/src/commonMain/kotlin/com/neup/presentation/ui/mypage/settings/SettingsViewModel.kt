@@ -48,7 +48,7 @@ class SettingsViewModel(
 
             SettingsUiAction.BackClick -> sendEvent(SettingsUiEvent.NavigateBack)
 
-            SettingsUiAction.NicknameClick -> sendEvent(SettingsUiEvent.NavigateToNickname)
+            SettingsUiAction.NicknameClick -> sendEvent(SettingsUiEvent.NavigateToNicknameEdit)
 
             SettingsUiAction.LogoutClick -> logout(state)
 

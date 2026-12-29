@@ -1,6 +1,7 @@
 package com.neup.presentation.ui.login.nickname
 
 import com.neup.presentation.ui.login.nickname.model.NicknameError
+import com.neup.presentation.ui.login.nickname.model.NicknameMode
 import com.neup.presentation.ui.login.nickname.model.NicknameMutation
 import com.neup.presentation.ui.login.nickname.model.NicknameUiAction
 import com.neup.presentation.ui.login.nickname.model.NicknameUiState
@@ -58,7 +59,8 @@ class NicknameReducerTest {
         val rejection = NicknameMutation.NicknameRejected(NicknameError.DUPLICATED)
 
         val rejectedState = reduce(requestingState, rejection)
-        val editedState = reduce(rejectedState, NicknameMutation.InputEdited(isValid = true))
+        val mutation = NicknameMutation.InputEdited(isValid = true, isChanged = true)
+        val editedState = reduce(rejectedState, mutation)
 
         assertFalse(rejectedState.isRequesting)
         assertEquals(NicknameError.DUPLICATED, rejectedState.visibleError)
@@ -70,8 +72,58 @@ class NicknameReducerTest {
     fun `저장을 누른 뒤에는 틀리게 고치면 바로 형식 오류를 보여 준다`() {
         val submittedState = reduce(validState, NicknameUiAction.SubmitClick)
 
-        val editedState = reduce(submittedState, NicknameMutation.InputEdited(isValid = false))
+        val mutation = NicknameMutation.InputEdited(isValid = false, isChanged = true)
+        val editedState = reduce(submittedState, mutation)
 
         assertEquals(NicknameError.FORMAT, editedState.visibleError)
+    }
+
+    @Test
+    fun `처음 정할 때는 채워진 닉네임 그대로도 저장할 수 있다`() {
+        val mutation = NicknameMutation.InputEdited(isValid = true, isChanged = false)
+        val filledState = reduce(NicknameUiState(mode = NicknameMode.SET), mutation)
+
+        assertTrue(filledState.isSubmitEnabled)
+        assertTrue(reduce(filledState, NicknameUiAction.SubmitClick).isRequesting)
+    }
+
+    @Test
+    fun `바꿀 때는 지금 닉네임 그대로면 저장할 수 없고 눌러도 상태가 바뀌지 않는다`() {
+        val mutation = NicknameMutation.InputEdited(isValid = true, isChanged = false)
+        val filledState = reduce(NicknameUiState(mode = NicknameMode.EDIT), mutation)
+
+        assertFalse(filledState.isSubmitEnabled)
+        assertFalse(filledState.isSubmittable)
+        assertEquals(filledState, reduce(filledState, NicknameUiAction.SubmitClick))
+    }
+
+    @Test
+    fun `고쳤다가 지금 닉네임으로 되돌리면 다시 저장할 수 없다`() {
+        val editedMutation = NicknameMutation.InputEdited(isValid = true, isChanged = true)
+        val restoredMutation = NicknameMutation.InputEdited(isValid = true, isChanged = false)
+
+        val editedState = reduce(NicknameUiState(mode = NicknameMode.EDIT), editedMutation)
+        val restoredState = reduce(editedState, restoredMutation)
+
+        assertTrue(editedState.isSubmitEnabled)
+        assertFalse(restoredState.isSubmitEnabled)
+    }
+
+    @Test
+    fun `쓸 수 없는 말이 거절되면 오류를 보여 주고 고치면 지운다`() {
+        val requestingState = reduce(validState, NicknameUiAction.SubmitClick)
+        val rejection = NicknameMutation.NicknameRejected(NicknameError.NOT_ALLOWED)
+        val mutation = NicknameMutation.InputEdited(isValid = true, isChanged = true)
+
+        val rejectedState = reduce(requestingState, rejection)
+
+        assertEquals(NicknameError.NOT_ALLOWED, rejectedState.visibleError)
+        assertFalse(rejectedState.isRequesting)
+        assertNull(reduce(rejectedState, mutation).visibleError)
+    }
+
+    @Test
+    fun `뒤로 가기는 상태를 바꾸지 않는다`() {
+        assertEquals(validState, reduce(validState, NicknameUiAction.BackClick))
     }
 }

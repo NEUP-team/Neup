@@ -37,7 +37,13 @@ val viewModelModule = module {
             loginSession = get()
         )
     }
-    viewModel { NicknameViewModel(get(), get()) }
+    viewModel { params ->
+        NicknameViewModel(
+            mode = params.get(),
+            updateNicknameUseCase = get(),
+            loginSession = get()
+        )
+    }
     viewModel { FeedViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { SearchViewModel(get(), get()) }
     viewModel { params ->

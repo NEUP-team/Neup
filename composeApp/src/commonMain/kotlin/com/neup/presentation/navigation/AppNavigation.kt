@@ -68,10 +68,6 @@ fun AppNavigation(
         browserNavigation.saveReturnRoute()
         navigateTo(AppRoute.Login)
     }
-    val navigateToNickname: () -> Unit = {
-        browserNavigation.clearReturnRoute()
-        navigateTo(AppRoute.Nickname)
-    }
 
     LaunchedEffect(navController, browserNavigation, leaveConfirmation) {
         browserNavigation.bind(navController, leaveConfirmation)
@@ -177,11 +173,12 @@ fun AppNavigation(
                         navigateTo(AppRoute.MyPagePostDetail(postId))
                     },
                     onNavigateToSettings = { navigateTo(AppRoute.Settings) },
-                    onNavigateToNickname = navigateToNickname,
+                    onNavigateToNicknameEdit = { navigateTo(AppRoute.NicknameEdit) },
                     onNavigateToLogin = navigateToLogin,
                     onNavigateToMyPosts = { navigateTo(AppRoute.MyPosts) },
                     onNavigateToMyBookmarks = { navigateTo(AppRoute.MyBookmarks) },
                     onNavigateBack = { navigateBackOrTo(MenuItem.MY_PAGE.route) },
+                    onNavigateBackToSettings = { navigateBackOrTo(AppRoute.Settings) },
                     onNavigateToPostEdit = { postId ->
                         navigateTo(AppRoute.MyPagePostEdit(postId))
                     },

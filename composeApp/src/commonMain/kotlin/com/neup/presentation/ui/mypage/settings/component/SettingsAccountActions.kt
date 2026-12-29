@@ -3,7 +3,6 @@ package com.neup.presentation.ui.mypage.settings.component
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
@@ -16,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
 import com.neup.resources.settings_logout_button
-import com.neup.resources.settings_nickname_button
 import com.neup.resources.settings_withdrawal_button
 import org.jetbrains.compose.resources.stringResource
 
@@ -27,9 +25,7 @@ private object SettingsAccountActionsDimens {
 
 @Composable
 fun SettingsAccountActions(
-    isNicknameConfirmed: Boolean,
     isActionEnabled: Boolean,
-    onNicknameClick: () -> Unit,
     onLogoutClick: () -> Unit,
     onWithdrawalClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -38,14 +34,6 @@ fun SettingsAccountActions(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(SettingsAccountActionsDimens.spacing)
     ) {
-        if (!isNicknameConfirmed) {
-            SettingsAccountAction(
-                text = stringResource(Res.string.settings_nickname_button),
-                enabled = true,
-                onClick = onNicknameClick
-            )
-        }
-
         SettingsAccountAction(
             text = stringResource(Res.string.settings_logout_button),
             enabled = isActionEnabled,
@@ -90,21 +78,10 @@ private fun SettingsAccountAction(
 @Composable
 private fun SettingsAccountActionsPreview() {
     NeupTheme {
-        Column {
-            SettingsAccountActions(
-                isNicknameConfirmed = true,
-                isActionEnabled = true,
-                onNicknameClick = {},
-                onLogoutClick = {},
-                onWithdrawalClick = {}
-            )
-            SettingsAccountActions(
-                isNicknameConfirmed = false,
-                isActionEnabled = true,
-                onNicknameClick = {},
-                onLogoutClick = {},
-                onWithdrawalClick = {}
-            )
-        }
+        SettingsAccountActions(
+            isActionEnabled = true,
+            onLogoutClick = {},
+            onWithdrawalClick = {}
+        )
     }
 }

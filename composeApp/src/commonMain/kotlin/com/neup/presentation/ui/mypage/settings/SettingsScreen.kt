@@ -18,6 +18,7 @@ import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
 import com.neup.presentation.ui.mypage.settings.component.SettingsAccountActions
+import com.neup.presentation.ui.mypage.settings.component.SettingsItem
 import com.neup.presentation.ui.mypage.settings.model.SettingsUiAction
 import com.neup.presentation.ui.mypage.settings.model.SettingsUiEvent
 import com.neup.presentation.ui.mypage.settings.model.SettingsUiState
@@ -25,6 +26,7 @@ import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
 import com.neup.resources.settings_logout_failed
+import com.neup.resources.settings_nickname_label
 import com.neup.resources.settings_title
 import com.neup.resources.settings_withdrawal_confirm
 import com.neup.resources.settings_withdrawal_dismiss
@@ -50,7 +52,7 @@ private object SettingsScreenDimens {
 @Composable
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
-    onNavigateToNickname: () -> Unit,
+    onNavigateToNicknameEdit: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = koinViewModel()
 ) {
@@ -63,7 +65,7 @@ fun SettingsScreen(
             when (event) {
                 SettingsUiEvent.NavigateBack -> onNavigateBack()
 
-                SettingsUiEvent.NavigateToNickname -> onNavigateToNickname()
+                SettingsUiEvent.NavigateToNicknameEdit -> onNavigateToNicknameEdit()
 
                 SettingsUiEvent.ShowLogoutFailedSnackbar -> {
                     snackbar.show(getString(Res.string.settings_logout_failed))
@@ -131,20 +133,24 @@ private fun SettingsContent(
 
         HorizontalDivider(color = NeupTheme.colors.borderDefault)
 
-        loggedInState?.let {
-            SettingsAccountActions(
-                isNicknameConfirmed = it.isNicknameConfirmed,
-                isActionEnabled = !uiState.isRequesting,
-                onNicknameClick = { onAction(SettingsUiAction.NicknameClick) },
-                onLogoutClick = { onAction(SettingsUiAction.LogoutClick) },
-                onWithdrawalClick = { onAction(SettingsUiAction.WithdrawalClick) },
-                modifier = Modifier.padding(
-                    start = horizontalPadding,
-                    top = SettingsScreenDimens.actionsTopPadding,
-                    end = horizontalPadding
-                )
+        SettingsItem(
+            title = stringResource(Res.string.settings_nickname_label),
+            onClick = { onAction(SettingsUiAction.NicknameClick) },
+            value = loggedInState?.nickname
+        )
+
+        HorizontalDivider(color = NeupTheme.colors.borderDefault)
+
+        SettingsAccountActions(
+            isActionEnabled = !uiState.isRequesting,
+            onLogoutClick = { onAction(SettingsUiAction.LogoutClick) },
+            onWithdrawalClick = { onAction(SettingsUiAction.WithdrawalClick) },
+            modifier = Modifier.padding(
+                start = horizontalPadding,
+                top = SettingsScreenDimens.actionsTopPadding,
+                end = horizontalPadding
             )
-        }
+        )
     }
 
     if (uiState.isWithdrawalDialogVisible) {

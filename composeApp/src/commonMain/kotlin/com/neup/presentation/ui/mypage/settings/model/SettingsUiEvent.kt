@@ -4,7 +4,7 @@ sealed interface SettingsUiEvent {
 
     data object NavigateBack : SettingsUiEvent
 
-    data object NavigateToNickname : SettingsUiEvent
+    data object NavigateToNicknameEdit : SettingsUiEvent
 
     data object ShowLogoutFailedSnackbar : SettingsUiEvent
 
