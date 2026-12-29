@@ -6,7 +6,9 @@ import com.neup.domain.common.exception.ApiErrorException
 import com.neup.domain.feature.auth.usecase.LogoutUseCase
 import com.neup.domain.feature.user.usecase.WithdrawUseCase
 import com.neup.presentation.LoginSession
+import com.neup.presentation.link.LinkOpener
 import com.neup.presentation.model.LogoutReason
+import com.neup.presentation.ui.component.NeupLegalLinksDefaults
 import com.neup.presentation.ui.mypage.settings.model.SettingsErrorCode
 import com.neup.presentation.ui.mypage.settings.model.SettingsMutation
 import com.neup.presentation.ui.mypage.settings.model.SettingsUiAction
@@ -24,7 +26,8 @@ import kotlinx.coroutines.launch
 class SettingsViewModel(
     private val logoutUseCase: LogoutUseCase,
     private val withdrawUseCase: WithdrawUseCase,
-    private val loginSession: LoginSession
+    private val loginSession: LoginSession,
+    private val linkOpener: LinkOpener
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
@@ -49,6 +52,12 @@ class SettingsViewModel(
             SettingsUiAction.BackClick -> sendEvent(SettingsUiEvent.NavigateBack)
 
             SettingsUiAction.NicknameClick -> sendEvent(SettingsUiEvent.NavigateToNicknameEdit)
+
+            SettingsUiAction.TermsClick -> linkOpener.open(NeupLegalLinksDefaults.TERMS_URL)
+
+            SettingsUiAction.PrivacyPolicyClick -> {
+                linkOpener.open(NeupLegalLinksDefaults.PRIVACY_POLICY_URL)
+            }
 
             SettingsUiAction.LogoutClick -> logout(state)
 
