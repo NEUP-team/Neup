@@ -10,6 +10,7 @@ ktor = "3.6.3"
 kotlinxCoroutines = "1.11.0"
 mixpanelBrowser = "2.88.0"
 sentryBrowser = "11.29.0"
+ws = "8.23.4"
 
 [libraries]
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
