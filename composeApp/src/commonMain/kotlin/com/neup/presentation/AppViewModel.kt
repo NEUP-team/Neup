@@ -13,6 +13,7 @@ import com.neup.presentation.model.AppUiAction
 import com.neup.presentation.model.AppUiEvent
 import com.neup.presentation.model.AppUiState
 import com.neup.presentation.model.LoginState
+import com.neup.presentation.model.LogoutReason
 import com.neup.presentation.model.toLoginState
 import com.neup.presentation.ui.reaction.ReactionChangeBus
 import com.neup.presentation.ui.reaction.model.ReactionChange
@@ -43,7 +44,7 @@ class AppViewModel(
     init {
         observeLoginState()
         observeLoggedIn()
-        observeWithdrawal()
+        observeLogout()
         observeLoginGuide()
         observeReactionChange()
         observeAnalyticsUser()
@@ -83,11 +84,14 @@ class AppViewModel(
         }
     }
 
-    private fun observeWithdrawal() {
+    private fun observeLogout() {
         viewModelScope.launch {
-            loginSession.withdrawals.collect {
+            loginSession.logouts.collect { reason ->
                 sendEvent(AppUiEvent.NavigateToFeed)
-                sendEvent(AppUiEvent.ShowWithdrawnSnackbar)
+                when (reason) {
+                    LogoutReason.LOGOUT -> sendEvent(AppUiEvent.ShowLoggedOutSnackbar)
+                    LogoutReason.WITHDRAWAL -> sendEvent(AppUiEvent.ShowWithdrawnSnackbar)
+                }
             }
         }
     }

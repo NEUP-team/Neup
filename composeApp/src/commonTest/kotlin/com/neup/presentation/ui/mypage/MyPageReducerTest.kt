@@ -8,13 +8,10 @@ import com.neup.presentation.ui.model.loadedValue
 import com.neup.presentation.ui.mypage.model.MyPageData
 import com.neup.presentation.ui.mypage.model.MyPageMutation
 import com.neup.presentation.ui.mypage.model.MyPageStatsUiModel
-import com.neup.presentation.ui.mypage.model.MyPageUiAction
 import com.neup.presentation.ui.mypage.model.MyPageUiState
 import com.neup.presentation.ui.mypage.model.toMyBookmarkUiModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class MyPageReducerTest {
     private val post = DummyData.dummyMyPosts.first().copy(id = 1L, thanksCount = 5)
@@ -53,36 +50,16 @@ class MyPageReducerTest {
     }
 
     @Test
-    fun `로그아웃 요청은 끝나거나 실패하면 풀린다`() {
-        val requestingState = reduce(loadedState, MyPageUiAction.LogoutClick)
+    fun `로그인 상태가 바뀌면 불러온 값은 그대로 두고 로그인 상태만 바꾼다`() {
+        val loginState = LoginState.LoggedIn(
+            userId = 1L,
+            nickname = "새 이름",
+            isNicknameConfirmed = true
+        )
 
-        assertTrue(requestingState.isRequesting)
-        assertFalse(reduce(requestingState, MyPageMutation.LoggedOut).isRequesting)
-        assertFalse(reduce(requestingState, MyPageMutation.RequestFailed).isRequesting)
-    }
+        val changedState = reduce(loadedState, MyPageMutation.LoginStateChanged(loginState))
 
-    @Test
-    fun `로그인 상태가 바뀌어도 진행 중인 요청은 풀리지 않는다`() {
-        val requestingState = loadedState.copy(isRequesting = true)
-        val mutation = MyPageMutation.LoginStateChanged(LoginState.LoggedOut)
-
-        val changedState = reduce(requestingState, mutation)
-
-        assertEquals(LoginState.LoggedOut, changedState.loginState)
-        assertTrue(changedState.isRequesting)
-    }
-
-    @Test
-    fun `탈퇴는 확인을 눌러야 요청한다`() {
-        val openedState = reduce(loadedState, MyPageUiAction.WithdrawalClick)
-        val dismissedState = reduce(openedState, MyPageUiAction.WithdrawalDismiss)
-        val confirmedState = reduce(openedState, MyPageUiAction.WithdrawalConfirm)
-
-        assertTrue(openedState.isWithdrawalDialogVisible)
-        assertFalse(openedState.isRequesting)
-        assertEquals(loadedState, dismissedState)
-        assertFalse(confirmedState.isWithdrawalDialogVisible)
-        assertTrue(confirmedState.isRequesting)
+        assertEquals(loadedState.copy(loginState = loginState), changedState)
     }
 
     @Test

@@ -180,16 +180,6 @@
 
     <!-- 나의 최애들 -->
     <string name="my_page_title">%1$s의 최애들</string>
-    <string name="my_page_nickname_button">닉네임 정하기</string>
-    <string name="my_page_logout_button">로그아웃</string>
-    <string name="my_page_logout_failed">로그아웃하지 못했어요. 다시 시도해 주세요.</string>
-    <string name="my_page_withdrawal_button">탈퇴</string>
-    <string name="my_page_withdrawal_title">정말 탈퇴할까요?</string>
-    <string name="my_page_withdrawal_message">내가 쓴 소개 글과 댓글, 보낸 덕분에 빠졌어요가 바로 보이지 않게 돼요.\n\n7일 안에 같은 계정으로 로그인하면 모두 돌아와요. 그 뒤에는 완전히 지워져 되돌릴 수 없어요.\n\n장애에 대비한 백업에는 최대 30일 더 남았다가 자동으로 지워져요.</string>
-    <string name="my_page_withdrawal_dismiss">취소</string>
-    <string name="my_page_withdrawal_confirm">탈퇴하기</string>
-    <string name="my_page_withdrawal_done">탈퇴했어요. 7일 안에 다시 로그인하면 되돌릴 수 있어요.</string>
-    <string name="my_page_withdrawal_failed">탈퇴하지 못했어요. 다시 시도해 주세요.</string>
     <string name="my_page_post_count_label">소개한 최애</string>
     <string name="my_page_post_count">%1$s개</string>
     <string name="my_page_thanks_count_label">덕분에 빠진 사람</string>
@@ -203,6 +193,21 @@
     <string name="my_page_bookmarks_empty">끌리는 글에서 ‘담아 두기’를 누르면 여기에 모여요.</string>
     <string name="my_page_login_guide">로그인하면 내가 소개한 최애와 담아 둔 최애를 볼 수 있어요.</string>
     <string name="my_page_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>
+
+    <!-- 설정 -->
+    <string name="settings_title">설정</string>
+    <string name="settings_login_guide">로그인하면 내 계정을 관리할 수 있어요.</string>
+    <string name="settings_nickname_label">닉네임</string>
+    <string name="settings_logout_button">로그아웃</string>
+    <string name="settings_logout_done">로그아웃했어요.</string>
+    <string name="settings_logout_failed">로그아웃하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="settings_withdrawal_button">탈퇴</string>
+    <string name="settings_withdrawal_title">정말 탈퇴할까요?</string>
+    <string name="settings_withdrawal_message">내가 쓴 소개 글과 댓글, 보낸 덕분에 빠졌어요가 바로 보이지 않게 돼요.\n\n7일 안에 같은 계정으로 로그인하면 모두 돌아와요. 그 뒤에는 완전히 지워져 되돌릴 수 없어요.\n\n장애에 대비한 백업에는 최대 30일 더 남았다가 자동으로 지워져요.</string>
+    <string name="settings_withdrawal_dismiss">취소</string>
+    <string name="settings_withdrawal_confirm">탈퇴하기</string>
+    <string name="settings_withdrawal_done">탈퇴했어요. 7일 안에 다시 로그인하면 되돌릴 수 있어요.</string>
+    <string name="settings_withdrawal_failed">탈퇴하지 못했어요. 다시 시도해 주세요.</string>
 
     <!-- 새 소식 -->
     <string name="reaction_thanks">%1$s님이 덕분에 빠졌어요</string>
@@ -224,14 +229,21 @@
     <string name="login_callback_failed">로그인하지 못했어요. 다시 시도해 주세요.</string>
     <string name="login_callback_restored">다시 오셨네요. 탈퇴를 취소하고 모두 되돌렸어요.</string>
 
-    <!-- 닉네임 정하기 -->
+    <!-- 닉네임 정하기·바꾸기 -->
     <string name="nickname_title">닉네임을 정해 주세요</string>
     <string name="nickname_subtitle">소개 글과 댓글에 이 이름이 보여요.</string>
+    <string name="nickname_edit_title">닉네임 바꾸기</string>
+    <string name="nickname_edit_subtitle">전에 쓴 소개 글과 댓글에도 새 닉네임이 보여요.</string>
     <string name="nickname_placeholder">2~12자, 한글·영문·숫자·밑줄(_)</string>
     <string name="nickname_format_error">한글·영문·숫자·밑줄(_)로 2~12자를 적어 주세요.</string>
     <string name="nickname_duplicated_error">이미 쓰고 있는 닉네임이에요.</string>
+    <string name="nickname_not_allowed_error">쓸 수 없는 말이 들어 있어요.</string>
     <string name="nickname_submit">이 닉네임으로 할게요</string>
+    <string name="nickname_edit_submit">바꾸기</string>
+    <string name="nickname_edit_done">닉네임을 바꿨어요.</string>
     <string name="nickname_submit_failed">닉네임을 저장하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="nickname_daily_limit_exceeded">오늘은 더 바꿀 수 없어요. 내일 다시 해 주세요.</string>
+    <string name="nickname_write_suspended">지금은 닉네임을 바꿀 수 없어요.</string>
 
     <!-- 로그인 안내 창 -->
     <string name="login_guide_title">로그인이 필요해요</string>

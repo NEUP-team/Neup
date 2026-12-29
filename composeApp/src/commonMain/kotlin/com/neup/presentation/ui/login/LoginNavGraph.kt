@@ -5,6 +5,7 @@ import androidx.navigation.compose.composable
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.login.logincallback.LoginCallbackScreen
 import com.neup.presentation.ui.login.nickname.NicknameScreen
+import com.neup.presentation.ui.login.nickname.model.NicknameMode
 
 fun NavGraphBuilder.loginGraph(
     isLoginFailed: () -> Boolean,
@@ -28,7 +29,8 @@ fun NavGraphBuilder.loginGraph(
 
     composable<AppRoute.Nickname> {
         NicknameScreen(
-            onNavigateToReturnRoute = onNavigateToReturnRouteOrMyPage,
+            mode = NicknameMode.SET,
+            onNavigateBack = onNavigateToReturnRouteOrMyPage,
             onNavigateToLogin = onNavigateToLogin
         )
     }

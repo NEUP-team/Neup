@@ -6,13 +6,15 @@ import com.neup.presentation.ui.login.nickname.model.NicknameUiState
 
 internal fun reduce(state: NicknameUiState, action: NicknameUiAction): NicknameUiState =
     when (action) {
+        is NicknameUiAction.SideEffectOnly -> state
+
         NicknameUiAction.SubmitClick -> {
             when {
                 state.isSubmittable -> state.copy(isSubmitAttempted = true, isRequesting = true)
 
-                state.isRequesting -> state
+                state.isSubmitEnabled -> state.copy(isSubmitAttempted = true)
 
-                else -> state.copy(isSubmitAttempted = true)
+                else -> state
             }
         }
     }
@@ -22,7 +24,11 @@ internal fun reduce(state: NicknameUiState, mutation: NicknameMutation): Nicknam
         NicknameMutation.RequestFailed -> state
 
         is NicknameMutation.InputEdited -> {
-            state.copy(isInputValid = mutation.isValid, rejectedError = null)
+            state.copy(
+                isInputValid = mutation.isValid,
+                isInputChanged = mutation.isChanged,
+                rejectedError = null
+            )
         }
 
         is NicknameMutation.NicknameRejected -> state.copy(rejectedError = mutation.error)

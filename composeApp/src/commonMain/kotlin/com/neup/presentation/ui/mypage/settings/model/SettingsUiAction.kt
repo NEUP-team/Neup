@@ -1,0 +1,20 @@
+package com.neup.presentation.ui.mypage.settings.model
+
+sealed interface SettingsUiAction {
+
+    sealed interface StateOnly : SettingsUiAction
+
+    sealed interface SideEffectOnly : SettingsUiAction
+
+    data object BackClick : SideEffectOnly
+
+    data object NicknameClick : SideEffectOnly
+
+    data object LogoutClick : SettingsUiAction
+
+    data object WithdrawalClick : StateOnly
+
+    data object WithdrawalConfirm : SettingsUiAction
+
+    data object WithdrawalDismiss : StateOnly
+}

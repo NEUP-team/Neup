@@ -1,13 +1,18 @@
 package com.neup.presentation.ui.login.nickname.model
 
 data class NicknameUiState(
+    val mode: NicknameMode = NicknameMode.SET,
     val isInputValid: Boolean = false,
+    val isInputChanged: Boolean = false,
     val rejectedError: NicknameError? = null,
     val isSubmitAttempted: Boolean = false,
     val isRequesting: Boolean = false
 ) {
+    val isSubmitEnabled: Boolean
+        get() = (mode == NicknameMode.SET || isInputChanged) && !isRequesting
+
     internal val isSubmittable: Boolean
-        get() = isInputValid && !isRequesting
+        get() = isInputValid && isSubmitEnabled
 
     val visibleError: NicknameError?
         get() = when {

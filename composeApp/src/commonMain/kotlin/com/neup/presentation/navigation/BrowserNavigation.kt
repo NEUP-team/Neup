@@ -23,8 +23,6 @@ interface BrowserNavigation {
 
     fun saveReturnRoute()
 
-    fun clearReturnRoute()
-
     fun navigateToReturnRoute(navController: NavController): Boolean
 }
 

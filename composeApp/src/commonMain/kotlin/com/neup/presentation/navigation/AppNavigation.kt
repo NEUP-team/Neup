@@ -32,7 +32,8 @@ import com.neup.resources.login_guide_confirm
 import com.neup.resources.login_guide_dismiss
 import com.neup.resources.login_guide_message
 import com.neup.resources.login_guide_title
-import com.neup.resources.my_page_withdrawal_done
+import com.neup.resources.settings_logout_done
+import com.neup.resources.settings_withdrawal_done
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -67,10 +68,6 @@ fun AppNavigation(
         browserNavigation.saveReturnRoute()
         navigateTo(AppRoute.Login)
     }
-    val navigateToNickname: () -> Unit = {
-        browserNavigation.clearReturnRoute()
-        navigateTo(AppRoute.Nickname)
-    }
 
     LaunchedEffect(navController, browserNavigation, leaveConfirmation) {
         browserNavigation.bind(navController, leaveConfirmation)
@@ -83,8 +80,12 @@ fun AppNavigation(
 
                 AppUiEvent.NavigateToFeed -> navController.navigateToMenu(MenuItem.FEED)
 
+                AppUiEvent.ShowLoggedOutSnackbar -> {
+                    snackbar.show(getString(Res.string.settings_logout_done))
+                }
+
                 AppUiEvent.ShowWithdrawnSnackbar -> {
-                    snackbar.show(getString(Res.string.my_page_withdrawal_done))
+                    snackbar.show(getString(Res.string.settings_withdrawal_done))
                 }
             }
         }
@@ -96,6 +97,7 @@ fun AppNavigation(
             selectedMenu = selectedMenu,
             hasNewReaction = uiState.hasNewReaction,
             isLoginVisible = uiState.loginState == LoginState.LoggedOut,
+            nickname = (uiState.loginState as? LoginState.LoggedIn)?.nickname,
             onMenuClick = { item ->
                 val isLoggedOut = uiState.loginState == LoginState.LoggedOut
                 if (item == MenuItem.POST_WRITE && isLoggedOut) {
@@ -171,11 +173,13 @@ fun AppNavigation(
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.MyPagePostDetail(postId))
                     },
-                    onNavigateToNickname = navigateToNickname,
+                    onNavigateToSettings = { navigateTo(AppRoute.Settings) },
+                    onNavigateToNicknameEdit = { navigateTo(AppRoute.NicknameEdit) },
                     onNavigateToLogin = navigateToLogin,
                     onNavigateToMyPosts = { navigateTo(AppRoute.MyPosts) },
                     onNavigateToMyBookmarks = { navigateTo(AppRoute.MyBookmarks) },
                     onNavigateBack = { navigateBackOrTo(MenuItem.MY_PAGE.route) },
+                    onNavigateBackToSettings = { navigateBackOrTo(AppRoute.Settings) },
                     onNavigateToPostEdit = { postId ->
                         navigateTo(AppRoute.MyPagePostEdit(postId))
                     },
