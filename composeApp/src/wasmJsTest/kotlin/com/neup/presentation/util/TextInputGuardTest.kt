@@ -3,12 +3,14 @@ package com.neup.presentation.util
 import kotlinx.browser.document
 import org.w3c.dom.HTMLElement
 import org.w3c.dom.Node
+import org.w3c.dom.events.Event
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -192,6 +194,42 @@ class TextInputGuardTest {
         assertEquals(2, restoreSelection())
     }
 
+    @Test
+    fun `Safari가 따로 보낸 바꿀 글자를 입력 글자로 채운다`() {
+        val event = createInput(type = "insertReplacementText", data = null, transferText = "아")
+
+        fillReplacementText(event)
+
+        assertEquals("아", inputData(event))
+    }
+
+    @Test
+    fun `입력 글자가 이미 있으면 바꾸지 않는다`() {
+        val event = createInput(type = "insertReplacementText", data = "아", transferText = "안")
+
+        fillReplacementText(event)
+
+        assertEquals("아", inputData(event))
+    }
+
+    @Test
+    fun `붙여넣기의 글자는 입력 글자로 채우지 않는다`() {
+        val event = createInput(type = "insertFromPaste", data = null, transferText = "최애")
+
+        fillReplacementText(event)
+
+        assertNull(inputData(event))
+    }
+
+    @Test
+    fun `바꿀 글자가 없으면 그대로 둔다`() {
+        val event = createInput(type = "insertReplacementText", data = null, transferText = null)
+
+        fillReplacementText(event)
+
+        assertNull(inputData(event))
+    }
+
     private fun createField(tag: String = "span"): HTMLElement {
         val element = document.createElement(tag) as HTMLElement
         checkNotNull(document.body).appendChild(element)
@@ -243,3 +281,15 @@ private fun countSelectionCalls(): () -> Int = js(
 @OptIn(ExperimentalWasmJsInterop::class)
 private fun setCaret(node: Node, offset: Int): Unit =
     js("window.getSelection().setBaseAndExtent(node, offset, node, offset)")
+
+@OptIn(ExperimentalWasmJsInterop::class)
+private fun createInput(type: String, data: String?, transferText: String?): Event = js(
+    """{
+        const dataTransfer = new DataTransfer();
+        if (transferText !== null) dataTransfer.setData("text/plain", transferText);
+        return new InputEvent("beforeinput", { inputType: type, data, dataTransfer });
+    }"""
+)
+
+@OptIn(ExperimentalWasmJsInterop::class)
+private fun inputData(event: Event): String? = js("event.data")

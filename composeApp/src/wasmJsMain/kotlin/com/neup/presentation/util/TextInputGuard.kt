@@ -17,6 +17,9 @@ internal fun installTextInputGuard() {
     val guard = TextInputGuard { onFrame -> window.requestAnimationFrame { onFrame() } }
 
     document.addEventListener(BEFORE_INPUT_EVENT, { event ->
+        if (event.backingField() != null) fillReplacementText(event)
+    }, true)
+    document.addEventListener(BEFORE_INPUT_EVENT, { event ->
         if (!isLineBreak(event)) event.backingField()?.let(guard::onInput)
     })
     document.addEventListener(COMPOSITION_END_EVENT, { event ->
@@ -113,6 +116,17 @@ internal fun Event.backingField(): HTMLElement? {
 @OptIn(ExperimentalWasmJsInterop::class)
 internal fun isLineBreak(event: Event): Boolean =
     js("event.inputType === 'insertParagraph' || event.inputType === 'insertLineBreak'")
+
+// Compose 1.13.0은 Safari가 dataTransfer에 담아 보낸 글자를 읽지 않는다. 1.14.0부터는 필요 없다
+@OptIn(ExperimentalWasmJsInterop::class)
+internal fun fillReplacementText(event: Event): Unit = js(
+    """{
+        if (event.inputType !== "insertReplacementText" || event.data !== null) return;
+
+        const text = event.dataTransfer?.getData("text/plain");
+        if (text) Object.defineProperty(event, "data", { value: text });
+    }"""
+)
 
 @OptIn(ExperimentalWasmJsInterop::class)
 private fun interceptTextContent(field: HTMLElement, shouldDefer: (String) -> Boolean): Unit = js(
