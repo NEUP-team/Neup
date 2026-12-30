@@ -9,6 +9,7 @@ import com.neup.domain.feature.user.model.AnalyticsConsentUpdateBoard
 import com.neup.domain.feature.user.model.ConsentBoard
 import com.neup.domain.feature.user.model.ConsentUpdateBoard
 import com.neup.domain.feature.user.model.LoginUserBoard
+import com.neup.domain.feature.user.model.SanctionBoard
 import com.neup.domain.feature.user.model.UserBoard
 import com.neup.domain.feature.user.model.UserUpdateBoard
 import com.neup.domain.feature.user.repository.UserRepository
@@ -54,6 +55,13 @@ class UserRepositoryImpl(
         apiCall("이용 기록 동의를 바꾸지 못했습니다.") {
             accessTokenManager.withAccessToken { accessToken ->
                 userApi.updateAnalyticsConsent(accessToken, consent.toDataModel()).toDomainModel()
+            }
+        }
+
+    override suspend fun getMySanction(): Result<SanctionBoard> =
+        apiCall("내 이용 제한을 불러오지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                userApi.getMySanction(accessToken).toDomainModel()
             }
         }
 

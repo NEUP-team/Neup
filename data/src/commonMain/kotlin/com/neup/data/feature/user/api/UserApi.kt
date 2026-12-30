@@ -4,6 +4,7 @@ import com.neup.data.common.network.NeupHttpClient
 import com.neup.data.feature.user.model.AnalyticsConsentUpdateRequest
 import com.neup.data.feature.user.model.ConsentResponse
 import com.neup.data.feature.user.model.ConsentUpdateRequest
+import com.neup.data.feature.user.model.SanctionResponse
 import com.neup.data.feature.user.model.UserResponse
 import com.neup.data.feature.user.model.UserUpdateRequest
 import io.ktor.client.call.body
@@ -55,6 +56,11 @@ class UserApi(private val httpClient: NeupHttpClient) {
             bearerAuth(accessToken)
             contentType(ContentType.Application.Json)
             setBody(request)
+        }.body()
+
+    internal suspend fun getMySanction(accessToken: String): SanctionResponse =
+        httpClient.client.get("/api/v1/users/me/sanction") {
+            bearerAuth(accessToken)
         }.body()
 
     internal suspend fun withdraw(accessToken: String) {

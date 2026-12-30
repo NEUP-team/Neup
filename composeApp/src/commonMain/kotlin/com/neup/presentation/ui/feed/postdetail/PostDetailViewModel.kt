@@ -627,6 +627,8 @@ class PostDetailViewModel(
 
             PostErrorCode.ACCOUNT_SUSPENDED -> Unit
 
+            PostErrorCode.WRITE_SUSPENDED -> restrictionGuide.requestWriteSuspension()
+
             PostErrorCode.TOO_MANY_REQUESTS -> sendEvent(PostDetailUiEvent.ShowTooManyRequestsSnackbar)
 
             else -> sendEvent(failedEvent)

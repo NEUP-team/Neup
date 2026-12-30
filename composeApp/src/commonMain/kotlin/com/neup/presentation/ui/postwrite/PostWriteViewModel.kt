@@ -11,10 +11,15 @@ import com.neup.domain.feature.post.model.PostWriteBoard
 import com.neup.domain.feature.post.usecase.CreatePostUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.UpdatePostUseCase
+import com.neup.domain.feature.user.usecase.GetMySanctionUseCase
 import com.neup.presentation.LoginGuide
 import com.neup.presentation.LoginSession
+import com.neup.presentation.RestrictionGuide
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.trackEvent
+import com.neup.presentation.model.LoginState
+import com.neup.presentation.model.RestrictionType
+import com.neup.presentation.model.toRestrictionNotice
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
@@ -35,9 +40,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
 class PostWriteViewModel(
     mode: PostWriteMode,
@@ -45,8 +52,10 @@ class PostWriteViewModel(
     private val getPostDetailUseCase: GetPostDetailUseCase,
     private val createPostUseCase: CreatePostUseCase,
     private val updatePostUseCase: UpdatePostUseCase,
+    private val getMySanctionUseCase: GetMySanctionUseCase,
     private val loginSession: LoginSession,
     private val loginGuide: LoginGuide,
+    private val restrictionGuide: RestrictionGuide,
     private val postChangeBus: PostChangeBus
 ) : ViewModel() {
     private val editPostId: Long? = when (mode) {
@@ -71,6 +80,7 @@ class PostWriteViewModel(
         observeForm()
         observeLoginState()
         trackPostWriteOpen()
+        fetchWriteSuspension()
         fetchPost()
     }
 
@@ -113,6 +123,19 @@ class PostWriteViewModel(
             loginSession.loginState.collect { loginState ->
                 _uiState.update { reduce(it, PostWriteMutation.LoginStateChanged(loginState)) }
             }
+        }
+    }
+
+    private fun fetchWriteSuspension() {
+        viewModelScope.launch {
+            loginSession.loginState.first { loginState -> loginState is LoginState.LoggedIn }
+            getMySanctionUseCase()
+                .onSuccess { sanction ->
+                    val notice = sanction.toRestrictionNotice(Clock.System.now())
+                    if (notice.type == RestrictionType.WRITE_SUSPENDED) {
+                        restrictionGuide.show(notice)
+                    }
+                }
         }
     }
 
@@ -230,6 +253,8 @@ class PostWriteViewModel(
             PostErrorCode.INVALID_REFRESH_TOKEN -> loginGuide.show()
 
             PostErrorCode.ACCOUNT_SUSPENDED -> Unit
+
+            PostErrorCode.WRITE_SUSPENDED -> restrictionGuide.requestWriteSuspension()
 
             PostErrorCode.TOO_MANY_REQUESTS -> sendEvent(PostWriteUiEvent.ShowTooManyRequestsSnackbar)
 

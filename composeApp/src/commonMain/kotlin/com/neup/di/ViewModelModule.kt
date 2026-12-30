@@ -31,7 +31,7 @@ val viewModelModule = module {
     single { PostChangeBus() }
     single { ReactionChangeBus() }
 
-    viewModel { AppViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { AppViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { LoginViewModel(get(), get()) }
     viewModel { params ->
         LoginCallbackViewModel(
@@ -50,7 +50,8 @@ val viewModelModule = module {
         NicknameViewModel(
             mode = params.get(),
             updateNicknameUseCase = get(),
-            loginSession = get()
+            loginSession = get(),
+            restrictionGuide = get()
         )
     }
     viewModel { FeedViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
@@ -69,8 +70,10 @@ val viewModelModule = module {
             getPostDetailUseCase = get(),
             createPostUseCase = get(),
             updatePostUseCase = get(),
+            getMySanctionUseCase = get(),
             loginSession = get(),
             loginGuide = get(),
+            restrictionGuide = get(),
             postChangeBus = get()
         )
     }

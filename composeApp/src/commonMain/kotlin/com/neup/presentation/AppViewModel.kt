@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.neup.domain.feature.auth.usecase.RestoreLoginUseCase
 import com.neup.domain.feature.post.usecase.GetUnseenReactionCountUseCase
 import com.neup.domain.feature.user.usecase.GetLoginUserUseCase
+import com.neup.domain.feature.user.usecase.GetMySanctionUseCase
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.trackEvent
 import com.neup.presentation.analytics.updateAnalyticsUser
@@ -16,7 +17,10 @@ import com.neup.presentation.model.AppUiEvent
 import com.neup.presentation.model.AppUiState
 import com.neup.presentation.model.LoginState
 import com.neup.presentation.model.LogoutReason
+import com.neup.presentation.model.RestrictionNotice
+import com.neup.presentation.model.RestrictionType
 import com.neup.presentation.model.toLoginState
+import com.neup.presentation.model.toRestrictionNotice
 import com.neup.presentation.ui.reaction.ReactionChangeBus
 import com.neup.presentation.ui.reaction.model.ReactionChange
 import kotlinx.coroutines.CoroutineStart
@@ -30,11 +34,13 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
 class AppViewModel(
     private val restoreLoginUseCase: RestoreLoginUseCase,
     private val getUnseenReactionCountUseCase: GetUnseenReactionCountUseCase,
     private val getLoginUserUseCase: GetLoginUserUseCase,
+    private val getMySanctionUseCase: GetMySanctionUseCase,
     private val loginSession: LoginSession,
     private val loginGuide: LoginGuide,
     private val restrictionGuide: RestrictionGuide,
@@ -54,6 +60,7 @@ class AppViewModel(
         observeConsentRequest()
         observeLoginGuide()
         observeRestrictionNotice()
+        observeWriteSuspensionRequest()
         observeReactionChange()
         observeAnalyticsUser()
         restoreLogin()
@@ -131,6 +138,12 @@ class AppViewModel(
         }
     }
 
+    private fun observeWriteSuspensionRequest() {
+        viewModelScope.launch {
+            restrictionGuide.writeSuspensionRequests.collect { fetchWriteSuspension() }
+        }
+    }
+
     private fun observeReactionChange() {
         viewModelScope.launch {
             reactionChangeBus.changes.collect { change ->
@@ -177,6 +190,22 @@ class AppViewModel(
                 loginSession.update(loginState)
                 sendEvent(AppUiEvent.NavigateToConsent)
             }
+    }
+
+    private suspend fun fetchWriteSuspension() {
+        getMySanctionUseCase()
+            .onSuccess { sanction ->
+                showWriteSuspension(sanction.toRestrictionNotice(Clock.System.now()))
+            }
+            .onFailure {
+                showWriteSuspension(RestrictionNotice(RestrictionType.WRITE_SUSPENDED))
+            }
+    }
+
+    private fun showWriteSuspension(notice: RestrictionNotice) {
+        if (loginSession.loginState.value.isLoginRequired) return
+
+        restrictionGuide.show(notice)
     }
 
     private fun copyContact() {

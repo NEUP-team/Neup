@@ -19,6 +19,7 @@ import com.neup.presentation.ui.component.NeupAppealGuide
 import com.neup.presentation.ui.model.ViolatedRule
 import com.neup.presentation.ui.model.labelRes
 import com.neup.presentation.ui.theme.NeupTheme
+import com.neup.presentation.util.formatRemainingTime
 import com.neup.resources.Res
 import com.neup.resources.appeal_message
 import com.neup.resources.restriction_account_suspended_in_use_message
@@ -26,13 +27,21 @@ import com.neup.resources.restriction_account_suspended_message
 import com.neup.resources.restriction_account_suspended_title
 import com.neup.resources.restriction_appeal_label
 import com.neup.resources.restriction_confirm
+import com.neup.resources.restriction_period_ended
 import com.neup.resources.restriction_period_endless
 import com.neup.resources.restriction_period_label
+import com.neup.resources.restriction_period_remaining
 import com.neup.resources.restriction_reason_label
 import com.neup.resources.restriction_withdrawal
 import com.neup.resources.restriction_withdrawal_label
+import com.neup.resources.restriction_write_suspended_message
+import com.neup.resources.restriction_write_suspended_title
+import com.neup.resources.restriction_write_suspension_ended_message
+import com.neup.resources.restriction_write_suspension_ended_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 
 private object NeupRestrictionDialogDimens {
     val radius = 14.dp
@@ -148,11 +157,21 @@ private fun RestrictionNotice.periodText(): String? = when (type) {
     RestrictionType.ACCOUNT_SUSPENDED_IN_USE -> {
         stringResource(Res.string.restriction_period_endless)
     }
+
+    RestrictionType.WRITE_SUSPENDED -> writeSuspendedUntil?.let { suspendedUntil ->
+        stringResource(Res.string.restriction_period_remaining, formatRemainingTime(suspendedUntil))
+    }
+
+    RestrictionType.WRITE_SUSPENSION_ENDED -> stringResource(Res.string.restriction_period_ended)
 }
 
 private fun RestrictionType.titleRes(): StringResource = when (this) {
     RestrictionType.ACCOUNT_SUSPENDED,
     RestrictionType.ACCOUNT_SUSPENDED_IN_USE -> Res.string.restriction_account_suspended_title
+
+    RestrictionType.WRITE_SUSPENDED -> Res.string.restriction_write_suspended_title
+
+    RestrictionType.WRITE_SUSPENSION_ENDED -> Res.string.restriction_write_suspension_ended_title
 }
 
 private fun RestrictionType.messageRes(): StringResource = when (this) {
@@ -160,6 +179,12 @@ private fun RestrictionType.messageRes(): StringResource = when (this) {
 
     RestrictionType.ACCOUNT_SUSPENDED_IN_USE -> {
         Res.string.restriction_account_suspended_in_use_message
+    }
+
+    RestrictionType.WRITE_SUSPENDED -> Res.string.restriction_write_suspended_message
+
+    RestrictionType.WRITE_SUSPENSION_ENDED -> {
+        Res.string.restriction_write_suspension_ended_message
     }
 }
 
@@ -171,6 +196,24 @@ private fun NeupRestrictionDialogAccountSuspendedPreview() {
             notice = RestrictionNotice(
                 type = RestrictionType.ACCOUNT_SUSPENDED,
                 violatedRule = ViolatedRule.SPAM
+            ),
+            onContactCopyClick = {},
+            onDismiss = {}
+        )
+    }
+}
+
+@Preview(name = "쓰기 정지", showBackground = true, showSystemUi = true)
+@Composable
+private fun NeupRestrictionDialogWriteSuspendedPreview() {
+    val writeSuspendedUntil = Clock.System.now() + 6.days
+
+    NeupTheme {
+        NeupRestrictionDialog(
+            notice = RestrictionNotice(
+                type = RestrictionType.WRITE_SUSPENDED,
+                violatedRule = ViolatedRule.SPAM,
+                writeSuspendedUntil = writeSuspendedUntil
             ),
             onContactCopyClick = {},
             onDismiss = {}

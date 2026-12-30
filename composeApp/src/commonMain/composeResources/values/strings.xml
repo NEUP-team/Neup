@@ -283,7 +283,6 @@
     <string name="nickname_changeable_time">%1$s 바꿀 수 있어요.</string>
     <string name="nickname_change_limited">아직 닉네임을 바꿀 수 없어요.</string>
     <string name="nickname_daily_limit_exceeded">오늘은 더 바꿀 수 없어요. 내일 다시 해 주세요.</string>
-    <string name="nickname_write_suspended">지금은 닉네임을 바꿀 수 없어요.</string>
 
     <!-- 로그인 안내 창 -->
     <string name="login_guide_title">로그인이 필요해요</string>
@@ -296,12 +295,18 @@
     <string name="restriction_reason_label">이유</string>
     <string name="restriction_period_label">기간</string>
     <string name="restriction_period_endless">기한 없음</string>
+    <string name="restriction_period_remaining">%1$s 풀려요</string>
+    <string name="restriction_period_ended">끝났어요</string>
     <string name="restriction_appeal_label">이의 제기</string>
     <string name="restriction_withdrawal_label">탈퇴</string>
     <string name="restriction_withdrawal">탈퇴하고 싶을 때도 같은 메일로 알려 주세요.</string>
     <string name="restriction_account_suspended_title">이용이 정지됐어요</string>
     <string name="restriction_account_suspended_message">이용 규칙을 크게 어기거나 여러 번 어겨서 로그인할 수 없어요.</string>
     <string name="restriction_account_suspended_in_use_message">이용 규칙을 크게 어기거나 여러 번 어겨서 로그아웃했어요. 다시 로그인하면 이유를 볼 수 있어요.</string>
+    <string name="restriction_write_suspended_title">지금은 글과 댓글을 쓸 수 없어요</string>
+    <string name="restriction_write_suspended_message">이용 규칙에 어긋난 글이나 댓글이 있어서 7일 동안 멈췄어요. 읽기와 담아 두기는 그대로 할 수 있어요.</string>
+    <string name="restriction_write_suspension_ended_title">이제 다시 쓸 수 있어요</string>
+    <string name="restriction_write_suspension_ended_message">이용 규칙에 어긋난 글이나 댓글이 있어서 7일 동안 글과 댓글을 쓸 수 없었어요.</string>
     <string name="appeal_message">다시 확인받고 싶으면 메일로 알려 주세요.</string>
     <string name="appeal_contact_copy">복사</string>
     <string name="appeal_contact_copied">문의 메일을 복사했어요.</string>

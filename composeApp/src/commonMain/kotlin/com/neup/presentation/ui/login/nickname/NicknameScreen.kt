@@ -54,7 +54,6 @@ import com.neup.resources.nickname_submit
 import com.neup.resources.nickname_submit_failed
 import com.neup.resources.nickname_subtitle
 import com.neup.resources.nickname_title
-import com.neup.resources.nickname_write_suspended
 import com.neup.resources.post_detail_back
 import com.neup.resources.too_many_requests
 import org.jetbrains.compose.resources.StringResource
@@ -115,10 +114,6 @@ fun NicknameScreen(
 
                 NicknameUiEvent.ShowDailyLimitExceededSnackbar -> {
                     snackbar.show(getString(Res.string.nickname_daily_limit_exceeded))
-                }
-
-                NicknameUiEvent.ShowWriteSuspendedSnackbar -> {
-                    snackbar.show(getString(Res.string.nickname_write_suspended))
                 }
             }
         }
