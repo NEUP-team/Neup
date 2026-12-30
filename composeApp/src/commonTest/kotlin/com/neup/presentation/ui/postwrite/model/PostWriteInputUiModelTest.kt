@@ -28,6 +28,7 @@ class PostWriteInputUiModelTest {
         isBookmarked = false,
         isMine = true,
         isHidden = false,
+        isUnderReview = false,
         createdAt = "2026-12-29T00:00:00Z"
     )
 

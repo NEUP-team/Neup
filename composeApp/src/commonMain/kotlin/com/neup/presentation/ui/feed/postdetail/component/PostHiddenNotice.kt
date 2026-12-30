@@ -16,6 +16,8 @@ import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
 import com.neup.resources.appeal_message
 import com.neup.resources.post_detail_hidden_notice
+import com.neup.resources.post_detail_under_review_appeal
+import com.neup.resources.post_detail_under_review_notice
 import com.neup.resources.post_hidden_badge
 import org.jetbrains.compose.resources.stringResource
 
@@ -27,10 +29,16 @@ private object PostHiddenNoticeDimens {
 
 @Composable
 fun PostHiddenNotice(
+    isUnderReview: Boolean,
     onContactCopyClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(PostHiddenNoticeDimens.radius)
+    val appealRes = if (isUnderReview) {
+        Res.string.post_detail_under_review_appeal
+    } else {
+        Res.string.appeal_message
+    }
 
     Column(
         modifier = modifier
@@ -44,6 +52,14 @@ fun PostHiddenNotice(
             color = NeupTheme.colors.textDefault,
             style = NeupTheme.typography.bodyMdBold
         )
+        if (isUnderReview) {
+            Text(
+                text = stringResource(Res.string.post_detail_under_review_notice),
+                color = NeupTheme.colors.textSubtle,
+                style = NeupTheme.typography.bodyMdRegular
+            )
+        }
+
         Text(
             text = stringResource(Res.string.post_detail_hidden_notice),
             color = NeupTheme.colors.textSubtle,
@@ -51,16 +67,30 @@ fun PostHiddenNotice(
         )
 
         NeupAppealGuide(
-            message = stringResource(Res.string.appeal_message),
+            message = stringResource(appealRes),
             onCopyClick = onContactCopyClick
         )
     }
 }
 
-@Preview
+@Preview(name = "내린 글")
 @Composable
 private fun PostHiddenNoticePreview() {
     NeupTheme {
-        PostHiddenNotice(onContactCopyClick = {})
+        PostHiddenNotice(
+            isUnderReview = false,
+            onContactCopyClick = {}
+        )
+    }
+}
+
+@Preview(name = "확인 중인 글")
+@Composable
+private fun PostHiddenNoticeUnderReviewPreview() {
+    NeupTheme {
+        PostHiddenNotice(
+            isUnderReview = true,
+            onContactCopyClick = {}
+        )
     }
 }

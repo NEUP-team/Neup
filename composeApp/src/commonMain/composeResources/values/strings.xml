@@ -79,6 +79,8 @@
     <!-- 글 상세 -->
     <string name="post_detail_back">뒤로</string>
     <string name="post_detail_hidden_notice">지금은 나만 볼 수 있고 고칠 수 없어요.</string>
+    <string name="post_detail_under_review_notice">신고가 여러 번 들어와 확인하고 있어요.</string>
+    <string name="post_detail_under_review_appeal">잘못 신고된 것 같으면 메일로 알려 주세요.</string>
     <string name="post_detail_report_button">신고</string>
     <string name="post_detail_report_done">신고함</string>
     <string name="post_detail_report_title">이 소개를 신고할까요?</string>

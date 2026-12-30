@@ -25,7 +25,8 @@ data class PostDetailUiModel(
     val isThanked: Boolean,
     val isBookmarked: Boolean,
     val isMine: Boolean,
-    val isHidden: Boolean
+    val isHidden: Boolean,
+    val isUnderReview: Boolean
 )
 
 data class PostGuideUiModel(
@@ -51,7 +52,8 @@ fun PostDetailBoard.toUiModel(): PostDetailUiModel = PostDetailUiModel(
     isThanked = isThanked,
     isBookmarked = isBookmarked,
     isMine = isMine,
-    isHidden = isHidden
+    isHidden = isHidden,
+    isUnderReview = isUnderReview
 )
 
 fun PostDetailUiModel.toPostUiModel(): PostUiModel = PostUiModel(

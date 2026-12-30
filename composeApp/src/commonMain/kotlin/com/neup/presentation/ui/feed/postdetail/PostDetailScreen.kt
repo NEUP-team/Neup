@@ -432,7 +432,10 @@ private fun PostDetailBody(
         verticalArrangement = Arrangement.spacedBy(sectionSpacing)
     ) {
         if (post.isHidden) {
-            PostHiddenNotice(onContactCopyClick = onContactCopyClick)
+            PostHiddenNotice(
+                isUnderReview = post.isUnderReview,
+                onContactCopyClick = onContactCopyClick
+            )
         }
 
         if (isPhone) {
