@@ -88,7 +88,7 @@ internal class TextInputGuard(private val requestFrame: (() -> Unit) -> Unit) {
         deferredSelection = null
         if (!currentField.isConnected) return
 
-        if (text != null && text != currentField.textContent) currentField.textContent = text
+        if (text != null) currentField.textContent = text
         if (selection != null) currentField.select(selection)
     }
 }
@@ -121,17 +121,33 @@ private fun interceptTextContent(field: HTMLElement, shouldDefer: (String) -> Bo
         Object.defineProperty(field, "textContent", {
             configurable: true,
             get() { return native.get.call(this); },
-            set(text) { if (!shouldDefer(text)) native.set.call(this, text); }
+            set(text) {
+                if (shouldDefer(text)) return;
+
+                const current = native.get.call(this);
+                const hasLastEmptyLine = this.tagName === "DIV" && current === text + "\n";
+                if (current !== text && !hasLastEmptyLine) native.set.call(this, text);
+            }
         });
     }"""
 )
 
 @OptIn(ExperimentalWasmJsInterop::class)
-private fun interceptSelection(shouldDefer: (Node, Int, Int) -> Boolean): Unit = js(
+internal fun interceptSelection(shouldDefer: (Node, Int, Int) -> Boolean): Unit = js(
     """{
         const native = Selection.prototype.setBaseAndExtent;
+        const isSame = (selection, startNode, start, endNode, end) => {
+            const root = startNode.getRootNode();
+            if (!(root instanceof ShadowRoot) || !selection.getComposedRanges) return false;
+
+            const current = selection.getComposedRanges({ shadowRoots: [root] })[0];
+            return current?.startContainer === startNode && current.startOffset === start &&
+                current.endContainer === endNode && current.endOffset === end;
+        };
         Selection.prototype.setBaseAndExtent = function (startNode, start, endNode, end) {
             if (shouldDefer(startNode, start, end)) return;
+            if (isSame(this, startNode, start, endNode, end)) return;
+
             native.call(this, startNode, start, endNode, end);
         };
     }"""
