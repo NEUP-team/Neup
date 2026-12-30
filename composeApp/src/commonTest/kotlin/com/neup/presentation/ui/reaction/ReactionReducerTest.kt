@@ -114,7 +114,7 @@ class ReactionReducerTest {
 
     @Test
     fun `누른 새 소식만 읽음으로 바꾼다`() {
-        val action = ReactionUiAction.ReactionClick(reactionId = reaction.id, postId = 7L)
+        val action = ReactionUiAction.ReactionClick(reaction.id)
 
         val reactions = reduce(loadedState, action).loadState.loadedValue?.items
 

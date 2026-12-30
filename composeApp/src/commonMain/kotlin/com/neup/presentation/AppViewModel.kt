@@ -21,6 +21,7 @@ import com.neup.presentation.model.RestrictionNotice
 import com.neup.presentation.model.RestrictionType
 import com.neup.presentation.model.toLoginState
 import com.neup.presentation.model.toRestrictionNotice
+import com.neup.presentation.ui.model.ViolatedRule
 import com.neup.presentation.ui.reaction.ReactionChangeBus
 import com.neup.presentation.ui.reaction.model.ReactionChange
 import kotlinx.coroutines.CoroutineStart
@@ -140,7 +141,9 @@ class AppViewModel(
 
     private fun observeWriteSuspensionRequest() {
         viewModelScope.launch {
-            restrictionGuide.writeSuspensionRequests.collect { fetchWriteSuspension() }
+            restrictionGuide.writeSuspensionRequests.collect { violatedRule ->
+                fetchWriteSuspension(violatedRule)
+            }
         }
     }
 
@@ -192,13 +195,18 @@ class AppViewModel(
             }
     }
 
-    private suspend fun fetchWriteSuspension() {
+    private suspend fun fetchWriteSuspension(violatedRule: ViolatedRule) {
         getMySanctionUseCase()
             .onSuccess { sanction ->
-                showWriteSuspension(sanction.toRestrictionNotice(Clock.System.now()))
+                val notice = sanction.toRestrictionNotice(
+                    now = Clock.System.now(),
+                    endedRule = violatedRule
+                )
+                showWriteSuspension(notice)
             }
             .onFailure {
-                showWriteSuspension(RestrictionNotice(RestrictionType.WRITE_SUSPENDED))
+                val notice = RestrictionNotice(RestrictionType.WRITE_SUSPENDED, violatedRule)
+                showWriteSuspension(notice)
             }
     }
 

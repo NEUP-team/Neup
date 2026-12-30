@@ -5,10 +5,15 @@ import androidx.lifecycle.viewModelScope
 import com.neup.domain.feature.post.usecase.GetReactionsUseCase
 import com.neup.domain.feature.post.usecase.MarkReactionsSeenUseCase
 import com.neup.domain.feature.post.usecase.ReadReactionUseCase
+import com.neup.presentation.RestrictionGuide
+import com.neup.presentation.model.RestrictionNotice
+import com.neup.presentation.model.RestrictionType
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
+import com.neup.presentation.ui.model.ViolatedRule
 import com.neup.presentation.ui.model.loadedValue
 import com.neup.presentation.ui.reaction.model.ReactionChange
+import com.neup.presentation.ui.reaction.model.ReactionKind
 import com.neup.presentation.ui.reaction.model.ReactionMutation
 import com.neup.presentation.ui.reaction.model.ReactionUiAction
 import com.neup.presentation.ui.reaction.model.ReactionUiEvent
@@ -27,6 +32,7 @@ class ReactionViewModel(
     private val getReactionsUseCase: GetReactionsUseCase,
     private val readReactionUseCase: ReadReactionUseCase,
     private val markReactionsSeenUseCase: MarkReactionsSeenUseCase,
+    private val restrictionGuide: RestrictionGuide,
     private val reactionChangeBus: ReactionChangeBus,
     private val postChangeBus: PostChangeBus
 ) : ViewModel() {
@@ -51,7 +57,7 @@ class ReactionViewModel(
         when (action) {
             is ReactionUiAction.ReactionClick -> {
                 readReaction(action.reactionId)
-                sendEvent(ReactionUiEvent.NavigateToPostDetail(action.postId))
+                openReaction(state, action.reactionId)
             }
 
             ReactionUiAction.EndReach -> fetchNextReactionsAtEnd(state)
@@ -141,5 +147,40 @@ class ReactionViewModel(
         viewModelScope.launch {
             readReactionUseCase(reactionId)
         }
+    }
+
+    private fun openReaction(state: ReactionUiState, reactionId: Long) {
+        val reaction = state.loadState.loadedValue?.items?.find { it.id == reactionId } ?: return
+
+        when (val kind = reaction.kind) {
+            ReactionKind.Thanks,
+            is ReactionKind.Comment,
+            ReactionKind.PostHidden,
+            ReactionKind.PostRestored,
+            is ReactionKind.CommentRestored -> {
+                sendEvent(ReactionUiEvent.NavigateToPostDetail(reaction.postId))
+            }
+
+            is ReactionKind.CommentHidden -> {
+                showRestriction(RestrictionType.COMMENT_HIDDEN, reaction.violatedRule)
+            }
+
+            is ReactionKind.Warned -> {
+                val type = if (kind.commentContent == null) {
+                    RestrictionType.POST_WARNED
+                } else {
+                    RestrictionType.COMMENT_WARNED
+                }
+                showRestriction(type, reaction.violatedRule)
+            }
+
+            is ReactionKind.WriteSuspended -> {
+                restrictionGuide.requestWriteSuspension(reaction.violatedRule)
+            }
+        }
+    }
+
+    private fun showRestriction(type: RestrictionType, violatedRule: ViolatedRule) {
+        restrictionGuide.show(RestrictionNotice(type = type, violatedRule = violatedRule))
     }
 }

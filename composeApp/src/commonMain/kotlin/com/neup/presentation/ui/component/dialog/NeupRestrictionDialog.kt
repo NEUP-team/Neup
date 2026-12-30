@@ -22,11 +22,15 @@ import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.presentation.util.formatRemainingTime
 import com.neup.resources.Res
 import com.neup.resources.appeal_message
+import com.neup.resources.reaction_comment_hidden
+import com.neup.resources.reaction_comment_warned
+import com.neup.resources.reaction_post_warned
 import com.neup.resources.restriction_account_suspended_in_use_message
 import com.neup.resources.restriction_account_suspended_message
 import com.neup.resources.restriction_account_suspended_title
 import com.neup.resources.restriction_appeal_label
 import com.neup.resources.restriction_comment_daily_limit_message
+import com.neup.resources.restriction_comment_hidden_message
 import com.neup.resources.restriction_confirm
 import com.neup.resources.restriction_content_not_allowed_appeal
 import com.neup.resources.restriction_content_not_allowed_message
@@ -38,6 +42,7 @@ import com.neup.resources.restriction_period_label
 import com.neup.resources.restriction_period_remaining
 import com.neup.resources.restriction_post_daily_limit_message
 import com.neup.resources.restriction_reason_label
+import com.neup.resources.restriction_warned_message
 import com.neup.resources.restriction_withdrawal
 import com.neup.resources.restriction_withdrawal_label
 import com.neup.resources.restriction_write_suspended_message
@@ -179,7 +184,10 @@ private fun RestrictionNotice.periodText(): String? = when (type) {
 
     RestrictionType.CONTENT_NOT_ALLOWED,
     RestrictionType.POST_DAILY_LIMIT,
-    RestrictionType.COMMENT_DAILY_LIMIT -> null
+    RestrictionType.COMMENT_DAILY_LIMIT,
+    RestrictionType.POST_WARNED,
+    RestrictionType.COMMENT_WARNED,
+    RestrictionType.COMMENT_HIDDEN -> null
 }
 
 private fun RestrictionType.titleRes(): StringResource = when (this) {
@@ -194,6 +202,12 @@ private fun RestrictionType.titleRes(): StringResource = when (this) {
 
     RestrictionType.POST_DAILY_LIMIT,
     RestrictionType.COMMENT_DAILY_LIMIT -> Res.string.restriction_daily_limit_title
+
+    RestrictionType.POST_WARNED -> Res.string.reaction_post_warned
+
+    RestrictionType.COMMENT_WARNED -> Res.string.reaction_comment_warned
+
+    RestrictionType.COMMENT_HIDDEN -> Res.string.reaction_comment_hidden
 }
 
 private fun RestrictionType.messageRes(): StringResource = when (this) {
@@ -214,6 +228,11 @@ private fun RestrictionType.messageRes(): StringResource = when (this) {
     RestrictionType.POST_DAILY_LIMIT -> Res.string.restriction_post_daily_limit_message
 
     RestrictionType.COMMENT_DAILY_LIMIT -> Res.string.restriction_comment_daily_limit_message
+
+    RestrictionType.POST_WARNED,
+    RestrictionType.COMMENT_WARNED -> Res.string.restriction_warned_message
+
+    RestrictionType.COMMENT_HIDDEN -> Res.string.restriction_comment_hidden_message
 }
 
 @Preview(name = "이용 정지", showBackground = true, showSystemUi = true)

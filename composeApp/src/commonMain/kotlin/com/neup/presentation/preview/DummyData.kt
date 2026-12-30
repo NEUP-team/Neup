@@ -6,6 +6,7 @@ import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostGuideOpen
 import com.neup.presentation.ui.feed.postdetail.model.PostGuideUiModel
+import com.neup.presentation.ui.model.ViolatedRule
 import com.neup.presentation.ui.mypage.model.MyBookmarkUiModel
 import com.neup.presentation.ui.mypage.model.MyPageData
 import com.neup.presentation.ui.mypage.model.MyPageStatsUiModel
@@ -282,6 +283,7 @@ object DummyData {
                 postId = 7L,
                 subjectName = "필름 카메라",
                 authorNickname = "도토리",
+                violatedRule = ViolatedRule.UNKNOWN,
                 isRead = false,
                 createdAt = Instant.parse("2026-12-21T08:40:00+09:00")
             ),
@@ -293,6 +295,7 @@ object DummyData {
                 postId = 7L,
                 subjectName = "필름 카메라",
                 authorNickname = "서리",
+                violatedRule = ViolatedRule.UNKNOWN,
                 isRead = false,
                 createdAt = Instant.parse("2026-12-20T15:30:00+09:00")
             ),
@@ -302,6 +305,7 @@ object DummyData {
                 postId = 7L,
                 subjectName = "필름 카메라",
                 authorNickname = "서리",
+                violatedRule = ViolatedRule.UNKNOWN,
                 isRead = false,
                 createdAt = Instant.parse("2026-12-20T15:10:00+09:00")
             ),
@@ -311,6 +315,7 @@ object DummyData {
                 postId = 7L,
                 subjectName = "필름 카메라",
                 authorNickname = "모카",
+                violatedRule = ViolatedRule.UNKNOWN,
                 isRead = true,
                 createdAt = Instant.parse("2026-12-15T19:20:00+09:00")
             )

@@ -17,7 +17,10 @@ enum class RestrictionType {
     WRITE_SUSPENSION_ENDED,
     CONTENT_NOT_ALLOWED,
     POST_DAILY_LIMIT,
-    COMMENT_DAILY_LIMIT;
+    COMMENT_DAILY_LIMIT,
+    POST_WARNED,
+    COMMENT_WARNED,
+    COMMENT_HIDDEN;
 
     val isAccountSuspended: Boolean
         get() = this == ACCOUNT_SUSPENDED || this == ACCOUNT_SUSPENDED_IN_USE
@@ -26,9 +29,12 @@ enum class RestrictionType {
         get() = this != POST_DAILY_LIMIT && this != COMMENT_DAILY_LIMIT
 }
 
-internal fun SanctionBoard.toRestrictionNotice(now: Instant): RestrictionNotice {
+internal fun SanctionBoard.toRestrictionNotice(
+    now: Instant,
+    endedRule: ViolatedRule = ViolatedRule.UNKNOWN
+): RestrictionNotice {
     val suspendedUntil = writeSuspendedUntil?.let { Instant.parse(it) }?.takeIf { it > now }
-        ?: return RestrictionNotice(RestrictionType.WRITE_SUSPENSION_ENDED)
+        ?: return RestrictionNotice(RestrictionType.WRITE_SUSPENSION_ENDED, endedRule)
 
     return RestrictionNotice(
         type = RestrictionType.WRITE_SUSPENDED,

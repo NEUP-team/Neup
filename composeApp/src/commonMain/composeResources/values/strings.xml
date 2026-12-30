@@ -227,6 +227,10 @@
     <string name="reaction_post_restored">글이 다시 보여요</string>
     <string name="reaction_comment_hidden">내 댓글이 숨겨졌어요</string>
     <string name="reaction_comment_restored">내 댓글이 다시 보여요</string>
+    <string name="reaction_post_warned">이용 규칙에 어긋난 글이 있었어요</string>
+    <string name="reaction_comment_warned">이용 규칙에 어긋난 댓글이 있었어요</string>
+    <string name="reaction_write_suspended">7일 동안 글과 댓글을 쓸 수 없어요</string>
+    <string name="reaction_reason">이유: %1$s</string>
     <string name="reaction_empty">아직 새 소식이 없어요</string>
     <string name="reaction_login_guide">로그인하면 내 소개에 온 새 소식을 볼 수 있어요.</string>
     <string name="reaction_load_failed">새 소식을 불러오지 못했어요. 다시 시도해 주세요.</string>
@@ -313,6 +317,8 @@
     <string name="restriction_daily_limit_title">오늘 올릴 수 있는 양을 넘었어요</string>
     <string name="restriction_post_daily_limit_message">밤 12시가 지나면 다시 올릴 수 있어요.\n글을 줄이면 지금 올라갈 수도 있어요.\n\n이 화면을 나가면 쓴 글이 사라지니, 필요하면 복사해 두세요.</string>
     <string name="restriction_comment_daily_limit_message">밤 12시가 지나면 다시 올릴 수 있어요.</string>
+    <string name="restriction_warned_message">다른 사람에게 보이지 않게 숨겼어요. 또 어기면 7일 동안 글과 댓글을 쓸 수 없어요.</string>
+    <string name="restriction_comment_hidden_message">지금은 다른 사람에게 보이지 않아요.</string>
     <string name="appeal_message">다시 확인받고 싶으면 메일로 알려 주세요.</string>
     <string name="appeal_contact_copy">복사</string>
     <string name="appeal_contact_copied">문의 메일을 복사했어요.</string>
