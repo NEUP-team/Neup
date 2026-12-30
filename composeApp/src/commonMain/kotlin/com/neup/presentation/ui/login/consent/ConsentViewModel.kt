@@ -189,11 +189,10 @@ class ConsentViewModel(
                 }
         }
 
-        return if (result.isSuccess) {
-            ConsentUiEvent.ShowTermsChangedSnackbar
-        } else {
-            ConsentUiEvent.ShowSubmitFailedSnackbar
-        }
+        return result.fold(
+            onSuccess = { ConsentUiEvent.ShowTermsChangedSnackbar },
+            onFailure = { ConsentUiEvent.ShowSubmitFailedSnackbar }
+        )
     }
 
     private fun declineConsent(state: ConsentUiState) {
