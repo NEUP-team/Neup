@@ -8,8 +8,9 @@ import org.w3c.dom.events.KeyboardEvent
 import kotlin.js.ExperimentalWasmJsInterop
 
 private const val MULTI_LINE_TAG = "DIV"
-private const val KEY_DOWN_EVENT = "keydown"
+internal const val KEY_DOWN_EVENT = "keydown"
 private const val ENTER_KEY = "Enter"
+private val enterPress = KeyPress(key = ENTER_KEY, code = ENTER_KEY, keyCode = 13)
 
 // 브라우저는 마지막 빈 줄에 커서를 두지 못하고, Compose 1.13.0은 조합을 끝내며 누른 Enter를 버린다
 internal fun installEnterGuard() {
@@ -61,7 +62,7 @@ internal class EnterGuard(private val requestFrame: (() -> Unit) -> Unit) {
             event.stopImmediatePropagation()
             insertLineBreak(event, field)
         } else if (isCompositionJustEnded) {
-            requestFrame { requestFrame { pressEnter(field) } }
+            requestFrame { requestFrame { field.press(enterPress) } }
         }
     }
 }
@@ -113,20 +114,5 @@ private fun insertLineBreak(event: Event, field: HTMLElement): Unit = js(
         node.replaceData(start, end - start, "\n");
         if (node.length === caret) node.appendData("\n");
         window.getSelection().collapse(node, caret);
-    }"""
-)
-
-@OptIn(ExperimentalWasmJsInterop::class)
-private fun pressEnter(field: HTMLElement): Unit = js(
-    """{
-        const enter = new KeyboardEvent("keydown", {
-            key: "Enter",
-            code: "Enter",
-            bubbles: true,
-            composed: true,
-            cancelable: true
-        });
-        Object.defineProperty(enter, "keyCode", { value: 13 });
-        field.dispatchEvent(enter);
     }"""
 )
