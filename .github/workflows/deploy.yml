@@ -39,8 +39,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: 프록시와 공유 미리보기 테스트
-        run: node --test tests/proxy/proxy.test.js tests/preview/postPreview.test.js
+      - name: 프록시, 공유 미리보기, Sentry 거르기 테스트
+        run: node --test tests/proxy/proxy.test.js tests/preview/postPreview.test.js tests/sentry/filter.test.js
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
