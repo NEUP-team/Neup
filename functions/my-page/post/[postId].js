@@ -1,0 +1,1 @@
+export { previewPost as onRequestGet } from "../../_shared/postPreview.js";
