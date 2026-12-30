@@ -8,6 +8,7 @@ import com.neup.di.viewModelModule
 import com.neup.presentation.App
 import com.neup.presentation.FirstLoadingEffect
 import com.neup.presentation.limitFirstLoading
+import com.neup.presentation.util.installEnterGuard
 import com.neup.presentation.util.installTextInputGuard
 import org.koin.core.context.startKoin
 
@@ -18,6 +19,7 @@ fun main() {
         modules(platformModule, repositoryModule, useCaseModule, viewModelModule)
     }
 
+    installEnterGuard()
     installTextInputGuard()
     limitFirstLoading()
 

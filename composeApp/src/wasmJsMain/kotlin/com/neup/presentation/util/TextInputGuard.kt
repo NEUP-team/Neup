@@ -9,8 +9,8 @@ import kotlin.js.ExperimentalWasmJsInterop
 
 private const val BACKING_FIELD_CLASS = "compose-backing-field"
 private const val FRAMES_UNTIL_RESTORE = 2
-private const val BEFORE_INPUT_EVENT = "beforeinput"
-private const val COMPOSITION_END_EVENT = "compositionend"
+internal const val BEFORE_INPUT_EVENT = "beforeinput"
+internal const val COMPOSITION_END_EVENT = "compositionend"
 
 // Compose 1.13.0이 처리하지 않은 입력을 늦은 글자로 덮어써, 처리할 때까지 미룬다
 internal fun installTextInputGuard() {
@@ -105,13 +105,13 @@ private fun HTMLElement.select(selection: IntRange) {
 }
 
 @OptIn(ExperimentalWasmJsInterop::class)
-private fun Event.backingField(): HTMLElement? {
+internal fun Event.backingField(): HTMLElement? {
     val origin = composedPath()[0] as? HTMLElement
     return origin?.takeIf { element -> element.classList.contains(BACKING_FIELD_CLASS) }
 }
 
 @OptIn(ExperimentalWasmJsInterop::class)
-private fun isLineBreak(event: Event): Boolean =
+internal fun isLineBreak(event: Event): Boolean =
     js("event.inputType === 'insertParagraph' || event.inputType === 'insertLineBreak'")
 
 @OptIn(ExperimentalWasmJsInterop::class)
