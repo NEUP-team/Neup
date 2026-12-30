@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neup.domain.feature.auth.usecase.RestoreLoginUseCase
 import com.neup.domain.feature.post.usecase.GetUnseenReactionCountUseCase
+import com.neup.domain.feature.user.usecase.GetLoginUserUseCase
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.identifyUser
 import com.neup.presentation.analytics.resetUser
@@ -31,6 +32,7 @@ import kotlinx.coroutines.launch
 class AppViewModel(
     private val restoreLoginUseCase: RestoreLoginUseCase,
     private val getUnseenReactionCountUseCase: GetUnseenReactionCountUseCase,
+    private val getLoginUserUseCase: GetLoginUserUseCase,
     private val loginSession: LoginSession,
     private val loginGuide: LoginGuide,
     private val reactionChangeBus: ReactionChangeBus
@@ -45,6 +47,7 @@ class AppViewModel(
         observeLoginState()
         observeLoggedIn()
         observeLogout()
+        observeConsentRequest()
         observeLoginGuide()
         observeReactionChange()
         observeAnalyticsUser()
@@ -96,6 +99,12 @@ class AppViewModel(
         }
     }
 
+    private fun observeConsentRequest() {
+        viewModelScope.launch {
+            loginSession.consentRequests.collect { refreshConsent() }
+        }
+    }
+
     private fun observeLoginGuide() {
         viewModelScope.launch {
             loginGuide.isVisible.collect { isVisible ->
@@ -136,6 +145,20 @@ class AppViewModel(
                     _uiState.update { reduce(it, mutation) }
                 }
         }
+    }
+
+    private suspend fun refreshConsent() {
+        val loggedInState = loginSession.loginState.value as? LoginState.LoggedIn ?: return
+
+        getLoginUserUseCase()
+            .onSuccess { loginUser ->
+                val loginState = loginUser.toLoginState()
+                if (loginState !is LoginState.ConsentRequired) return
+                if (loginSession.loginState.value != loggedInState) return
+
+                loginSession.update(loginState)
+                sendEvent(AppUiEvent.NavigateToConsent)
+            }
     }
 
     private fun restoreLogin() {

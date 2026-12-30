@@ -11,23 +11,23 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
+private const val CONSENT_REQUIRED = "CONSENT_REQUIRED"
+
 class AccessTokenManager(
     private val authApi: AuthApi,
-    private val onLoginExpired: () -> Unit
+    private val onLoginExpired: () -> Unit,
+    private val onConsentRequired: () -> Unit
 ) {
     private val refreshMutex = Mutex()
     private var accessToken: String? = null
 
-    internal suspend fun <T> withAccessToken(request: suspend (String) -> T): T {
-        val token = accessToken ?: refreshAccessToken(rejectedToken = null)
-
-        return try {
-            request(token)
+    internal suspend fun <T> withAccessToken(request: suspend (String) -> T): T =
+        try {
+            requestWithRefresh(request)
         } catch (e: ResponseException) {
-            if (!e.isUnauthorized) throw e
-            request(refreshAccessToken(rejectedToken = token))
+            if (e.isConsentRequired()) onConsentRequired()
+            throw e
         }
-    }
 
     internal suspend fun <T> withAccessTokenIfLoggedIn(request: suspend (String?) -> T): T {
         if (accessToken == null && !hasSavedLoginRecord()) return request(null)
@@ -49,6 +49,17 @@ class AccessTokenManager(
                     clearLoginRecord()
                 }
             }
+        }
+    }
+
+    private suspend fun <T> requestWithRefresh(request: suspend (String) -> T): T {
+        val token = accessToken ?: refreshAccessToken(rejectedToken = null)
+
+        return try {
+            request(token)
+        } catch (e: ResponseException) {
+            if (!e.isUnauthorized) throw e
+            request(refreshAccessToken(rejectedToken = token))
         }
     }
 
@@ -81,3 +92,7 @@ class AccessTokenManager(
 
 private val ResponseException.isUnauthorized: Boolean
     get() = response.status == HttpStatusCode.Unauthorized
+
+private suspend fun ResponseException.isConsentRequired(): Boolean =
+    response.status == HttpStatusCode.Forbidden &&
+        toErrorResponseOrNull()?.code == CONSENT_REQUIRED

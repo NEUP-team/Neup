@@ -25,7 +25,8 @@ val repositoryModule = module {
     single {
         AccessTokenManager(
             authApi = get(),
-            onLoginExpired = { get<LoginSession>().update(LoginState.LoggedOut) }
+            onLoginExpired = { get<LoginSession>().update(LoginState.LoggedOut) },
+            onConsentRequired = { get<LoginSession>().requestConsent() }
         )
     }
 

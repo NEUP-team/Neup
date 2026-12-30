@@ -233,7 +233,8 @@ class UserRepositoryImplTest {
         val authApi = AuthApi(httpClient)
         val accessTokenManager = AccessTokenManager(
             authApi = authApi,
-            onLoginExpired = { expiredCount++ }
+            onLoginExpired = { expiredCount++ },
+            onConsentRequired = {}
         )
 
         return Repositories(

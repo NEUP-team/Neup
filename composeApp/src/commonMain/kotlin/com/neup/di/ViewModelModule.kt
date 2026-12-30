@@ -29,7 +29,7 @@ val viewModelModule = module {
     single { PostChangeBus() }
     single { ReactionChangeBus() }
 
-    viewModel { AppViewModel(get(), get(), get(), get(), get()) }
+    viewModel { AppViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { LoginViewModel(get(), get()) }
     viewModel { params ->
         LoginCallbackViewModel(
