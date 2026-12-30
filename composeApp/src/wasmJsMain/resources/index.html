@@ -29,7 +29,12 @@
             align-items: center;
             justify-content: center;
             background: #FFFFFF;
+            color: #5C6965;
             font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            text-align: center;
+            word-break: keep-all;
         }
 
         #first-loading .logo {
@@ -58,6 +63,30 @@
             animation: first-loading 1.6s ease-in-out infinite;
         }
 
+        #first-loading .failure {
+            margin: 0 16px;
+        }
+
+        #first-loading .failure p {
+            margin: 16px 0;
+        }
+
+        #first-loading .failure button {
+            min-height: 44px;
+            padding: 0 18px;
+            border: 1px solid #C9D3D0;
+            border-radius: 12px;
+            background: #FFFFFF;
+            color: #17211E;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        #first-loading [hidden] {
+            display: none;
+        }
+
         @keyframes first-loading {
             from { transform: translateX(-100%); }
             to { transform: translateX(250%); }
@@ -69,7 +98,26 @@
     <div id="first-loading">
         <div class="logo">늪</div>
         <div class="bar" role="status" aria-label="늪을 불러오는 중"></div>
+        <div class="failure" role="alert" hidden>
+            <p>늪을 불러오지 못했어요. 다시 시도해 주세요.</p>
+            <button type="button" onclick="location.reload()">다시 시도</button>
+        </div>
     </div>
+    <script>
+        {
+            const FAILURE_DELAY_MS = 500;
+            const loading = document.getElementById("first-loading");
+            const showFailure = () => {
+                if (loading.hasAttribute("data-started")) return;
+                loading.querySelector(".bar").hidden = true;
+                loading.querySelector(".failure").hidden = false;
+            };
+            const showFailureLater = () => setTimeout(showFailure, FAILURE_DELAY_MS);
+
+            window.addEventListener("error", showFailureLater, true);
+            window.addEventListener("unhandledrejection", showFailureLater);
+        }
+    </script>
     <script type="application/javascript" src="composeApp.js"></script>
 </body>
 </html>

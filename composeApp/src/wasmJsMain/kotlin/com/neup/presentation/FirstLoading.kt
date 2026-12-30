@@ -16,11 +16,16 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.js.ExperimentalWasmJsInterop
 
 private const val FIRST_LOADING_ID = "first-loading"
+private const val STARTED_ATTRIBUTE = "data-started"
 private const val MAX_WAIT_MILLIS = 10_000
 private const val FRAMES_UNTIL_DRAWN = 2
 
 @OptIn(ExperimentalWasmJsInterop::class)
 internal fun limitFirstLoading() {
+    document.getElementById(FIRST_LOADING_ID)?.setAttribute(
+        qualifiedName = STARTED_ATTRIBUTE,
+        value = ""
+    )
     window.setTimeout(
         handler = {
             removeFirstLoading()
