@@ -12,16 +12,64 @@
     <meta property="og:description" content="나의 최애를 소개하고 다음에 빠질 것을 찾는 곳">
     <meta name="twitter:card" content="summary">
     <style>
-        html, body {
+        html, body, #app {
             width: 100%;
             height: 100%;
             margin: 0;
             padding: 0;
             overflow: hidden;
         }
+
+        #first-loading {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #FFFFFF;
+            font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+        }
+
+        #first-loading .logo {
+            color: #17614E;
+            font-size: 40px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        #first-loading .bar {
+            width: 96px;
+            height: 3px;
+            margin-top: 20px;
+            border-radius: 2px;
+            background: #EFF4F2;
+            overflow: hidden;
+        }
+
+        #first-loading .bar::before {
+            content: "";
+            display: block;
+            width: 40%;
+            height: 100%;
+            border-radius: 2px;
+            background: #17614E;
+            animation: first-loading 1.6s ease-in-out infinite;
+        }
+
+        @keyframes first-loading {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(250%); }
+        }
     </style>
-    <script type="application/javascript" src="composeApp.js"></script>
 </head>
 <body>
+    <div id="app"></div>
+    <div id="first-loading">
+        <div class="logo">늪</div>
+        <div class="bar" role="status" aria-label="늪을 불러오는 중"></div>
+    </div>
+    <script type="application/javascript" src="composeApp.js"></script>
 </body>
 </html>
