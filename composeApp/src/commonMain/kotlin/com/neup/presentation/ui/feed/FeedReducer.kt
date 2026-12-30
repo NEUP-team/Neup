@@ -22,10 +22,14 @@ internal fun reduce(state: FeedUiState, action: FeedUiAction): FeedUiState =
         }
 
         is FeedUiAction.HookClick -> {
-            val selectedHook = if (action.hook == state.selectedHook) null else action.hook
+            val selectedHooks = if (action.hook in state.selectedHooks) {
+                state.selectedHooks - action.hook
+            } else {
+                state.selectedHooks + action.hook
+            }
             state.copy(
                 loadState = LoadState.Loading,
-                selectedHook = selectedHook,
+                selectedHooks = selectedHooks,
                 isListLoading = false
             )
         }
@@ -34,7 +38,7 @@ internal fun reduce(state: FeedUiState, action: FeedUiAction): FeedUiState =
             state.copy(
                 loadState = LoadState.Loading,
                 selectedCategory = null,
-                selectedHook = null,
+                selectedHooks = emptyList(),
                 isListLoading = false
             )
         }
@@ -160,8 +164,7 @@ internal fun reduce(state: FeedUiState, mutation: FeedMutation): FeedUiState {
             val updatedPost = mutation.post
             val isCategoryMatched =
                 state.selectedCategory == null || updatedPost.category == state.selectedCategory
-            val isHookMatched =
-                state.selectedHook == null || state.selectedHook in updatedPost.hooks
+            val isHookMatched = updatedPost.hooks.containsAll(state.selectedHooks)
             val isFilterMatched = isCategoryMatched && isHookMatched
             val loadState = state.loadState.mapLoaded { postPage ->
                 val posts = postPage.items

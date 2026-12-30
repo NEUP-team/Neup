@@ -2,7 +2,7 @@ const SECRET_HEADER = "X-Neup-Proxy-Secret";
 const CLIENT_IP_HEADER = "X-Neup-Client-IP";
 const TIMEOUT_MS = 35000;
 
-export async function proxyRequest({ request, env }) {
+export async function proxyRequest({ request, env, timeoutMs = TIMEOUT_MS }) {
     if (!env.SERVER_URL || !env.PROXY_SECRET) return serverUnavailable();
 
     try {
@@ -11,7 +11,7 @@ export async function proxyRequest({ request, env }) {
             headers: proxyHeadersOf(request, env),
             body: request.body,
             redirect: "manual",
-            signal: AbortSignal.timeout(TIMEOUT_MS)
+            signal: AbortSignal.timeout(timeoutMs)
         });
     } catch {
         return serverUnavailable();

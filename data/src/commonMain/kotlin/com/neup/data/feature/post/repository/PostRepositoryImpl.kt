@@ -25,7 +25,7 @@ class PostRepositoryImpl(
 ) : PostRepository {
     override suspend fun getPosts(
         category: String?,
-        hook: String?,
+        hooks: List<String>,
         keyword: String?,
         page: Int,
         size: Int
@@ -35,7 +35,7 @@ class PostRepositoryImpl(
                 postApi.getPosts(
                     accessToken = accessToken,
                     category = category,
-                    hook = hook,
+                    hooks = hooks,
                     keyword = keyword,
                     page = page,
                     size = size

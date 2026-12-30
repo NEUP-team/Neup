@@ -170,11 +170,11 @@ class FeedViewModel(
     private fun fetchPosts() {
         val state = _uiState.value
         val category = state.selectedCategory?.name
-        val hook = state.selectedHook?.name
+        val hooks = state.selectedHooks.map { hook -> hook.name }
 
         fetchPostsJob?.cancel()
         fetchPostsJob = viewModelScope.launch {
-            getPostsUseCase(category = category, hook = hook)
+            getPostsUseCase(category = category, hooks = hooks)
                 .onSuccess { postPage ->
                     _uiState.update { reduce(it, FeedMutation.PostsLoaded(postPage.toUiModel())) }
                 }
@@ -188,11 +188,11 @@ class FeedViewModel(
     private fun fetchPage(page: Int) {
         val state = _uiState.value
         val category = state.selectedCategory?.name
-        val hook = state.selectedHook?.name
+        val hooks = state.selectedHooks.map { hook -> hook.name }
 
         fetchPostsJob?.cancel()
         fetchPostsJob = viewModelScope.launch {
-            getPostsUseCase(category = category, hook = hook, page = page)
+            getPostsUseCase(category = category, hooks = hooks, page = page)
                 .onSuccess { postPage ->
                     if (postPage.items.isEmpty() && postPage.totalPages > 0) {
                         fetchPage(postPage.totalPages)
@@ -222,7 +222,7 @@ class FeedViewModel(
     }
 
     private fun trackHookSelect(state: FeedUiState, hook: PostHook) {
-        if (hook == state.selectedHook) return
+        if (hook in state.selectedHooks) return
 
         trackEvent(AnalyticsEvent.FilterSelect(hook = hook))
     }

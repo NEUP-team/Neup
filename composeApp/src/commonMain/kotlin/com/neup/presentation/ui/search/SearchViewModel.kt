@@ -113,7 +113,7 @@ class SearchViewModel(
     private fun fetchPosts(keyword: String) {
         fetchPostsJob?.cancel()
         fetchPostsJob = viewModelScope.launch {
-            getPostsUseCase(category = null, hook = null, keyword = keyword)
+            getPostsUseCase(category = null, hooks = emptyList(), keyword = keyword)
                 .onSuccess { postPage ->
                     trackEvent(AnalyticsEvent.PostSearch(resultCount = postPage.totalCount))
                     val mutation = SearchMutation.PostsLoaded(postPage.toUiModel())
@@ -131,7 +131,7 @@ class SearchViewModel(
 
         fetchPostsJob?.cancel()
         fetchPostsJob = viewModelScope.launch {
-            getPostsUseCase(category = null, hook = null, keyword = keyword, page = page)
+            getPostsUseCase(category = null, hooks = emptyList(), keyword = keyword, page = page)
                 .onSuccess { postPage ->
                     if (postPage.items.isEmpty() && postPage.totalPages > 0) {
                         fetchPage(postPage.totalPages)
