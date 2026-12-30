@@ -20,7 +20,7 @@ data class FeedUiState(
         get() = loadState is LoadState.Loaded && !isListLoading
 
     internal val isReactionRequestable: Boolean
-        get() = !isRequesting && loginState != LoginState.LoggedOut
+        get() = !isRequesting && !loginState.isLoginRequired
 
     val loggedInUserId: Long?
         get() = (loginState as? LoginState.LoggedIn)?.userId

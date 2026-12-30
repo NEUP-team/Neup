@@ -5,9 +5,14 @@ import com.neup.data.common.network.apiCall
 import com.neup.data.feature.user.api.UserApi
 import com.neup.data.feature.user.model.toDataModel
 import com.neup.data.feature.user.model.toDomainModel
+import com.neup.domain.feature.user.model.ConsentBoard
+import com.neup.domain.feature.user.model.ConsentUpdateBoard
+import com.neup.domain.feature.user.model.LoginUserBoard
 import com.neup.domain.feature.user.model.UserBoard
 import com.neup.domain.feature.user.model.UserUpdateBoard
 import com.neup.domain.feature.user.repository.UserRepository
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
 class UserRepositoryImpl(
     private val userApi: UserApi,
@@ -20,10 +25,32 @@ class UserRepositoryImpl(
             }
         }
 
+    override suspend fun getLoginUser(): Result<LoginUserBoard> =
+        apiCall("로그인한 사람의 정보를 불러오지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                coroutineScope {
+                    val user = async { userApi.getMyInfo(accessToken) }
+                    val consent = async { userApi.getMyConsent(accessToken) }
+
+                    LoginUserBoard(
+                        user = user.await().toDomainModel(),
+                        consent = consent.await().toDomainModel()
+                    )
+                }
+            }
+        }
+
     override suspend fun updateMyInfo(user: UserUpdateBoard): Result<UserBoard> =
         apiCall("내 정보를 고치지 못했습니다.") {
             accessTokenManager.withAccessToken { accessToken ->
                 userApi.updateMyInfo(accessToken, user.toDataModel()).toDomainModel()
+            }
+        }
+
+    override suspend fun updateMyConsent(consent: ConsentUpdateBoard): Result<ConsentBoard> =
+        apiCall("약관 동의를 저장하지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                userApi.updateMyConsent(accessToken, consent.toDataModel()).toDomainModel()
             }
         }
 

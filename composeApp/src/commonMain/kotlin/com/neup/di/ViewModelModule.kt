@@ -8,6 +8,7 @@ import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.postdetail.PostDetailViewModel
 import com.neup.presentation.ui.feed.relatedposts.RelatedPostsViewModel
 import com.neup.presentation.ui.login.LoginViewModel
+import com.neup.presentation.ui.login.consent.ConsentViewModel
 import com.neup.presentation.ui.login.logincallback.LoginCallbackViewModel
 import com.neup.presentation.ui.login.nickname.NicknameViewModel
 import com.neup.presentation.ui.mypage.MyPageViewModel
@@ -34,10 +35,11 @@ val viewModelModule = module {
         LoginCallbackViewModel(
             isLoginFailed = params[0],
             isAccountRestored = params[1],
-            getMyInfoUseCase = get(),
+            getLoginUserUseCase = get(),
             loginSession = get()
         )
     }
+    viewModel { ConsentViewModel(get(), get(), get(), get(), get()) }
     viewModel { params ->
         NicknameViewModel(
             mode = params.get(),

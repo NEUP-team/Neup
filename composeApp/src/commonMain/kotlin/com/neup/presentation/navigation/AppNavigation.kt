@@ -55,6 +55,8 @@ fun AppNavigation(
 
     val selectedMenu = currentBackStackEntry?.destination?.menuItem()
     val isMenuVisible = currentBackStackEntry?.destination?.isLoginRoute() != true
+    val isLoginVisible = uiState.loginState.isLoginRequired &&
+        currentBackStackEntry?.destination?.isConsentRoute() != true
     val navigateTo: (AppRoute) -> Unit = { route ->
         navController.navigateWithinLimit(route, browserNavigation)
     }
@@ -65,8 +67,18 @@ fun AppNavigation(
         navController.replaceCurrentWith(route, browserNavigation)
     }
     val navigateToLogin: () -> Unit = {
-        browserNavigation.saveReturnRoute()
-        navigateTo(AppRoute.Login)
+        if (uiState.loginState is LoginState.ConsentRequired) {
+            navigateTo(AppRoute.Consent)
+        } else {
+            browserNavigation.saveReturnRoute()
+            navigateTo(AppRoute.Login)
+        }
+    }
+    val navigateToReturnRouteOrFeed: () -> Unit = {
+        if (!browserNavigation.navigateToReturnRoute(navController)) {
+            browserNavigation.replaceCurrentEntryOnNextNavigation()
+            navController.navigateToMenu(MenuItem.FEED)
+        }
     }
 
     LaunchedEffect(navController, browserNavigation, leaveConfirmation) {
@@ -96,11 +108,11 @@ fun AppNavigation(
             isMenuVisible = isMenuVisible,
             selectedMenu = selectedMenu,
             hasNewReaction = uiState.hasNewReaction,
-            isLoginVisible = uiState.loginState == LoginState.LoggedOut,
+            isLoginVisible = isLoginVisible,
             nickname = (uiState.loginState as? LoginState.LoggedIn)?.nickname,
             onMenuClick = { item ->
-                val isLoggedOut = uiState.loginState == LoginState.LoggedOut
-                if (item == MenuItem.POST_WRITE && isLoggedOut) {
+                val isLoginRequired = uiState.loginState.isLoginRequired
+                if (item == MenuItem.POST_WRITE && isLoginRequired) {
                     viewModel.onAction(AppUiAction.LoginGuideRequest)
                 } else {
                     leaveConfirmation.requestLeave { navController.navigateToMenu(item) }
@@ -122,14 +134,17 @@ fun AppNavigation(
                 loginGraph(
                     isLoginFailed = { browserNavigation.isLoginFailed },
                     isAccountRestored = { browserNavigation.isAccountRestored },
-                    onNavigateToReturnRouteOrFeed = {
-                        if (!browserNavigation.navigateToReturnRoute(navController)) {
-                            browserNavigation.replaceCurrentEntryOnNextNavigation()
-                            navController.navigateToMenu(MenuItem.FEED)
-                        }
-                    },
+                    onNavigateToReturnRouteOrFeed = navigateToReturnRouteOrFeed,
+                    onNavigateToConsent = { replaceCurrentWith(AppRoute.Consent) },
                     onNavigateToNickname = { replaceCurrentWith(AppRoute.Nickname) },
                     onNavigateToLogin = { replaceCurrentWith(AppRoute.Login) },
+                    onNavigateBackFromConsent = {
+                        if (navController.previousBackStackEntry == null) {
+                            navigateToReturnRouteOrFeed()
+                        } else {
+                            navigateBackOrTo(MenuItem.FEED.route)
+                        }
+                    },
                     onNavigateToReturnRouteOrMyPage = {
                         if (!browserNavigation.navigateToReturnRoute(navController)) {
                             navigateBackOrTo(MenuItem.MY_PAGE.route)

@@ -1,5 +1,7 @@
 package com.neup.data.feature.user.model
 
+import com.neup.domain.feature.user.model.ConsentBoard
+import com.neup.domain.feature.user.model.ConsentUpdateBoard
 import com.neup.domain.feature.user.model.UserBoard
 import com.neup.domain.feature.user.model.UserUpdateBoard
 import kotlinx.serialization.Serializable
@@ -15,6 +17,22 @@ internal data class UserResponse(
 @Serializable
 internal data class UserUpdateRequest(val nickname: String)
 
+@Serializable
+internal data class ConsentResponse(
+    val termsVersion: Int,
+    val isRequired: Boolean,
+    val termsAgreedAt: String?,
+    val isAnalyticsAgreed: Boolean
+)
+
+@Serializable
+internal data class ConsentUpdateRequest(
+    val termsVersion: Int,
+    val isOver14: Boolean,
+    val isTermsAgreed: Boolean,
+    val isAnalyticsAgreed: Boolean
+)
+
 internal fun UserResponse.toDomainModel(): UserBoard =
     UserBoard(
         id = id,
@@ -25,3 +43,19 @@ internal fun UserResponse.toDomainModel(): UserBoard =
 
 internal fun UserUpdateBoard.toDataModel(): UserUpdateRequest =
     UserUpdateRequest(nickname = nickname)
+
+internal fun ConsentResponse.toDomainModel(): ConsentBoard =
+    ConsentBoard(
+        termsVersion = termsVersion,
+        isRequired = isRequired,
+        termsAgreedAt = termsAgreedAt,
+        isAnalyticsAgreed = isAnalyticsAgreed
+    )
+
+internal fun ConsentUpdateBoard.toDataModel(): ConsentUpdateRequest =
+    ConsentUpdateRequest(
+        termsVersion = termsVersion,
+        isOver14 = isOver14,
+        isTermsAgreed = isTermsAgreed,
+        isAnalyticsAgreed = isAnalyticsAgreed
+    )

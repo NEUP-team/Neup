@@ -44,7 +44,7 @@ fun NeupLoginRequired(
             )
         }
 
-        LoginState.LoggedOut -> {
+        LoginState.LoggedOut, is LoginState.ConsentRequired -> {
             NeupLoginRequiredPage(
                 title = title,
                 onBackClick = onBackClick,

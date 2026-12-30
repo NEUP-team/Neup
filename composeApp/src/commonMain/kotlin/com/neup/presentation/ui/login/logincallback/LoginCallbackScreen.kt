@@ -25,6 +25,7 @@ fun LoginCallbackScreen(
     isLoginFailed: Boolean,
     isAccountRestored: Boolean,
     onNavigateToReturnRoute: () -> Unit,
+    onNavigateToConsent: () -> Unit,
     onNavigateToNickname: () -> Unit,
     onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
@@ -38,6 +39,8 @@ fun LoginCallbackScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 LoginCallbackUiEvent.NavigateToReturnRoute -> onNavigateToReturnRoute()
+
+                LoginCallbackUiEvent.NavigateToConsent -> onNavigateToConsent()
 
                 LoginCallbackUiEvent.NavigateToNickname -> onNavigateToNickname()
 

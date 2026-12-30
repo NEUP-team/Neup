@@ -82,3 +82,5 @@ fun NavDestination.menuItem(): MenuItem? = when {
 
 fun NavDestination.isLoginRoute(): Boolean =
     hasRoute(AppRoute.Login::class) || hasRoute(AppRoute.LoginCallback::class)
+
+fun NavDestination.isConsentRoute(): Boolean = hasRoute(AppRoute.Consent::class)

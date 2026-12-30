@@ -21,25 +21,25 @@ data class PostDetailUiState(
     val isCommentListLoadFailed: Boolean = false
 ) {
     internal val isReportable: Boolean
-        get() = loginState != LoginState.LoggedOut
+        get() = !loginState.isLoginRequired
 
     val isThanksRequestEnabled: Boolean
         get() = loadState.loadedValue?.post?.isMine == false && !isRequesting
 
     internal val isThanksRequestable: Boolean
-        get() = isThanksRequestEnabled && loginState != LoginState.LoggedOut
+        get() = isThanksRequestEnabled && !loginState.isLoginRequired
 
     val isBookmarkRequestEnabled: Boolean
         get() = loadState.loadedValue?.post?.isMine == false && !isRequesting
 
     internal val isBookmarkRequestable: Boolean
-        get() = isBookmarkRequestEnabled && loginState != LoginState.LoggedOut
+        get() = isBookmarkRequestEnabled && !loginState.isLoginRequired
 
     val isCommentSubmitEnabled: Boolean
         get() = isCommentInputFilled && !isRequesting
 
     internal val isCommentSubmittable: Boolean
-        get() = isCommentSubmitEnabled && loginState != LoginState.LoggedOut
+        get() = isCommentSubmitEnabled && !loginState.isLoginRequired
 
     val isAnyDialogVisible: Boolean
         get() = dialog != null || isLoginGuideDialogVisible

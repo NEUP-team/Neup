@@ -84,6 +84,8 @@ class NicknameViewModel(
 
                     LoginState.LoggedOut -> handleLoggedOut()
 
+                    is LoginState.ConsentRequired -> Unit
+
                     is LoginState.LoggedIn -> handleLoggedIn(loginState)
                 }
             }

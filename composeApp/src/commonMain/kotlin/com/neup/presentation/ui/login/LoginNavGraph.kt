@@ -3,6 +3,7 @@ package com.neup.presentation.ui.login
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.neup.presentation.navigation.AppRoute
+import com.neup.presentation.ui.login.consent.ConsentScreen
 import com.neup.presentation.ui.login.logincallback.LoginCallbackScreen
 import com.neup.presentation.ui.login.nickname.NicknameScreen
 import com.neup.presentation.ui.login.nickname.model.NicknameMode
@@ -11,8 +12,10 @@ fun NavGraphBuilder.loginGraph(
     isLoginFailed: () -> Boolean,
     isAccountRestored: () -> Boolean,
     onNavigateToReturnRouteOrFeed: () -> Unit,
+    onNavigateToConsent: () -> Unit,
     onNavigateToNickname: () -> Unit,
     onNavigateToLogin: () -> Unit,
+    onNavigateBackFromConsent: () -> Unit,
     onNavigateToReturnRouteOrMyPage: () -> Unit
 ) {
     composable<AppRoute.Login> { LoginScreen() }
@@ -22,6 +25,15 @@ fun NavGraphBuilder.loginGraph(
             isLoginFailed = isLoginFailed(),
             isAccountRestored = isAccountRestored(),
             onNavigateToReturnRoute = onNavigateToReturnRouteOrFeed,
+            onNavigateToConsent = onNavigateToConsent,
+            onNavigateToNickname = onNavigateToNickname,
+            onNavigateToLogin = onNavigateToLogin
+        )
+    }
+
+    composable<AppRoute.Consent> {
+        ConsentScreen(
+            onNavigateBack = onNavigateBackFromConsent,
             onNavigateToNickname = onNavigateToNickname,
             onNavigateToLogin = onNavigateToLogin
         )

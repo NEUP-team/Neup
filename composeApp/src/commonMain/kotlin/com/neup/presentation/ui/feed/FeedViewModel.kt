@@ -17,7 +17,6 @@ import com.neup.presentation.LoginGuide
 import com.neup.presentation.LoginSession
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.trackEvent
-import com.neup.presentation.model.LoginState
 import com.neup.presentation.ui.feed.model.FeedMutation
 import com.neup.presentation.ui.feed.model.FeedUiAction
 import com.neup.presentation.ui.feed.model.FeedUiEvent
@@ -324,10 +323,10 @@ class FeedViewModel(
     }
 
     private fun showLoginGuideIfLoggedOut(state: FeedUiState): Boolean {
-        val isLoggedOut = state.loginState == LoginState.LoggedOut
-        if (isLoggedOut) loginGuide.show()
+        val isLoginRequired = state.loginState.isLoginRequired
+        if (isLoginRequired) loginGuide.show()
 
-        return isLoggedOut
+        return isLoginRequired
     }
 
     private fun handleRequestFailure(exception: Throwable, failedEvent: FeedUiEvent) {
