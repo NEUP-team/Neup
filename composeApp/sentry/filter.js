@@ -1,16 +1,32 @@
 const MAX_EVENTS_PER_OPEN = 5;
 const MAX_MESSAGE_LENGTH = 200;
 const STACK_FRAMES_IN_KEY = 10;
+const LEAVE_WAIT_MS = 1000;
+const LEAVE_CANCEL_MS = 3000;
 const RESPONSE_ERROR_TYPE = /Serialization|Json|MissingField|ResponseException/;
 const RESPONSE_ERROR_LOCATION = /at path:? \$\S*/;
 const URL_QUERY = /[?#]\S*/g;
 const APP_SCRIPT_PATH = /^\/[\w.-]+\.(m?js|wasm)(:|$)/;
 const KOTLIN_CAUSE = /^Caused by: (?:[\w$]+\.)*([\w$]+)(?:: (.*))?$/gm;
 
-export function createEventFilter({ origin, userAgent }) {
+export function trackLeaving(window) {
+    let isLeaving = false;
+    window.addEventListener("beforeunload", () => {
+        isLeaving = true;
+        window.setTimeout(() => { isLeaving = false; }, LEAVE_CANCEL_MS);
+    });
+    window.addEventListener("pagehide", () => { isLeaving = true; });
+    window.addEventListener("pageshow", () => { isLeaving = false; });
+
+    return () => isLeaving;
+}
+
+export function createEventFilter({ origin, userAgent, isLeaving, wait = waitFor }) {
     const sentEventKeys = new Set();
 
-    return function filterEvent(event, hint) {
+    return async function filterEvent(event, hint) {
+        if (isLeaving()) return null;
+
         const exceptions = event.exception?.values ?? [];
         const cause = rootCauseOf(hint?.originalException);
         if (cause) exceptions.unshift(cause);
@@ -30,6 +46,9 @@ export function createEventFilter({ origin, userAgent }) {
             headers: { "User-Agent": userAgent }
         };
 
+        await wait(LEAVE_WAIT_MS);
+        if (isLeaving()) return null;
+
         const key = eventKey(event.message, exceptions);
         if (sentEventKeys.has(key) || sentEventKeys.size >= MAX_EVENTS_PER_OPEN) return null;
 
@@ -40,6 +59,10 @@ export function createEventFilter({ origin, userAgent }) {
 
 export function removeQuery(text) {
     return text.replace(URL_QUERY, "");
+}
+
+function waitFor(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function rootCauseOf(error) {

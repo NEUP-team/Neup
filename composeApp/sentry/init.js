@@ -9,7 +9,7 @@ import {
     init,
     linkedErrorsIntegration
 } from "@sentry/browser";
-import { createEventFilter, removeQuery } from "./filter.js";
+import { createEventFilter, removeQuery, trackLeaving } from "./filter.js";
 
 const BROWSER_ID_KEY = "neup.browserId";
 
@@ -41,7 +41,8 @@ if (SENTRY_DSN) {
         beforeBreadcrumb: removeQueryFromBreadcrumb,
         beforeSend: createEventFilter({
             origin: location.origin,
-            userAgent: navigator.userAgent
+            userAgent: navigator.userAgent,
+            isLeaving: trackLeaving(window)
         })
     });
 }
