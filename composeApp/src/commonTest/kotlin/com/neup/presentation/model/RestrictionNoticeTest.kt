@@ -53,4 +53,14 @@ class RestrictionNoticeTest {
             suspendedTypes
         )
     }
+
+    @Test
+    fun `하루 한도만 이의를 제기할 수 없다`() {
+        val unappealableTypes = RestrictionType.entries.filterNot { type -> type.isAppealable }
+
+        assertEquals(
+            listOf(RestrictionType.POST_DAILY_LIMIT, RestrictionType.COMMENT_DAILY_LIMIT),
+            unappealableTypes
+        )
+    }
 }

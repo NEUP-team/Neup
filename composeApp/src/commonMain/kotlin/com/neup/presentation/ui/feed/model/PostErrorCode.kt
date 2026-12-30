@@ -11,4 +11,5 @@ internal object PostErrorCode {
     const val POST_HIDDEN = "POST_HIDDEN"
     const val COMMENT_NOT_FOUND = "COMMENT_NOT_FOUND"
     const val TOO_MANY_REQUESTS = "TOO_MANY_REQUESTS"
+    const val DAILY_LIMIT_EXCEEDED = "DAILY_LIMIT_EXCEEDED"
 }

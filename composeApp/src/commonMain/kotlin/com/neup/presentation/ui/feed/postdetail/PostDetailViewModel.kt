@@ -637,6 +637,10 @@ class PostDetailViewModel(
 
             PostErrorCode.TOO_MANY_REQUESTS -> sendEvent(PostDetailUiEvent.ShowTooManyRequestsSnackbar)
 
+            PostErrorCode.DAILY_LIMIT_EXCEEDED -> {
+                restrictionGuide.show(RestrictionNotice(RestrictionType.COMMENT_DAILY_LIMIT))
+            }
+
             else -> sendEvent(failedEvent)
         }
     }

@@ -15,10 +15,15 @@ enum class RestrictionType {
     ACCOUNT_SUSPENDED_IN_USE,
     WRITE_SUSPENDED,
     WRITE_SUSPENSION_ENDED,
-    CONTENT_NOT_ALLOWED;
+    CONTENT_NOT_ALLOWED,
+    POST_DAILY_LIMIT,
+    COMMENT_DAILY_LIMIT;
 
     val isAccountSuspended: Boolean
         get() = this == ACCOUNT_SUSPENDED || this == ACCOUNT_SUSPENDED_IN_USE
+
+    val isAppealable: Boolean
+        get() = this != POST_DAILY_LIMIT && this != COMMENT_DAILY_LIMIT
 }
 
 internal fun SanctionBoard.toRestrictionNotice(now: Instant): RestrictionNotice {

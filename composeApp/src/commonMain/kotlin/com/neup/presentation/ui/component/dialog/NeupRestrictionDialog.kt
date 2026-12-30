@@ -26,14 +26,17 @@ import com.neup.resources.restriction_account_suspended_in_use_message
 import com.neup.resources.restriction_account_suspended_message
 import com.neup.resources.restriction_account_suspended_title
 import com.neup.resources.restriction_appeal_label
+import com.neup.resources.restriction_comment_daily_limit_message
 import com.neup.resources.restriction_confirm
 import com.neup.resources.restriction_content_not_allowed_appeal
 import com.neup.resources.restriction_content_not_allowed_message
 import com.neup.resources.restriction_content_not_allowed_title
+import com.neup.resources.restriction_daily_limit_title
 import com.neup.resources.restriction_period_ended
 import com.neup.resources.restriction_period_endless
 import com.neup.resources.restriction_period_label
 import com.neup.resources.restriction_period_remaining
+import com.neup.resources.restriction_post_daily_limit_message
 import com.neup.resources.restriction_reason_label
 import com.neup.resources.restriction_withdrawal
 import com.neup.resources.restriction_withdrawal_label
@@ -71,10 +74,12 @@ fun NeupRestrictionDialog(
         onConfirm = onDismiss,
         modifier = modifier
     ) {
-        RestrictionDetail(
-            notice = notice,
-            onContactCopyClick = onContactCopyClick
-        )
+        if (notice.type.isAppealable) {
+            RestrictionDetail(
+                notice = notice,
+                onContactCopyClick = onContactCopyClick
+            )
+        }
     }
 }
 
@@ -172,7 +177,9 @@ private fun RestrictionNotice.periodText(): String? = when (type) {
 
     RestrictionType.WRITE_SUSPENSION_ENDED -> stringResource(Res.string.restriction_period_ended)
 
-    RestrictionType.CONTENT_NOT_ALLOWED -> null
+    RestrictionType.CONTENT_NOT_ALLOWED,
+    RestrictionType.POST_DAILY_LIMIT,
+    RestrictionType.COMMENT_DAILY_LIMIT -> null
 }
 
 private fun RestrictionType.titleRes(): StringResource = when (this) {
@@ -184,6 +191,9 @@ private fun RestrictionType.titleRes(): StringResource = when (this) {
     RestrictionType.WRITE_SUSPENSION_ENDED -> Res.string.restriction_write_suspension_ended_title
 
     RestrictionType.CONTENT_NOT_ALLOWED -> Res.string.restriction_content_not_allowed_title
+
+    RestrictionType.POST_DAILY_LIMIT,
+    RestrictionType.COMMENT_DAILY_LIMIT -> Res.string.restriction_daily_limit_title
 }
 
 private fun RestrictionType.messageRes(): StringResource = when (this) {
@@ -200,6 +210,10 @@ private fun RestrictionType.messageRes(): StringResource = when (this) {
     }
 
     RestrictionType.CONTENT_NOT_ALLOWED -> Res.string.restriction_content_not_allowed_message
+
+    RestrictionType.POST_DAILY_LIMIT -> Res.string.restriction_post_daily_limit_message
+
+    RestrictionType.COMMENT_DAILY_LIMIT -> Res.string.restriction_comment_daily_limit_message
 }
 
 @Preview(name = "이용 정지", showBackground = true, showSystemUi = true)
@@ -229,6 +243,18 @@ private fun NeupRestrictionDialogWriteSuspendedPreview() {
                 violatedRule = ViolatedRule.SPAM,
                 writeSuspendedUntil = writeSuspendedUntil
             ),
+            onContactCopyClick = {},
+            onDismiss = {}
+        )
+    }
+}
+
+@Preview(name = "하루 한도", showBackground = true, showSystemUi = true)
+@Composable
+private fun NeupRestrictionDialogDailyLimitPreview() {
+    NeupTheme {
+        NeupRestrictionDialog(
+            notice = RestrictionNotice(RestrictionType.POST_DAILY_LIMIT),
             onContactCopyClick = {},
             onDismiss = {}
         )

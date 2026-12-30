@@ -263,6 +263,10 @@ class PostWriteViewModel(
 
             PostErrorCode.TOO_MANY_REQUESTS -> sendEvent(PostWriteUiEvent.ShowTooManyRequestsSnackbar)
 
+            PostErrorCode.DAILY_LIMIT_EXCEEDED -> {
+                restrictionGuide.show(RestrictionNotice(RestrictionType.POST_DAILY_LIMIT))
+            }
+
             else -> sendEvent(failedEvent)
         }
     }
