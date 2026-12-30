@@ -28,7 +28,9 @@ import com.neup.presentation.RestrictionGuide
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.RelatedPostSource
 import com.neup.presentation.analytics.trackEvent
+import com.neup.presentation.link.Contact
 import com.neup.presentation.link.LinkOpener
+import com.neup.presentation.link.TextCopier
 import com.neup.presentation.model.RestrictionNotice
 import com.neup.presentation.model.RestrictionType
 import com.neup.presentation.navigation.AppRoute
@@ -79,7 +81,8 @@ class PostDetailViewModel(
     private val restrictionGuide: RestrictionGuide,
     private val postChangeBus: PostChangeBus,
     private val linkOpener: LinkOpener,
-    private val postSharer: PostSharer
+    private val postSharer: PostSharer,
+    private val textCopier: TextCopier
 ) : ViewModel() {
     private val postId = savedStateHandle.toRoute<AppRoute.PostDetail>().postId
 
@@ -113,6 +116,8 @@ class PostDetailViewModel(
             is PostDetailUiAction.StateOnly -> Unit
 
             PostDetailUiAction.BackClick -> sendEvent(PostDetailUiEvent.NavigateBack)
+
+            PostDetailUiAction.ContactCopyClick -> copyContact()
 
             PostDetailUiAction.PostReportClick -> prepareReport(state)
 
@@ -352,6 +357,17 @@ class PostDetailViewModel(
         if (isLoginRequired) loginGuide.show()
 
         return isLoginRequired
+    }
+
+    private fun copyContact() {
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val event = if (textCopier.copy(Contact.EMAIL)) {
+                PostDetailUiEvent.ShowContactCopiedSnackbar
+            } else {
+                PostDetailUiEvent.ShowContactCopyFailedSnackbar
+            }
+            sendEvent(event)
+        }
     }
 
     private fun prepareReport(state: PostDetailUiState) {

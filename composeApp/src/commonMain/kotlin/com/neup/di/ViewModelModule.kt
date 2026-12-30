@@ -56,7 +56,7 @@ val viewModelModule = module {
     }
     viewModel { FeedViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { SearchViewModel(get(), get()) }
-    viewModel { PostDetailViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { PostDetailViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { RelatedPostsViewModel(get(), get(), get()) }
     viewModel { MyPageViewModel(get(), get(), get(), get(), get()) }
     viewModel { MyPostsViewModel(get(), get()) }

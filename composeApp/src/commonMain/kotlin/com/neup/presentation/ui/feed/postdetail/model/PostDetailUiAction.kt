@@ -8,6 +8,8 @@ sealed interface PostDetailUiAction {
 
     data object BackClick : SideEffectOnly
 
+    data object ContactCopyClick : SideEffectOnly
+
     data object PostReportClick : PostDetailUiAction
 
     data class GuideToggle(val guideOrder: Int) : PostDetailUiAction

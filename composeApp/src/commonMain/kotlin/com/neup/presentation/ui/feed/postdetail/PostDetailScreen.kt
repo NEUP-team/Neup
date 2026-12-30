@@ -26,8 +26,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
-import com.neup.presentation.ui.component.NeupBadge
-import com.neup.presentation.ui.component.NeupBadgeColor
 import com.neup.presentation.ui.component.NeupButton
 import com.neup.presentation.ui.component.NeupButtonColor
 import com.neup.presentation.ui.component.NeupIconButton
@@ -43,6 +41,7 @@ import com.neup.presentation.ui.feed.postdetail.component.PostCommentItem
 import com.neup.presentation.ui.feed.postdetail.component.PostDetailSkeleton
 import com.neup.presentation.ui.feed.postdetail.component.PostEmptyText
 import com.neup.presentation.ui.feed.postdetail.component.PostGuideRow
+import com.neup.presentation.ui.feed.postdetail.component.PostHiddenNotice
 import com.neup.presentation.ui.feed.postdetail.component.PostNextStepText
 import com.neup.presentation.ui.feed.postdetail.component.PostReportDialog
 import com.neup.presentation.ui.feed.postdetail.component.PostSectionTitle
@@ -62,6 +61,8 @@ import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.presentation.util.afterFirstSentence
 import com.neup.presentation.util.formatCount
 import com.neup.resources.Res
+import com.neup.resources.appeal_contact_copied
+import com.neup.resources.appeal_contact_copy_failed
 import com.neup.resources.ic_arrow_back
 import com.neup.resources.ic_bookmark
 import com.neup.resources.ic_bookmark_filled
@@ -92,7 +93,6 @@ import com.neup.resources.post_detail_deleted
 import com.neup.resources.post_detail_edit_button
 import com.neup.resources.post_detail_guides_empty
 import com.neup.resources.post_detail_guides_title
-import com.neup.resources.post_detail_hidden_notice
 import com.neup.resources.post_detail_load_failed
 import com.neup.resources.post_detail_not_found_subtitle
 import com.neup.resources.post_detail_not_found_title
@@ -105,7 +105,6 @@ import com.neup.resources.post_detail_report_title
 import com.neup.resources.post_detail_reported
 import com.neup.resources.post_detail_thanks_button
 import com.neup.resources.post_detail_thanks_count
-import com.neup.resources.post_hidden_badge
 import com.neup.resources.post_share
 import com.neup.resources.post_share_failed
 import com.neup.resources.post_share_link_copied
@@ -202,6 +201,14 @@ fun PostDetailScreen(
                     snackbar.show(getString(Res.string.post_share_failed))
                 }
 
+                PostDetailUiEvent.ShowContactCopiedSnackbar -> {
+                    snackbar.show(getString(Res.string.appeal_contact_copied))
+                }
+
+                PostDetailUiEvent.ShowContactCopyFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.appeal_contact_copy_failed))
+                }
+
                 PostDetailUiEvent.ShowCommentSubmitFailedSnackbar -> {
                     snackbar.show(getString(Res.string.post_write_submit_failed))
                 }
@@ -276,6 +283,7 @@ private fun PostDetailContent(
                     isCommentInputEnabled = !uiState.loginState.isLoginRequired,
                     isCommentSubmitEnabled = uiState.isCommentSubmitEnabled,
                     isCommentListLoadFailed = uiState.isCommentListLoadFailed,
+                    onContactCopyClick = { onAction(PostDetailUiAction.ContactCopyClick) },
                     onPostReportClick = { onAction(PostDetailUiAction.PostReportClick) },
                     onGuideToggle = { guideOrder ->
                         onAction(PostDetailUiAction.GuideToggle(guideOrder))
@@ -388,6 +396,7 @@ private fun PostDetailBody(
     isCommentInputEnabled: Boolean,
     isCommentSubmitEnabled: Boolean,
     isCommentListLoadFailed: Boolean,
+    onContactCopyClick: () -> Unit,
     onPostReportClick: () -> Unit,
     onGuideToggle: (Int) -> Unit,
     onGuideLinkClick: (Int, String) -> Unit,
@@ -422,6 +431,10 @@ private fun PostDetailBody(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(sectionSpacing)
     ) {
+        if (post.isHidden) {
+            PostHiddenNotice(onContactCopyClick = onContactCopyClick)
+        }
+
         if (isPhone) {
             Column(verticalArrangement = Arrangement.spacedBy(introSpacing)) {
                 PostHeaderSection(
@@ -618,21 +631,6 @@ private fun PostHeaderSection(
                     style = NeupTheme.typography.captionLgExtraBold
                 )
             }
-
-            if (post.isHidden) {
-                NeupBadge(
-                    text = stringResource(Res.string.post_hidden_badge),
-                    color = NeupBadgeColor.NEUTRAL
-                )
-            }
-        }
-
-        if (post.isHidden) {
-            Text(
-                text = stringResource(Res.string.post_detail_hidden_notice),
-                color = NeupTheme.colors.textSubtle,
-                style = NeupTheme.typography.bodySmRegular
-            )
         }
     }
 }

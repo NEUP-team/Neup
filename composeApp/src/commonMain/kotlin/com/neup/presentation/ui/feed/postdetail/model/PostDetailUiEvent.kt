@@ -30,6 +30,10 @@ sealed interface PostDetailUiEvent {
 
     data object ShowShareFailedSnackbar : PostDetailUiEvent
 
+    data object ShowContactCopiedSnackbar : PostDetailUiEvent
+
+    data object ShowContactCopyFailedSnackbar : PostDetailUiEvent
+
     data object ShowCommentSubmitFailedSnackbar : PostDetailUiEvent
 
     data object ShowCommentDeleteFailedSnackbar : PostDetailUiEvent
