@@ -69,23 +69,22 @@ class UserRepositoryImplTest {
 
     @Test
     fun `닉네임이 없는 사람의 정보도 읽는다`() = runTest {
-        assertEquals(Result.success(user), createRepositories().user.getMyInfo())
+        val loginUser = createRepositories().user.getLoginUser().getOrThrow()
+
+        assertEquals(user, loginUser.user)
     }
 
     @Test
     fun `닉네임을 다시 바꿀 수 있는 때를 읽고 null이면 없는 것으로 본다`() = runTest {
         val changeableAt = "2027-01-28T08:00:00Z"
         responseContent = """{"id":1,"isNicknameConfirmed":false,"nicknameChangeableAt":null}"""
-        val unlimitedResult = createRepositories().user.getMyInfo()
+        val unlimitedUser = createRepositories().user.getLoginUser().getOrThrow().user
         responseContent =
             """{"id":1,"isNicknameConfirmed":false,"nicknameChangeableAt":"$changeableAt"}"""
-        val limitedResult = createRepositories().user.getMyInfo()
+        val limitedUser = createRepositories().user.getLoginUser().getOrThrow().user
 
-        assertEquals(Result.success(user), unlimitedResult)
-        assertEquals(
-            Result.success(user.copy(nicknameChangeableAt = changeableAt)),
-            limitedResult
-        )
+        assertEquals(user, unlimitedUser)
+        assertEquals(user.copy(nicknameChangeableAt = changeableAt), limitedUser)
     }
 
     @Test
@@ -195,10 +194,13 @@ class UserRepositoryImplTest {
     }
 
     @Test
-    fun `로그인한 적이 있으면 내 정보를 불러와 로그인 상태로 시작한다`() = runTest {
+    fun `로그인한 적이 있으면 내 정보와 동의 상태를 불러와 시작한다`() = runTest {
         saveLoginRecord()
 
-        assertEquals(Result.success(user), createRepositories().restoreLogin())
+        assertEquals(
+            Result.success(LoginUserBoard(user = user, consent = consent)),
+            createRepositories().restoreLogin()
+        )
     }
 
     @Test
@@ -244,7 +246,7 @@ class UserRepositoryImplTest {
         val auth: AuthRepositoryImpl,
         val user: UserRepositoryImpl
     ) {
-        suspend fun restoreLogin(): Result<UserBoard?> =
+        suspend fun restoreLogin(): Result<LoginUserBoard?> =
             RestoreLoginUseCase(authRepository = auth, userRepository = user)()
     }
 }

@@ -90,6 +90,13 @@ fun AppNavigation(
             when (event) {
                 AppUiEvent.NavigateToLogin -> navigateToLogin()
 
+                AppUiEvent.NavigateToConsent -> {
+                    val destination = navController.currentDestination
+                    val isLoggingIn = destination?.isLoginRoute() == true
+                    val isConsenting = destination?.isConsentRoute() == true
+                    if (!isLoggingIn && !isConsenting) navigateTo(AppRoute.Consent)
+                }
+
                 AppUiEvent.NavigateToFeed -> navController.navigateToMenu(MenuItem.FEED)
 
                 AppUiEvent.ShowLoggedOutSnackbar -> {

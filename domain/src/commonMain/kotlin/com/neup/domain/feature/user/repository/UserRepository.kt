@@ -7,8 +7,6 @@ import com.neup.domain.feature.user.model.UserBoard
 import com.neup.domain.feature.user.model.UserUpdateBoard
 
 interface UserRepository {
-    suspend fun getMyInfo(): Result<UserBoard>
-
     suspend fun getLoginUser(): Result<LoginUserBoard>
 
     suspend fun updateMyInfo(user: UserUpdateBoard): Result<UserBoard>

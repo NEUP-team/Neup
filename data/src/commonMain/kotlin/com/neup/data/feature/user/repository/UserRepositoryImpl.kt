@@ -18,13 +18,6 @@ class UserRepositoryImpl(
     private val userApi: UserApi,
     private val accessTokenManager: AccessTokenManager
 ) : UserRepository {
-    override suspend fun getMyInfo(): Result<UserBoard> =
-        apiCall("내 정보를 불러오지 못했습니다.") {
-            accessTokenManager.withAccessToken { accessToken ->
-                userApi.getMyInfo(accessToken).toDomainModel()
-            }
-        }
-
     override suspend fun getLoginUser(): Result<LoginUserBoard> =
         apiCall("로그인한 사람의 정보를 불러오지 못했습니다.") {
             accessTokenManager.withAccessToken { accessToken ->

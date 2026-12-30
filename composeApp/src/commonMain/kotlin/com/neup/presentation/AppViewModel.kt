@@ -141,9 +141,12 @@ class AppViewModel(
     private fun restoreLogin() {
         viewModelScope.launch {
             restoreLoginUseCase()
-                .onSuccess { user ->
-                    val loginState = user?.toLoginState() ?: LoginState.LoggedOut
+                .onSuccess { loginUser ->
+                    val loginState = loginUser?.toLoginState() ?: LoginState.LoggedOut
                     loginSession.finishChecking(loginState)
+                    if (loginState is LoginState.ConsentRequired) {
+                        sendEvent(AppUiEvent.NavigateToConsent)
+                    }
                 }
                 .onFailure {
                     loginSession.finishChecking(LoginState.LoggedOut)
