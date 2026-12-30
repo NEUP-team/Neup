@@ -66,28 +66,73 @@ class FeedReducerTest {
     }
 
     @Test
-    fun `고른 포인트를 다시 누르면 풀린다`() {
-        val selectedState = reduce(loadedState, FeedUiAction.HookClick(PostHook.CUTENESS))
-        val changedState = reduce(selectedState, FeedUiAction.HookClick(PostHook.COMFORT))
-        val clearedState = reduce(changedState, FeedUiAction.HookClick(PostHook.COMFORT))
+    fun `포인트를 더 누르면 함께 골라지고 다시 누르면 그것만 풀린다`() {
+        val firstState = reduce(loadedState, FeedUiAction.HookClick(PostHook.CUTENESS))
+        val bothState = reduce(firstState, FeedUiAction.HookClick(PostHook.COMFORT))
+        val oneLeftState = reduce(bothState, FeedUiAction.HookClick(PostHook.CUTENESS))
+        val clearedState = reduce(oneLeftState, FeedUiAction.HookClick(PostHook.COMFORT))
 
-        assertEquals(PostHook.CUTENESS, selectedState.selectedHook)
-        assertEquals(PostHook.COMFORT, changedState.selectedHook)
-        assertNull(clearedState.selectedHook)
-        assertEquals(LoadState.Loading, clearedState.loadState)
+        assertEquals(listOf(PostHook.CUTENESS), firstState.selectedHooks)
+        assertEquals(listOf(PostHook.CUTENESS, PostHook.COMFORT), bothState.selectedHooks)
+        assertEquals(listOf(PostHook.COMFORT), oneLeftState.selectedHooks)
+        assertEquals(emptyList(), clearedState.selectedHooks)
+        listOf(firstState, bothState, oneLeftState, clearedState).forEach { state ->
+            assertEquals(LoadState.Loading, state.loadState)
+        }
+    }
+
+    @Test
+    fun `포인트는 개수 제한 없이 모두 고를 수 있다`() {
+        val hooks = PostHook.entries.filter { hook -> hook != PostHook.UNKNOWN }
+
+        val states = hooks.runningFold(loadedState) { state, hook ->
+            reduce(state, FeedUiAction.HookClick(hook))
+        }
+
+        states.forEachIndexed { selectedCount, state ->
+            assertEquals(hooks.take(selectedCount), state.selectedHooks)
+        }
+    }
+
+    @Test
+    fun `불러오는 중이거나 실패한 뒤에도 포인트를 고르면 새로 불러온다`() {
+        val states = listOf(
+            FeedUiState(),
+            FeedUiState(loadState = LoadState.Failed),
+            loadedState.copy(isListLoading = true)
+        )
+
+        states.forEach { state ->
+            val selectedState = reduce(state, FeedUiAction.HookClick(PostHook.CUTENESS))
+
+            assertEquals(LoadState.Loading, selectedState.loadState)
+            assertFalse(selectedState.isListLoading)
+            assertEquals(listOf(PostHook.CUTENESS), selectedState.selectedHooks)
+        }
+    }
+
+    @Test
+    fun `종류를 바꿔도 고른 포인트는 남는다`() {
+        val hooks = listOf(PostHook.CUTENESS, PostHook.COMFORT)
+        val filteredState = loadedState.copy(selectedHooks = hooks)
+
+        val changedState = reduce(filteredState, FeedUiAction.CategoryClick(PostCategory.IDOL))
+
+        assertEquals(PostCategory.IDOL, changedState.selectedCategory)
+        assertEquals(hooks, changedState.selectedHooks)
     }
 
     @Test
     fun `전체를 누르면 고른 종류만 풀린다`() {
         val filteredState = loadedState.copy(
             selectedCategory = PostCategory.IDOL,
-            selectedHook = PostHook.CUTENESS
+            selectedHooks = listOf(PostHook.CUTENESS)
         )
 
         val allState = reduce(filteredState, FeedUiAction.CategoryClick(category = null))
 
         assertNull(allState.selectedCategory)
-        assertEquals(PostHook.CUTENESS, allState.selectedHook)
+        assertEquals(listOf(PostHook.CUTENESS), allState.selectedHooks)
     }
 
     @Test
@@ -228,20 +273,40 @@ class FeedReducerTest {
     }
 
     @Test
-    fun `고친 글은 종류와 포인트가 모두 맞아야 목록에 남는다`() {
+    fun `고친 글은 종류와 고른 포인트가 모두 맞아야 목록에 남는다`() {
         val filteredState = loadedState.copy(
             selectedCategory = PostCategory.HOBBY,
-            selectedHook = PostHook.COMFORT
+            selectedHooks = listOf(PostHook.CUTENESS, PostHook.COMFORT)
         )
-        val otherHookPost = postDetail.copy(hooks = listOf(PostHook.WORLDVIEW))
+        val matchedHooks = listOf(PostHook.CUTENESS, PostHook.WORLDVIEW, PostHook.COMFORT)
+        val unmatchedHooks = listOf(
+            listOf(PostHook.COMFORT),
+            listOf(PostHook.WORLDVIEW),
+            emptyList()
+        )
 
-        val remainingPage = reduce(filteredState, FeedMutation.PostUpdated(postDetail))
-            .loadState.loadedValue
-        val removedPage = reduce(filteredState, FeedMutation.PostUpdated(otherHookPost))
+        val matchedPost = postDetail.copy(hooks = matchedHooks)
+        val remainingPage = reduce(filteredState, FeedMutation.PostUpdated(matchedPost))
             .loadState.loadedValue
 
         assertEquals(listOf(post.id, otherPost.id), remainingPage?.items?.map { it.id })
-        assertEquals(listOf(otherPost), removedPage?.items)
+        unmatchedHooks.forEach { hooks ->
+            val unmatchedPost = postDetail.copy(hooks = hooks)
+            val removedPage = reduce(filteredState, FeedMutation.PostUpdated(unmatchedPost))
+                .loadState.loadedValue
+
+            assertEquals(listOf(otherPost), removedPage?.items)
+        }
+    }
+
+    @Test
+    fun `고른 포인트가 없으면 고친 글의 포인트가 없어도 목록에 남는다`() {
+        val updatedPost = postDetail.copy(hooks = emptyList())
+
+        val updatedPage = reduce(loadedState, FeedMutation.PostUpdated(updatedPost))
+            .loadState.loadedValue
+
+        assertEquals(listOf(post.id, otherPost.id), updatedPage?.items?.map { it.id })
     }
 
     @Test
@@ -280,9 +345,9 @@ class FeedReducerTest {
         val clearedState = reduce(selectedState, FeedUiAction.ClearFiltersClick)
 
         assertEquals(PostCategory.IDOL, selectedState.selectedCategory)
-        assertEquals(PostHook.CUTENESS, selectedState.selectedHook)
+        assertEquals(listOf(PostHook.CUTENESS), selectedState.selectedHooks)
         assertNull(clearedState.selectedCategory)
-        assertNull(clearedState.selectedHook)
+        assertEquals(emptyList(), clearedState.selectedHooks)
     }
 
     @Test

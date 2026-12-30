@@ -16,7 +16,7 @@ import com.neup.domain.feature.post.model.PostWriteBoard
 interface PostRepository {
     suspend fun getPosts(
         category: String?,
-        hook: String?,
+        hooks: List<String>,
         keyword: String?,
         page: Int,
         size: Int

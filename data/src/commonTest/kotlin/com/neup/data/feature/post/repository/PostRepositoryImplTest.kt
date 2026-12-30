@@ -181,7 +181,7 @@ class PostRepositoryImplTest {
 
         val page = createRepository().getPosts(
             category = "HOBBY",
-            hook = null,
+            hooks = emptyList(),
             keyword = "뜨개",
             page = 2,
             size = 24
@@ -288,9 +288,39 @@ class PostRepositoryImplTest {
         }
     }
 
+    @Test
+    fun `고른 포인트마다 hook을 되풀이해 보낸다`() = runTest {
+        responseContent = EMPTY_PAGE_JSON
+        val repository = createRepository()
+
+        repository.getPosts(
+            category = null,
+            hooks = listOf("COMFORT"),
+            keyword = null,
+            page = 1,
+            size = 24
+        )
+        repository.getPosts(
+            category = "HOBBY",
+            hooks = listOf("CUTENESS", "COMFORT"),
+            keyword = "뜨개",
+            page = 2,
+            size = 24
+        )
+
+        assertEquals(
+            listOf(
+                "GET /api/v1/posts?hook=COMFORT&page=1&size=24",
+                "GET /api/v1/posts?category=HOBBY&hook=CUTENESS&hook=COMFORT" +
+                    "&keyword=%EB%9C%A8%EA%B0%9C&page=2&size=24"
+            ),
+            requests
+        )
+    }
+
     private suspend fun PostRepositoryImpl.getPostList(): Result<PostPageBoard> = getPosts(
         category = null,
-        hook = null,
+        hooks = emptyList(),
         keyword = null,
         page = 1,
         size = 24

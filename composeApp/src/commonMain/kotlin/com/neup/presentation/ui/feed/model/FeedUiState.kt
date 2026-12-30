@@ -9,7 +9,7 @@ data class FeedUiState(
     val loginState: LoginState = LoginState.Checking,
     val loadState: LoadState<PostPageUiModel> = LoadState.Loading,
     val selectedCategory: PostCategory? = null,
-    val selectedHook: PostHook? = null,
+    val selectedHooks: List<PostHook> = emptyList(),
     val isRequesting: Boolean = false,
     val isListLoading: Boolean = false,
     val pageMoveCount: Int = 0,
