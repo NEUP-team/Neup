@@ -307,6 +307,9 @@
     <string name="restriction_write_suspended_message">이용 규칙에 어긋난 글이나 댓글이 있어서 7일 동안 멈췄어요. 읽기와 담아 두기는 그대로 할 수 있어요.</string>
     <string name="restriction_write_suspension_ended_title">이제 다시 쓸 수 있어요</string>
     <string name="restriction_write_suspension_ended_message">이용 규칙에 어긋난 글이나 댓글이 있어서 7일 동안 글과 댓글을 쓸 수 없었어요.</string>
+    <string name="restriction_content_not_allowed_title">올릴 수 없는 내용이 있어요</string>
+    <string name="restriction_content_not_allowed_message">욕설이나 비하, 음란한 말, 최애를 비난하는 말, 광고, 위험한 링크가 있는지 확인해 주세요. 쓴 내용은 그대로 있으니 고쳐서 다시 올릴 수 있어요.</string>
+    <string name="restriction_content_not_allowed_appeal">잘못 막힌 것 같으면 메일로 알려 주세요.</string>
     <string name="appeal_message">다시 확인받고 싶으면 메일로 알려 주세요.</string>
     <string name="appeal_contact_copy">복사</string>
     <string name="appeal_contact_copied">문의 메일을 복사했어요.</string>

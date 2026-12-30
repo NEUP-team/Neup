@@ -18,6 +18,7 @@ import com.neup.presentation.RestrictionGuide
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.trackEvent
 import com.neup.presentation.model.LoginState
+import com.neup.presentation.model.RestrictionNotice
 import com.neup.presentation.model.RestrictionType
 import com.neup.presentation.model.toRestrictionNotice
 import com.neup.presentation.navigation.AppRoute
@@ -255,6 +256,10 @@ class PostWriteViewModel(
             PostErrorCode.ACCOUNT_SUSPENDED -> Unit
 
             PostErrorCode.WRITE_SUSPENDED -> restrictionGuide.requestWriteSuspension()
+
+            PostErrorCode.CONTENT_NOT_ALLOWED -> {
+                restrictionGuide.show(RestrictionNotice(RestrictionType.CONTENT_NOT_ALLOWED))
+            }
 
             PostErrorCode.TOO_MANY_REQUESTS -> sendEvent(PostWriteUiEvent.ShowTooManyRequestsSnackbar)
 

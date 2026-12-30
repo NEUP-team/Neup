@@ -29,6 +29,8 @@ import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.RelatedPostSource
 import com.neup.presentation.analytics.trackEvent
 import com.neup.presentation.link.LinkOpener
+import com.neup.presentation.model.RestrictionNotice
+import com.neup.presentation.model.RestrictionType
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.PostSharer
@@ -628,6 +630,10 @@ class PostDetailViewModel(
             PostErrorCode.ACCOUNT_SUSPENDED -> Unit
 
             PostErrorCode.WRITE_SUSPENDED -> restrictionGuide.requestWriteSuspension()
+
+            PostErrorCode.CONTENT_NOT_ALLOWED -> {
+                restrictionGuide.show(RestrictionNotice(RestrictionType.CONTENT_NOT_ALLOWED))
+            }
 
             PostErrorCode.TOO_MANY_REQUESTS -> sendEvent(PostDetailUiEvent.ShowTooManyRequestsSnackbar)
 

@@ -27,6 +27,9 @@ import com.neup.resources.restriction_account_suspended_message
 import com.neup.resources.restriction_account_suspended_title
 import com.neup.resources.restriction_appeal_label
 import com.neup.resources.restriction_confirm
+import com.neup.resources.restriction_content_not_allowed_appeal
+import com.neup.resources.restriction_content_not_allowed_message
+import com.neup.resources.restriction_content_not_allowed_title
 import com.neup.resources.restriction_period_ended
 import com.neup.resources.restriction_period_endless
 import com.neup.resources.restriction_period_label
@@ -82,6 +85,11 @@ private fun RestrictionDetail(
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(NeupRestrictionDialogDimens.radius)
+    val appealRes = if (notice.type == RestrictionType.CONTENT_NOT_ALLOWED) {
+        Res.string.restriction_content_not_allowed_appeal
+    } else {
+        Res.string.appeal_message
+    }
     val periodText = notice.periodText()
 
     Column(
@@ -114,7 +122,7 @@ private fun RestrictionDetail(
 
         RestrictionRow(label = stringResource(Res.string.restriction_appeal_label)) {
             NeupAppealGuide(
-                message = stringResource(Res.string.appeal_message),
+                message = stringResource(appealRes),
                 onCopyClick = onContactCopyClick
             )
         }
@@ -163,6 +171,8 @@ private fun RestrictionNotice.periodText(): String? = when (type) {
     }
 
     RestrictionType.WRITE_SUSPENSION_ENDED -> stringResource(Res.string.restriction_period_ended)
+
+    RestrictionType.CONTENT_NOT_ALLOWED -> null
 }
 
 private fun RestrictionType.titleRes(): StringResource = when (this) {
@@ -172,6 +182,8 @@ private fun RestrictionType.titleRes(): StringResource = when (this) {
     RestrictionType.WRITE_SUSPENDED -> Res.string.restriction_write_suspended_title
 
     RestrictionType.WRITE_SUSPENSION_ENDED -> Res.string.restriction_write_suspension_ended_title
+
+    RestrictionType.CONTENT_NOT_ALLOWED -> Res.string.restriction_content_not_allowed_title
 }
 
 private fun RestrictionType.messageRes(): StringResource = when (this) {
@@ -186,6 +198,8 @@ private fun RestrictionType.messageRes(): StringResource = when (this) {
     RestrictionType.WRITE_SUSPENSION_ENDED -> {
         Res.string.restriction_write_suspension_ended_message
     }
+
+    RestrictionType.CONTENT_NOT_ALLOWED -> Res.string.restriction_content_not_allowed_message
 }
 
 @Preview(name = "이용 정지", showBackground = true, showSystemUi = true)

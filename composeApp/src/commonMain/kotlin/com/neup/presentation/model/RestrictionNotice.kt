@@ -14,7 +14,8 @@ enum class RestrictionType {
     ACCOUNT_SUSPENDED,
     ACCOUNT_SUSPENDED_IN_USE,
     WRITE_SUSPENDED,
-    WRITE_SUSPENSION_ENDED;
+    WRITE_SUSPENSION_ENDED,
+    CONTENT_NOT_ALLOWED;
 
     val isAccountSuspended: Boolean
         get() = this == ACCOUNT_SUSPENDED || this == ACCOUNT_SUSPENDED_IN_USE
