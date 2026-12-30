@@ -5,12 +5,15 @@ const RESPONSE_ERROR_TYPE = /Serialization|Json|MissingField|ResponseException/;
 const RESPONSE_ERROR_LOCATION = /at path:? \$\S*/;
 const URL_QUERY = /[?#]\S*/g;
 const APP_SCRIPT_PATH = /^\/[\w.-]+\.(m?js|wasm)(:|$)/;
+const KOTLIN_CAUSE = /^Caused by: (?:[\w$]+\.)*([\w$]+)(?:: (.*))?$/gm;
 
 export function createEventFilter({ origin, userAgent }) {
     const sentEventKeys = new Set();
 
-    return function filterEvent(event) {
+    return function filterEvent(event, hint) {
         const exceptions = event.exception?.values ?? [];
+        const cause = rootCauseOf(hint?.originalException);
+        if (cause) exceptions.unshift(cause);
         for (const exception of exceptions) {
             exception.value = safeMessage(exception);
             if (exception.stacktrace) {
@@ -37,6 +40,12 @@ export function createEventFilter({ origin, userAgent }) {
 
 export function removeQuery(text) {
     return text.replace(URL_QUERY, "");
+}
+
+function rootCauseOf(error) {
+    const stack = typeof error?.stack === "string" ? error.stack : "";
+    const cause = [...stack.matchAll(KOTLIN_CAUSE)].at(-1);
+    return cause ? { type: cause[1], value: cause[2] ?? "" } : null;
 }
 
 function safeMessage({ type = "", value = "" }) {
