@@ -29,7 +29,7 @@ class PostApi(private val httpClient: NeupHttpClient) {
     internal suspend fun getPosts(
         accessToken: String?,
         category: String?,
-        hook: String?,
+        hooks: List<String>,
         keyword: String?,
         page: Int,
         size: Int
@@ -37,7 +37,7 @@ class PostApi(private val httpClient: NeupHttpClient) {
         httpClient.client.get("/api/v1/posts") {
             accessToken?.let { bearerAuth(it) }
             parameter("category", category)
-            parameter("hook", hook)
+            hooks.forEach { hook -> parameter("hook", hook) }
             parameter("keyword", keyword)
             parameter("page", page)
             parameter("size", size)

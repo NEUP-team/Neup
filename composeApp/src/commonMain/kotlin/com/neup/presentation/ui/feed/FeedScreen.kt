@@ -201,7 +201,7 @@ private fun FeedContent(
                     onCategoryClick = { category ->
                         onAction(FeedUiAction.CategoryClick(category))
                     },
-                    selectedHook = uiState.selectedHook,
+                    selectedHooks = uiState.selectedHooks,
                     onHookClick = { hook -> onAction(FeedUiAction.HookClick(hook)) }
                 )
             }
@@ -266,7 +266,7 @@ private fun FeedContent(
 private fun FeedFilterSection(
     selectedCategory: PostCategory?,
     onCategoryClick: (PostCategory?) -> Unit,
-    selectedHook: PostHook?,
+    selectedHooks: List<PostHook>,
     onHookClick: (PostHook) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -303,7 +303,7 @@ private fun FeedFilterSection(
                 hook.labelRes()?.let { labelRes ->
                     NeupFilterChip(
                         label = stringResource(labelRes),
-                        selected = hook == selectedHook,
+                        selected = hook in selectedHooks,
                         onClick = { onHookClick(hook) },
                         type = NeupFilterChipType.HOOK
                     )
@@ -443,7 +443,7 @@ private fun FeedContentEmptyPreview() {
         FeedContent(
             uiState = FeedUiState(
                 loadState = LoadState.Loaded(emptyPostPage),
-                selectedHook = PostHook.WORLDVIEW
+                selectedHooks = listOf(PostHook.WORLDVIEW, PostHook.COMFORT)
             ),
             pageInputFieldState = rememberTextFieldState(),
             onAction = {}
