@@ -10,6 +10,8 @@ interface BrowserNavigation {
 
     val isLoginFailed: Boolean
 
+    val isSignupRequired: Boolean
+
     val isAccountRestored: Boolean
 
     suspend fun bind(

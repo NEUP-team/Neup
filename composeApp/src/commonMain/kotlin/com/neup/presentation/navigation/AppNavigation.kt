@@ -140,6 +140,7 @@ fun AppNavigation(
                 composable<AppRoute.Start> { }
                 loginGraph(
                     isLoginFailed = { browserNavigation.isLoginFailed },
+                    isSignupRequired = { browserNavigation.isSignupRequired },
                     isAccountRestored = { browserNavigation.isAccountRestored },
                     onNavigateToReturnRouteOrFeed = navigateToReturnRouteOrFeed,
                     onNavigateToConsent = { replaceCurrentWith(AppRoute.Consent) },

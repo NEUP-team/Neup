@@ -4,6 +4,7 @@ import com.neup.data.feature.auth.api.AuthApi
 import com.neup.data.feature.auth.local.clearLoginRecord
 import com.neup.data.feature.auth.local.hasSavedLoginRecord
 import com.neup.data.feature.auth.local.saveLoginRecord
+import com.neup.data.feature.auth.model.AccessTokenResponse
 import io.ktor.client.plugins.ResponseException
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.NonCancellable
@@ -37,6 +38,14 @@ class AccessTokenManager(
         } catch (e: ResponseException) {
             if (!e.isUnauthorized) throw e
             request(null)
+        }
+    }
+
+    internal suspend fun startLogin(requestLogin: suspend () -> AccessTokenResponse) {
+        withContext(NonCancellable) {
+            refreshMutex.withLock {
+                withRefreshLock { saveLogin(requestLogin()) }
+            }
         }
     }
 
@@ -83,10 +92,14 @@ class AccessTokenManager(
             }
             throw e
         }
-        accessToken = response.accessToken
-        saveLoginRecord()
+        saveLogin(response)
 
         return response.accessToken
+    }
+
+    private fun saveLogin(response: AccessTokenResponse) {
+        accessToken = response.accessToken
+        saveLoginRecord()
     }
 }
 

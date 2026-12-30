@@ -34,12 +34,13 @@ val viewModelModule = module {
     viewModel { params ->
         LoginCallbackViewModel(
             isLoginFailed = params[0],
-            isAccountRestored = params[1],
+            isSignupRequired = params[1],
+            isAccountRestored = params[2],
             getLoginUserUseCase = get(),
             loginSession = get()
         )
     }
-    viewModel { ConsentViewModel(get(), get(), get(), get(), get()) }
+    viewModel { ConsentViewModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { params ->
         NicknameViewModel(
             mode = params.get(),

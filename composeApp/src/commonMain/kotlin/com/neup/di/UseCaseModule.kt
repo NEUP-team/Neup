@@ -1,7 +1,9 @@
 package com.neup.di
 
+import com.neup.domain.feature.auth.usecase.GetSignupUseCase
 import com.neup.domain.feature.auth.usecase.LogoutUseCase
 import com.neup.domain.feature.auth.usecase.RestoreLoginUseCase
+import com.neup.domain.feature.auth.usecase.SignUpUseCase
 import com.neup.domain.feature.post.usecase.AddBookmarkUseCase
 import com.neup.domain.feature.post.usecase.CancelThanksUseCase
 import com.neup.domain.feature.post.usecase.CreateCommentUseCase
@@ -60,6 +62,8 @@ val useCaseModule = module {
     factory { ReportPostUseCase(get()) }
     factory { ReportCommentUseCase(get()) }
     factory { RestoreLoginUseCase(get(), get()) }
+    factory { GetSignupUseCase(get()) }
+    factory { SignUpUseCase(get(), get()) }
     factory { LogoutUseCase(get()) }
     factory { GetLoginUserUseCase(get()) }
     factory { UpdateNicknameUseCase(get()) }

@@ -92,6 +92,7 @@ class AppViewModel(
                 sendEvent(AppUiEvent.NavigateToFeed)
                 when (reason) {
                     LogoutReason.LOGOUT -> sendEvent(AppUiEvent.ShowLoggedOutSnackbar)
+                    LogoutReason.SIGNUP_DECLINE -> Unit
                     LogoutReason.WITHDRAWAL -> sendEvent(AppUiEvent.ShowWithdrawnSnackbar)
                 }
             }

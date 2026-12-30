@@ -36,6 +36,7 @@ import com.neup.resources.Res
 import com.neup.resources.consent_decline
 import com.neup.resources.consent_decline_failed
 import com.neup.resources.consent_over_14
+import com.neup.resources.consent_signup_expired
 import com.neup.resources.consent_submit
 import com.neup.resources.consent_submit_failed
 import com.neup.resources.consent_subtitle
@@ -44,6 +45,7 @@ import com.neup.resources.consent_terms_changed
 import com.neup.resources.consent_terms_open
 import com.neup.resources.consent_title
 import com.neup.resources.legal_privacy_policy
+import com.neup.resources.login_callback_failed
 import com.neup.resources.too_many_requests
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -81,6 +83,14 @@ fun ConsentScreen(
                 ConsentUiEvent.NavigateToNickname -> onNavigateToNickname()
 
                 ConsentUiEvent.NavigateToLogin -> onNavigateToLogin()
+
+                ConsentUiEvent.ShowLoginFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.login_callback_failed))
+                }
+
+                ConsentUiEvent.ShowSignupExpiredSnackbar -> {
+                    snackbar.show(getString(Res.string.consent_signup_expired))
+                }
 
                 ConsentUiEvent.ShowTermsChangedSnackbar -> {
                     snackbar.show(getString(Res.string.consent_terms_changed))

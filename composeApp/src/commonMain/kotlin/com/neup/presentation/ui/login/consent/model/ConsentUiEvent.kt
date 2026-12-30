@@ -8,6 +8,10 @@ sealed interface ConsentUiEvent {
 
     data object NavigateToLogin : ConsentUiEvent
 
+    data object ShowLoginFailedSnackbar : ConsentUiEvent
+
+    data object ShowSignupExpiredSnackbar : ConsentUiEvent
+
     data object ShowTermsChangedSnackbar : ConsentUiEvent
 
     data object ShowSubmitFailedSnackbar : ConsentUiEvent

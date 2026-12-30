@@ -3,8 +3,9 @@ package com.neup.presentation.ui.login.consent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neup.domain.common.exception.ApiErrorException
+import com.neup.domain.feature.auth.usecase.GetSignupUseCase
 import com.neup.domain.feature.auth.usecase.LogoutUseCase
-import com.neup.domain.feature.user.model.ConsentBoard
+import com.neup.domain.feature.auth.usecase.SignUpUseCase
 import com.neup.domain.feature.user.model.ConsentUpdateBoard
 import com.neup.domain.feature.user.usecase.GetLoginUserUseCase
 import com.neup.domain.feature.user.usecase.UpdateMyConsentUseCase
@@ -33,7 +34,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ConsentViewModel(
+    private val getSignupUseCase: GetSignupUseCase,
     private val getLoginUserUseCase: GetLoginUserUseCase,
+    private val signUpUseCase: SignUpUseCase,
     private val updateMyConsentUseCase: UpdateMyConsentUseCase,
     private val logoutUseCase: LogoutUseCase,
     private val loginSession: LoginSession,
@@ -81,7 +84,7 @@ class ConsentViewModel(
                 when (loginState) {
                     LoginState.Checking -> Unit
 
-                    LoginState.LoggedOut -> sendEvent(ConsentUiEvent.NavigateToLogin)
+                    LoginState.LoggedOut -> fetchSignup()
 
                     is LoginState.ConsentRequired -> {
                         val mutation = ConsentMutation.TermsVersionChanged(loginState.termsVersion)
@@ -101,6 +104,26 @@ class ConsentViewModel(
         }
     }
 
+    private fun fetchSignup() {
+        viewModelScope.launch {
+            getSignupUseCase()
+                .onSuccess { signup ->
+                    val mutation = ConsentMutation.TermsVersionChanged(signup.termsVersion)
+                    _uiState.update { reduce(it, mutation) }
+                }
+                .onFailure { exception ->
+                    sendEvent(signupFailedEvent(exception))
+                    sendEvent(ConsentUiEvent.NavigateToLogin)
+                }
+        }
+    }
+
+    private fun signupFailedEvent(exception: Throwable): ConsentUiEvent =
+        when ((exception as? ApiErrorException)?.code) {
+            ConsentErrorCode.SIGNUP_EXPIRED -> ConsentUiEvent.ShowSignupExpiredSnackbar
+            else -> ConsentUiEvent.ShowLoginFailedSnackbar
+        }
+
     private fun submitConsent(state: ConsentUiState) {
         if (!state.isSubmitEnabled) return
 
@@ -112,9 +135,9 @@ class ConsentViewModel(
             isAnalyticsAgreed = state.isAnalyticsChecked
         )
         viewModelScope.launch {
-            updateMyConsentUseCase(consent)
-                .onSuccess { updatedConsent ->
-                    completeLogin(updatedConsent)
+            requestLogin(consent)
+                .onSuccess { loginState ->
+                    completeLogin(loginState)
                 }
                 .onFailure { exception ->
                     handleSubmitFailure(exception)
@@ -122,42 +145,67 @@ class ConsentViewModel(
         }
     }
 
-    private fun completeLogin(consent: ConsentBoard) {
-        val consentState = loginSession.loginState.value as? LoginState.ConsentRequired ?: return
-        val loginState = consent.toLoginState(consentState.loggedInState)
+    private suspend fun requestLogin(consent: ConsentUpdateBoard): Result<LoginState> {
+        val consentState = loginSession.loginState.value as? LoginState.ConsentRequired
 
+        return if (consentState == null) {
+            signUpUseCase(consent).map { loginUser -> loginUser.toLoginState() }
+        } else {
+            updateMyConsentUseCase(consent)
+                .map { updatedConsent -> updatedConsent.toLoginState(consentState.loggedInState) }
+        }
+    }
+
+    private fun completeLogin(loginState: LoginState) {
         loginSession.update(loginState)
+        if (loginState !is LoginState.LoggedIn) return
+
         updateAnalyticsUser(loginState)
-        trackEvent(AnalyticsEvent.LoginComplete(!consentState.loggedInState.isNicknameConfirmed))
+        trackEvent(AnalyticsEvent.LoginComplete(!loginState.isNicknameConfirmed))
     }
 
     private suspend fun handleSubmitFailure(exception: Throwable) {
-        val event = when ((exception as? ApiErrorException)?.code) {
+        val code = (exception as? ApiErrorException)?.code
+        val event = when (code) {
+            ConsentErrorCode.SIGNUP_EXPIRED -> ConsentUiEvent.ShowSignupExpiredSnackbar
             ConsentErrorCode.TERMS_VERSION_MISMATCH -> refreshTermsVersion()
             ConsentErrorCode.TOO_MANY_REQUESTS -> ConsentUiEvent.ShowTooManyRequestsSnackbar
             else -> ConsentUiEvent.ShowSubmitFailedSnackbar
         }
         _uiState.update { reduce(it, ConsentMutation.RequestFailed) }
         sendEvent(event)
+        if (code == ConsentErrorCode.SIGNUP_EXPIRED) sendEvent(ConsentUiEvent.NavigateToLogin)
     }
 
-    private suspend fun refreshTermsVersion(): ConsentUiEvent =
-        getLoginUserUseCase().fold(
-            onSuccess = { loginUser ->
-                loginSession.update(loginUser.toLoginState())
-                ConsentUiEvent.ShowTermsChangedSnackbar
-            },
-            onFailure = { ConsentUiEvent.ShowSubmitFailedSnackbar }
-        )
+    private suspend fun refreshTermsVersion(): ConsentUiEvent {
+        val result = if (loginSession.loginState.value is LoginState.ConsentRequired) {
+            getLoginUserUseCase()
+                .onSuccess { loginUser -> loginSession.update(loginUser.toLoginState()) }
+        } else {
+            getSignupUseCase()
+                .onSuccess { signup ->
+                    val mutation = ConsentMutation.TermsVersionChanged(signup.termsVersion)
+                    _uiState.update { reduce(it, mutation) }
+                }
+        }
+
+        return if (result.isSuccess) {
+            ConsentUiEvent.ShowTermsChangedSnackbar
+        } else {
+            ConsentUiEvent.ShowSubmitFailedSnackbar
+        }
+    }
 
     private fun declineConsent(state: ConsentUiState) {
         if (state.isRequesting) return
 
+        val isSigningUp = loginSession.loginState.value is LoginState.LoggedOut
+        val reason = if (isSigningUp) LogoutReason.SIGNUP_DECLINE else LogoutReason.LOGOUT
         viewModelScope.launch {
             logoutUseCase()
                 .onSuccess {
                     observeLoginStateJob?.cancel()
-                    loginSession.completeLogout(LogoutReason.LOGOUT)
+                    loginSession.completeLogout(reason)
                 }
                 .onFailure {
                     _uiState.update { reduce(it, ConsentMutation.RequestFailed) }

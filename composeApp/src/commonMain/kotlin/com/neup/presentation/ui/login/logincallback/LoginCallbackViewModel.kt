@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 
 class LoginCallbackViewModel(
     isLoginFailed: Boolean,
+    isSignupRequired: Boolean,
     private val isAccountRestored: Boolean,
     private val getLoginUserUseCase: GetLoginUserUseCase,
     private val loginSession: LoginSession
@@ -24,7 +25,7 @@ class LoginCallbackViewModel(
     val uiEvent: Flow<LoginCallbackUiEvent> = _uiEvent.receiveAsFlow()
 
     init {
-        completeLogin(isLoginFailed)
+        completeLogin(isLoginFailed, isSignupRequired)
     }
 
     private fun sendEvent(event: LoginCallbackUiEvent) {
@@ -59,8 +60,12 @@ class LoginCallbackViewModel(
         }
     }
 
-    private fun completeLogin(isLoginFailed: Boolean) {
-        if (isLoginFailed) failLogin() else fetchLoginUser()
+    private fun completeLogin(isLoginFailed: Boolean, isSignupRequired: Boolean) {
+        when {
+            isLoginFailed -> failLogin()
+            isSignupRequired -> sendEvent(LoginCallbackUiEvent.NavigateToConsent)
+            else -> fetchLoginUser()
+        }
     }
 
     private fun failLogin() {
