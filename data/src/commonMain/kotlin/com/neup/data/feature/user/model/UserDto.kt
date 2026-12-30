@@ -41,6 +41,7 @@ internal data class AnalyticsConsentUpdateRequest(val isAgreed: Boolean)
 @Serializable
 internal data class SanctionResponse(
     val writeSuspendedUntil: String?,
+    val writeSuspensionReason: String?,
     val violatedRule: String?
 )
 
@@ -77,5 +78,6 @@ internal fun AnalyticsConsentUpdateBoard.toDataModel(): AnalyticsConsentUpdateRe
 internal fun SanctionResponse.toDomainModel(): SanctionBoard =
     SanctionBoard(
         writeSuspendedUntil = writeSuspendedUntil,
+        writeSuspensionReason = writeSuspensionReason,
         violatedRule = violatedRule
     )

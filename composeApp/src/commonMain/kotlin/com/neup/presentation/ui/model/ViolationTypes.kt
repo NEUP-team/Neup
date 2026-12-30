@@ -27,6 +27,17 @@ enum class ViolatedRule {
     }
 }
 
+enum class WriteSuspensionReason {
+    CONTENT_REMOVED,
+    REPEATED_BLOCK,
+    UNKNOWN;
+
+    companion object {
+        fun from(value: String?): WriteSuspensionReason =
+            entries.find { it.name == value } ?: UNKNOWN
+    }
+}
+
 fun ViolatedRule.labelRes(): StringResource? = when (this) {
     ViolatedRule.SEXUAL -> Res.string.violated_rule_sexual
     ViolatedRule.ILLEGAL -> Res.string.violated_rule_illegal

@@ -45,6 +45,7 @@ import com.neup.resources.restriction_reason_label
 import com.neup.resources.restriction_warned_message
 import com.neup.resources.restriction_withdrawal
 import com.neup.resources.restriction_withdrawal_label
+import com.neup.resources.restriction_write_suspended_by_block_message
 import com.neup.resources.restriction_write_suspended_message
 import com.neup.resources.restriction_write_suspended_title
 import com.neup.resources.restriction_write_suspension_ended_message
@@ -176,7 +177,8 @@ private fun RestrictionNotice.periodText(): String? = when (type) {
         stringResource(Res.string.restriction_period_endless)
     }
 
-    RestrictionType.WRITE_SUSPENDED -> writeSuspendedUntil?.let { suspendedUntil ->
+    RestrictionType.WRITE_SUSPENDED,
+    RestrictionType.WRITE_SUSPENDED_BY_BLOCK -> writeSuspendedUntil?.let { suspendedUntil ->
         stringResource(Res.string.restriction_period_remaining, formatRemainingTime(suspendedUntil))
     }
 
@@ -194,7 +196,8 @@ private fun RestrictionType.titleRes(): StringResource = when (this) {
     RestrictionType.ACCOUNT_SUSPENDED,
     RestrictionType.ACCOUNT_SUSPENDED_IN_USE -> Res.string.restriction_account_suspended_title
 
-    RestrictionType.WRITE_SUSPENDED -> Res.string.restriction_write_suspended_title
+    RestrictionType.WRITE_SUSPENDED,
+    RestrictionType.WRITE_SUSPENDED_BY_BLOCK -> Res.string.restriction_write_suspended_title
 
     RestrictionType.WRITE_SUSPENSION_ENDED -> Res.string.restriction_write_suspension_ended_title
 
@@ -218,6 +221,10 @@ private fun RestrictionType.messageRes(): StringResource = when (this) {
     }
 
     RestrictionType.WRITE_SUSPENDED -> Res.string.restriction_write_suspended_message
+
+    RestrictionType.WRITE_SUSPENDED_BY_BLOCK -> {
+        Res.string.restriction_write_suspended_by_block_message
+    }
 
     RestrictionType.WRITE_SUSPENSION_ENDED -> {
         Res.string.restriction_write_suspension_ended_message

@@ -10,6 +10,7 @@ class RestrictionNoticeTest {
     private val now = Instant.parse("2026-12-30T00:00:00Z")
     private val sanction = SanctionBoard(
         writeSuspendedUntil = "2027-01-05T04:00:00Z",
+        writeSuspensionReason = "CONTENT_REMOVED",
         violatedRule = "SPAM"
     )
 
@@ -49,6 +50,33 @@ class RestrictionNoticeTest {
 
             assertEquals(endedNotice, notice)
         }
+    }
+
+    @Test
+    fun `여러 번 막혀서 받은 정지만 따로 나눈다`() {
+        val types = mapOf(
+            "REPEATED_BLOCK" to RestrictionType.WRITE_SUSPENDED_BY_BLOCK,
+            "CONTENT_REMOVED" to RestrictionType.WRITE_SUSPENDED,
+            "NEW_REASON" to RestrictionType.WRITE_SUSPENDED,
+            null to RestrictionType.WRITE_SUSPENDED
+        )
+
+        types.forEach { (reason, type) ->
+            val notice = sanction.copy(writeSuspensionReason = reason).toRestrictionNotice(now)
+
+            assertEquals(type, notice.type)
+            assertEquals(Instant.parse("2027-01-05T04:00:00Z"), notice.writeSuspendedUntil)
+        }
+    }
+
+    @Test
+    fun `쓰기 정지는 끝난 것을 빼고 두 종류뿐이다`() {
+        val suspendedTypes = RestrictionType.entries.filter { type -> type.isWriteSuspended }
+
+        assertEquals(
+            listOf(RestrictionType.WRITE_SUSPENDED, RestrictionType.WRITE_SUSPENDED_BY_BLOCK),
+            suspendedTypes
+        )
     }
 
     @Test

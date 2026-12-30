@@ -133,7 +133,7 @@ class PostWriteViewModel(
             getMySanctionUseCase()
                 .onSuccess { sanction ->
                     val notice = sanction.toRestrictionNotice(Clock.System.now())
-                    if (notice.type == RestrictionType.WRITE_SUSPENDED) {
+                    if (notice.type.isWriteSuspended) {
                         restrictionGuide.show(notice)
                     }
                 }

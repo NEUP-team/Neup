@@ -231,17 +231,33 @@ class UserRepositoryImplTest {
     }
 
     @Test
-    fun `내 이용 제한을 읽고 null이면 없는 것으로 본다`() = runTest {
+    fun `내 이용 제한을 읽고 null이거나 빠진 값은 없는 것으로 본다`() = runTest {
         val repository = createRepositories().user
+        responseContent = """
+            {
+              "writeSuspendedUntil":"2027-01-05T04:00:00Z",
+              "writeSuspensionReason":"CONTENT_REMOVED",
+              "violatedRule":"SPAM"
+            }
+        """
+        val sanction = repository.getMySanction().getOrThrow()
+        responseContent =
+            """{"writeSuspendedUntil":null,"writeSuspensionReason":null,"violatedRule":null}"""
+        val emptySanction = repository.getMySanction().getOrThrow()
         responseContent =
             """{"writeSuspendedUntil":"2027-01-05T04:00:00Z","violatedRule":"SPAM"}"""
-        val sanction = repository.getMySanction().getOrThrow()
-        responseContent = """{"writeSuspendedUntil":null,"violatedRule":null}"""
-        val emptySanction = repository.getMySanction().getOrThrow()
+        val reasonMissingSanction = repository.getMySanction().getOrThrow()
 
         assertEquals("GET /api/v1/users/me/sanction", requests.first())
-        assertEquals(SanctionBoard("2027-01-05T04:00:00Z", "SPAM"), sanction)
-        assertEquals(SanctionBoard(null, null), emptySanction)
+        assertEquals(
+            SanctionBoard("2027-01-05T04:00:00Z", "CONTENT_REMOVED", "SPAM"),
+            sanction
+        )
+        assertEquals(SanctionBoard(null, null, null), emptySanction)
+        assertEquals(
+            SanctionBoard("2027-01-05T04:00:00Z", null, "SPAM"),
+            reasonMissingSanction
+        )
     }
 
     @Test
