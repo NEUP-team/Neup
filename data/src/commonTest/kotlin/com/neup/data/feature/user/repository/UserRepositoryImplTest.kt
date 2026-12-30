@@ -9,8 +9,13 @@ import com.neup.data.feature.auth.local.hasSavedLoginRecord
 import com.neup.data.feature.auth.local.saveLoginRecord
 import com.neup.data.feature.auth.repository.AuthRepositoryImpl
 import com.neup.data.feature.user.api.UserApi
+import com.neup.domain.common.exception.ApiErrorException
 import com.neup.domain.feature.auth.usecase.LogoutUseCase
 import com.neup.domain.feature.auth.usecase.RestoreLoginUseCase
+import com.neup.domain.feature.user.model.AnalyticsConsentUpdateBoard
+import com.neup.domain.feature.user.model.ConsentBoard
+import com.neup.domain.feature.user.model.ConsentUpdateBoard
+import com.neup.domain.feature.user.model.LoginUserBoard
 import com.neup.domain.feature.user.model.UserBoard
 import com.neup.domain.feature.user.model.UserUpdateBoard
 import io.ktor.client.engine.mock.toByteArray
@@ -22,9 +27,11 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 private const val REFRESH_PATH = "/api/v1/auth/refresh"
+private const val CONSENT_PATH = "/api/v1/users/me/consent"
 
 class UserRepositoryImplTest {
     private var refreshStatus = HttpStatusCode.OK
@@ -33,6 +40,21 @@ class UserRepositoryImplTest {
     private val requests = mutableListOf<String>()
     private val bodies = mutableListOf<String>()
     private var responseContent = """{"id":1,"isNicknameConfirmed":false}"""
+    private var consentStatus = HttpStatusCode.OK
+    private var consentContent =
+        """{"termsVersion":1,"isRequired":true,"isAnalyticsAgreed":false}"""
+    private val consent = ConsentBoard(
+        termsVersion = 1,
+        isRequired = true,
+        termsAgreedAt = null,
+        isAnalyticsAgreed = false
+    )
+    private val consentUpdate = ConsentUpdateBoard(
+        termsVersion = 1,
+        isOver14 = true,
+        isTermsAgreed = true,
+        isAnalyticsAgreed = false
+    )
     private val user = UserBoard(
         id = 1L,
         nickname = null,
@@ -48,23 +70,22 @@ class UserRepositoryImplTest {
 
     @Test
     fun `닉네임이 없는 사람의 정보도 읽는다`() = runTest {
-        assertEquals(Result.success(user), createRepositories().user.getMyInfo())
+        val loginUser = createRepositories().user.getLoginUser().getOrThrow()
+
+        assertEquals(user, loginUser.user)
     }
 
     @Test
     fun `닉네임을 다시 바꿀 수 있는 때를 읽고 null이면 없는 것으로 본다`() = runTest {
         val changeableAt = "2027-01-28T08:00:00Z"
         responseContent = """{"id":1,"isNicknameConfirmed":false,"nicknameChangeableAt":null}"""
-        val unlimitedResult = createRepositories().user.getMyInfo()
+        val unlimitedUser = createRepositories().user.getLoginUser().getOrThrow().user
         responseContent =
             """{"id":1,"isNicknameConfirmed":false,"nicknameChangeableAt":"$changeableAt"}"""
-        val limitedResult = createRepositories().user.getMyInfo()
+        val limitedUser = createRepositories().user.getLoginUser().getOrThrow().user
 
-        assertEquals(Result.success(user), unlimitedResult)
-        assertEquals(
-            Result.success(user.copy(nicknameChangeableAt = changeableAt)),
-            limitedResult
-        )
+        assertEquals(user, unlimitedUser)
+        assertEquals(user.copy(nicknameChangeableAt = changeableAt), limitedUser)
     }
 
     @Test
@@ -73,6 +94,74 @@ class UserRepositoryImplTest {
 
         assertEquals(listOf("PATCH /api/v1/users/me"), requests)
         assertEquals("""{"nickname":"모카"}""", bodies.single())
+    }
+
+    @Test
+    fun `로그인한 사람의 정보와 동의 상태를 함께 불러온다`() = runTest {
+        val result = createRepositories().user.getLoginUser()
+
+        assertEquals(Result.success(LoginUserBoard(user = user, consent = consent)), result)
+        assertEquals(
+            setOf("GET /api/v1/users/me", "GET $CONSENT_PATH"),
+            requests.toSet()
+        )
+    }
+
+    @Test
+    fun `정보나 동의 상태 가운데 하나라도 받지 못하면 실패로 돌려준다`() = runTest {
+        consentStatus = HttpStatusCode.InternalServerError
+        val consentFailedResult = createRepositories().user.getLoginUser()
+        consentStatus = HttpStatusCode.OK
+        responseStatus = HttpStatusCode.InternalServerError
+        val userFailedResult = createRepositories().user.getLoginUser()
+
+        assertTrue(consentFailedResult.isFailure)
+        assertTrue(userFailedResult.isFailure)
+    }
+
+    @Test
+    fun `동의하면 고른 것을 보내고 바뀐 상태를 돌려준다`() = runTest {
+        val agreedAt = "2026-12-30T00:00:00Z"
+        consentContent = """{"termsVersion":1,"isRequired":false,"termsAgreedAt":"$agreedAt",""" +
+            """"isAnalyticsAgreed":false}"""
+
+        val result = createRepositories().user.updateMyConsent(consentUpdate)
+
+        assertEquals(
+            Result.success(consent.copy(isRequired = false, termsAgreedAt = agreedAt)),
+            result
+        )
+        assertEquals(listOf("PUT $CONSENT_PATH"), requests)
+        assertEquals(
+            """{"termsVersion":1,"isOver14":true,"isTermsAgreed":true,"isAnalyticsAgreed":false}""",
+            bodies.single()
+        )
+    }
+
+    @Test
+    fun `약관이 바뀌어 거절되면 서버의 오류 코드를 그대로 올린다`() = runTest {
+        consentStatus = HttpStatusCode.Conflict
+        consentContent = """{"code":"TERMS_VERSION_MISMATCH","message":"약관이 바뀌었습니다."}"""
+
+        val result = createRepositories().user.updateMyConsent(consentUpdate)
+
+        val error = assertIs<ApiErrorException>(result.exceptionOrNull())
+        assertEquals("TERMS_VERSION_MISMATCH", error.code)
+    }
+
+    @Test
+    fun `이용 기록 동의만 바꾸고 바뀐 상태를 돌려준다`() = runTest {
+        consentContent = """{"termsVersion":1,"isRequired":false,"isAnalyticsAgreed":true}"""
+
+        val update = AnalyticsConsentUpdateBoard(isAgreed = true)
+        val result = createRepositories().user.updateAnalyticsConsent(update)
+
+        assertEquals(
+            Result.success(consent.copy(isRequired = false, isAnalyticsAgreed = true)),
+            result
+        )
+        assertEquals(listOf("PUT $CONSENT_PATH/analytics"), requests)
+        assertEquals("""{"isAgreed":true}""", bodies.single())
     }
 
     @Test
@@ -121,10 +210,13 @@ class UserRepositoryImplTest {
     }
 
     @Test
-    fun `로그인한 적이 있으면 내 정보를 불러와 로그인 상태로 시작한다`() = runTest {
+    fun `로그인한 적이 있으면 내 정보와 동의 상태를 불러와 시작한다`() = runTest {
         saveLoginRecord()
 
-        assertEquals(Result.success(user), createRepositories().restoreLogin())
+        assertEquals(
+            Result.success(LoginUserBoard(user = user, consent = consent)),
+            createRepositories().restoreLogin()
+        )
     }
 
     @Test
@@ -147,16 +239,18 @@ class UserRepositoryImplTest {
             } else {
                 requests += "${request.method.value} ${request.url.encodedPath}"
                 bodies += request.body.toByteArray().decodeToString()
-                respondJson(
-                    content = responseContent,
-                    status = responseStatus
-                )
+                if (request.url.encodedPath.startsWith(CONSENT_PATH)) {
+                    respondJson(content = consentContent, status = consentStatus)
+                } else {
+                    respondJson(content = responseContent, status = responseStatus)
+                }
             }
         }
         val authApi = AuthApi(httpClient)
         val accessTokenManager = AccessTokenManager(
             authApi = authApi,
-            onLoginExpired = { expiredCount++ }
+            onLoginExpired = { expiredCount++ },
+            onConsentRequired = {}
         )
 
         return Repositories(
@@ -169,7 +263,7 @@ class UserRepositoryImplTest {
         val auth: AuthRepositoryImpl,
         val user: UserRepositoryImpl
     ) {
-        suspend fun restoreLogin(): Result<UserBoard?> =
+        suspend fun restoreLogin(): Result<LoginUserBoard?> =
             RestoreLoginUseCase(authRepository = auth, userRepository = user)()
     }
 }

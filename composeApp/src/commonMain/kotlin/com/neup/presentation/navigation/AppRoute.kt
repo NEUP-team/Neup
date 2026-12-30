@@ -105,6 +105,10 @@ sealed interface AppRoute {
     data object LoginCallback : AppRoute
 
     @Serializable
+    @SerialName("login/consent")
+    data object Consent : AppRoute
+
+    @Serializable
     @SerialName("nickname")
     data object Nickname : AppRoute
 

@@ -23,13 +23,15 @@ import org.koin.core.parameter.parametersOf
 @Composable
 fun LoginCallbackScreen(
     isLoginFailed: Boolean,
+    isSignupRequired: Boolean,
     isAccountRestored: Boolean,
     onNavigateToReturnRoute: () -> Unit,
+    onNavigateToConsent: () -> Unit,
     onNavigateToNickname: () -> Unit,
     onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LoginCallbackViewModel = koinViewModel(
-        parameters = { parametersOf(isLoginFailed, isAccountRestored) }
+        parameters = { parametersOf(isLoginFailed, isSignupRequired, isAccountRestored) }
     )
 ) {
     val snackbar = LocalNeupSnackbar.current
@@ -38,6 +40,8 @@ fun LoginCallbackScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 LoginCallbackUiEvent.NavigateToReturnRoute -> onNavigateToReturnRoute()
+
+                LoginCallbackUiEvent.NavigateToConsent -> onNavigateToConsent()
 
                 LoginCallbackUiEvent.NavigateToNickname -> onNavigateToNickname()
 

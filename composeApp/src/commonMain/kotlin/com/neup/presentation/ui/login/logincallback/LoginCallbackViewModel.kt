@@ -2,10 +2,11 @@ package com.neup.presentation.ui.login.logincallback
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.neup.domain.feature.user.usecase.GetMyInfoUseCase
+import com.neup.domain.feature.user.usecase.GetLoginUserUseCase
 import com.neup.presentation.LoginSession
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.trackEvent
+import com.neup.presentation.analytics.updateAnalyticsUser
 import com.neup.presentation.model.toLoginState
 import com.neup.presentation.ui.login.logincallback.model.LoginCallbackUiEvent
 import kotlinx.coroutines.channels.Channel
@@ -15,31 +16,38 @@ import kotlinx.coroutines.launch
 
 class LoginCallbackViewModel(
     isLoginFailed: Boolean,
+    isSignupRequired: Boolean,
     private val isAccountRestored: Boolean,
-    private val getMyInfoUseCase: GetMyInfoUseCase,
+    private val getLoginUserUseCase: GetLoginUserUseCase,
     private val loginSession: LoginSession
 ) : ViewModel() {
     private val _uiEvent = Channel<LoginCallbackUiEvent>(Channel.BUFFERED)
     val uiEvent: Flow<LoginCallbackUiEvent> = _uiEvent.receiveAsFlow()
 
     init {
-        completeLogin(isLoginFailed)
+        completeLogin(isLoginFailed, isSignupRequired)
     }
 
     private fun sendEvent(event: LoginCallbackUiEvent) {
         viewModelScope.launch { _uiEvent.send(event) }
     }
 
-    private fun fetchMyInfo() {
+    private fun fetchLoginUser() {
         viewModelScope.launch {
-            getMyInfoUseCase()
-                .onSuccess { user ->
-                    loginSession.update(user.toLoginState())
-                    trackEvent(AnalyticsEvent.LoginComplete(!user.isNicknameConfirmed))
-                    val event = if (user.isNicknameConfirmed) {
-                        LoginCallbackUiEvent.NavigateToReturnRoute
-                    } else {
-                        LoginCallbackUiEvent.NavigateToNickname
+            getLoginUserUseCase()
+                .onSuccess { loginUser ->
+                    val isNicknameConfirmed = loginUser.user.isNicknameConfirmed
+                    val isConsentRequired = loginUser.consent.isRequired
+                    val loginState = loginUser.toLoginState()
+                    loginSession.update(loginState)
+                    if (!isConsentRequired) {
+                        updateAnalyticsUser(loginState)
+                        trackEvent(AnalyticsEvent.LoginComplete(!isNicknameConfirmed))
+                    }
+                    val event = when {
+                        isConsentRequired -> LoginCallbackUiEvent.NavigateToConsent
+                        isNicknameConfirmed -> LoginCallbackUiEvent.NavigateToReturnRoute
+                        else -> LoginCallbackUiEvent.NavigateToNickname
                     }
                     if (isAccountRestored) {
                         sendEvent(LoginCallbackUiEvent.ShowAccountRestoredSnackbar)
@@ -52,8 +60,12 @@ class LoginCallbackViewModel(
         }
     }
 
-    private fun completeLogin(isLoginFailed: Boolean) {
-        if (isLoginFailed) failLogin() else fetchMyInfo()
+    private fun completeLogin(isLoginFailed: Boolean, isSignupRequired: Boolean) {
+        when {
+            isLoginFailed -> failLogin()
+            isSignupRequired -> sendEvent(LoginCallbackUiEvent.NavigateToConsent)
+            else -> fetchLoginUser()
+        }
     }
 
     private fun failLogin() {

@@ -4,10 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neup.domain.feature.auth.usecase.RestoreLoginUseCase
 import com.neup.domain.feature.post.usecase.GetUnseenReactionCountUseCase
+import com.neup.domain.feature.user.usecase.GetLoginUserUseCase
 import com.neup.presentation.analytics.AnalyticsEvent
-import com.neup.presentation.analytics.identifyUser
-import com.neup.presentation.analytics.resetUser
 import com.neup.presentation.analytics.trackEvent
+import com.neup.presentation.analytics.updateAnalyticsUser
 import com.neup.presentation.model.AppMutation
 import com.neup.presentation.model.AppUiAction
 import com.neup.presentation.model.AppUiEvent
@@ -31,6 +31,7 @@ import kotlinx.coroutines.launch
 class AppViewModel(
     private val restoreLoginUseCase: RestoreLoginUseCase,
     private val getUnseenReactionCountUseCase: GetUnseenReactionCountUseCase,
+    private val getLoginUserUseCase: GetLoginUserUseCase,
     private val loginSession: LoginSession,
     private val loginGuide: LoginGuide,
     private val reactionChangeBus: ReactionChangeBus
@@ -45,6 +46,7 @@ class AppViewModel(
         observeLoginState()
         observeLoggedIn()
         observeLogout()
+        observeConsentRequest()
         observeLoginGuide()
         observeReactionChange()
         observeAnalyticsUser()
@@ -90,9 +92,16 @@ class AppViewModel(
                 sendEvent(AppUiEvent.NavigateToFeed)
                 when (reason) {
                     LogoutReason.LOGOUT -> sendEvent(AppUiEvent.ShowLoggedOutSnackbar)
+                    LogoutReason.SIGNUP_DECLINE -> Unit
                     LogoutReason.WITHDRAWAL -> sendEvent(AppUiEvent.ShowWithdrawnSnackbar)
                 }
             }
+        }
+    }
+
+    private fun observeConsentRequest() {
+        viewModelScope.launch {
+            loginSession.consentRequests.collect { refreshConsent() }
         }
     }
 
@@ -122,7 +131,7 @@ class AppViewModel(
                 .filter { loginState -> loginState != LoginState.Checking }
                 .collectIndexed { index, loginState ->
                     val isLoggedIn = loginState is LoginState.LoggedIn
-                    if (isLoggedIn) identifyUser(loginState.userId) else resetUser()
+                    updateAnalyticsUser(loginState)
                     if (index == 0) trackEvent(AnalyticsEvent.AppOpen(isLoggedIn))
                 }
         }
@@ -138,12 +147,29 @@ class AppViewModel(
         }
     }
 
+    private suspend fun refreshConsent() {
+        val loggedInState = loginSession.loginState.value as? LoginState.LoggedIn ?: return
+
+        getLoginUserUseCase()
+            .onSuccess { loginUser ->
+                val loginState = loginUser.toLoginState()
+                if (loginState !is LoginState.ConsentRequired) return
+                if (loginSession.loginState.value != loggedInState) return
+
+                loginSession.update(loginState)
+                sendEvent(AppUiEvent.NavigateToConsent)
+            }
+    }
+
     private fun restoreLogin() {
         viewModelScope.launch {
             restoreLoginUseCase()
-                .onSuccess { user ->
-                    val loginState = user?.toLoginState() ?: LoginState.LoggedOut
+                .onSuccess { loginUser ->
+                    val loginState = loginUser?.toLoginState() ?: LoginState.LoggedOut
                     loginSession.finishChecking(loginState)
+                    if (loginState is LoginState.ConsentRequired) {
+                        sendEvent(AppUiEvent.NavigateToConsent)
+                    }
                 }
                 .onFailure {
                     loginSession.finishChecking(LoginState.LoggedOut)

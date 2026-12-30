@@ -9,7 +9,6 @@ import com.neup.domain.common.exception.ApiErrorException
 import com.neup.domain.feature.user.usecase.UpdateNicknameUseCase
 import com.neup.presentation.LoginSession
 import com.neup.presentation.model.LoginState
-import com.neup.presentation.model.toLoginState
 import com.neup.presentation.ui.login.nickname.model.NicknameError
 import com.neup.presentation.ui.login.nickname.model.NicknameErrorCode
 import com.neup.presentation.ui.login.nickname.model.NicknameMode
@@ -84,6 +83,8 @@ class NicknameViewModel(
 
                     LoginState.LoggedOut -> handleLoggedOut()
 
+                    is LoginState.ConsentRequired -> Unit
+
                     is LoginState.LoggedIn -> handleLoggedIn(loginState)
                 }
             }
@@ -119,7 +120,7 @@ class NicknameViewModel(
         viewModelScope.launch {
             updateNicknameUseCase(nickname)
                 .onSuccess { user ->
-                    loginSession.update(user.toLoginState())
+                    loginSession.updateUser(user)
                     if (mode == NicknameMode.EDIT) {
                         sendEvent(NicknameUiEvent.NavigateBack)
                         sendEvent(NicknameUiEvent.ShowChangedSnackbar)

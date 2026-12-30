@@ -8,6 +8,7 @@ import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.postdetail.PostDetailViewModel
 import com.neup.presentation.ui.feed.relatedposts.RelatedPostsViewModel
 import com.neup.presentation.ui.login.LoginViewModel
+import com.neup.presentation.ui.login.consent.ConsentViewModel
 import com.neup.presentation.ui.login.logincallback.LoginCallbackViewModel
 import com.neup.presentation.ui.login.nickname.NicknameViewModel
 import com.neup.presentation.ui.mypage.MyPageViewModel
@@ -28,16 +29,18 @@ val viewModelModule = module {
     single { PostChangeBus() }
     single { ReactionChangeBus() }
 
-    viewModel { AppViewModel(get(), get(), get(), get(), get()) }
+    viewModel { AppViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { LoginViewModel(get(), get()) }
     viewModel { params ->
         LoginCallbackViewModel(
             isLoginFailed = params[0],
-            isAccountRestored = params[1],
-            getMyInfoUseCase = get(),
+            isSignupRequired = params[1],
+            isAccountRestored = params[2],
+            getLoginUserUseCase = get(),
             loginSession = get()
         )
     }
+    viewModel { ConsentViewModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { params ->
         NicknameViewModel(
             mode = params.get(),
@@ -53,7 +56,7 @@ val viewModelModule = module {
     viewModel { MyPostsViewModel(get(), get()) }
     viewModel { MyThanksViewModel(get(), get()) }
     viewModel { MyBookmarksViewModel(get(), get()) }
-    viewModel { SettingsViewModel(get(), get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
     viewModel { params ->
         PostWriteViewModel(
             mode = params.get(),

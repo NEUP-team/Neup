@@ -8,5 +8,7 @@ internal sealed interface SettingsMutation {
 
     data object RequestFailed : RequestFinished
 
+    data object AnalyticsUpdated : RequestFinished
+
     data class LoginStateChanged(val loginState: LoginState) : SettingsMutation
 }

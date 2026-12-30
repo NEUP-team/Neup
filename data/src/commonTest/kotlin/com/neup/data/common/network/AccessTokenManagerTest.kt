@@ -33,6 +33,8 @@ class AccessTokenManagerTest {
     private var dataStatus = HttpStatusCode.OK
     private var refreshCount = 0
     private var expiredCount = 0
+    private var consentRequiredCount = 0
+    private var dataContent = "{}"
     private val refreshStarted = CompletableDeferred<Unit>()
     private var refreshAllowed = CompletableDeferred(Unit)
     private val rejectedTokens = mutableSetOf<String>()
@@ -176,6 +178,30 @@ class AccessTokenManagerTest {
     }
 
     @Test
+    fun `약관 동의가 필요해 거절되면 알리고 로그인은 유지한다`() = runTest {
+        dataStatus = HttpStatusCode.Forbidden
+        dataContent = """{"code":"CONSENT_REQUIRED","message":"약관에 동의해 주세요."}"""
+
+        assertFailsWith<ResponseException> { createSession().request() }
+
+        assertEquals(1, consentRequiredCount)
+        assertEquals(0, expiredCount)
+        assertTrue(hasSavedLoginRecord())
+    }
+
+    @Test
+    fun `동의와 상관없이 거절되면 동의가 필요하다고 알리지 않는다`() = runTest {
+        val session = createSession()
+        dataStatus = HttpStatusCode.Forbidden
+        dataContent = """{"code":"FORBIDDEN","message":"권한이 없습니다."}"""
+        assertFailsWith<ResponseException> { session.request() }
+        dataContent = "<html></html>"
+        assertFailsWith<ResponseException> { session.request() }
+
+        assertEquals(0, consentRequiredCount)
+    }
+
+    @Test
     fun `로그아웃하면 토큰과 기록을 지운다`() = runTest {
         val session = createSession()
         session.request()
@@ -206,7 +232,7 @@ class AccessTokenManagerTest {
                     receivedAuthorizations += authorization
                     val isRejected = authorization in rejectedTokens
                     respondJson(
-                        content = "{}",
+                        content = dataContent,
                         status = if (isRejected) HttpStatusCode.Unauthorized else dataStatus
                     )
                 }
@@ -214,7 +240,8 @@ class AccessTokenManagerTest {
         }
         val accessTokenManager = AccessTokenManager(
             authApi = AuthApi(httpClient),
-            onLoginExpired = { expiredCount++ }
+            onLoginExpired = { expiredCount++ },
+            onConsentRequired = { consentRequiredCount++ }
         )
 
         return Session(httpClient, accessTokenManager)

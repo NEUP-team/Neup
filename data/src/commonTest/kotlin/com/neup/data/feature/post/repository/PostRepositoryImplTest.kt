@@ -347,7 +347,8 @@ class PostRepositoryImplTest {
         }
         val accessTokenManager = AccessTokenManager(
             authApi = AuthApi(httpClient),
-            onLoginExpired = {}
+            onLoginExpired = {},
+            onConsentRequired = {}
         )
 
         return PostRepositoryImpl(

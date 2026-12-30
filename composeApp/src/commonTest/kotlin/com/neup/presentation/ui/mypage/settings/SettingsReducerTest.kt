@@ -19,6 +19,43 @@ class SettingsReducerTest {
     )
 
     @Test
+    fun `이용 기록은 확인을 눌러야 켠다`() {
+        val openedState = reduce(loggedInState, SettingsUiAction.AnalyticsOnClick)
+        val dismissedState = reduce(openedState, SettingsUiAction.AnalyticsDismiss)
+        val confirmedState = reduce(openedState, SettingsUiAction.AnalyticsConfirm)
+
+        assertTrue(openedState.isAnalyticsDialogVisible)
+        assertFalse(openedState.isRequesting)
+        assertEquals(loggedInState, dismissedState)
+        assertFalse(confirmedState.isAnalyticsDialogVisible)
+        assertTrue(confirmedState.isRequesting)
+    }
+
+    @Test
+    fun `이용 기록은 묻지 않고 바로 끈다`() {
+        val requestingState = reduce(loggedInState, SettingsUiAction.AnalyticsOffClick)
+
+        assertFalse(requestingState.isAnalyticsDialogVisible)
+        assertTrue(requestingState.isRequesting)
+        assertEquals(loggedInState, reduce(requestingState, SettingsMutation.AnalyticsUpdated))
+        assertEquals(loggedInState, reduce(requestingState, SettingsMutation.RequestFailed))
+    }
+
+    @Test
+    fun `로그인하지 않았으면 이용 기록은 꺼진 것으로 보인다`() {
+        val agreedState = LoginState.LoggedIn(
+            userId = 1L,
+            nickname = "모카",
+            isNicknameConfirmed = true,
+            isAnalyticsAgreed = true
+        )
+
+        assertTrue(SettingsUiState(loginState = agreedState).isAnalyticsAgreed)
+        assertFalse(loggedInState.isAnalyticsAgreed)
+        assertFalse(SettingsUiState(loginState = LoginState.LoggedOut).isAnalyticsAgreed)
+    }
+
+    @Test
     fun `로그아웃은 확인을 눌러야 요청한다`() {
         val openedState = reduce(loggedInState, SettingsUiAction.LogoutClick)
         val dismissedState = reduce(openedState, SettingsUiAction.LogoutDismiss)

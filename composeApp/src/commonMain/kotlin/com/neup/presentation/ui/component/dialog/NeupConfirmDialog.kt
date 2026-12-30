@@ -34,7 +34,8 @@ fun NeupConfirmDialog(
     confirmText: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    content: (@Composable () -> Unit)? = null
 ) {
     val shape = RoundedCornerShape(NeupConfirmDialogDimens.radius)
 
@@ -58,6 +59,7 @@ fun NeupConfirmDialog(
                     style = NeupTheme.typography.bodyMdRegular
                 )
             }
+            content?.invoke()
 
             Row(
                 modifier = Modifier.padding(top = NeupConfirmDialogDimens.buttonTopPadding),

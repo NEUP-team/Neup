@@ -23,6 +23,7 @@ import kotlin.js.ExperimentalWasmJsInterop
 
 private const val APP_BASE_PATH = "/"
 private const val LOGIN_ERROR_PARAMETER = "error"
+private const val SIGNUP_REQUIRED_PARAMETER = "signupRequired"
 private const val ACCOUNT_RESTORED_PARAMETER = "restored"
 private const val RETURN_ROUTE_KEY = "neup.returnRoute"
 private const val MAX_BACK_STACK_SIZE = 50
@@ -48,6 +49,9 @@ private class WebBrowserNavigation : BrowserNavigation {
     override var isLoginFailed = false
         private set
 
+    override var isSignupRequired = false
+        private set
+
     override var isAccountRestored = false
         private set
 
@@ -60,6 +64,7 @@ private class WebBrowserNavigation : BrowserNavigation {
         val savedRoutes = savedRoutes()
         val addressParameters = URLSearchParams(window.location.search.toJsString())
         isLoginFailed = addressParameters.has(LOGIN_ERROR_PARAMETER)
+        isSignupRequired = addressParameters.has(SIGNUP_REQUIRED_PARAMETER)
         isAccountRestored = addressParameters.has(ACCOUNT_RESTORED_PARAMETER)
         window.history.replaceState(data = null, title = "", url = APP_BASE_PATH)
         if (addressRoute.isEmpty()) {

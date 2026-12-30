@@ -24,7 +24,6 @@ import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.neup.presentation.model.LoginState
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupBadge
@@ -274,7 +273,7 @@ private fun PostDetailContent(
                     isThanksRequestEnabled = uiState.isThanksRequestEnabled,
                     isBookmarkRequestEnabled = uiState.isBookmarkRequestEnabled,
                     isPostDeleteRequestEnabled = uiState.isPostDeleteRequestEnabled,
-                    isCommentInputEnabled = uiState.loginState != LoginState.LoggedOut,
+                    isCommentInputEnabled = !uiState.loginState.isLoginRequired,
                     isCommentSubmitEnabled = uiState.isCommentSubmitEnabled,
                     isCommentListLoadFailed = uiState.isCommentListLoadFailed,
                     onPostReportClick = { onAction(PostDetailUiAction.PostReportClick) },

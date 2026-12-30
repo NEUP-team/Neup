@@ -29,16 +29,20 @@ internal suspend fun <T> apiCall(
     Result.failure(e.toNetworkExceptionOrNull() ?: throw e)
 }
 
-private suspend fun ResponseException.toApiErrorException(
-    fallbackMessage: String
-): ApiErrorException {
+internal suspend fun ResponseException.toErrorResponseOrNull(): ErrorResponse? {
     val body = response.bodyAsText()
-    val error = try {
+
+    return try {
         NeupJson.decodeFromString<ErrorResponse>(body)
     } catch (_: SerializationException) {
         null
     }
+}
 
+private suspend fun ResponseException.toApiErrorException(
+    fallbackMessage: String
+): ApiErrorException {
+    val error = toErrorResponseOrNull()
     val exception = ApiErrorException(
         message = error?.message ?: fallbackMessage,
         code = error?.code

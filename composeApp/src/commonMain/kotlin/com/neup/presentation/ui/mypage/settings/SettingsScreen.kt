@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neup.presentation.model.LoginState
 import com.neup.presentation.ui.component.LocalNeupSnackbar
+import com.neup.presentation.ui.component.NeupAnalyticsNotice
 import com.neup.presentation.ui.component.NeupPageHeader
 import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
 import com.neup.presentation.ui.mypage.settings.component.SettingsItem
@@ -26,6 +27,12 @@ import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
 import com.neup.resources.legal_privacy_policy
 import com.neup.resources.legal_terms
+import com.neup.resources.settings_analytics_confirm
+import com.neup.resources.settings_analytics_description
+import com.neup.resources.settings_analytics_dismiss
+import com.neup.resources.settings_analytics_failed
+import com.neup.resources.settings_analytics_label
+import com.neup.resources.settings_analytics_title
 import com.neup.resources.settings_logout_button
 import com.neup.resources.settings_logout_dismiss
 import com.neup.resources.settings_logout_failed
@@ -70,6 +77,10 @@ fun SettingsScreen(
                 SettingsUiEvent.NavigateBack -> onNavigateBack()
 
                 SettingsUiEvent.NavigateToNicknameEdit -> onNavigateToNicknameEdit()
+
+                SettingsUiEvent.ShowAnalyticsFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.settings_analytics_failed))
+                }
 
                 SettingsUiEvent.ShowLogoutFailedSnackbar -> {
                     snackbar.show(getString(Res.string.settings_logout_failed))
@@ -118,6 +129,11 @@ private fun SettingsContent(
         SettingsScreenDimens.webBottomPadding
     }
     val loggedInState = uiState.loginState as? LoginState.LoggedIn
+    val analyticsAction = if (uiState.isAnalyticsAgreed) {
+        SettingsUiAction.AnalyticsOffClick
+    } else {
+        SettingsUiAction.AnalyticsOnClick
+    }
 
     Column(
         modifier = modifier
@@ -142,6 +158,16 @@ private fun SettingsContent(
             onClick = { onAction(SettingsUiAction.NicknameClick) },
             value = loggedInState?.nickname,
             isArrowVisible = true
+        )
+
+        HorizontalDivider(color = NeupTheme.colors.borderDefault)
+
+        SettingsItem(
+            title = stringResource(Res.string.settings_analytics_label),
+            onClick = { onAction(analyticsAction) },
+            value = stringResource(Res.string.settings_analytics_description),
+            checked = uiState.isAnalyticsAgreed,
+            enabled = !uiState.isRequesting
         )
 
         HorizontalDivider(color = NeupTheme.colors.borderDefault)
@@ -177,6 +203,19 @@ private fun SettingsContent(
         )
 
         HorizontalDivider(color = NeupTheme.colors.borderDefault)
+    }
+
+    if (uiState.isAnalyticsDialogVisible) {
+        NeupConfirmDialog(
+            title = stringResource(Res.string.settings_analytics_title),
+            message = null,
+            dismissText = stringResource(Res.string.settings_analytics_dismiss),
+            confirmText = stringResource(Res.string.settings_analytics_confirm),
+            onDismiss = { onAction(SettingsUiAction.AnalyticsDismiss) },
+            onConfirm = { onAction(SettingsUiAction.AnalyticsConfirm) }
+        ) {
+            NeupAnalyticsNotice()
+        }
     }
 
     if (uiState.isLogoutDialogVisible) {
@@ -231,6 +270,23 @@ private fun SettingsContentPhonePreview() {
     NeupTheme(layoutType = NeupLayoutType.PHONE) {
         SettingsContent(
             uiState = SettingsUiState(loginState = loginState),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "이용 기록 확인 창")
+@Composable
+private fun SettingsContentAnalyticsDialogPreview() {
+    val loginState = LoginState.LoggedIn(
+        userId = 1L,
+        nickname = "뜨개구리",
+        isNicknameConfirmed = true
+    )
+
+    NeupTheme {
+        SettingsContent(
+            uiState = SettingsUiState(loginState = loginState, isAnalyticsDialogVisible = true),
             onAction = {}
         )
     }

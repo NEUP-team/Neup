@@ -1,7 +1,9 @@
 package com.neup.di
 
+import com.neup.domain.feature.auth.usecase.GetSignupUseCase
 import com.neup.domain.feature.auth.usecase.LogoutUseCase
 import com.neup.domain.feature.auth.usecase.RestoreLoginUseCase
+import com.neup.domain.feature.auth.usecase.SignUpUseCase
 import com.neup.domain.feature.post.usecase.AddBookmarkUseCase
 import com.neup.domain.feature.post.usecase.CancelThanksUseCase
 import com.neup.domain.feature.post.usecase.CreateCommentUseCase
@@ -25,7 +27,9 @@ import com.neup.domain.feature.post.usecase.ReportCommentUseCase
 import com.neup.domain.feature.post.usecase.ReportPostUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
 import com.neup.domain.feature.post.usecase.UpdatePostUseCase
-import com.neup.domain.feature.user.usecase.GetMyInfoUseCase
+import com.neup.domain.feature.user.usecase.GetLoginUserUseCase
+import com.neup.domain.feature.user.usecase.UpdateAnalyticsConsentUseCase
+import com.neup.domain.feature.user.usecase.UpdateMyConsentUseCase
 import com.neup.domain.feature.user.usecase.UpdateNicknameUseCase
 import com.neup.domain.feature.user.usecase.WithdrawUseCase
 import com.neup.domain.feature.welcome.usecase.CloseWelcomeUseCase
@@ -58,9 +62,13 @@ val useCaseModule = module {
     factory { ReportPostUseCase(get()) }
     factory { ReportCommentUseCase(get()) }
     factory { RestoreLoginUseCase(get(), get()) }
+    factory { GetSignupUseCase(get()) }
+    factory { SignUpUseCase(get(), get()) }
     factory { LogoutUseCase(get()) }
-    factory { GetMyInfoUseCase(get()) }
+    factory { GetLoginUserUseCase(get()) }
     factory { UpdateNicknameUseCase(get()) }
+    factory { UpdateMyConsentUseCase(get()) }
+    factory { UpdateAnalyticsConsentUseCase(get()) }
     factory { WithdrawUseCase(get()) }
     factory { IsWelcomeHiddenUseCase(get()) }
     factory { CloseWelcomeUseCase(get()) }

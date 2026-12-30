@@ -28,7 +28,6 @@ import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.RelatedPostSource
 import com.neup.presentation.analytics.trackEvent
 import com.neup.presentation.link.LinkOpener
-import com.neup.presentation.model.LoginState
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.PostSharer
@@ -333,10 +332,10 @@ class PostDetailViewModel(
     }
 
     private fun showLoginGuideIfLoggedOut(state: PostDetailUiState): Boolean {
-        val isLoggedOut = state.loginState == LoginState.LoggedOut
-        if (isLoggedOut) loginGuide.show()
+        val isLoginRequired = state.loginState.isLoginRequired
+        if (isLoginRequired) loginGuide.show()
 
-        return isLoggedOut
+        return isLoginRequired
     }
 
     private fun prepareReport(state: PostDetailUiState) {

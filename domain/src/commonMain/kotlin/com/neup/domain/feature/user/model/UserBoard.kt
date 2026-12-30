@@ -8,3 +8,24 @@ data class UserBoard(
 )
 
 data class UserUpdateBoard(val nickname: String)
+
+data class ConsentBoard(
+    val termsVersion: Int,
+    val isRequired: Boolean,
+    val termsAgreedAt: String?,
+    val isAnalyticsAgreed: Boolean
+)
+
+data class ConsentUpdateBoard(
+    val termsVersion: Int,
+    val isOver14: Boolean,
+    val isTermsAgreed: Boolean,
+    val isAnalyticsAgreed: Boolean
+)
+
+data class AnalyticsConsentUpdateBoard(val isAgreed: Boolean)
+
+data class LoginUserBoard(
+    val user: UserBoard,
+    val consent: ConsentBoard
+)
