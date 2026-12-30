@@ -11,4 +11,8 @@ sealed interface AppUiEvent {
     data object ShowLoggedOutSnackbar : AppUiEvent
 
     data object ShowWithdrawnSnackbar : AppUiEvent
+
+    data object ShowContactCopiedSnackbar : AppUiEvent
+
+    data object ShowContactCopyFailedSnackbar : AppUiEvent
 }

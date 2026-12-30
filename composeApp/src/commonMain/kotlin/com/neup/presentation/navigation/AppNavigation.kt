@@ -20,6 +20,7 @@ import com.neup.presentation.model.LoginState
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.component.NeupMenuScaffold
 import com.neup.presentation.ui.component.dialog.NeupConfirmDialog
+import com.neup.presentation.ui.component.dialog.NeupRestrictionDialog
 import com.neup.presentation.ui.feed.feedGraph
 import com.neup.presentation.ui.login.loginGraph
 import com.neup.presentation.ui.mypage.myPageGraph
@@ -28,6 +29,8 @@ import com.neup.presentation.ui.postwrite.postWriteGraph
 import com.neup.presentation.ui.reaction.reactionGraph
 import com.neup.presentation.ui.search.searchGraph
 import com.neup.resources.Res
+import com.neup.resources.appeal_contact_copied
+import com.neup.resources.appeal_contact_copy_failed
 import com.neup.resources.login_guide_confirm
 import com.neup.resources.login_guide_dismiss
 import com.neup.resources.login_guide_message
@@ -106,6 +109,14 @@ fun AppNavigation(
                 AppUiEvent.ShowWithdrawnSnackbar -> {
                     snackbar.show(getString(Res.string.settings_withdrawal_done))
                 }
+
+                AppUiEvent.ShowContactCopiedSnackbar -> {
+                    snackbar.show(getString(Res.string.appeal_contact_copied))
+                }
+
+                AppUiEvent.ShowContactCopyFailedSnackbar -> {
+                    snackbar.show(getString(Res.string.appeal_contact_copy_failed))
+                }
             }
         }
     }
@@ -142,6 +153,8 @@ fun AppNavigation(
                     isLoginFailed = { browserNavigation.isLoginFailed },
                     isSignupRequired = { browserNavigation.isSignupRequired },
                     isAccountRestored = { browserNavigation.isAccountRestored },
+                    isAccountSuspended = { browserNavigation.isAccountSuspended },
+                    violatedRule = { browserNavigation.violatedRule },
                     onNavigateToReturnRouteOrFeed = navigateToReturnRouteOrFeed,
                     onNavigateToConsent = { replaceCurrentWith(AppRoute.Consent) },
                     onNavigateToNickname = { replaceCurrentWith(AppRoute.Nickname) },
@@ -252,6 +265,14 @@ fun AppNavigation(
             confirmText = stringResource(Res.string.login_guide_confirm),
             onDismiss = { viewModel.onAction(AppUiAction.LoginGuideDismiss) },
             onConfirm = { viewModel.onAction(AppUiAction.LoginGuideConfirm) }
+        )
+    }
+
+    uiState.restrictionNotice?.let { notice ->
+        NeupRestrictionDialog(
+            notice = notice,
+            onContactCopyClick = { viewModel.onAction(AppUiAction.ContactCopyClick) },
+            onDismiss = { viewModel.onAction(AppUiAction.RestrictionNoticeDismiss) }
         )
     }
 }

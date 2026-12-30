@@ -3,6 +3,8 @@ package com.neup.presentation
 import com.neup.presentation.model.AppMutation
 import com.neup.presentation.model.AppUiState
 import com.neup.presentation.model.LoginState
+import com.neup.presentation.model.RestrictionNotice
+import com.neup.presentation.model.RestrictionType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -67,5 +69,16 @@ class AppReducerTest {
 
         assertTrue(openedState.isLoginGuideDialogVisible)
         assertFalse(closedState.isLoginGuideDialogVisible)
+    }
+
+    @Test
+    fun `이용 제한 안내는 열고 닫을 수 있다`() {
+        val notice = RestrictionNotice(RestrictionType.ACCOUNT_SUSPENDED)
+
+        val openedState = reduce(loggedInState, AppMutation.RestrictionNoticeChanged(notice))
+        val closedState = reduce(openedState, AppMutation.RestrictionNoticeChanged(null))
+
+        assertEquals(loggedInState.copy(restrictionNotice = notice), openedState)
+        assertEquals(loggedInState, closedState)
     }
 }

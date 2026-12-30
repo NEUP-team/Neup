@@ -10,6 +10,7 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.bindToBrowserNavigation
 import androidx.navigation.navOptions
 import androidx.savedstate.read
+import com.neup.presentation.ui.model.ViolatedRule
 import kotlinx.browser.document
 import kotlinx.browser.window
 import kotlinx.coroutines.coroutineScope
@@ -25,6 +26,8 @@ private const val APP_BASE_PATH = "/"
 private const val LOGIN_ERROR_PARAMETER = "error"
 private const val SIGNUP_REQUIRED_PARAMETER = "signupRequired"
 private const val ACCOUNT_RESTORED_PARAMETER = "restored"
+private const val VIOLATED_RULE_PARAMETER = "violatedRule"
+private const val ACCOUNT_SUSPENDED_ERROR = "ACCOUNT_SUSPENDED"
 private const val RETURN_ROUTE_KEY = "neup.returnRoute"
 private const val MAX_BACK_STACK_SIZE = 50
 private const val POP_STATE_EVENT = "popstate"
@@ -55,6 +58,12 @@ private class WebBrowserNavigation : BrowserNavigation {
     override var isAccountRestored = false
         private set
 
+    override var isAccountSuspended = false
+        private set
+
+    override var violatedRule = ViolatedRule.UNKNOWN
+        private set
+
     @OptIn(ExperimentalBrowserHistoryApi::class, ExperimentalWasmJsInterop::class)
     override suspend fun bind(
         navController: NavController,
@@ -66,6 +75,8 @@ private class WebBrowserNavigation : BrowserNavigation {
         isLoginFailed = addressParameters.has(LOGIN_ERROR_PARAMETER)
         isSignupRequired = addressParameters.has(SIGNUP_REQUIRED_PARAMETER)
         isAccountRestored = addressParameters.has(ACCOUNT_RESTORED_PARAMETER)
+        isAccountSuspended = addressParameters.get(LOGIN_ERROR_PARAMETER) == ACCOUNT_SUSPENDED_ERROR
+        violatedRule = ViolatedRule.from(addressParameters.get(VIOLATED_RULE_PARAMETER))
         window.history.replaceState(data = null, title = "", url = APP_BASE_PATH)
         if (addressRoute.isEmpty()) {
             navController.navigateToMenu(MenuItem.FEED)

@@ -7,4 +7,8 @@ sealed interface AppUiAction {
     data object LoginGuideConfirm : AppUiAction
 
     data object LoginGuideDismiss : AppUiAction
+
+    data object ContactCopyClick : AppUiAction
+
+    data object RestrictionNoticeDismiss : AppUiAction
 }

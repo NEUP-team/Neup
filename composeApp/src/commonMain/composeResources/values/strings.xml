@@ -291,6 +291,31 @@
     <string name="login_guide_dismiss">취소</string>
     <string name="login_guide_confirm">로그인</string>
 
+    <!-- 이용 제한 안내 -->
+    <string name="restriction_confirm">확인</string>
+    <string name="restriction_reason_label">이유</string>
+    <string name="restriction_period_label">기간</string>
+    <string name="restriction_period_endless">기한 없음</string>
+    <string name="restriction_appeal_label">이의 제기</string>
+    <string name="restriction_withdrawal_label">탈퇴</string>
+    <string name="restriction_withdrawal">탈퇴하고 싶을 때도 같은 메일로 알려 주세요.</string>
+    <string name="restriction_account_suspended_title">이용이 정지됐어요</string>
+    <string name="restriction_account_suspended_message">이용 규칙을 크게 어기거나 여러 번 어겨서 로그인할 수 없어요.</string>
+    <string name="appeal_message">다시 확인받고 싶으면 메일로 알려 주세요.</string>
+    <string name="appeal_contact_copy">복사</string>
+    <string name="appeal_contact_copied">문의 메일을 복사했어요.</string>
+    <string name="appeal_contact_copy_failed">복사하지 못했어요. 직접 적어 주세요.</string>
+
+    <!-- 어긴 규칙 -->
+    <string name="violated_rule_sexual">음란</string>
+    <string name="violated_rule_illegal">불법</string>
+    <string name="violated_rule_abuse">욕설·비하·괴롭힘</string>
+    <string name="violated_rule_subject_bashing">최애 비난</string>
+    <string name="violated_rule_personal_info">개인정보 노출</string>
+    <string name="violated_rule_rights_violation">명예·저작권 침해</string>
+    <string name="violated_rule_false_info">거짓 정보</string>
+    <string name="violated_rule_spam">광고·도배</string>
+
     <!-- 이용약관과 개인정보 처리방침 -->
     <string name="legal_terms">이용약관</string>
     <string name="legal_privacy_policy">개인정보 처리방침</string>

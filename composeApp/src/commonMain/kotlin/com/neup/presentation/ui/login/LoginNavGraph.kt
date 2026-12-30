@@ -7,11 +7,14 @@ import com.neup.presentation.ui.login.consent.ConsentScreen
 import com.neup.presentation.ui.login.logincallback.LoginCallbackScreen
 import com.neup.presentation.ui.login.nickname.NicknameScreen
 import com.neup.presentation.ui.login.nickname.model.NicknameMode
+import com.neup.presentation.ui.model.ViolatedRule
 
 fun NavGraphBuilder.loginGraph(
     isLoginFailed: () -> Boolean,
     isSignupRequired: () -> Boolean,
     isAccountRestored: () -> Boolean,
+    isAccountSuspended: () -> Boolean,
+    violatedRule: () -> ViolatedRule,
     onNavigateToReturnRouteOrFeed: () -> Unit,
     onNavigateToConsent: () -> Unit,
     onNavigateToNickname: () -> Unit,
@@ -26,6 +29,8 @@ fun NavGraphBuilder.loginGraph(
             isLoginFailed = isLoginFailed(),
             isSignupRequired = isSignupRequired(),
             isAccountRestored = isAccountRestored(),
+            isAccountSuspended = isAccountSuspended(),
+            violatedRule = violatedRule(),
             onNavigateToReturnRoute = onNavigateToReturnRouteOrFeed,
             onNavigateToConsent = onNavigateToConsent,
             onNavigateToNickname = onNavigateToNickname,

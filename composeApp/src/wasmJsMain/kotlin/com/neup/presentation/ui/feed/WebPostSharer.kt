@@ -1,6 +1,7 @@
 package com.neup.presentation.ui.feed
 
 import com.neup.presentation.ui.feed.model.PostShareResult
+import com.neup.presentation.util.copyToClipboard
 import kotlinx.browser.window
 import kotlinx.coroutines.await
 import kotlin.js.ExperimentalWasmJsInterop
@@ -13,11 +14,11 @@ internal class WebPostSharer : PostSharer {
     @OptIn(ExperimentalWasmJsInterop::class)
     override suspend fun share(postId: Long, subjectName: String): PostShareResult {
         val url = "${window.location.origin}$POST_PATH/$postId"
-        val resultName = if (isShareSupported()) {
-            openShareSheet(text = subjectName, url = url).await<JsString>()
-        } else {
-            copyLink(url).await<JsString>()
+        if (!isShareSupported()) {
+            return if (copyToClipboard(url)) PostShareResult.LINK_COPIED else PostShareResult.FAILED
         }
+
+        val resultName = openShareSheet(text = subjectName, url = url).await<JsString>()
 
         return PostShareResult.valueOf(resultName.toString())
     }
@@ -32,11 +33,4 @@ private fun openShareSheet(text: String, url: String): Promise<JsString> = js(
         () => 'SHARED',
         (error) => ['AbortError', 'InvalidStateError'].includes(error.name) ? 'CANCELED' : 'FAILED'
     )"""
-)
-
-@OptIn(ExperimentalWasmJsInterop::class)
-private fun copyLink(url: String): Promise<JsString> = js(
-    """navigator.clipboard
-        ? navigator.clipboard.writeText(url).then(() => 'LINK_COPIED', () => 'FAILED')
-        : Promise.resolve('FAILED')"""
 )

@@ -8,6 +8,8 @@ import com.neup.domain.feature.user.usecase.GetLoginUserUseCase
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.trackEvent
 import com.neup.presentation.analytics.updateAnalyticsUser
+import com.neup.presentation.link.Contact
+import com.neup.presentation.link.TextCopier
 import com.neup.presentation.model.AppMutation
 import com.neup.presentation.model.AppUiAction
 import com.neup.presentation.model.AppUiEvent
@@ -17,6 +19,7 @@ import com.neup.presentation.model.LogoutReason
 import com.neup.presentation.model.toLoginState
 import com.neup.presentation.ui.reaction.ReactionChangeBus
 import com.neup.presentation.ui.reaction.model.ReactionChange
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +37,8 @@ class AppViewModel(
     private val getLoginUserUseCase: GetLoginUserUseCase,
     private val loginSession: LoginSession,
     private val loginGuide: LoginGuide,
+    private val restrictionGuide: RestrictionGuide,
+    private val textCopier: TextCopier,
     private val reactionChangeBus: ReactionChangeBus
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AppUiState())
@@ -48,6 +53,7 @@ class AppViewModel(
         observeLogout()
         observeConsentRequest()
         observeLoginGuide()
+        observeRestrictionNotice()
         observeReactionChange()
         observeAnalyticsUser()
         restoreLogin()
@@ -63,6 +69,10 @@ class AppViewModel(
             }
 
             AppUiAction.LoginGuideDismiss -> loginGuide.hide()
+
+            AppUiAction.ContactCopyClick -> copyContact()
+
+            AppUiAction.RestrictionNoticeDismiss -> restrictionGuide.hide()
         }
     }
 
@@ -113,6 +123,14 @@ class AppViewModel(
         }
     }
 
+    private fun observeRestrictionNotice() {
+        viewModelScope.launch {
+            restrictionGuide.notice.collect { notice ->
+                _uiState.update { reduce(it, AppMutation.RestrictionNoticeChanged(notice)) }
+            }
+        }
+    }
+
     private fun observeReactionChange() {
         viewModelScope.launch {
             reactionChangeBus.changes.collect { change ->
@@ -159,6 +177,17 @@ class AppViewModel(
                 loginSession.update(loginState)
                 sendEvent(AppUiEvent.NavigateToConsent)
             }
+    }
+
+    private fun copyContact() {
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val event = if (textCopier.copy(Contact.EMAIL)) {
+                AppUiEvent.ShowContactCopiedSnackbar
+            } else {
+                AppUiEvent.ShowContactCopyFailedSnackbar
+            }
+            sendEvent(event)
+        }
     }
 
     private fun restoreLogin() {

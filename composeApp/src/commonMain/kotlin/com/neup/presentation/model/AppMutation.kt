@@ -6,6 +6,8 @@ internal sealed interface AppMutation {
 
     data class LoginGuideChanged(val isVisible: Boolean) : AppMutation
 
+    data class RestrictionNoticeChanged(val notice: RestrictionNotice?) : AppMutation
+
     data class UnseenReactionCountLoaded(val count: Int) : AppMutation
 
     data object ReactionsSeen : AppMutation

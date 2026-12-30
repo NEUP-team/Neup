@@ -3,6 +3,7 @@ package com.neup.di
 import com.neup.presentation.AppViewModel
 import com.neup.presentation.LoginGuide
 import com.neup.presentation.LoginSession
+import com.neup.presentation.RestrictionGuide
 import com.neup.presentation.ui.feed.FeedViewModel
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.postdetail.PostDetailViewModel
@@ -26,18 +27,22 @@ import org.koin.dsl.module
 val viewModelModule = module {
     single { LoginSession() }
     single { LoginGuide() }
+    single { RestrictionGuide() }
     single { PostChangeBus() }
     single { ReactionChangeBus() }
 
-    viewModel { AppViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { AppViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { LoginViewModel(get(), get()) }
     viewModel { params ->
         LoginCallbackViewModel(
             isLoginFailed = params[0],
             isSignupRequired = params[1],
             isAccountRestored = params[2],
+            isAccountSuspended = params[3],
+            violatedRule = params[4],
             getLoginUserUseCase = get(),
-            loginSession = get()
+            loginSession = get(),
+            restrictionGuide = get()
         )
     }
     viewModel { ConsentViewModel(get(), get(), get(), get(), get(), get(), get()) }
