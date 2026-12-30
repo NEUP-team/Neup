@@ -21,6 +21,7 @@ import com.neup.presentation.ui.model.labelRes
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
 import com.neup.resources.appeal_message
+import com.neup.resources.restriction_account_suspended_in_use_message
 import com.neup.resources.restriction_account_suspended_message
 import com.neup.resources.restriction_account_suspended_title
 import com.neup.resources.restriction_appeal_label
@@ -143,15 +144,23 @@ private fun RestrictionRow(
 
 @Composable
 private fun RestrictionNotice.periodText(): String? = when (type) {
-    RestrictionType.ACCOUNT_SUSPENDED -> stringResource(Res.string.restriction_period_endless)
+    RestrictionType.ACCOUNT_SUSPENDED,
+    RestrictionType.ACCOUNT_SUSPENDED_IN_USE -> {
+        stringResource(Res.string.restriction_period_endless)
+    }
 }
 
 private fun RestrictionType.titleRes(): StringResource = when (this) {
-    RestrictionType.ACCOUNT_SUSPENDED -> Res.string.restriction_account_suspended_title
+    RestrictionType.ACCOUNT_SUSPENDED,
+    RestrictionType.ACCOUNT_SUSPENDED_IN_USE -> Res.string.restriction_account_suspended_title
 }
 
 private fun RestrictionType.messageRes(): StringResource = when (this) {
     RestrictionType.ACCOUNT_SUSPENDED -> Res.string.restriction_account_suspended_message
+
+    RestrictionType.ACCOUNT_SUSPENDED_IN_USE -> {
+        Res.string.restriction_account_suspended_in_use_message
+    }
 }
 
 @Preview(name = "이용 정지", showBackground = true, showSystemUi = true)

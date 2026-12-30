@@ -14,7 +14,10 @@ import com.neup.domain.feature.post.repository.PostRepository
 import com.neup.domain.feature.user.repository.UserRepository
 import com.neup.domain.feature.welcome.repository.WelcomeRepository
 import com.neup.presentation.LoginSession
+import com.neup.presentation.RestrictionGuide
 import com.neup.presentation.model.LoginState
+import com.neup.presentation.model.RestrictionNotice
+import com.neup.presentation.model.RestrictionType
 import org.koin.dsl.module
 
 val repositoryModule = module {
@@ -26,7 +29,12 @@ val repositoryModule = module {
         AccessTokenManager(
             authApi = get(),
             onLoginExpired = { get<LoginSession>().update(LoginState.LoggedOut) },
-            onConsentRequired = { get<LoginSession>().requestConsent() }
+            onConsentRequired = { get<LoginSession>().requestConsent() },
+            onAccountSuspended = {
+                val notice = RestrictionNotice(RestrictionType.ACCOUNT_SUSPENDED_IN_USE)
+                get<LoginSession>().update(LoginState.LoggedOut)
+                get<RestrictionGuide>().show(notice)
+            }
         )
     }
 

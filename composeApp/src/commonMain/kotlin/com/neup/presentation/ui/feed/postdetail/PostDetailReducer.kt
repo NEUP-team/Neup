@@ -181,6 +181,10 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
             state.copy(isLoginGuideDialogVisible = mutation.isVisible)
         }
 
+        is PostDetailMutation.RestrictionNoticeChanged -> {
+            state.copy(isRestrictionDialogVisible = mutation.isVisible)
+        }
+
         is PostDetailMutation.ThanksChanged -> {
             val loadState = state.loadState.mapLoaded { data ->
                 val post = data.post.copy(

@@ -229,6 +229,8 @@ class PostWriteViewModel(
             PostErrorCode.UNAUTHORIZED,
             PostErrorCode.INVALID_REFRESH_TOKEN -> loginGuide.show()
 
+            PostErrorCode.ACCOUNT_SUSPENDED -> Unit
+
             PostErrorCode.TOO_MANY_REQUESTS -> sendEvent(PostWriteUiEvent.ShowTooManyRequestsSnackbar)
 
             else -> sendEvent(failedEvent)

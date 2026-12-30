@@ -30,6 +30,8 @@ internal sealed interface PostDetailMutation {
 
     data class LoginGuideChanged(val isVisible: Boolean) : PostDetailMutation
 
+    data class RestrictionNoticeChanged(val isVisible: Boolean) : PostDetailMutation
+
     data class ThanksChanged(
         val thanksCount: Int,
         val isThanked: Boolean

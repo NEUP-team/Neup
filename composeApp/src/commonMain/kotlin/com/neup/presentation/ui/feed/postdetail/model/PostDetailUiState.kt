@@ -7,6 +7,7 @@ import com.neup.presentation.ui.model.loadedValue
 data class PostDetailUiState(
     val loginState: LoginState = LoginState.Checking,
     val isLoginGuideDialogVisible: Boolean = false,
+    val isRestrictionDialogVisible: Boolean = false,
     val loadState: LoadState<PostDetailData> = LoadState.Loading,
     val isCommentInputFilled: Boolean = false,
     val isPostReported: Boolean = false,
@@ -42,7 +43,7 @@ data class PostDetailUiState(
         get() = isCommentSubmitEnabled && !loginState.isLoginRequired
 
     val isAnyDialogVisible: Boolean
-        get() = dialog != null || isLoginGuideDialogVisible
+        get() = dialog != null || isLoginGuideDialogVisible || isRestrictionDialogVisible
 
     val isReportSubmitEnabled: Boolean
         get() = selectedReportReason != null && !isRequesting

@@ -24,6 +24,7 @@ import com.neup.domain.feature.post.usecase.ReportPostUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
 import com.neup.presentation.LoginGuide
 import com.neup.presentation.LoginSession
+import com.neup.presentation.RestrictionGuide
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.RelatedPostSource
 import com.neup.presentation.analytics.trackEvent
@@ -73,6 +74,7 @@ class PostDetailViewModel(
     private val reportCommentUseCase: ReportCommentUseCase,
     private val loginSession: LoginSession,
     private val loginGuide: LoginGuide,
+    private val restrictionGuide: RestrictionGuide,
     private val postChangeBus: PostChangeBus,
     private val linkOpener: LinkOpener,
     private val postSharer: PostSharer
@@ -93,6 +95,7 @@ class PostDetailViewModel(
         observeCommentInput()
         observeLoginState()
         observeLoginGuide()
+        observeRestrictionNotice()
         observePostChange()
         fetchPostDetail()
     }
@@ -207,6 +210,17 @@ class PostDetailViewModel(
         viewModelScope.launch {
             loginGuide.isVisible.collect { isVisible ->
                 _uiState.update { reduce(it, PostDetailMutation.LoginGuideChanged(isVisible)) }
+            }
+        }
+    }
+
+    private fun observeRestrictionNotice() {
+        viewModelScope.launch {
+            restrictionGuide.notice.collect { notice ->
+                val isVisible = notice != null
+                _uiState.update {
+                    reduce(it, PostDetailMutation.RestrictionNoticeChanged(isVisible))
+                }
             }
         }
     }
@@ -610,6 +624,8 @@ class PostDetailViewModel(
         when (code) {
             PostErrorCode.UNAUTHORIZED,
             PostErrorCode.INVALID_REFRESH_TOKEN -> loginGuide.show()
+
+            PostErrorCode.ACCOUNT_SUSPENDED -> Unit
 
             PostErrorCode.TOO_MANY_REQUESTS -> sendEvent(PostDetailUiEvent.ShowTooManyRequestsSnackbar)
 

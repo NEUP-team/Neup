@@ -301,6 +301,7 @@
     <string name="restriction_withdrawal">탈퇴하고 싶을 때도 같은 메일로 알려 주세요.</string>
     <string name="restriction_account_suspended_title">이용이 정지됐어요</string>
     <string name="restriction_account_suspended_message">이용 규칙을 크게 어기거나 여러 번 어겨서 로그인할 수 없어요.</string>
+    <string name="restriction_account_suspended_in_use_message">이용 규칙을 크게 어기거나 여러 번 어겨서 로그아웃했어요. 다시 로그인하면 이유를 볼 수 있어요.</string>
     <string name="appeal_message">다시 확인받고 싶으면 메일로 알려 주세요.</string>
     <string name="appeal_contact_copy">복사</string>
     <string name="appeal_contact_copied">문의 메일을 복사했어요.</string>
