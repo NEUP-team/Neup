@@ -6,6 +6,7 @@ import com.neup.domain.feature.user.model.UserBoard
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
@@ -64,5 +65,19 @@ class LoginStateTest {
         assertTrue(consentRequired.isLoginRequired)
         assertFalse(LoginState.Checking.isLoginRequired)
         assertFalse(loginState.isLoginRequired)
+    }
+
+    @Test
+    fun `이용 기록은 동의한 채 로그인한 사람의 것만 모은다`() {
+        val analyticsConsent = consent.copy(isAnalyticsAgreed = true)
+        val agreedUser = LoginUserBoard(user = user, consent = analyticsConsent)
+        val requiredUser = agreedUser.copy(consent = analyticsConsent.copy(isRequired = true))
+        val refusedUser = agreedUser.copy(consent = consent)
+
+        assertEquals(1L, agreedUser.toLoginState().analyticsUserId)
+        assertNull(requiredUser.toLoginState().analyticsUserId)
+        assertNull(refusedUser.toLoginState().analyticsUserId)
+        assertNull(LoginState.LoggedOut.analyticsUserId)
+        assertNull(LoginState.Checking.analyticsUserId)
     }
 }

@@ -1,7 +1,9 @@
 package com.neup.presentation
 
+import com.neup.domain.feature.user.model.UserBoard
 import com.neup.presentation.model.LoginState
 import com.neup.presentation.model.LogoutReason
+import com.neup.presentation.model.toLoginState
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -29,6 +31,11 @@ class LoginSession {
 
     fun update(loginState: LoginState) {
         _loginState.value = loginState
+    }
+
+    fun updateUser(user: UserBoard) {
+        val isAnalyticsAgreed = loginState.value.analyticsUserId == user.id
+        update(user.toLoginState().copy(isAnalyticsAgreed = isAnalyticsAgreed))
     }
 
     fun finishChecking(loginState: LoginState) {

@@ -11,6 +11,7 @@ import com.neup.domain.feature.user.usecase.UpdateMyConsentUseCase
 import com.neup.presentation.LoginSession
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.trackEvent
+import com.neup.presentation.analytics.updateAnalyticsUser
 import com.neup.presentation.link.LegalUrls
 import com.neup.presentation.link.LinkOpener
 import com.neup.presentation.model.LoginState
@@ -122,10 +123,12 @@ class ConsentViewModel(
     }
 
     private fun completeLogin(consent: ConsentBoard) {
-        val loginState = loginSession.loginState.value as? LoginState.ConsentRequired ?: return
+        val consentState = loginSession.loginState.value as? LoginState.ConsentRequired ?: return
+        val loginState = consent.toLoginState(consentState.loggedInState)
 
-        loginSession.update(consent.toLoginState(loginState.loggedInState))
-        trackEvent(AnalyticsEvent.LoginComplete(!loginState.loggedInState.isNicknameConfirmed))
+        loginSession.update(loginState)
+        updateAnalyticsUser(loginState)
+        trackEvent(AnalyticsEvent.LoginComplete(!consentState.loggedInState.isNicknameConfirmed))
     }
 
     private suspend fun handleSubmitFailure(exception: Throwable) {

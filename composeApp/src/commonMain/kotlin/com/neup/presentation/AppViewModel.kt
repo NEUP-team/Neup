@@ -6,9 +6,8 @@ import com.neup.domain.feature.auth.usecase.RestoreLoginUseCase
 import com.neup.domain.feature.post.usecase.GetUnseenReactionCountUseCase
 import com.neup.domain.feature.user.usecase.GetLoginUserUseCase
 import com.neup.presentation.analytics.AnalyticsEvent
-import com.neup.presentation.analytics.identifyUser
-import com.neup.presentation.analytics.resetUser
 import com.neup.presentation.analytics.trackEvent
+import com.neup.presentation.analytics.updateAnalyticsUser
 import com.neup.presentation.model.AppMutation
 import com.neup.presentation.model.AppUiAction
 import com.neup.presentation.model.AppUiEvent
@@ -131,7 +130,7 @@ class AppViewModel(
                 .filter { loginState -> loginState != LoginState.Checking }
                 .collectIndexed { index, loginState ->
                     val isLoggedIn = loginState is LoginState.LoggedIn
-                    if (isLoggedIn) identifyUser(loginState.userId) else resetUser()
+                    updateAnalyticsUser(loginState)
                     if (index == 0) trackEvent(AnalyticsEvent.AppOpen(isLoggedIn))
                 }
         }

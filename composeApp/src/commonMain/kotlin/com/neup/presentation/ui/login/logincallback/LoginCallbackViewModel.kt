@@ -6,6 +6,7 @@ import com.neup.domain.feature.user.usecase.GetLoginUserUseCase
 import com.neup.presentation.LoginSession
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.trackEvent
+import com.neup.presentation.analytics.updateAnalyticsUser
 import com.neup.presentation.model.toLoginState
 import com.neup.presentation.ui.login.logincallback.model.LoginCallbackUiEvent
 import kotlinx.coroutines.channels.Channel
@@ -36,8 +37,10 @@ class LoginCallbackViewModel(
                 .onSuccess { loginUser ->
                     val isNicknameConfirmed = loginUser.user.isNicknameConfirmed
                     val isConsentRequired = loginUser.consent.isRequired
-                    loginSession.update(loginUser.toLoginState())
+                    val loginState = loginUser.toLoginState()
+                    loginSession.update(loginState)
                     if (!isConsentRequired) {
+                        updateAnalyticsUser(loginState)
                         trackEvent(AnalyticsEvent.LoginComplete(!isNicknameConfirmed))
                     }
                     val event = when {
