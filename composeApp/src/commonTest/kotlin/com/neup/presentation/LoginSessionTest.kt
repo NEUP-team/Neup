@@ -36,4 +36,19 @@ class LoginSessionTest {
             refusedState
         )
     }
+
+    @Test
+    fun `이용 기록 동의는 로그인한 동안에만 바뀐다`() {
+        val session = LoginSession()
+
+        session.update(loggedInState)
+        session.updateAnalyticsAgreed(false)
+        val changedState = session.loginState.value
+        session.update(LoginState.LoggedOut)
+        session.updateAnalyticsAgreed(true)
+        val loggedOutState = session.loginState.value
+
+        assertEquals(loggedInState.copy(isAnalyticsAgreed = false), changedState)
+        assertEquals(LoginState.LoggedOut, loggedOutState)
+    }
 }

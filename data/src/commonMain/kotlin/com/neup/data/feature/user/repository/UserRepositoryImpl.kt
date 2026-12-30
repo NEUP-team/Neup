@@ -5,6 +5,7 @@ import com.neup.data.common.network.apiCall
 import com.neup.data.feature.user.api.UserApi
 import com.neup.data.feature.user.model.toDataModel
 import com.neup.data.feature.user.model.toDomainModel
+import com.neup.domain.feature.user.model.AnalyticsConsentUpdateBoard
 import com.neup.domain.feature.user.model.ConsentBoard
 import com.neup.domain.feature.user.model.ConsentUpdateBoard
 import com.neup.domain.feature.user.model.LoginUserBoard
@@ -44,6 +45,15 @@ class UserRepositoryImpl(
         apiCall("약관 동의를 저장하지 못했습니다.") {
             accessTokenManager.withAccessToken { accessToken ->
                 userApi.updateMyConsent(accessToken, consent.toDataModel()).toDomainModel()
+            }
+        }
+
+    override suspend fun updateAnalyticsConsent(
+        consent: AnalyticsConsentUpdateBoard
+    ): Result<ConsentBoard> =
+        apiCall("이용 기록 동의를 바꾸지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                userApi.updateAnalyticsConsent(accessToken, consent.toDataModel()).toDomainModel()
             }
         }
 

@@ -1,5 +1,6 @@
 package com.neup.domain.feature.user.repository
 
+import com.neup.domain.feature.user.model.AnalyticsConsentUpdateBoard
 import com.neup.domain.feature.user.model.ConsentBoard
 import com.neup.domain.feature.user.model.ConsentUpdateBoard
 import com.neup.domain.feature.user.model.LoginUserBoard
@@ -12,6 +13,8 @@ interface UserRepository {
     suspend fun updateMyInfo(user: UserUpdateBoard): Result<UserBoard>
 
     suspend fun updateMyConsent(consent: ConsentUpdateBoard): Result<ConsentBoard>
+
+    suspend fun updateAnalyticsConsent(consent: AnalyticsConsentUpdateBoard): Result<ConsentBoard>
 
     suspend fun withdraw(): Result<Unit>
 }

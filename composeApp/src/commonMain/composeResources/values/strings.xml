@@ -201,6 +201,12 @@
     <string name="settings_title">설정</string>
     <string name="settings_login_guide">로그인하면 내 계정을 관리할 수 있어요.</string>
     <string name="settings_nickname_label">닉네임</string>
+    <string name="settings_analytics_label">이용 기록 모으기</string>
+    <string name="settings_analytics_description">늪을 더 좋게 만드는 데 써요.</string>
+    <string name="settings_analytics_title">이용 기록을 모을까요?</string>
+    <string name="settings_analytics_dismiss">취소</string>
+    <string name="settings_analytics_confirm">모으기</string>
+    <string name="settings_analytics_failed">바꾸지 못했어요. 다시 시도해 주세요.</string>
     <string name="settings_logout_button">로그아웃</string>
     <string name="settings_logout_title">로그아웃할까요?</string>
     <string name="settings_logout_dismiss">취소</string>

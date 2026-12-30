@@ -12,6 +12,7 @@ import com.neup.data.feature.user.api.UserApi
 import com.neup.domain.common.exception.ApiErrorException
 import com.neup.domain.feature.auth.usecase.LogoutUseCase
 import com.neup.domain.feature.auth.usecase.RestoreLoginUseCase
+import com.neup.domain.feature.user.model.AnalyticsConsentUpdateBoard
 import com.neup.domain.feature.user.model.ConsentBoard
 import com.neup.domain.feature.user.model.ConsentUpdateBoard
 import com.neup.domain.feature.user.model.LoginUserBoard
@@ -149,6 +150,21 @@ class UserRepositoryImplTest {
     }
 
     @Test
+    fun `이용 기록 동의만 바꾸고 바뀐 상태를 돌려준다`() = runTest {
+        consentContent = """{"termsVersion":1,"isRequired":false,"isAnalyticsAgreed":true}"""
+
+        val update = AnalyticsConsentUpdateBoard(isAgreed = true)
+        val result = createRepositories().user.updateAnalyticsConsent(update)
+
+        assertEquals(
+            Result.success(consent.copy(isRequired = false, isAnalyticsAgreed = true)),
+            result
+        )
+        assertEquals(listOf("PUT $CONSENT_PATH/analytics"), requests)
+        assertEquals("""{"isAgreed":true}""", bodies.single())
+    }
+
+    @Test
     fun `탈퇴하면 로그인 기록을 지우고 만료로 알리지 않는다`() = runTest {
         saveLoginRecord()
 
@@ -223,7 +239,7 @@ class UserRepositoryImplTest {
             } else {
                 requests += "${request.method.value} ${request.url.encodedPath}"
                 bodies += request.body.toByteArray().decodeToString()
-                if (request.url.encodedPath == CONSENT_PATH) {
+                if (request.url.encodedPath.startsWith(CONSENT_PATH)) {
                     respondJson(content = consentContent, status = consentStatus)
                 } else {
                     respondJson(content = responseContent, status = responseStatus)

@@ -1,6 +1,7 @@
 package com.neup.data.feature.user.api
 
 import com.neup.data.common.network.NeupHttpClient
+import com.neup.data.feature.user.model.AnalyticsConsentUpdateRequest
 import com.neup.data.feature.user.model.ConsentResponse
 import com.neup.data.feature.user.model.ConsentUpdateRequest
 import com.neup.data.feature.user.model.UserResponse
@@ -41,6 +42,16 @@ class UserApi(private val httpClient: NeupHttpClient) {
         request: ConsentUpdateRequest
     ): ConsentResponse =
         httpClient.client.put("/api/v1/users/me/consent") {
+            bearerAuth(accessToken)
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    internal suspend fun updateAnalyticsConsent(
+        accessToken: String,
+        request: AnalyticsConsentUpdateRequest
+    ): ConsentResponse =
+        httpClient.client.put("/api/v1/users/me/consent/analytics") {
             bearerAuth(accessToken)
             contentType(ContentType.Application.Json)
             setBody(request)

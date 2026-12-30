@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neup.domain.common.exception.ApiErrorException
 import com.neup.domain.feature.auth.usecase.LogoutUseCase
+import com.neup.domain.feature.user.usecase.UpdateAnalyticsConsentUseCase
 import com.neup.domain.feature.user.usecase.WithdrawUseCase
 import com.neup.presentation.LoginSession
 import com.neup.presentation.link.LegalUrls
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(
+    private val updateAnalyticsConsentUseCase: UpdateAnalyticsConsentUseCase,
     private val logoutUseCase: LogoutUseCase,
     private val withdrawUseCase: WithdrawUseCase,
     private val loginSession: LoginSession,
@@ -53,6 +55,14 @@ class SettingsViewModel(
 
             SettingsUiAction.NicknameClick -> sendEvent(SettingsUiEvent.NavigateToNicknameEdit)
 
+            SettingsUiAction.AnalyticsOffClick -> {
+                updateAnalyticsConsent(state = state, isAgreed = false)
+            }
+
+            SettingsUiAction.AnalyticsConfirm -> {
+                updateAnalyticsConsent(state = state, isAgreed = true)
+            }
+
             SettingsUiAction.TermsClick -> linkOpener.open(LegalUrls.TERMS)
 
             SettingsUiAction.PrivacyPolicyClick -> {
@@ -76,6 +86,30 @@ class SettingsViewModel(
             }
         }
     }
+
+    private fun updateAnalyticsConsent(state: SettingsUiState, isAgreed: Boolean) {
+        if (state.isRequesting) return
+
+        if (!isAgreed) loginSession.updateAnalyticsAgreed(false)
+        viewModelScope.launch {
+            updateAnalyticsConsentUseCase(isAgreed)
+                .onSuccess { consent ->
+                    loginSession.updateAnalyticsAgreed(consent.isAnalyticsAgreed)
+                    _uiState.update { reduce(it, SettingsMutation.AnalyticsUpdated) }
+                }
+                .onFailure { exception ->
+                    loginSession.updateAnalyticsAgreed(!isAgreed)
+                    _uiState.update { reduce(it, SettingsMutation.RequestFailed) }
+                    sendEvent(analyticsFailedEvent(exception))
+                }
+        }
+    }
+
+    private fun analyticsFailedEvent(exception: Throwable): SettingsUiEvent =
+        when ((exception as? ApiErrorException)?.code) {
+            SettingsErrorCode.TOO_MANY_REQUESTS -> SettingsUiEvent.ShowTooManyRequestsSnackbar
+            else -> SettingsUiEvent.ShowAnalyticsFailedSnackbar
+        }
 
     private fun logout(state: SettingsUiState) {
         if (state.isRequesting) return

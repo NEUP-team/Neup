@@ -8,6 +8,16 @@ internal fun reduce(state: SettingsUiState, action: SettingsUiAction): SettingsU
     when (action) {
         is SettingsUiAction.SideEffectOnly -> state
 
+        SettingsUiAction.AnalyticsOnClick -> state.copy(isAnalyticsDialogVisible = true)
+
+        SettingsUiAction.AnalyticsOffClick -> state.copy(isRequesting = true)
+
+        SettingsUiAction.AnalyticsConfirm -> {
+            state.copy(isRequesting = true, isAnalyticsDialogVisible = false)
+        }
+
+        SettingsUiAction.AnalyticsDismiss -> state.copy(isAnalyticsDialogVisible = false)
+
         SettingsUiAction.LogoutClick -> state.copy(isLogoutDialogVisible = true)
 
         SettingsUiAction.LogoutConfirm -> {
@@ -28,6 +38,8 @@ internal fun reduce(state: SettingsUiState, action: SettingsUiAction): SettingsU
 internal fun reduce(state: SettingsUiState, mutation: SettingsMutation): SettingsUiState {
     val reduced = when (mutation) {
         SettingsMutation.RequestFailed -> state
+
+        SettingsMutation.AnalyticsUpdated -> state
 
         is SettingsMutation.LoginStateChanged -> state.copy(loginState = mutation.loginState)
     }

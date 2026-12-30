@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 
 class LoginSession {
     private val _loginState = MutableStateFlow<LoginState>(LoginState.Checking)
@@ -36,6 +37,16 @@ class LoginSession {
     fun updateUser(user: UserBoard) {
         val isAnalyticsAgreed = loginState.value.analyticsUserId == user.id
         update(user.toLoginState().copy(isAnalyticsAgreed = isAnalyticsAgreed))
+    }
+
+    fun updateAnalyticsAgreed(isAgreed: Boolean) {
+        _loginState.update { loginState ->
+            if (loginState is LoginState.LoggedIn) {
+                loginState.copy(isAnalyticsAgreed = isAgreed)
+            } else {
+                loginState
+            }
+        }
     }
 
     fun finishChecking(loginState: LoginState) {

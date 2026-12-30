@@ -23,6 +23,8 @@ data class ConsentUpdateBoard(
     val isAnalyticsAgreed: Boolean
 )
 
+data class AnalyticsConsentUpdateBoard(val isAgreed: Boolean)
+
 data class LoginUserBoard(
     val user: UserBoard,
     val consent: ConsentBoard

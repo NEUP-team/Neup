@@ -55,7 +55,7 @@ val viewModelModule = module {
     viewModel { MyPostsViewModel(get(), get()) }
     viewModel { MyThanksViewModel(get(), get()) }
     viewModel { MyBookmarksViewModel(get(), get()) }
-    viewModel { SettingsViewModel(get(), get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
     viewModel { params ->
         PostWriteViewModel(
             mode = params.get(),

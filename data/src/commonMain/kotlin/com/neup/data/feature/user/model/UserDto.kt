@@ -1,5 +1,6 @@
 package com.neup.data.feature.user.model
 
+import com.neup.domain.feature.user.model.AnalyticsConsentUpdateBoard
 import com.neup.domain.feature.user.model.ConsentBoard
 import com.neup.domain.feature.user.model.ConsentUpdateBoard
 import com.neup.domain.feature.user.model.UserBoard
@@ -33,6 +34,9 @@ internal data class ConsentUpdateRequest(
     val isAnalyticsAgreed: Boolean
 )
 
+@Serializable
+internal data class AnalyticsConsentUpdateRequest(val isAgreed: Boolean)
+
 internal fun UserResponse.toDomainModel(): UserBoard =
     UserBoard(
         id = id,
@@ -59,3 +63,6 @@ internal fun ConsentUpdateBoard.toDataModel(): ConsentUpdateRequest =
         isTermsAgreed = isTermsAgreed,
         isAnalyticsAgreed = isAnalyticsAgreed
     )
+
+internal fun AnalyticsConsentUpdateBoard.toDataModel(): AnalyticsConsentUpdateRequest =
+    AnalyticsConsentUpdateRequest(isAgreed = isAgreed)
