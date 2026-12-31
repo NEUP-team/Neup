@@ -1,5 +1,6 @@
 package com.neup.presentation.ui.feed.postdetail.component
 
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -38,15 +39,16 @@ fun PostNextStepText(
             modifier = modifier
         )
     } else {
-        Text(
-            text = buildAnnotatedString {
-                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(title) }
-                append(TITLE_SEPARATOR)
-                append(nextStep)
-            },
-            modifier = modifier,
-            style = textStyle
-        )
+        SelectionContainer(modifier = modifier) {
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(title) }
+                    append(TITLE_SEPARATOR)
+                    append(nextStep)
+                },
+                style = textStyle
+            )
+        }
     }
 }
 
