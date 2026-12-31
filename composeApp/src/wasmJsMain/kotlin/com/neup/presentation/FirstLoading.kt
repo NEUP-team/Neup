@@ -11,6 +11,7 @@ import com.neup.resources.ibm_plex_sans_kr_bold
 import com.neup.resources.ibm_plex_sans_kr_regular
 import kotlinx.browser.document
 import kotlinx.browser.window
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.preloadFont
 import org.jetbrains.compose.resources.stringResource
 import kotlin.js.ExperimentalWasmJsInterop
@@ -19,6 +20,10 @@ private const val FIRST_LOADING_ID = "first-loading"
 private const val STARTED_ATTRIBUTE = "data-started"
 private const val MAX_WAIT_MILLIS = 10_000
 private const val FRAMES_UNTIL_DRAWN = 2
+
+internal suspend fun preloadStrings() {
+    getString(Res.string.app_name)
+}
 
 @OptIn(ExperimentalWasmJsInterop::class)
 internal fun limitFirstLoading() {
