@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -121,10 +122,12 @@ fun PostCommentItem(
                 }
             }
 
-            Text(
-                text = comment.content,
-                style = NeupTheme.typography.bodyMdRegular
-            )
+            SelectionContainer {
+                Text(
+                    text = comment.content,
+                    style = NeupTheme.typography.bodyMdRegular
+                )
+            }
         }
     }
 }

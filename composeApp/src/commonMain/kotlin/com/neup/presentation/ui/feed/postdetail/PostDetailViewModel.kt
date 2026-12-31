@@ -591,7 +591,8 @@ class PostDetailViewModel(
                 .onFailure { exception ->
                     handleRequestFailure(
                         exception = exception,
-                        failedEvent = PostDetailUiEvent.ShowCommentDeleteFailedSnackbar
+                        failedEvent = PostDetailUiEvent.ShowCommentDeleteFailedSnackbar,
+                        commentId = commentId
                     )
                 }
         }

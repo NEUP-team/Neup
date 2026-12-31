@@ -31,6 +31,7 @@ import com.neup.presentation.ui.search.searchGraph
 import com.neup.resources.Res
 import com.neup.resources.appeal_contact_copied
 import com.neup.resources.appeal_contact_copy_failed
+import com.neup.resources.consent_decline_done
 import com.neup.resources.login_guide_confirm
 import com.neup.resources.login_guide_dismiss
 import com.neup.resources.login_guide_message
@@ -104,6 +105,10 @@ fun AppNavigation(
 
                 AppUiEvent.ShowLoggedOutSnackbar -> {
                     snackbar.show(getString(Res.string.settings_logout_done))
+                }
+
+                AppUiEvent.ShowConsentDeclinedSnackbar -> {
+                    snackbar.show(getString(Res.string.consent_decline_done))
                 }
 
                 AppUiEvent.ShowWithdrawnSnackbar -> {

@@ -7,7 +7,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.theme.NeupTheme
@@ -21,7 +23,9 @@ fun LoginTextLink(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    expandedText: String? = null,
+    isExpanded: Boolean = false
 ) {
     Box(
         modifier = modifier
@@ -33,15 +37,28 @@ fun LoginTextLink(
                 role = Role.Button,
                 onClick = onClick
             ),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.CenterEnd
     ) {
         Text(
             text = text,
+            modifier = Modifier.visibleWhen(!isExpanded),
             color = NeupTheme.colors.textMuted,
             style = NeupTheme.typography.bodySmRegular
         )
+
+        expandedText?.let {
+            Text(
+                text = it,
+                modifier = Modifier.visibleWhen(isExpanded),
+                color = NeupTheme.colors.textMuted,
+                style = NeupTheme.typography.bodySmRegular
+            )
+        }
     }
 }
+
+private fun Modifier.visibleWhen(isVisible: Boolean): Modifier =
+    if (isVisible) this else alpha(0f).clearAndSetSemantics { }
 
 @Preview
 @Composable

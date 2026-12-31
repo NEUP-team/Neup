@@ -262,15 +262,20 @@ class PostRepositoryImplTest {
     }
 
     @Test
-    fun `이미 없는 글이나 댓글을 지우면 성공으로 본다`() = runTest {
-        val repository = createRepository()
-
+    fun `이미 없는 글을 지우면 성공으로 본다`() = runTest {
         respondError(code = "POST_NOT_FOUND")
-        assertEquals(Result.success(Unit), DeletePostUseCase(repository)(7L))
 
+        assertEquals(Result.success(Unit), DeletePostUseCase(createRepository())(7L))
+    }
+
+    @Test
+    fun `이미 없는 댓글을 지우면 없는 댓글이라는 실패로 알려 준다`() = runTest {
         respondError(code = "COMMENT_NOT_FOUND")
-        val deleteResult = DeleteCommentUseCase(repository)(postId = 7L, commentId = 9L)
-        assertEquals(Result.success(Unit), deleteResult)
+
+        val deleteResult = DeleteCommentUseCase(createRepository())(postId = 7L, commentId = 9L)
+
+        val error = assertIs<ApiErrorException>(deleteResult.exceptionOrNull())
+        assertEquals("COMMENT_NOT_FOUND", error.code)
     }
 
     @Test

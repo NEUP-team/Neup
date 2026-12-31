@@ -191,6 +191,8 @@ private fun MyPageContent(
                     )
                 }
 
+                item { HorizontalDivider(color = NeupTheme.colors.borderDefault) }
+
                 item {
                     MyPagePostsSection(
                         posts = uiState.posts,

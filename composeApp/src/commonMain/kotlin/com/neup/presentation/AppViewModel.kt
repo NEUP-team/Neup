@@ -111,6 +111,7 @@ class AppViewModel(
                 when (reason) {
                     LogoutReason.LOGOUT -> sendEvent(AppUiEvent.ShowLoggedOutSnackbar)
                     LogoutReason.SIGNUP_DECLINE -> Unit
+                    LogoutReason.CONSENT_DECLINE -> sendEvent(AppUiEvent.ShowConsentDeclinedSnackbar)
                     LogoutReason.WITHDRAWAL -> sendEvent(AppUiEvent.ShowWithdrawnSnackbar)
                 }
             }

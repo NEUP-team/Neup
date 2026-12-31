@@ -94,6 +94,8 @@ fun MyPageSkeleton(modifier: Modifier = Modifier) {
 
         SkeletonThanksList(isPhone = isPhone)
 
+        HorizontalDivider(color = NeupTheme.colors.borderDefault)
+
         SkeletonPostList(isPhone = isPhone)
 
         Column {

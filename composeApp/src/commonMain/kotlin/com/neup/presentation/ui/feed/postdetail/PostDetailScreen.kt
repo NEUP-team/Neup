@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -22,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neup.presentation.preview.DummyData
@@ -446,11 +448,9 @@ private fun PostDetailBody(
                     onReportClick = onPostReportClick
                 )
 
-                PostLead(reason = post.reason)
-
-                PostReason(
-                    reason = post.reason.afterFirstSentence(),
-                    hooks = post.hooks
+                PostReasonSection(
+                    post = post,
+                    spacing = introSpacing
                 )
             }
 
@@ -524,11 +524,9 @@ private fun PostDetailBody(
                             onReportClick = onPostReportClick
                         )
 
-                        PostLead(reason = post.reason)
-
-                        PostReason(
-                            reason = post.reason.afterFirstSentence(),
-                            hooks = post.hooks
+                        PostReasonSection(
+                            post = post,
+                            spacing = introSpacing
                         )
 
                         PostThanksSection(
@@ -615,11 +613,12 @@ private fun PostHeaderSection(
             horizontalArrangement = Arrangement.spacedBy(PostDetailScreenDimens.titleRowSpacing),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            PostTitle(
-                authorNickname = post.authorNickname,
-                subjectName = post.subjectName,
-                modifier = Modifier.weight(1f)
-            )
+            SelectionContainer(modifier = Modifier.weight(1f)) {
+                PostTitle(
+                    authorNickname = post.authorNickname,
+                    subjectName = post.subjectName
+                )
+            }
 
             if (!post.isMine) {
                 Text(
@@ -634,6 +633,24 @@ private fun PostHeaderSection(
                     style = NeupTheme.typography.captionLgExtraBold
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun PostReasonSection(
+    post: PostDetailUiModel,
+    spacing: Dp,
+    modifier: Modifier = Modifier
+) {
+    SelectionContainer(modifier = modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing)) {
+            PostLead(reason = post.reason)
+
+            PostReason(
+                reason = post.reason.afterFirstSentence(),
+                hooks = post.hooks
+            )
         }
     }
 }
