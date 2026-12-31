@@ -38,7 +38,9 @@ fun ConsentCheckItem(
     isRequired: Boolean,
     modifier: Modifier = Modifier,
     linkText: String? = null,
-    onLinkClick: () -> Unit = {}
+    onLinkClick: () -> Unit = {},
+    expandedLinkText: String? = null,
+    isExpanded: Boolean = false
 ) {
     val requirementRes = if (isRequired) {
         Res.string.consent_required
@@ -95,7 +97,9 @@ fun ConsentCheckItem(
         linkText?.let {
             LoginTextLink(
                 text = it,
-                onClick = onLinkClick
+                onClick = onLinkClick,
+                expandedText = expandedLinkText,
+                isExpanded = isExpanded
             )
         }
     }

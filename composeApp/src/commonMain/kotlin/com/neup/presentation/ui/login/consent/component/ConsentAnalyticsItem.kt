@@ -31,20 +31,16 @@ fun ConsentAnalyticsItem(
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
 
-    val linkRes = if (isExpanded) {
-        Res.string.consent_analytics_collapse
-    } else {
-        Res.string.consent_analytics_expand
-    }
-
     Column(modifier = modifier) {
         ConsentCheckItem(
             checked = checked,
             onCheckedChange = onCheckedChange,
             text = stringResource(Res.string.consent_analytics),
             isRequired = false,
-            linkText = stringResource(linkRes),
-            onLinkClick = { isExpanded = !isExpanded }
+            linkText = stringResource(Res.string.consent_analytics_expand),
+            onLinkClick = { isExpanded = !isExpanded },
+            expandedLinkText = stringResource(Res.string.consent_analytics_collapse),
+            isExpanded = isExpanded
         )
 
         if (isExpanded) {
