@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.neup.presentation.ui.component.NeupButton
 import com.neup.presentation.ui.component.NeupButtonColor
+import com.neup.presentation.ui.component.NeupFullScreenOverlay
 import com.neup.presentation.ui.theme.NeupTheme
 
 private object NeupConfirmDialogDimens {
@@ -40,42 +41,46 @@ fun NeupConfirmDialog(
     val shape = RoundedCornerShape(NeupConfirmDialogDimens.radius)
 
     Dialog(onDismissRequest = onDismiss) {
-        Column(
-            modifier = modifier
-                .widthIn(max = NeupConfirmDialogDimens.maxWidth)
-                .background(color = NeupTheme.colors.surfaceDefault, shape = shape)
-                .padding(NeupConfirmDialogDimens.padding),
-            verticalArrangement = Arrangement.spacedBy(NeupConfirmDialogDimens.textSpacing)
-        ) {
-            Text(
-                text = title,
-                color = NeupTheme.colors.textDefault,
-                style = NeupTheme.typography.headingSmExtraBold
-            )
-            message?.let {
-                Text(
-                    text = it,
-                    color = NeupTheme.colors.textSubtle,
-                    style = NeupTheme.typography.bodyMdRegular
-                )
-            }
-            content?.invoke()
-
-            Row(
-                modifier = Modifier.padding(top = NeupConfirmDialogDimens.buttonTopPadding),
-                horizontalArrangement = Arrangement.spacedBy(NeupConfirmDialogDimens.buttonSpacing)
+        NeupFullScreenOverlay {
+            Column(
+                modifier = modifier
+                    .widthIn(max = NeupConfirmDialogDimens.maxWidth)
+                    .background(color = NeupTheme.colors.surfaceDefault, shape = shape)
+                    .padding(NeupConfirmDialogDimens.padding),
+                verticalArrangement = Arrangement.spacedBy(NeupConfirmDialogDimens.textSpacing)
             ) {
-                NeupButton(
-                    text = dismissText,
-                    onClick = onDismiss,
-                    modifier = Modifier.weight(1f),
-                    color = NeupButtonColor.SUBTLE
+                Text(
+                    text = title,
+                    color = NeupTheme.colors.textDefault,
+                    style = NeupTheme.typography.headingSmExtraBold
                 )
-                NeupButton(
-                    text = confirmText,
-                    onClick = onConfirm,
-                    modifier = Modifier.weight(1f)
-                )
+                message?.let {
+                    Text(
+                        text = it,
+                        color = NeupTheme.colors.textSubtle,
+                        style = NeupTheme.typography.bodyMdRegular
+                    )
+                }
+                content?.invoke()
+
+                Row(
+                    modifier = Modifier.padding(top = NeupConfirmDialogDimens.buttonTopPadding),
+                    horizontalArrangement = Arrangement.spacedBy(
+                        NeupConfirmDialogDimens.buttonSpacing
+                    )
+                ) {
+                    NeupButton(
+                        text = dismissText,
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f),
+                        color = NeupButtonColor.SUBTLE
+                    )
+                    NeupButton(
+                        text = confirmText,
+                        onClick = onConfirm,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
     }

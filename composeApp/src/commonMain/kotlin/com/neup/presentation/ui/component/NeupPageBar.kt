@@ -131,7 +131,7 @@ fun NeupPageBar(
                     modifier = Modifier.width(NeupPageBarDimens.inputWidth),
                     maxLength = NeupPageBarDefaults.INPUT_MAX_LENGTH,
                     isDigitsOnly = true,
-                    onKeyboardAction = { onInputSubmit() }
+                    onSubmit = onInputSubmit
                 )
 
                 NeupButton(
