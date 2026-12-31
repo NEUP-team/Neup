@@ -1,11 +1,20 @@
 package com.neup.presentation.ui.feed.postdetail
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.viewinterop.HtmlElementView
+import com.neup.presentation.ui.component.LocalNeupOverlayLevel
+import com.neup.presentation.ui.component.LocalNeupOverlayState
 import com.neup.presentation.util.placeBehindCanvas
 import com.neup.presentation.util.placeInFrontOfCanvas
 import kotlinx.browser.document
@@ -25,6 +34,13 @@ actual fun GuideVideoEmbed(
     isDialogVisible: Boolean,
     modifier: Modifier
 ) {
+    val overlayState = LocalNeupOverlayState.current
+    val overlayLevel = LocalNeupOverlayLevel.current
+
+    var bounds by remember { mutableStateOf(Rect.Zero) }
+
+    val isBehindCanvas = overlayState.isCovering(bounds = bounds, level = overlayLevel)
+
     HtmlElementView(
         factory = {
             val iframe = document.createElement("iframe") as HTMLIFrameElement
@@ -37,16 +53,14 @@ actual fun GuideVideoEmbed(
             iframe.style.setProperty("height", "100%")
             iframe
         },
-        modifier = modifier.drawBehind {
-            drawRect(color = Color.Transparent, blendMode = BlendMode.Clear)
-        },
+        modifier = modifier
+            .onGloballyPositioned { coordinates -> bounds = coordinates.boundsInWindow() }
+            .drawBehind {
+                drawRect(color = Color.Transparent, blendMode = BlendMode.Clear)
+            },
         update = { iframe ->
-            if (isDialogVisible) {
-                iframe.pauseVideo()
-                iframe.placeBehindCanvas()
-            } else {
-                iframe.placeInFrontOfCanvas()
-            }
+            if (isDialogVisible) iframe.pauseVideo()
+            if (isBehindCanvas) iframe.placeBehindCanvas() else iframe.placeInFrontOfCanvas()
         }
     )
 }
