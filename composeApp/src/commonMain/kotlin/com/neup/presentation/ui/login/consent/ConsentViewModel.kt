@@ -199,7 +199,7 @@ class ConsentViewModel(
         if (state.isRequesting) return
 
         val isSigningUp = loginSession.loginState.value is LoginState.LoggedOut
-        val reason = if (isSigningUp) LogoutReason.SIGNUP_DECLINE else LogoutReason.LOGOUT
+        val reason = if (isSigningUp) LogoutReason.SIGNUP_DECLINE else LogoutReason.CONSENT_DECLINE
         viewModelScope.launch {
             logoutUseCase()
                 .onSuccess {

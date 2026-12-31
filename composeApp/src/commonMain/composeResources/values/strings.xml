@@ -262,6 +262,7 @@
     <string name="consent_signup_expired">시간이 지나 로그인부터 다시 해야 해요.</string>
     <string name="consent_terms_changed">약관이 바뀌었어요. 다시 확인해 주세요.</string>
     <string name="consent_decline">동의하지 않고 나가기</string>
+    <string name="consent_decline_done">약관에 동의하지 않아 로그아웃했어요.</string>
     <string name="consent_decline_failed">나가지 못했어요. 다시 시도해 주세요.</string>
 
     <!-- 이용 기록 안내 -->
