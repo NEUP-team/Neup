@@ -2,6 +2,7 @@ package com.neup.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
+import com.neup.presentation.ui.model.ViolatedRule
 
 interface BrowserNavigation {
     val isBackStackFull: Boolean
@@ -13,6 +14,10 @@ interface BrowserNavigation {
     val isSignupRequired: Boolean
 
     val isAccountRestored: Boolean
+
+    val isAccountSuspended: Boolean
+
+    val violatedRule: ViolatedRule
 
     suspend fun bind(
         navController: NavController,

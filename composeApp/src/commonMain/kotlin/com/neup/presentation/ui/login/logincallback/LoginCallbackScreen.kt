@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.neup.presentation.ui.component.LocalNeupSnackbar
 import com.neup.presentation.ui.login.logincallback.model.LoginCallbackUiEvent
+import com.neup.presentation.ui.model.ViolatedRule
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
 import com.neup.resources.login_callback_failed
@@ -25,13 +26,23 @@ fun LoginCallbackScreen(
     isLoginFailed: Boolean,
     isSignupRequired: Boolean,
     isAccountRestored: Boolean,
+    isAccountSuspended: Boolean,
+    violatedRule: ViolatedRule,
     onNavigateToReturnRoute: () -> Unit,
     onNavigateToConsent: () -> Unit,
     onNavigateToNickname: () -> Unit,
     onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LoginCallbackViewModel = koinViewModel(
-        parameters = { parametersOf(isLoginFailed, isSignupRequired, isAccountRestored) }
+        parameters = {
+            parametersOf(
+                isLoginFailed,
+                isSignupRequired,
+                isAccountRestored,
+                isAccountSuspended,
+                violatedRule
+            )
+        }
     )
 ) {
     val snackbar = LocalNeupSnackbar.current

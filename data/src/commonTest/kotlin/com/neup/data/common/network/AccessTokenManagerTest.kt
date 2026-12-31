@@ -34,6 +34,7 @@ class AccessTokenManagerTest {
     private var refreshCount = 0
     private var expiredCount = 0
     private var consentRequiredCount = 0
+    private var accountSuspendedCount = 0
     private var dataContent = "{}"
     private val refreshStarted = CompletableDeferred<Unit>()
     private var refreshAllowed = CompletableDeferred(Unit)
@@ -190,7 +191,7 @@ class AccessTokenManagerTest {
     }
 
     @Test
-    fun `동의와 상관없이 거절되면 동의가 필요하다고 알리지 않는다`() = runTest {
+    fun `동의나 이용 정지와 상관없이 거절되면 알리지 않는다`() = runTest {
         val session = createSession()
         dataStatus = HttpStatusCode.Forbidden
         dataContent = """{"code":"FORBIDDEN","message":"권한이 없습니다."}"""
@@ -199,6 +200,25 @@ class AccessTokenManagerTest {
         assertFailsWith<ResponseException> { session.request() }
 
         assertEquals(0, consentRequiredCount)
+        assertEquals(0, accountSuspendedCount)
+        assertTrue(hasSavedLoginRecord())
+    }
+
+    @Test
+    fun `이용이 정지돼 거절되면 토큰과 기록을 지우고 알린다`() = runTest {
+        val session = createSession()
+        session.request()
+        dataStatus = HttpStatusCode.Forbidden
+        dataContent = """{"code":"ACCOUNT_SUSPENDED","message":"이용이 정지되었습니다."}"""
+
+        assertFailsWith<ResponseException> { session.request() }
+        assertFalse(hasSavedLoginRecord())
+        dataStatus = HttpStatusCode.OK
+        session.requestIfLoggedIn()
+
+        assertEquals(1, accountSuspendedCount)
+        assertEquals(0, expiredCount)
+        assertEquals(null, receivedAuthorizations.last())
     }
 
     @Test
@@ -241,7 +261,8 @@ class AccessTokenManagerTest {
         val accessTokenManager = AccessTokenManager(
             authApi = AuthApi(httpClient),
             onLoginExpired = { expiredCount++ },
-            onConsentRequired = { consentRequiredCount++ }
+            onConsentRequired = { consentRequiredCount++ },
+            onAccountSuspended = { accountSuspendedCount++ }
         )
 
         return Session(httpClient, accessTokenManager)

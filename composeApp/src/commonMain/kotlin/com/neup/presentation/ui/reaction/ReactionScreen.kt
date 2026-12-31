@@ -141,7 +141,7 @@ private fun ReactionContent(
                         reactions = loadState.value,
                         isListLoadFailed = uiState.isListLoadFailed,
                         onReactionClick = { reaction ->
-                            onAction(ReactionUiAction.ReactionClick(reaction.id, reaction.postId))
+                            onAction(ReactionUiAction.ReactionClick(reaction.id))
                         },
                         onEndReach = { onAction(ReactionUiAction.EndReach) },
                         onLoadMoreClick = { onAction(ReactionUiAction.LoadMoreClick) }

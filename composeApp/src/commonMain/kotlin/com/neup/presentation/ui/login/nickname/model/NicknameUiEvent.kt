@@ -15,6 +15,4 @@ sealed interface NicknameUiEvent {
     data object ShowTooManyRequestsSnackbar : NicknameUiEvent
 
     data object ShowDailyLimitExceededSnackbar : NicknameUiEvent
-
-    data object ShowWriteSuspendedSnackbar : NicknameUiEvent
 }

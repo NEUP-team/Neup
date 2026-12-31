@@ -28,6 +28,7 @@ import com.neup.domain.feature.post.usecase.ReportPostUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
 import com.neup.domain.feature.post.usecase.UpdatePostUseCase
 import com.neup.domain.feature.user.usecase.GetLoginUserUseCase
+import com.neup.domain.feature.user.usecase.GetMySanctionUseCase
 import com.neup.domain.feature.user.usecase.UpdateAnalyticsConsentUseCase
 import com.neup.domain.feature.user.usecase.UpdateMyConsentUseCase
 import com.neup.domain.feature.user.usecase.UpdateNicknameUseCase
@@ -69,6 +70,7 @@ val useCaseModule = module {
     factory { UpdateNicknameUseCase(get()) }
     factory { UpdateMyConsentUseCase(get()) }
     factory { UpdateAnalyticsConsentUseCase(get()) }
+    factory { GetMySanctionUseCase(get()) }
     factory { WithdrawUseCase(get()) }
     factory { IsWelcomeHiddenUseCase(get()) }
     factory { CloseWelcomeUseCase(get()) }

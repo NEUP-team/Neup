@@ -22,6 +22,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.preview.DummyData
 import com.neup.presentation.ui.component.NeupAvatar
+import com.neup.presentation.ui.model.ViolatedRule
+import com.neup.presentation.ui.model.labelRes
 import com.neup.presentation.ui.reaction.model.ReactionKind
 import com.neup.presentation.ui.reaction.model.ReactionUiModel
 import com.neup.presentation.ui.theme.NeupLayoutType
@@ -32,9 +34,13 @@ import com.neup.resources.ic_menu_reaction
 import com.neup.resources.reaction_comment
 import com.neup.resources.reaction_comment_hidden
 import com.neup.resources.reaction_comment_restored
+import com.neup.resources.reaction_comment_warned
 import com.neup.resources.reaction_post_hidden
 import com.neup.resources.reaction_post_restored
+import com.neup.resources.reaction_post_warned
+import com.neup.resources.reaction_reason
 import com.neup.resources.reaction_thanks
+import com.neup.resources.reaction_write_suspended
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -62,6 +68,7 @@ fun ReactionItem(
     } else {
         NeupTheme.colors.primarySubtle
     }
+    val violatedRuleRes = reaction.violatedRule.labelRes()
 
     Row(
         modifier = modifier
@@ -79,7 +86,9 @@ fun ReactionItem(
             ReactionKind.PostHidden,
             ReactionKind.PostRestored,
             is ReactionKind.CommentHidden,
-            is ReactionKind.CommentRestored -> ReactionNoticeIcon()
+            is ReactionKind.CommentRestored,
+            is ReactionKind.Warned,
+            is ReactionKind.WriteSuspended -> ReactionNoticeIcon()
         }
 
         Column(modifier = Modifier.weight(1f)) {
@@ -93,6 +102,13 @@ fun ReactionItem(
                 maxLines = CONTENT_MAX_LINES,
                 style = NeupTheme.typography.bodyLgRegular
             )
+            violatedRuleRes?.let { ruleRes ->
+                Text(
+                    text = stringResource(Res.string.reaction_reason, stringResource(ruleRes)),
+                    color = NeupTheme.colors.textSubtle,
+                    style = NeupTheme.typography.bodyMdRegular
+                )
+            }
             Text(
                 text = formatRelativeTime(reaction.createdAt),
                 color = NeupTheme.colors.textMuted,
@@ -129,11 +145,27 @@ private fun ReactionNoticeIcon(modifier: Modifier = Modifier) {
 @Composable
 private fun ReactionUiModel.titleText(): String = when (kind) {
     ReactionKind.Thanks -> stringResource(Res.string.reaction_thanks, authorNickname)
+
     is ReactionKind.Comment -> stringResource(Res.string.reaction_comment, authorNickname)
+
     ReactionKind.PostHidden -> stringResource(Res.string.reaction_post_hidden)
+
     ReactionKind.PostRestored -> stringResource(Res.string.reaction_post_restored)
+
     is ReactionKind.CommentHidden -> stringResource(Res.string.reaction_comment_hidden)
+
     is ReactionKind.CommentRestored -> stringResource(Res.string.reaction_comment_restored)
+
+    is ReactionKind.Warned -> {
+        val titleRes = if (kind.commentContent == null) {
+            Res.string.reaction_post_warned
+        } else {
+            Res.string.reaction_comment_warned
+        }
+        stringResource(titleRes)
+    }
+
+    is ReactionKind.WriteSuspended -> stringResource(Res.string.reaction_write_suspended)
 }
 
 private fun ReactionUiModel.contentText(): String = when (kind) {
@@ -146,6 +178,10 @@ private fun ReactionUiModel.contentText(): String = when (kind) {
     is ReactionKind.CommentHidden -> kind.content
 
     is ReactionKind.CommentRestored -> kind.content
+
+    is ReactionKind.Warned -> kind.commentContent ?: subjectName
+
+    is ReactionKind.WriteSuspended -> kind.commentContent ?: subjectName
 }
 
 @Preview(name = "웹사이트")
@@ -242,6 +278,38 @@ private fun ReactionItemCommentHiddenPreview() {
 private fun ReactionItemCommentRestoredPreview() {
     val reaction = DummyData.dummyReactions.items.first().copy(
         kind = ReactionKind.CommentRestored(content = "필름은 어디서 사요?")
+    )
+
+    NeupTheme {
+        ReactionItem(
+            reaction = reaction,
+            onClick = {}
+        )
+    }
+}
+
+@Preview(name = "규칙 위반 안내")
+@Composable
+private fun ReactionItemWarnedPreview() {
+    val reaction = DummyData.dummyReactions.items.first().copy(
+        kind = ReactionKind.Warned(commentContent = null),
+        violatedRule = ViolatedRule.SPAM
+    )
+
+    NeupTheme {
+        ReactionItem(
+            reaction = reaction,
+            onClick = {}
+        )
+    }
+}
+
+@Preview(name = "쓰기 정지")
+@Composable
+private fun ReactionItemWriteSuspendedPreview() {
+    val reaction = DummyData.dummyReactions.items.first().copy(
+        kind = ReactionKind.WriteSuspended(commentContent = "저 배우는 연기를 왜 하는지 모르겠다"),
+        violatedRule = ViolatedRule.SUBJECT_BASHING
     )
 
     NeupTheme {

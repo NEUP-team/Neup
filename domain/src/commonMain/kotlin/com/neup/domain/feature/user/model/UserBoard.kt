@@ -25,6 +25,12 @@ data class ConsentUpdateBoard(
 
 data class AnalyticsConsentUpdateBoard(val isAgreed: Boolean)
 
+data class SanctionBoard(
+    val writeSuspendedUntil: String?,
+    val writeSuspensionReason: String?,
+    val violatedRule: String?
+)
+
 data class LoginUserBoard(
     val user: UserBoard,
     val consent: ConsentBoard

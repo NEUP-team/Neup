@@ -12,6 +12,7 @@ internal data class ReactionResponse(
     val subjectName: String,
     val author: PostAuthorResponse,
     val content: String?,
+    val violatedRule: String?,
     val isRead: Boolean,
     val createdAt: String
 )
@@ -33,6 +34,7 @@ internal fun ReactionResponse.toDomainModel(): PostReactionBoard =
         subjectName = subjectName,
         author = author.toDomainModel(),
         content = content,
+        violatedRule = violatedRule,
         isRead = isRead,
         createdAt = createdAt
     )

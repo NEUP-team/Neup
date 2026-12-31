@@ -224,16 +224,21 @@ class PostDetailReducerTest {
     }
 
     @Test
-    fun `확인 창이나 로그인 안내가 떠 있으면 창이 있는 것으로 본다`() {
+    fun `확인 창이나 로그인 안내, 이용 제한 안내가 떠 있으면 창이 있는 것으로 본다`() {
         val dialogState = reduce(loadedState, PostDetailUiAction.PostDeleteClick)
         val guideState = reduce(
             loadedState,
             PostDetailMutation.LoginGuideChanged(isVisible = true)
         )
+        val restrictionState = reduce(
+            loadedState,
+            PostDetailMutation.RestrictionNoticeChanged(isVisible = true)
+        )
 
         assertFalse(loadedState.isAnyDialogVisible)
         assertTrue(dialogState.isAnyDialogVisible)
         assertTrue(guideState.isAnyDialogVisible)
+        assertTrue(restrictionState.isAnyDialogVisible)
     }
 
     @Test

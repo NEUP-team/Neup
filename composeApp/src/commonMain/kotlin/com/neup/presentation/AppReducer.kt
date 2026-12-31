@@ -16,6 +16,8 @@ internal fun reduce(state: AppUiState, mutation: AppMutation): AppUiState =
             state.copy(isLoginGuideDialogVisible = mutation.isVisible)
         }
 
+        is AppMutation.RestrictionNoticeChanged -> state.copy(restrictionNotice = mutation.notice)
+
         is AppMutation.UnseenReactionCountLoaded -> state.copy(hasNewReaction = mutation.count > 0)
 
         AppMutation.ReactionsSeen -> state.copy(hasNewReaction = false)

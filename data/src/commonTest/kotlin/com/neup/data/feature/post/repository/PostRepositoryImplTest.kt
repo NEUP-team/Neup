@@ -249,6 +249,19 @@ class PostRepositoryImplTest {
     }
 
     @Test
+    fun `새 소식의 어긴 규칙을 읽고 null이면 없는 것으로 본다`() = runTest {
+        val author = """{"id":2,"nickname":"서리"}"""
+        val reaction = """"type":"WARNED","postId":7,"subjectName":"러닝","author":$author,""" +
+            """"content":null,"isRead":false,"createdAt":"2026-12-30T00:00:00Z""""
+        responseContent = """{"items":[{"id":2,$reaction,"violatedRule":"SPAM"},""" +
+            """{"id":1,$reaction,"violatedRule":null}],"nextCursor":null}"""
+
+        val reactions = createRepository().getReactions(null, 20).getOrThrow()
+
+        assertEquals(listOf("SPAM", null), reactions.items.map { it.violatedRule })
+    }
+
+    @Test
     fun `이미 없는 글이나 댓글을 지우면 성공으로 본다`() = runTest {
         val repository = createRepository()
 
@@ -348,7 +361,8 @@ class PostRepositoryImplTest {
         val accessTokenManager = AccessTokenManager(
             authApi = AuthApi(httpClient),
             onLoginExpired = {},
-            onConsentRequired = {}
+            onConsentRequired = {},
+            onAccountSuspended = {}
         )
 
         return PostRepositoryImpl(

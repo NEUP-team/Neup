@@ -79,6 +79,8 @@
     <!-- 글 상세 -->
     <string name="post_detail_back">뒤로</string>
     <string name="post_detail_hidden_notice">지금은 나만 볼 수 있고 고칠 수 없어요.</string>
+    <string name="post_detail_under_review_notice">신고가 여러 번 들어와 확인하고 있어요.</string>
+    <string name="post_detail_under_review_appeal">잘못 신고된 것 같으면 메일로 알려 주세요.</string>
     <string name="post_detail_report_button">신고</string>
     <string name="post_detail_report_done">신고함</string>
     <string name="post_detail_report_title">이 소개를 신고할까요?</string>
@@ -227,6 +229,10 @@
     <string name="reaction_post_restored">글이 다시 보여요</string>
     <string name="reaction_comment_hidden">내 댓글이 숨겨졌어요</string>
     <string name="reaction_comment_restored">내 댓글이 다시 보여요</string>
+    <string name="reaction_post_warned">이용 규칙에 어긋난 글이 있었어요</string>
+    <string name="reaction_comment_warned">이용 규칙에 어긋난 댓글이 있었어요</string>
+    <string name="reaction_write_suspended">7일 동안 글과 댓글을 쓸 수 없어요</string>
+    <string name="reaction_reason">이유: %1$s</string>
     <string name="reaction_empty">아직 새 소식이 없어요</string>
     <string name="reaction_login_guide">로그인하면 내 소개에 온 새 소식을 볼 수 있어요.</string>
     <string name="reaction_load_failed">새 소식을 불러오지 못했어요. 다시 시도해 주세요.</string>
@@ -283,13 +289,53 @@
     <string name="nickname_changeable_time">%1$s 바꿀 수 있어요.</string>
     <string name="nickname_change_limited">아직 닉네임을 바꿀 수 없어요.</string>
     <string name="nickname_daily_limit_exceeded">오늘은 더 바꿀 수 없어요. 내일 다시 해 주세요.</string>
-    <string name="nickname_write_suspended">지금은 닉네임을 바꿀 수 없어요.</string>
 
     <!-- 로그인 안내 창 -->
     <string name="login_guide_title">로그인이 필요해요</string>
     <string name="login_guide_message">로그인하면 보던 화면으로 돌아와요.</string>
     <string name="login_guide_dismiss">취소</string>
     <string name="login_guide_confirm">로그인</string>
+
+    <!-- 이용 제한 안내 -->
+    <string name="restriction_confirm">확인</string>
+    <string name="restriction_reason_label">이유</string>
+    <string name="restriction_period_label">기간</string>
+    <string name="restriction_period_endless">기한 없음</string>
+    <string name="restriction_period_remaining">%1$s 풀려요</string>
+    <string name="restriction_period_ended">끝났어요</string>
+    <string name="restriction_appeal_label">이의 제기</string>
+    <string name="restriction_withdrawal_label">탈퇴</string>
+    <string name="restriction_withdrawal">탈퇴하고 싶을 때도 같은 메일로 알려 주세요.</string>
+    <string name="restriction_account_suspended_title">이용이 정지됐어요</string>
+    <string name="restriction_account_suspended_message">이용 규칙을 크게 어기거나 여러 번 어겨서 로그인할 수 없어요.</string>
+    <string name="restriction_account_suspended_in_use_message">이용 규칙을 크게 어기거나 여러 번 어겨서 로그아웃했어요. 다시 로그인하면 이유를 볼 수 있어요.</string>
+    <string name="restriction_write_suspended_title">지금은 글과 댓글을 쓸 수 없어요</string>
+    <string name="restriction_write_suspended_message">이용 규칙에 어긋난 글이나 댓글이 있어서 멈췄어요. 읽기와 담아 두기는 그대로 할 수 있어요.</string>
+    <string name="restriction_write_suspended_by_block_message">글이나 댓글이 여러 번 막혀서 24시간 동안 멈췄어요. 읽기와 담아 두기는 그대로 할 수 있어요.</string>
+    <string name="restriction_write_suspension_ended_title">이제 다시 쓸 수 있어요</string>
+    <string name="restriction_write_suspension_ended_message">이용 규칙에 어긋난 글이나 댓글이 있어서 글과 댓글을 쓸 수 없었어요.</string>
+    <string name="restriction_content_not_allowed_title">올릴 수 없는 내용이 있어요</string>
+    <string name="restriction_content_not_allowed_message">욕설이나 비하, 음란한 말, 최애를 비난하는 말, 광고, 위험한 링크가 있는지 확인해 주세요. 쓴 내용은 그대로 있으니 고쳐서 다시 올릴 수 있어요.</string>
+    <string name="restriction_content_not_allowed_appeal">잘못 막힌 것 같으면 메일로 알려 주세요.</string>
+    <string name="restriction_daily_limit_title">오늘 올릴 수 있는 양을 넘었어요</string>
+    <string name="restriction_post_daily_limit_message">밤 12시가 지나면 다시 올릴 수 있어요.\n글을 줄이면 지금 올라갈 수도 있어요.\n\n이 화면을 나가면 쓴 글이 사라지니, 필요하면 복사해 두세요.</string>
+    <string name="restriction_comment_daily_limit_message">밤 12시가 지나면 다시 올릴 수 있어요.</string>
+    <string name="restriction_warned_message">다른 사람에게 보이지 않게 숨겼어요. 또 어기면 7일 동안 글과 댓글을 쓸 수 없어요.</string>
+    <string name="restriction_comment_hidden_message">지금은 다른 사람에게 보이지 않아요.</string>
+    <string name="appeal_message">다시 확인받고 싶으면 메일로 알려 주세요.</string>
+    <string name="appeal_contact_copy">복사</string>
+    <string name="appeal_contact_copied">문의 메일을 복사했어요.</string>
+    <string name="appeal_contact_copy_failed">복사하지 못했어요. 직접 적어 주세요.</string>
+
+    <!-- 어긴 규칙 -->
+    <string name="violated_rule_sexual">음란</string>
+    <string name="violated_rule_illegal">불법</string>
+    <string name="violated_rule_abuse">욕설·비하·괴롭힘</string>
+    <string name="violated_rule_subject_bashing">최애 비난</string>
+    <string name="violated_rule_personal_info">개인정보 노출</string>
+    <string name="violated_rule_rights_violation">명예·저작권 침해</string>
+    <string name="violated_rule_false_info">거짓 정보</string>
+    <string name="violated_rule_spam">광고·도배</string>
 
     <!-- 이용약관과 개인정보 처리방침 -->
     <string name="legal_terms">이용약관</string>

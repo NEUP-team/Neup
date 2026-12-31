@@ -335,6 +335,8 @@ class FeedViewModel(
             PostErrorCode.UNAUTHORIZED,
             PostErrorCode.INVALID_REFRESH_TOKEN -> loginGuide.show()
 
+            PostErrorCode.ACCOUNT_SUSPENDED -> Unit
+
             PostErrorCode.TOO_MANY_REQUESTS -> sendEvent(FeedUiEvent.ShowTooManyRequestsSnackbar)
 
             else -> sendEvent(failedEvent)

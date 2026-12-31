@@ -3,6 +3,7 @@ package com.neup.data.feature.user.model
 import com.neup.domain.feature.user.model.AnalyticsConsentUpdateBoard
 import com.neup.domain.feature.user.model.ConsentBoard
 import com.neup.domain.feature.user.model.ConsentUpdateBoard
+import com.neup.domain.feature.user.model.SanctionBoard
 import com.neup.domain.feature.user.model.UserBoard
 import com.neup.domain.feature.user.model.UserUpdateBoard
 import kotlinx.serialization.Serializable
@@ -37,6 +38,13 @@ internal data class ConsentUpdateRequest(
 @Serializable
 internal data class AnalyticsConsentUpdateRequest(val isAgreed: Boolean)
 
+@Serializable
+internal data class SanctionResponse(
+    val writeSuspendedUntil: String?,
+    val writeSuspensionReason: String?,
+    val violatedRule: String?
+)
+
 internal fun UserResponse.toDomainModel(): UserBoard =
     UserBoard(
         id = id,
@@ -66,3 +74,10 @@ internal fun ConsentUpdateBoard.toDataModel(): ConsentUpdateRequest =
 
 internal fun AnalyticsConsentUpdateBoard.toDataModel(): AnalyticsConsentUpdateRequest =
     AnalyticsConsentUpdateRequest(isAgreed = isAgreed)
+
+internal fun SanctionResponse.toDomainModel(): SanctionBoard =
+    SanctionBoard(
+        writeSuspendedUntil = writeSuspendedUntil,
+        writeSuspensionReason = writeSuspensionReason,
+        violatedRule = violatedRule
+    )

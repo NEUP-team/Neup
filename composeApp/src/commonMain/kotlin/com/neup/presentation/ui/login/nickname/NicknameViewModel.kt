@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.neup.domain.common.exception.ApiErrorException
 import com.neup.domain.feature.user.usecase.UpdateNicknameUseCase
 import com.neup.presentation.LoginSession
+import com.neup.presentation.RestrictionGuide
 import com.neup.presentation.model.LoginState
 import com.neup.presentation.ui.login.nickname.model.NicknameError
 import com.neup.presentation.ui.login.nickname.model.NicknameErrorCode
@@ -29,7 +30,8 @@ import kotlin.time.Clock
 class NicknameViewModel(
     private val mode: NicknameMode,
     private val updateNicknameUseCase: UpdateNicknameUseCase,
-    private val loginSession: LoginSession
+    private val loginSession: LoginSession,
+    private val restrictionGuide: RestrictionGuide
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(NicknameUiState(mode = mode))
     val uiState: StateFlow<NicknameUiState> = _uiState.asStateFlow()
@@ -143,18 +145,32 @@ class NicknameViewModel(
 
         if (error == null) {
             _uiState.update { reduce(it, NicknameMutation.RequestFailed) }
-            sendEvent(submitFailedEvent(code))
+            handleSubmitFailure(code)
         } else {
             _uiState.update { reduce(it, NicknameMutation.NicknameRejected(error)) }
         }
     }
 
-    private fun submitFailedEvent(code: String?): NicknameUiEvent = when (code) {
-        NicknameErrorCode.WRITE_SUSPENDED -> NicknameUiEvent.ShowWriteSuspendedSnackbar
-        NicknameErrorCode.NICKNAME_CHANGE_LIMITED -> NicknameUiEvent.ShowChangeLimitedSnackbar
-        NicknameErrorCode.TOO_MANY_REQUESTS -> NicknameUiEvent.ShowTooManyRequestsSnackbar
-        NicknameErrorCode.DAILY_LIMIT_EXCEEDED -> NicknameUiEvent.ShowDailyLimitExceededSnackbar
-        else -> NicknameUiEvent.ShowSubmitFailedSnackbar
+    private fun handleSubmitFailure(code: String?) {
+        when (code) {
+            NicknameErrorCode.ACCOUNT_SUSPENDED -> Unit
+
+            NicknameErrorCode.WRITE_SUSPENDED -> restrictionGuide.requestWriteSuspension()
+
+            NicknameErrorCode.NICKNAME_CHANGE_LIMITED -> {
+                sendEvent(NicknameUiEvent.ShowChangeLimitedSnackbar)
+            }
+
+            NicknameErrorCode.TOO_MANY_REQUESTS -> {
+                sendEvent(NicknameUiEvent.ShowTooManyRequestsSnackbar)
+            }
+
+            NicknameErrorCode.DAILY_LIMIT_EXCEEDED -> {
+                sendEvent(NicknameUiEvent.ShowDailyLimitExceededSnackbar)
+            }
+
+            else -> sendEvent(NicknameUiEvent.ShowSubmitFailedSnackbar)
+        }
     }
 
     private fun currentNickname(): String? =

@@ -16,6 +16,7 @@ import com.neup.domain.feature.user.model.AnalyticsConsentUpdateBoard
 import com.neup.domain.feature.user.model.ConsentBoard
 import com.neup.domain.feature.user.model.ConsentUpdateBoard
 import com.neup.domain.feature.user.model.LoginUserBoard
+import com.neup.domain.feature.user.model.SanctionBoard
 import com.neup.domain.feature.user.model.UserBoard
 import com.neup.domain.feature.user.model.UserUpdateBoard
 import io.ktor.client.engine.mock.toByteArray
@@ -229,6 +230,46 @@ class UserRepositoryImplTest {
         assertEquals(1, expiredCount)
     }
 
+    @Test
+    fun `내 이용 제한을 읽고 null이거나 빠진 값은 없는 것으로 본다`() = runTest {
+        val repository = createRepositories().user
+        responseContent = """
+            {
+              "writeSuspendedUntil":"2027-01-05T04:00:00Z",
+              "writeSuspensionReason":"CONTENT_REMOVED",
+              "violatedRule":"SPAM"
+            }
+        """
+        val sanction = repository.getMySanction().getOrThrow()
+        responseContent =
+            """{"writeSuspendedUntil":null,"writeSuspensionReason":null,"violatedRule":null}"""
+        val emptySanction = repository.getMySanction().getOrThrow()
+        responseContent =
+            """{"writeSuspendedUntil":"2027-01-05T04:00:00Z","violatedRule":"SPAM"}"""
+        val reasonMissingSanction = repository.getMySanction().getOrThrow()
+
+        assertEquals("GET /api/v1/users/me/sanction", requests.first())
+        assertEquals(
+            SanctionBoard("2027-01-05T04:00:00Z", "CONTENT_REMOVED", "SPAM"),
+            sanction
+        )
+        assertEquals(SanctionBoard(null, null, null), emptySanction)
+        assertEquals(
+            SanctionBoard("2027-01-05T04:00:00Z", null, "SPAM"),
+            reasonMissingSanction
+        )
+    }
+
+    @Test
+    fun `이용 제한을 불러오지 못하면 서버가 준 코드를 넘긴다`() = runTest {
+        responseStatus = HttpStatusCode.Forbidden
+        responseContent = """{"code":"ACCOUNT_SUSPENDED","message":"이용이 정지되었습니다."}"""
+
+        val exception = createRepositories().user.getMySanction().exceptionOrNull()
+
+        assertEquals("ACCOUNT_SUSPENDED", assertIs<ApiErrorException>(exception).code)
+    }
+
     private fun TestScope.createRepositories(): Repositories {
         val httpClient = testHttpClient { request ->
             if (request.url.encodedPath == REFRESH_PATH) {
@@ -250,7 +291,8 @@ class UserRepositoryImplTest {
         val accessTokenManager = AccessTokenManager(
             authApi = authApi,
             onLoginExpired = { expiredCount++ },
-            onConsentRequired = {}
+            onConsentRequired = {},
+            onAccountSuspended = {}
         )
 
         return Repositories(

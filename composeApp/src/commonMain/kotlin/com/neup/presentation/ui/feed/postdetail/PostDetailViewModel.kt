@@ -24,10 +24,15 @@ import com.neup.domain.feature.post.usecase.ReportPostUseCase
 import com.neup.domain.feature.post.usecase.SendThanksUseCase
 import com.neup.presentation.LoginGuide
 import com.neup.presentation.LoginSession
+import com.neup.presentation.RestrictionGuide
 import com.neup.presentation.analytics.AnalyticsEvent
 import com.neup.presentation.analytics.RelatedPostSource
 import com.neup.presentation.analytics.trackEvent
+import com.neup.presentation.link.Contact
 import com.neup.presentation.link.LinkOpener
+import com.neup.presentation.link.TextCopier
+import com.neup.presentation.model.RestrictionNotice
+import com.neup.presentation.model.RestrictionType
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.PostSharer
@@ -73,9 +78,11 @@ class PostDetailViewModel(
     private val reportCommentUseCase: ReportCommentUseCase,
     private val loginSession: LoginSession,
     private val loginGuide: LoginGuide,
+    private val restrictionGuide: RestrictionGuide,
     private val postChangeBus: PostChangeBus,
     private val linkOpener: LinkOpener,
-    private val postSharer: PostSharer
+    private val postSharer: PostSharer,
+    private val textCopier: TextCopier
 ) : ViewModel() {
     private val postId = savedStateHandle.toRoute<AppRoute.PostDetail>().postId
 
@@ -93,6 +100,7 @@ class PostDetailViewModel(
         observeCommentInput()
         observeLoginState()
         observeLoginGuide()
+        observeRestrictionNotice()
         observePostChange()
         fetchPostDetail()
     }
@@ -108,6 +116,8 @@ class PostDetailViewModel(
             is PostDetailUiAction.StateOnly -> Unit
 
             PostDetailUiAction.BackClick -> sendEvent(PostDetailUiEvent.NavigateBack)
+
+            PostDetailUiAction.ContactCopyClick -> copyContact()
 
             PostDetailUiAction.PostReportClick -> prepareReport(state)
 
@@ -207,6 +217,17 @@ class PostDetailViewModel(
         viewModelScope.launch {
             loginGuide.isVisible.collect { isVisible ->
                 _uiState.update { reduce(it, PostDetailMutation.LoginGuideChanged(isVisible)) }
+            }
+        }
+    }
+
+    private fun observeRestrictionNotice() {
+        viewModelScope.launch {
+            restrictionGuide.notice.collect { notice ->
+                val isVisible = notice != null
+                _uiState.update {
+                    reduce(it, PostDetailMutation.RestrictionNoticeChanged(isVisible))
+                }
             }
         }
     }
@@ -336,6 +357,17 @@ class PostDetailViewModel(
         if (isLoginRequired) loginGuide.show()
 
         return isLoginRequired
+    }
+
+    private fun copyContact() {
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val event = if (textCopier.copy(Contact.EMAIL)) {
+                PostDetailUiEvent.ShowContactCopiedSnackbar
+            } else {
+                PostDetailUiEvent.ShowContactCopyFailedSnackbar
+            }
+            sendEvent(event)
+        }
     }
 
     private fun prepareReport(state: PostDetailUiState) {
@@ -611,7 +643,19 @@ class PostDetailViewModel(
             PostErrorCode.UNAUTHORIZED,
             PostErrorCode.INVALID_REFRESH_TOKEN -> loginGuide.show()
 
+            PostErrorCode.ACCOUNT_SUSPENDED -> Unit
+
+            PostErrorCode.WRITE_SUSPENDED -> restrictionGuide.requestWriteSuspension()
+
+            PostErrorCode.CONTENT_NOT_ALLOWED -> {
+                restrictionGuide.show(RestrictionNotice(RestrictionType.CONTENT_NOT_ALLOWED))
+            }
+
             PostErrorCode.TOO_MANY_REQUESTS -> sendEvent(PostDetailUiEvent.ShowTooManyRequestsSnackbar)
+
+            PostErrorCode.DAILY_LIMIT_EXCEEDED -> {
+                restrictionGuide.show(RestrictionNotice(RestrictionType.COMMENT_DAILY_LIMIT))
+            }
 
             else -> sendEvent(failedEvent)
         }

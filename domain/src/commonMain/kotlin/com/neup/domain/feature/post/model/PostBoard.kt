@@ -43,6 +43,7 @@ data class PostDetailBoard(
     val isBookmarked: Boolean,
     val isMine: Boolean,
     val isHidden: Boolean,
+    val isUnderReview: Boolean,
     val createdAt: String
 )
 
