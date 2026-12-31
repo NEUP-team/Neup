@@ -256,7 +256,7 @@ private fun SearchKeywordSection(
                 .focusRequester(focusRequester),
             maxLength = SearchUiState.KEYWORD_MAX_LENGTH,
             imeAction = ImeAction.Search,
-            onKeyboardAction = { onSearchClick() }
+            onSubmit = onSearchClick
         )
 
         NeupButton(

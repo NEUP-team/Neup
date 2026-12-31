@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.neup.presentation.ui.component.NeupButton
 import com.neup.presentation.ui.component.NeupButtonColor
+import com.neup.presentation.ui.component.NeupFullScreenOverlay
 import com.neup.presentation.ui.component.NeupTextField
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
 import com.neup.presentation.ui.feed.postdetail.model.PostReportReason
@@ -100,40 +101,44 @@ fun PostReportDialog(
                 containerColor = NeupTheme.colors.surfaceDefault,
                 dragHandle = null
             ) {
-                PostReportForm(
-                    title = title,
-                    selectedReason = selectedReason,
-                    detailFieldState = detailFieldState,
-                    isConfirmEnabled = isConfirmEnabled,
-                    onReasonSelect = onReasonSelect,
-                    onDismiss = onDismiss,
-                    onConfirm = onConfirm,
-                    modifier = Modifier
-                        .verticalScroll(rememberScrollState())
-                        .padding(PostReportDialogDimens.sheetPadding)
-                )
+                NeupFullScreenOverlay {
+                    PostReportForm(
+                        title = title,
+                        selectedReason = selectedReason,
+                        detailFieldState = detailFieldState,
+                        isConfirmEnabled = isConfirmEnabled,
+                        onReasonSelect = onReasonSelect,
+                        onDismiss = onDismiss,
+                        onConfirm = onConfirm,
+                        modifier = Modifier
+                            .verticalScroll(rememberScrollState())
+                            .padding(PostReportDialogDimens.sheetPadding)
+                    )
+                }
             }
         }
 
         NeupLayoutType.WEB -> {
             Dialog(onDismissRequest = onDismiss) {
-                PostReportForm(
-                    title = title,
-                    selectedReason = selectedReason,
-                    detailFieldState = detailFieldState,
-                    isConfirmEnabled = isConfirmEnabled,
-                    onReasonSelect = onReasonSelect,
-                    onDismiss = onDismiss,
-                    onConfirm = onConfirm,
-                    modifier = modifier
-                        .widthIn(max = PostReportDialogDimens.maxWidth)
-                        .background(
-                            color = NeupTheme.colors.surfaceDefault,
-                            shape = RoundedCornerShape(PostReportDialogDimens.radius)
-                        )
-                        .verticalScroll(rememberScrollState())
-                        .padding(PostReportDialogDimens.padding)
-                )
+                NeupFullScreenOverlay {
+                    PostReportForm(
+                        title = title,
+                        selectedReason = selectedReason,
+                        detailFieldState = detailFieldState,
+                        isConfirmEnabled = isConfirmEnabled,
+                        onReasonSelect = onReasonSelect,
+                        onDismiss = onDismiss,
+                        onConfirm = onConfirm,
+                        modifier = modifier
+                            .widthIn(max = PostReportDialogDimens.maxWidth)
+                            .background(
+                                color = NeupTheme.colors.surfaceDefault,
+                                shape = RoundedCornerShape(PostReportDialogDimens.radius)
+                            )
+                            .verticalScroll(rememberScrollState())
+                            .padding(PostReportDialogDimens.padding)
+                    )
+                }
             }
         }
     }

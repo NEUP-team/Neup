@@ -129,7 +129,9 @@ fun NeupMenuScaffold(
                 hostState = snackbarHostState,
                 modifier = Modifier.align(Alignment.BottomCenter)
             ) { snackbarData ->
-                NeupSnackbar(message = snackbarData.visuals.message)
+                NeupPartialOverlay {
+                    NeupSnackbar(message = snackbarData.visuals.message)
+                }
             }
         }
 
