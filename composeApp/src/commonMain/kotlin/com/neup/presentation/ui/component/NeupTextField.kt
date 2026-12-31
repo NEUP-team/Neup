@@ -10,27 +10,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.KeyboardActionHandler
-import androidx.compose.foundation.text.input.TextFieldBuffer
-import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.theme.NeupLayoutType
@@ -62,84 +55,58 @@ fun NeupTextField(
     lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine,
     isDigitsOnly: Boolean = false,
     imeAction: ImeAction = ImeAction.Go,
-    onKeyboardAction: KeyboardActionHandler? = null
+    onSubmit: (() -> Unit)? = null
 ) {
-    val inputTransformation = remember(maxLength, isDigitsOnly) {
-        val digitsOnly = if (isDigitsOnly) DigitsOnlyFilter else InputTransformation
-        if (maxLength == null) digitsOnly else digitsOnly.then(MaxLengthTruncation(maxLength))
-    }
-    val keyboardOptions = KeyboardOptions(
-        keyboardType = if (isDigitsOnly) KeyboardType.Number else KeyboardType.Unspecified,
-        imeAction = if (onKeyboardAction == null) ImeAction.Unspecified else imeAction
-    )
-    val contentAlignment = if (lineLimits == TextFieldLineLimits.SingleLine) {
-        Alignment.CenterStart
-    } else {
-        Alignment.TopStart
-    }
+    val isSingleLine = lineLimits == TextFieldLineLimits.SingleLine
     val textStyle = type.textStyle()
 
-    BasicTextField(
-        state = state,
-        modifier = modifier,
-        enabled = enabled,
-        inputTransformation = inputTransformation,
-        textStyle = textStyle,
-        keyboardOptions = keyboardOptions,
-        onKeyboardAction = onKeyboardAction,
-        lineLimits = lineLimits,
-        onTextLayout = { getResult -> val _ = getResult() },
-        decorator = TextFieldDecorator { innerTextField ->
-            NeupTextFieldFrame(
-                isEmpty = state.text.isEmpty(),
-                placeholder = placeholder,
-                type = type,
-                textStyle = textStyle,
-                contentAlignment = contentAlignment,
-                innerTextField = innerTextField
-            )
-        }
-    )
-}
-
-@Composable
-private fun NeupTextFieldFrame(
-    isEmpty: Boolean,
-    placeholder: String,
-    type: NeupTextFieldType,
-    textStyle: TextStyle,
-    contentAlignment: Alignment,
-    modifier: Modifier = Modifier,
-    innerTextField: @Composable () -> Unit
-) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .then(type.frameModifier()),
-        contentAlignment = contentAlignment
+        contentAlignment = if (isSingleLine) Alignment.CenterStart else Alignment.TopStart
     ) {
-        if (isEmpty) {
-            Text(
-                text = placeholder,
-                color = NeupTheme.colors.textMuted,
-                style = textStyle
-            )
-        }
-        innerTextField()
+        Text(
+            text = placeholder,
+            modifier = Modifier
+                .padding(type.contentPadding())
+                .alpha(if (state.text.isEmpty()) 1f else 0f),
+            color = NeupTheme.colors.textMuted,
+            maxLines = if (isSingleLine) 1 else Int.MAX_VALUE,
+            style = textStyle
+        )
+
+        NeupTextInput(
+            state = state,
+            textStyle = textStyle,
+            backgroundColor = type.backgroundColor(),
+            contentPadding = type.contentPadding(),
+            enabled = enabled,
+            maxLength = maxLength,
+            lineLimits = lineLimits,
+            isDigitsOnly = isDigitsOnly,
+            imeAction = imeAction,
+            onSubmit = onSubmit,
+            modifier = if (isSingleLine) Modifier.matchParentSize() else Modifier.fillMaxWidth()
+        )
     }
 }
 
 @Composable
 private fun NeupTextFieldType.textStyle(): TextStyle = when {
-    this == NeupTextFieldType.BOX -> NeupTheme.typography.bodyLgRegular
+    this == NeupTextFieldType.BOX -> {
+        NeupTheme.typography.bodyLgRegular.copy(color = NeupTheme.colors.textDefault)
+    }
 
     this == NeupTextFieldType.LOCKED -> {
         NeupTheme.typography.bodyLgRegular.copy(color = NeupTheme.colors.textMuted)
     }
 
-    NeupTheme.layoutType == NeupLayoutType.PHONE -> NeupTheme.typography.headingMdExtraBold
+    NeupTheme.layoutType == NeupLayoutType.PHONE -> {
+        NeupTheme.typography.headingMdExtraBold.copy(color = NeupTheme.colors.textDefault)
+    }
 
-    else -> NeupTheme.typography.headingLgExtraBold
+    else -> NeupTheme.typography.headingLgExtraBold.copy(color = NeupTheme.colors.textDefault)
 }
 
 @Composable
@@ -156,51 +123,42 @@ private fun NeupTextFieldType.frameModifier(): Modifier {
                     color = NeupTheme.colors.borderInput,
                     shape = shape
                 )
-                .padding(NeupTextFieldDimens.padding)
         }
 
         NeupTextFieldType.LOCKED -> {
             Modifier
                 .heightIn(min = NeupTextFieldDimens.minHeight)
-                .background(color = NeupTheme.colors.surfaceSubtle, shape = shape)
-                .padding(NeupTextFieldDimens.padding)
+                .background(color = backgroundColor(), shape = shape)
         }
 
         NeupTextFieldType.TITLE -> {
-            Modifier
-                .drawBehind {
-                    val lineWidth = NeupTextFieldDimens.titleLineWidth.toPx()
-                    val lineTop = size.height - lineWidth
-                    drawRect(
-                        color = lineColor,
-                        topLeft = Offset(x = 0f, y = lineTop),
-                        size = Size(width = size.width, height = lineWidth)
-                    )
-                }
-                .padding(NeupTextFieldDimens.titlePadding)
+            Modifier.drawBehind {
+                val lineWidth = NeupTextFieldDimens.titleLineWidth.toPx()
+                val lineTop = size.height - lineWidth
+                drawRect(
+                    color = lineColor,
+                    topLeft = Offset(x = 0f, y = lineTop),
+                    size = Size(width = size.width, height = lineWidth)
+                )
+            }
         }
     }
 }
 
-private object DigitsOnlyFilter : InputTransformation {
-    override fun TextFieldBuffer.transformInput() {
-        val digits = asCharSequence().filter { char -> char in '0'..'9' }
-        if (digits.length == length) return
-
-        replace(start = 0, end = length, text = digits)
+@Composable
+private fun NeupTextFieldType.backgroundColor(): Color =
+    if (this == NeupTextFieldType.LOCKED) {
+        NeupTheme.colors.surfaceSubtle
+    } else {
+        NeupTheme.colors.surfaceDefault
     }
-}
 
-private class MaxLengthTruncation(private val maxLength: Int) : InputTransformation {
-    override fun TextFieldBuffer.transformInput() {
-        val overflowLength = length - maxLength
-        if (overflowLength <= 0) return
-
-        val insertedEnd = selection.end
-        val truncateStart = (insertedEnd - overflowLength).coerceAtLeast(0)
-        replace(start = truncateStart, end = insertedEnd, text = "")
+private fun NeupTextFieldType.contentPadding(): PaddingValues =
+    if (this == NeupTextFieldType.TITLE) {
+        NeupTextFieldDimens.titlePadding
+    } else {
+        NeupTextFieldDimens.padding
     }
-}
 
 @Preview
 @Composable

@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.neup.presentation.ui.component.NeupButton
 import com.neup.presentation.ui.component.NeupButtonColor
+import com.neup.presentation.ui.component.NeupFullScreenOverlay
 import com.neup.presentation.ui.component.NeupPageBarDefaults
 import com.neup.presentation.ui.component.NeupTextField
 import com.neup.presentation.ui.theme.NeupTheme
@@ -48,47 +49,49 @@ fun NeupPageInputDialog(
     val shape = RoundedCornerShape(NeupPageInputDialogDimens.radius)
 
     Dialog(onDismissRequest = onDismiss) {
-        Column(
-            modifier = modifier
-                .widthIn(max = NeupPageInputDialogDimens.maxWidth)
-                .background(color = NeupTheme.colors.surfaceDefault, shape = shape)
-                .padding(NeupPageInputDialogDimens.padding),
-            verticalArrangement = Arrangement.spacedBy(NeupPageInputDialogDimens.spacing)
-        ) {
-            Text(
-                text = stringResource(Res.string.page_input_title),
-                color = NeupTheme.colors.textDefault,
-                style = NeupTheme.typography.headingSmExtraBold
-            )
-
-            NeupTextField(
-                state = inputFieldState,
-                placeholder = stringResource(
-                    Res.string.page_input_placeholder,
-                    formatCount(totalPages)
-                ),
-                modifier = Modifier.fillMaxWidth(),
-                maxLength = NeupPageBarDefaults.INPUT_MAX_LENGTH,
-                isDigitsOnly = true,
-                onKeyboardAction = { onSubmit() }
-            )
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(
-                    NeupPageInputDialogDimens.buttonSpacing
-                )
+        NeupFullScreenOverlay {
+            Column(
+                modifier = modifier
+                    .widthIn(max = NeupPageInputDialogDimens.maxWidth)
+                    .background(color = NeupTheme.colors.surfaceDefault, shape = shape)
+                    .padding(NeupPageInputDialogDimens.padding),
+                verticalArrangement = Arrangement.spacedBy(NeupPageInputDialogDimens.spacing)
             ) {
-                NeupButton(
-                    text = stringResource(Res.string.page_input_dismiss),
-                    onClick = onDismiss,
-                    modifier = Modifier.weight(1f),
-                    color = NeupButtonColor.SUBTLE
+                Text(
+                    text = stringResource(Res.string.page_input_title),
+                    color = NeupTheme.colors.textDefault,
+                    style = NeupTheme.typography.headingSmExtraBold
                 )
-                NeupButton(
-                    text = stringResource(Res.string.page_input_submit),
-                    onClick = onSubmit,
-                    modifier = Modifier.weight(1f)
+
+                NeupTextField(
+                    state = inputFieldState,
+                    placeholder = stringResource(
+                        Res.string.page_input_placeholder,
+                        formatCount(totalPages)
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                    maxLength = NeupPageBarDefaults.INPUT_MAX_LENGTH,
+                    isDigitsOnly = true,
+                    onSubmit = onSubmit
                 )
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(
+                        NeupPageInputDialogDimens.buttonSpacing
+                    )
+                ) {
+                    NeupButton(
+                        text = stringResource(Res.string.page_input_dismiss),
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f),
+                        color = NeupButtonColor.SUBTLE
+                    )
+                    NeupButton(
+                        text = stringResource(Res.string.page_input_submit),
+                        onClick = onSubmit,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
     }

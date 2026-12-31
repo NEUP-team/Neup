@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.ui.component.NeupFieldError
+import com.neup.presentation.ui.component.NeupFullScreenOverlay
 import com.neup.presentation.ui.component.NeupTextField
 import com.neup.presentation.ui.model.PostGuideFormat
 import com.neup.presentation.ui.model.labelRes
@@ -152,20 +153,22 @@ private fun PostWriteGuideFormatSelect(
             expanded = isExpanded,
             onDismissRequest = { isExpanded = false }
         ) {
-            PostGuideFormat.entries.forEach { menuKind ->
-                menuKind.labelRes()?.let { labelRes ->
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = stringResource(labelRes),
-                                style = NeupTheme.typography.bodyMdRegular
-                            )
-                        },
-                        onClick = {
-                            onFormatSelect(menuKind)
-                            isExpanded = false
-                        }
-                    )
+            NeupFullScreenOverlay {
+                PostGuideFormat.entries.forEach { menuKind ->
+                    menuKind.labelRes()?.let { labelRes ->
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = stringResource(labelRes),
+                                    style = NeupTheme.typography.bodyMdRegular
+                                )
+                            },
+                            onClick = {
+                                onFormatSelect(menuKind)
+                                isExpanded = false
+                            }
+                        )
+                    }
                 }
             }
         }

@@ -203,7 +203,7 @@ private fun NicknameContent(
                     enabled = !uiState.isChangeLimited,
                     type = fieldType,
                     maxLength = NicknameUiState.NICKNAME_MAX_LENGTH,
-                    onKeyboardAction = { onAction(NicknameUiAction.SubmitClick) }
+                    onSubmit = { onAction(NicknameUiAction.SubmitClick) }
                 )
 
                 if (changeableAt == null) {
