@@ -260,6 +260,10 @@ class PostDetailViewModel(
                     }
 
                     is PostChange.Deleted -> Unit
+
+                    is PostChange.MyCommentCreated -> Unit
+
+                    is PostChange.MyCommentDeleted -> Unit
                 }
             }
         }
@@ -535,8 +539,10 @@ class PostDetailViewModel(
         viewModelScope.launch {
             createCommentUseCase(postId, comment)
                 .onSuccess { createdComment ->
-                    val mutation = PostDetailMutation.CommentCreated(createdComment.toUiModel())
+                    val createdCommentUiModel = createdComment.toUiModel()
+                    val mutation = PostDetailMutation.CommentCreated(createdCommentUiModel)
                     _uiState.update { reduce(it, mutation) }
+                    postChangeBus.send(PostChange.MyCommentCreated(post, createdCommentUiModel))
                 }
                 .onFailure { exception ->
                     restoreComment(content)
@@ -616,11 +622,14 @@ class PostDetailViewModel(
         if (!state.isCommentDeleteRequestEnabled) return
 
         val commentId = state.deleteTargetCommentId ?: return
+        val comments = state.loadState.loadedValue?.comments?.items ?: return
+        val isMyComment = comments.any { comment -> comment.id == commentId && comment.isMine }
 
         viewModelScope.launch {
             deleteCommentUseCase(postId = postId, commentId = commentId)
                 .onSuccess {
                     _uiState.update { reduce(it, PostDetailMutation.CommentDeleted(commentId)) }
+                    if (isMyComment) postChangeBus.send(PostChange.MyCommentDeleted(commentId))
                 }
                 .onFailure { exception ->
                     handleRequestFailure(

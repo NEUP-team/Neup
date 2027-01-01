@@ -9,6 +9,8 @@ internal sealed interface MyPageMutation {
 
     data object MyPageLoadFailed : MyPageMutation
 
+    data class MyStatsLoaded(val stats: MyPageStatsUiModel) : MyPageMutation
+
     data class LoginStateChanged(val loginState: LoginState) : MyPageMutation
 
     data class ThanksToggled(val post: PostDetailUiModel) : MyPageMutation
@@ -21,4 +23,8 @@ internal sealed interface MyPageMutation {
         val postId: Long,
         val thanksCount: Int
     ) : MyPageMutation
+
+    data object MyCommentCreated : MyPageMutation
+
+    data object MyCommentDeleted : MyPageMutation
 }

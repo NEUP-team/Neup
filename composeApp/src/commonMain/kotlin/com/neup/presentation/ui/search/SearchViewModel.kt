@@ -105,6 +105,10 @@ class SearchViewModel(
                         _uiState.update { reduce(it, mutation) }
                         refillEmptyPage()
                     }
+
+                    is PostChange.MyCommentCreated -> Unit
+
+                    is PostChange.MyCommentDeleted -> Unit
                 }
             }
         }

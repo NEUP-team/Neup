@@ -42,4 +42,42 @@ internal fun reduce(state: MyCommentsUiState, mutation: MyCommentsMutation): MyC
         MyCommentsMutation.NextMyCommentsLoadFailed -> {
             state.copy(isListLoading = false, isListLoadFailed = true)
         }
+
+        is MyCommentsMutation.PostUpdated -> {
+            val updatedPost = mutation.post
+            val loadState = state.loadState.mapLoaded { comments ->
+                val items = comments.items.map { comment ->
+                    if (comment.postId == updatedPost.id) {
+                        comment.copy(subjectName = updatedPost.subjectName)
+                    } else {
+                        comment
+                    }
+                }
+                comments.copy(items = items)
+            }
+            state.copy(loadState = loadState)
+        }
+
+        is MyCommentsMutation.PostDeleted -> {
+            val loadState = state.loadState.mapLoaded { comments ->
+                val items = comments.items.filter { comment -> comment.postId != mutation.postId }
+                comments.copy(items = items)
+            }
+            state.copy(loadState = loadState)
+        }
+
+        is MyCommentsMutation.MyCommentCreated -> {
+            val loadState = state.loadState.mapLoaded { comments ->
+                comments.copy(items = listOf(mutation.comment) + comments.items)
+            }
+            state.copy(loadState = loadState)
+        }
+
+        is MyCommentsMutation.MyCommentDeleted -> {
+            val loadState = state.loadState.mapLoaded { comments ->
+                val items = comments.items.filter { comment -> comment.id != mutation.commentId }
+                comments.copy(items = items)
+            }
+            state.copy(loadState = loadState)
+        }
     }

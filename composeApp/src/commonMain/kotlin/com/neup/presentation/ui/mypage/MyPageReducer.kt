@@ -12,6 +12,11 @@ internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiSta
 
         MyPageMutation.MyPageLoadFailed -> state.copy(loadState = LoadState.Failed)
 
+        is MyPageMutation.MyStatsLoaded -> {
+            val loadState = state.loadState.mapLoaded { data -> data.copy(stats = mutation.stats) }
+            state.copy(loadState = loadState)
+        }
+
         is MyPageMutation.LoginStateChanged -> state.copy(loginState = mutation.loginState)
 
         is MyPageMutation.ThanksToggled -> {
@@ -61,6 +66,22 @@ internal fun reduce(state: MyPageUiState, mutation: MyPageMutation): MyPageUiSta
                     stats = data.stats.copy(postCount = postCount, thanksCount = thanksCount),
                     posts = data.posts.copy(items = posts)
                 )
+            }
+            state.copy(loadState = loadState)
+        }
+
+        MyPageMutation.MyCommentCreated -> {
+            val loadState = state.loadState.mapLoaded { data ->
+                val commentCount = data.stats.commentCount?.plus(1)
+                data.copy(stats = data.stats.copy(commentCount = commentCount))
+            }
+            state.copy(loadState = loadState)
+        }
+
+        MyPageMutation.MyCommentDeleted -> {
+            val loadState = state.loadState.mapLoaded { data ->
+                val commentCount = data.stats.commentCount?.minus(1)
+                data.copy(stats = data.stats.copy(commentCount = commentCount))
             }
             state.copy(loadState = loadState)
         }

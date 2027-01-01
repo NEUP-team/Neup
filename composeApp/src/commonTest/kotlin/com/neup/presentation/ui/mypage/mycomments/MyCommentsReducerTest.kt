@@ -89,4 +89,52 @@ class MyCommentsReducerTest {
         assertTrue(retryingState.isListLoading)
         assertFalse(retryingState.isListLoadFailed)
     }
+
+    @Test
+    fun `새로 쓴 댓글은 맨 앞에 넣고 지운 댓글은 뺀다`() {
+        val newComment = comment.copy(id = 9L)
+
+        val createdState = reduce(loadedState, MyCommentsMutation.MyCommentCreated(newComment))
+        val deletedState = reduce(createdState, MyCommentsMutation.MyCommentDeleted(comment.id))
+
+        assertEquals(
+            listOf(newComment, comment, otherComment),
+            createdState.loadState.loadedValue?.items
+        )
+        assertEquals(
+            listOf(newComment, otherComment),
+            deletedState.loadState.loadedValue?.items
+        )
+    }
+
+    @Test
+    fun `글이 지워지면 그 글에 쓴 댓글만 빼고 이름이 바뀌면 그 글의 이름만 바꾼다`() {
+        val otherPostComment = comment.copy(id = 3L, postId = 99L)
+        val page = firstPage.copy(items = listOf(comment, otherComment, otherPostComment))
+        val state = MyCommentsUiState(loadState = LoadState.Loaded(page))
+        val updatedPost = DummyData.dummyPostDetail.copy(id = 99L, subjectName = "새 이름")
+
+        val deletedState = reduce(state, MyCommentsMutation.PostDeleted(comment.postId))
+        val updatedState = reduce(state, MyCommentsMutation.PostUpdated(updatedPost))
+
+        assertEquals(listOf(otherPostComment), deletedState.loadState.loadedValue?.items)
+        assertEquals(
+            listOf(comment, otherComment, otherPostComment.copy(subjectName = "새 이름")),
+            updatedState.loadState.loadedValue?.items
+        )
+    }
+
+    @Test
+    fun `불러오기 전에 온 변화는 버린다`() {
+        val mutations = listOf(
+            MyCommentsMutation.PostUpdated(DummyData.dummyPostDetail),
+            MyCommentsMutation.PostDeleted(comment.postId),
+            MyCommentsMutation.MyCommentCreated(comment),
+            MyCommentsMutation.MyCommentDeleted(comment.id)
+        )
+
+        mutations.forEach { mutation ->
+            assertEquals(MyCommentsUiState(), reduce(MyCommentsUiState(), mutation))
+        }
+    }
 }

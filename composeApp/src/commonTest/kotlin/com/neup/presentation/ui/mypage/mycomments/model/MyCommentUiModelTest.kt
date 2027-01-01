@@ -2,6 +2,7 @@ package com.neup.presentation.ui.mypage.mycomments.model
 
 import com.neup.domain.common.model.CursorPageBoard
 import com.neup.domain.feature.post.model.MyCommentBoard
+import com.neup.presentation.preview.DummyData
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -39,6 +40,24 @@ class MyCommentUiModelTest {
             page.items
         )
         assertEquals("8", page.nextCursor)
+    }
+
+    @Test
+    fun `글 상세에서 쓴 댓글은 그 글의 이름과 함께 숨겨지지 않은 댓글로 옮긴다`() {
+        val post = DummyData.dummyPostDetail
+        val comment = DummyData.dummyPostComments.items.first()
+
+        val myComment = comment.toMyCommentUiModel(post)
+
+        val expectedComment = MyCommentUiModel(
+            id = comment.id,
+            postId = post.id,
+            subjectName = post.subjectName,
+            content = comment.content,
+            isHidden = false,
+            createdAt = comment.createdAt
+        )
+        assertEquals(expectedComment, myComment)
     }
 
     @Test

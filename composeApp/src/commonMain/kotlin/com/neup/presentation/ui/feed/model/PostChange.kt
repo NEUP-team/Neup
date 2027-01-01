@@ -1,5 +1,6 @@
 package com.neup.presentation.ui.feed.model
 
+import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 
 sealed interface PostChange {
@@ -20,4 +21,11 @@ sealed interface PostChange {
         val postId: Long,
         val thanksCount: Int
     ) : PostChange
+
+    data class MyCommentCreated(
+        val post: PostDetailUiModel,
+        val comment: PostCommentUiModel
+    ) : PostChange
+
+    data class MyCommentDeleted(val commentId: Long) : PostChange
 }
