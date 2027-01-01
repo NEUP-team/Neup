@@ -44,5 +44,9 @@ internal fun reduce(state: SettingsUiState, mutation: SettingsMutation): Setting
         is SettingsMutation.LoginStateChanged -> state.copy(loginState = mutation.loginState)
     }
 
-    return if (mutation is SettingsMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
+    return if (mutation is SettingsMutation.RequestFinished) {
+        reduced.copy(isRequesting = false)
+    } else {
+        reduced
+    }
 }

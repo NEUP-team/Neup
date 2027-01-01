@@ -18,6 +18,7 @@ data class PostDetailUiState(
     val deleteTargetCommentId: Long? = null,
     val reportTargetCommentId: Long? = null,
     val isRequesting: Boolean = false,
+    val submittingComment: PostCommentUiModel? = null,
     val isCommentListLoading: Boolean = false,
     val isCommentListLoadFailed: Boolean = false
 ) {

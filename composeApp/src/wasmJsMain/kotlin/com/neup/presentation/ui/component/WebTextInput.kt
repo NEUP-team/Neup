@@ -9,14 +9,11 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import kotlinx.browser.document
 import org.w3c.dom.HTMLElement
 import org.w3c.dom.events.KeyboardEvent
 import kotlin.js.ExperimentalWasmJsInterop
-import kotlin.math.ceil
 
 private const val INPUT_CLASS = "neup-text-input"
 private const val ENTER_KEY = "Enter"
@@ -175,13 +172,6 @@ internal class WebTextInput(
         isSubmitPending = false
         onSubmit?.invoke()
     }
-}
-
-internal fun TextStyle.minHeight(minLines: Int, contentPadding: PaddingValues): Dp {
-    val textHeight = ceil(fontSize.value * lineHeight.value * minLines).dp
-    val topPadding = contentPadding.calculateTopPadding()
-    val bottomPadding = contentPadding.calculateBottomPadding()
-    return textHeight + topPadding + bottomPadding
 }
 
 private fun KeyboardEvent.isEnter(): Boolean = key == ENTER_KEY || code == ENTER_KEY

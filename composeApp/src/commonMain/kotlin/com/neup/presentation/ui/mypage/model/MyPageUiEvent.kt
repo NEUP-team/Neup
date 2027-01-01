@@ -12,5 +12,7 @@ sealed interface MyPageUiEvent {
 
     data object NavigateToMyBookmarks : MyPageUiEvent
 
+    data object NavigateToMyComments : MyPageUiEvent
+
     data object ShowLoadFailedSnackbar : MyPageUiEvent
 }

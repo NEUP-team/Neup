@@ -58,6 +58,8 @@ class MyPageViewModel(
             }
 
             MyPageUiAction.BookmarksViewAllClick -> sendEvent(MyPageUiEvent.NavigateToMyBookmarks)
+
+            MyPageUiAction.CommentsViewAllClick -> sendEvent(MyPageUiEvent.NavigateToMyComments)
         }
     }
 
@@ -100,6 +102,15 @@ class MyPageViewModel(
                             thanksCount = change.thanksCount
                         )
                         _uiState.update { reduce(it, mutation) }
+                        fetchMyStats()
+                    }
+
+                    is PostChange.MyCommentCreated -> {
+                        _uiState.update { reduce(it, MyPageMutation.MyCommentCreated) }
+                    }
+
+                    is PostChange.MyCommentDeleted -> {
+                        _uiState.update { reduce(it, MyPageMutation.MyCommentDeleted) }
                     }
                 }
             }
@@ -127,6 +138,16 @@ class MyPageViewModel(
                 posts = posts.toMyPostsUiModel()
             )
             _uiState.update { reduce(it, MyPageMutation.MyPageLoaded(data)) }
+        }
+    }
+
+    private fun fetchMyStats() {
+        viewModelScope.launch {
+            getMyStatsUseCase()
+                .onSuccess { stats ->
+                    _uiState.update { reduce(it, MyPageMutation.MyStatsLoaded(stats.toUiModel())) }
+                }
+                .onFailure { sendEvent(MyPageUiEvent.ShowLoadFailedSnackbar) }
         }
     }
 }

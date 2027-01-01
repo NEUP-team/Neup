@@ -92,6 +92,10 @@ class ReactionViewModel(
                         val mutation = ReactionMutation.PostDeleted(change.postId)
                         _uiState.update { reduce(it, mutation) }
                     }
+
+                    is PostChange.MyCommentCreated -> Unit
+
+                    is PostChange.MyCommentDeleted -> Unit
                 }
             }
         }

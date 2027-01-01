@@ -144,6 +144,74 @@ class PostDetailReducerTest {
     }
 
     @Test
+    fun `댓글을 올리는 동안에는 따로 보여 주고 목록과 댓글 수는 그대로 둔다`() {
+        val submittingComment = comment(id = 0L, isMine = true)
+        val filledState = loadedState.copy(isCommentInputFilled = true)
+
+        val submittingState = reduce(
+            reduce(filledState, PostDetailUiAction.CommentSubmitClick),
+            PostDetailMutation.CommentSubmitStarted(submittingComment)
+        )
+
+        assertEquals(submittingComment, submittingState.submittingComment)
+        assertEquals(loadedState.loadState, submittingState.loadState)
+        assertTrue(submittingState.isRequesting)
+        assertFalse(submittingState.isCommentSubmitEnabled)
+    }
+
+    @Test
+    fun `댓글이 올라가면 올리는 중 댓글을 빼고 목록에 한 번만 넣는다`() {
+        val createdComment = comment(id = 12L, isMine = true)
+        val submittingState = loadedState.copy(
+            isRequesting = true,
+            submittingComment = createdComment.copy(id = 0L)
+        )
+
+        val createdState = reduce(
+            submittingState,
+            PostDetailMutation.CommentCreated(createdComment)
+        )
+
+        assertNull(createdState.submittingComment)
+        assertFalse(createdState.isRequesting)
+        assertEquals(
+            listOf(myComment, otherComment, createdComment),
+            createdState.loadState.loadedValue?.comments?.items
+        )
+    }
+
+    @Test
+    fun `댓글을 올리지 못하면 올리는 중 댓글만 빼고 원래대로 돌아간다`() {
+        val submittingState = reduce(
+            loadedState.copy(isRequesting = true),
+            PostDetailMutation.CommentSubmitStarted(comment(id = 0L, isMine = true))
+        )
+
+        assertEquals(loadedState, reduce(submittingState, PostDetailMutation.RequestFailed))
+    }
+
+    @Test
+    fun `댓글을 올리는 동안 이어서 불러온 댓글이 와도 올리는 중 댓글은 남는다`() {
+        val submittingComment = comment(id = 0L, isMine = true)
+        val submittingState = reduce(
+            loadedState.copy(isRequesting = true),
+            PostDetailMutation.CommentSubmitStarted(submittingComment)
+        )
+        val nextComments = CursorPageUiModel(
+            items = listOf(comment(id = 12L, isMine = false)),
+            nextCursor = null
+        )
+
+        val nextState = reduce(
+            submittingState,
+            PostDetailMutation.NextCommentsLoaded(nextComments)
+        )
+
+        assertEquals(submittingComment, nextState.submittingComment)
+        assertTrue(nextState.isRequesting)
+    }
+
+    @Test
     fun `자료는 펼치고 접을 수 있고 여러 개를 함께 펼칠 수 있다`() {
         val firstState = reduce(loadedState, PostDetailUiAction.GuideToggle(guideOrder = 1))
         val bothState = reduce(firstState, PostDetailUiAction.GuideToggle(guideOrder = 2))

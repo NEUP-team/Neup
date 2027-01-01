@@ -75,6 +75,10 @@ class MyThanksViewModel(
                     is PostChange.Updated -> Unit
 
                     is PostChange.Deleted -> Unit
+
+                    is PostChange.MyCommentCreated -> Unit
+
+                    is PostChange.MyCommentDeleted -> Unit
                 }
             }
         }

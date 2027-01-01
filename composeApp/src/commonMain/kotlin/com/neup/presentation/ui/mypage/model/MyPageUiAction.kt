@@ -11,4 +11,6 @@ sealed interface MyPageUiAction {
     data class PostClick(val postId: Long) : MyPageUiAction
 
     data object BookmarksViewAllClick : MyPageUiAction
+
+    data object CommentsViewAllClick : MyPageUiAction
 }

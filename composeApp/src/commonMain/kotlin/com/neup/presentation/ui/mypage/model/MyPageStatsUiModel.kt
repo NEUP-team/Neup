@@ -6,12 +6,14 @@ data class MyPageStatsUiModel(
     val postCount: Int,
     val thanksCount: Int,
     val thankedPostCount: Int?,
-    val bookmarkCount: Int
+    val bookmarkCount: Int,
+    val commentCount: Int?
 )
 
 fun PostStatsBoard.toUiModel(): MyPageStatsUiModel = MyPageStatsUiModel(
     postCount = postCount,
     thanksCount = thanksCount,
     thankedPostCount = thankedPostCount,
-    bookmarkCount = bookmarkCount
+    bookmarkCount = bookmarkCount,
+    commentCount = commentCount
 )

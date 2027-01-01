@@ -41,6 +41,8 @@ internal sealed interface PostDetailMutation {
 
     data class CommentInputEdited(val isFilled: Boolean) : PostDetailMutation
 
+    data class CommentSubmitStarted(val comment: PostCommentUiModel) : PostDetailMutation
+
     data class CommentCreated(val comment: PostCommentUiModel) : RequestFinished
 
     data object PostReported : RequestFinished

@@ -33,6 +33,10 @@ sealed interface AppRoute {
     data object MyBookmarks : AppRoute
 
     @Serializable
+    @SerialName("my-page/comments")
+    data object MyComments : AppRoute
+
+    @Serializable
     @SerialName("my-page/settings")
     data object Settings : AppRoute
 

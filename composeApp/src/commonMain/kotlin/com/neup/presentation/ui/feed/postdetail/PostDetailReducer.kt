@@ -214,6 +214,10 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
             state.copy(isCommentInputFilled = mutation.isFilled)
         }
 
+        is PostDetailMutation.CommentSubmitStarted -> {
+            state.copy(submittingComment = mutation.comment)
+        }
+
         is PostDetailMutation.CommentCreated -> {
             val loadState = state.loadState.mapLoaded { data ->
                 val commentCount = data.post.commentCount + 1
@@ -263,7 +267,7 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
     }
 
     return if (mutation is PostDetailMutation.RequestFinished) {
-        reduced.copy(isRequesting = false)
+        reduced.copy(isRequesting = false, submittingComment = null)
     } else {
         reduced
     }

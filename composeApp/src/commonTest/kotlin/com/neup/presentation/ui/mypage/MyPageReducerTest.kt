@@ -22,7 +22,8 @@ class MyPageReducerTest {
         postCount = 4,
         thanksCount = 20,
         thankedPostCount = 2,
-        bookmarkCount = 1
+        bookmarkCount = 1,
+        commentCount = 3
     )
     private val data = MyPageData(
         stats = stats,
@@ -149,12 +150,50 @@ class MyPageReducerTest {
     }
 
     @Test
+    fun `개수를 다시 받으면 개수만 바꾼다`() {
+        val newStats = stats.copy(postCount = 3, thanksCount = 15, commentCount = 1)
+
+        val reloadedState = reduce(loadedState, MyPageMutation.MyStatsLoaded(newStats))
+
+        assertEquals(data.copy(stats = newStats), reloadedState.loadState.loadedValue)
+    }
+
+    @Test
+    fun `댓글을 쓰거나 지우면 내가 쓴 댓글 수만 바뀐다`() {
+        val createdState = reduce(loadedState, MyPageMutation.MyCommentCreated)
+        val deletedState = reduce(loadedState, MyPageMutation.MyCommentDeleted)
+
+        assertEquals(
+            data.copy(stats = stats.copy(commentCount = 4)),
+            createdState.loadState.loadedValue
+        )
+        assertEquals(
+            data.copy(stats = stats.copy(commentCount = 2)),
+            deletedState.loadState.loadedValue
+        )
+    }
+
+    @Test
+    fun `서버가 댓글 수를 주지 않았으면 댓글을 쓰거나 지워도 비워 둔다`() {
+        val unknownData = data.copy(stats = stats.copy(commentCount = null))
+        val unknownState = MyPageUiState(loadState = LoadState.Loaded(unknownData))
+        val mutations = listOf(MyPageMutation.MyCommentCreated, MyPageMutation.MyCommentDeleted)
+
+        mutations.forEach { mutation ->
+            assertEquals(unknownState, reduce(unknownState, mutation))
+        }
+    }
+
+    @Test
     fun `불러오기 전에 온 변화는 버린다`() {
         val mutations = listOf(
+            MyPageMutation.MyStatsLoaded(stats),
             MyPageMutation.ThanksToggled(DummyData.dummyPostDetail),
             MyPageMutation.BookmarkChanged(isBookmarked = true),
             MyPageMutation.PostUpdated(DummyData.dummyPostDetail),
-            MyPageMutation.PostDeleted(postId = 1L, thanksCount = 1)
+            MyPageMutation.PostDeleted(postId = 1L, thanksCount = 1),
+            MyPageMutation.MyCommentCreated,
+            MyPageMutation.MyCommentDeleted
         )
 
         mutations.forEach { mutation ->

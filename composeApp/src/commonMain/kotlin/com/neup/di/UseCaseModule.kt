@@ -12,6 +12,7 @@ import com.neup.domain.feature.post.usecase.DeleteCommentUseCase
 import com.neup.domain.feature.post.usecase.DeletePostUseCase
 import com.neup.domain.feature.post.usecase.GetBookmarkedPostsUseCase
 import com.neup.domain.feature.post.usecase.GetCommentsUseCase
+import com.neup.domain.feature.post.usecase.GetMyCommentsUseCase
 import com.neup.domain.feature.post.usecase.GetMyPostsUseCase
 import com.neup.domain.feature.post.usecase.GetMyStatsUseCase
 import com.neup.domain.feature.post.usecase.GetThankedPostsUseCase
@@ -48,6 +49,7 @@ val useCaseModule = module {
     factory { UpdatePostUseCase(get()) }
     factory { DeletePostUseCase(get()) }
     factory { GetCommentsUseCase(get()) }
+    factory { GetMyCommentsUseCase(get()) }
     factory { CreateCommentUseCase(get()) }
     factory { DeleteCommentUseCase(get()) }
     factory { SendThanksUseCase(get()) }
