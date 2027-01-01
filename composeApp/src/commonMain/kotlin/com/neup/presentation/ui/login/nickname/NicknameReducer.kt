@@ -39,5 +39,9 @@ internal fun reduce(state: NicknameUiState, mutation: NicknameMutation): Nicknam
         is NicknameMutation.NicknameRejected -> state.copy(rejectedError = mutation.error)
     }
 
-    return if (mutation is NicknameMutation.RequestFinished) reduced.copy(isRequesting = false) else reduced
+    return if (mutation is NicknameMutation.RequestFinished) {
+        reduced.copy(isRequesting = false)
+    } else {
+        reduced
+    }
 }
