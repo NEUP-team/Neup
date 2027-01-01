@@ -23,12 +23,14 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.HtmlElementView
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.presentation.util.placeBehindCanvas
 import com.neup.presentation.util.placeInFrontOfCanvas
+import kotlin.math.ceil
 
 @Composable
 actual fun NeupTextInput(
@@ -111,4 +113,11 @@ actual fun NeupTextInput(
             if (isBehindCanvas) element.placeBehindCanvas() else element.placeInFrontOfCanvas()
         }
     )
+}
+
+private fun TextStyle.minHeight(minLines: Int, contentPadding: PaddingValues): Dp {
+    val textHeight = ceil(fontSize.value * lineHeight.value * minLines).dp
+    val topPadding = contentPadding.calculateTopPadding()
+    val bottomPadding = contentPadding.calculateBottomPadding()
+    return textHeight + topPadding + bottomPadding
 }
