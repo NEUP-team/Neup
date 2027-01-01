@@ -1,6 +1,5 @@
 package com.neup.presentation.ui.feed.postdetail.component
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -18,6 +17,7 @@ import com.neup.presentation.ui.component.NeupAvatar
 import com.neup.presentation.ui.component.NeupAvatarSize
 import com.neup.presentation.ui.component.NeupBadge
 import com.neup.presentation.ui.component.NeupBadgeColor
+import com.neup.presentation.ui.component.NeupTextButton
 import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
 import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
@@ -117,7 +117,7 @@ fun PostCommentItem(
                 }
 
                 if (isDeletable) {
-                    PostCommentAction(
+                    NeupTextButton(
                         text = stringResource(Res.string.post_detail_comment_delete),
                         onClick = onDeleteClick,
                         modifier = Modifier.alignByBaseline()
@@ -125,7 +125,7 @@ fun PostCommentItem(
                 }
 
                 if (isReportable) {
-                    PostCommentAction(
+                    NeupTextButton(
                         text = stringResource(reportTextRes),
                         onClick = onReportClick,
                         modifier = Modifier.alignByBaseline(),
@@ -142,26 +142,6 @@ fun PostCommentItem(
             }
         }
     }
-}
-
-@Composable
-private fun PostCommentAction(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true
-) {
-    Text(
-        text = text,
-        modifier = modifier.clickable(
-            interactionSource = null,
-            indication = null,
-            enabled = enabled,
-            onClick = onClick
-        ),
-        color = NeupTheme.colors.textMuted,
-        style = NeupTheme.typography.captionLgExtraBold
-    )
 }
 
 @Preview(name = "웹사이트")
