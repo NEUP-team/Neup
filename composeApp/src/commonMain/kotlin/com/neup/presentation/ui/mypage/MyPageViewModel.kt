@@ -58,6 +58,8 @@ class MyPageViewModel(
             }
 
             MyPageUiAction.BookmarksViewAllClick -> sendEvent(MyPageUiEvent.NavigateToMyBookmarks)
+
+            MyPageUiAction.CommentsViewAllClick -> sendEvent(MyPageUiEvent.NavigateToMyComments)
         }
     }
 

@@ -220,6 +220,7 @@ fun AppNavigation(
                     onNavigateToMyThanks = { navigateTo(AppRoute.MyThanks) },
                     onNavigateToMyPosts = { navigateTo(AppRoute.MyPosts) },
                     onNavigateToMyBookmarks = { navigateTo(AppRoute.MyBookmarks) },
+                    onNavigateToMyComments = { navigateTo(AppRoute.MyComments) },
                     onNavigateBack = { navigateBackOrTo(MenuItem.MY_PAGE.route) },
                     onNavigateBackToSettings = { navigateBackOrTo(AppRoute.Settings) },
                     onNavigateToPostEdit = { postId ->

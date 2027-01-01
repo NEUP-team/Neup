@@ -59,6 +59,7 @@ data class PostStatsBoard(
     val thanksCount: Int,
     val thankedPostCount: Int?,
     val bookmarkCount: Int,
+    val commentCount: Int?,
     val topHooks: List<String>
 )
 

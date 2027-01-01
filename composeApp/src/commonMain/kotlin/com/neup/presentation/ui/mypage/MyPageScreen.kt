@@ -33,7 +33,7 @@ import com.neup.presentation.ui.feed.component.PostSummaryCard
 import com.neup.presentation.ui.feed.model.PostUiModel
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
-import com.neup.presentation.ui.mypage.component.MyPageBookmarksItem
+import com.neup.presentation.ui.mypage.component.MyPageLinkItem
 import com.neup.presentation.ui.mypage.component.MyPageListHeader
 import com.neup.presentation.ui.mypage.component.MyPageSkeleton
 import com.neup.presentation.ui.mypage.component.MyPageStatItem
@@ -49,9 +49,13 @@ import com.neup.presentation.ui.theme.NeupLayoutType
 import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.presentation.util.formatCount
 import com.neup.resources.Res
+import com.neup.resources.ic_bookmark
+import com.neup.resources.ic_comment
 import com.neup.resources.ic_settings
 import com.neup.resources.my_page_bookmark_count
 import com.neup.resources.my_page_bookmark_count_label
+import com.neup.resources.my_page_bookmarks_title
+import com.neup.resources.my_page_comments_title
 import com.neup.resources.my_page_load_failed
 import com.neup.resources.my_page_post_count
 import com.neup.resources.my_page_post_count_label
@@ -98,6 +102,7 @@ fun MyPageScreen(
     onNavigateToMyThanks: () -> Unit,
     onNavigateToMyPosts: () -> Unit,
     onNavigateToMyBookmarks: () -> Unit,
+    onNavigateToMyComments: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MyPageViewModel = koinViewModel()
 ) {
@@ -117,6 +122,8 @@ fun MyPageScreen(
                 is MyPageUiEvent.NavigateToPostDetail -> onNavigateToPostDetail(event.postId)
 
                 MyPageUiEvent.NavigateToMyBookmarks -> onNavigateToMyBookmarks()
+
+                MyPageUiEvent.NavigateToMyComments -> onNavigateToMyComments()
 
                 MyPageUiEvent.ShowLoadFailedSnackbar -> {
                     snackbar.show(getString(Res.string.my_page_load_failed))
@@ -203,10 +210,27 @@ private fun MyPageContent(
                 }
 
                 item {
-                    MyPageBookmarksItem(
-                        bookmarkCount = stats.bookmarkCount,
-                        onClick = { onAction(MyPageUiAction.BookmarksViewAllClick) }
-                    )
+                    Column {
+                        HorizontalDivider(color = NeupTheme.colors.borderDefault)
+
+                        MyPageLinkItem(
+                            icon = Res.drawable.ic_bookmark,
+                            title = stringResource(Res.string.my_page_bookmarks_title),
+                            count = stats.bookmarkCount,
+                            onClick = { onAction(MyPageUiAction.BookmarksViewAllClick) }
+                        )
+
+                        HorizontalDivider(color = NeupTheme.colors.borderDefault)
+
+                        MyPageLinkItem(
+                            icon = Res.drawable.ic_comment,
+                            title = stringResource(Res.string.my_page_comments_title),
+                            count = stats.commentCount,
+                            onClick = { onAction(MyPageUiAction.CommentsViewAllClick) }
+                        )
+
+                        HorizontalDivider(color = NeupTheme.colors.borderDefault)
+                    }
                 }
             }
 
@@ -453,7 +477,8 @@ private fun MyPageContentEmptyPreview() {
         postCount = 0,
         thanksCount = 0,
         thankedPostCount = 0,
-        bookmarkCount = 0
+        bookmarkCount = 0,
+        commentCount = 0
     )
     val data = MyPageData(
         stats = stats,

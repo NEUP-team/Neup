@@ -14,6 +14,7 @@ import com.neup.presentation.ui.login.logincallback.LoginCallbackViewModel
 import com.neup.presentation.ui.login.nickname.NicknameViewModel
 import com.neup.presentation.ui.mypage.MyPageViewModel
 import com.neup.presentation.ui.mypage.mybookmarks.MyBookmarksViewModel
+import com.neup.presentation.ui.mypage.mycomments.MyCommentsViewModel
 import com.neup.presentation.ui.mypage.myposts.MyPostsViewModel
 import com.neup.presentation.ui.mypage.mythanks.MyThanksViewModel
 import com.neup.presentation.ui.mypage.settings.SettingsViewModel
@@ -62,6 +63,7 @@ val viewModelModule = module {
     viewModel { MyPostsViewModel(get(), get()) }
     viewModel { MyThanksViewModel(get(), get()) }
     viewModel { MyBookmarksViewModel(get(), get()) }
+    viewModel { MyCommentsViewModel(get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
     viewModel { params ->
         PostWriteViewModel(

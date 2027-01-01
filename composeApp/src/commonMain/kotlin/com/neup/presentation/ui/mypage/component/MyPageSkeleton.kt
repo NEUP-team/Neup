@@ -41,7 +41,7 @@ private object MyPageSkeletonDimens {
     val titleBlockWidth = 96.dp
     val titleBlockHeight = 16.dp
     val titleMinHeight = 44.dp
-    val bookmarksItemHeight = 60.dp
+    val linkItemHeight = 60.dp
 }
 
 private const val STAT_COUNT = 3
@@ -50,6 +50,7 @@ private const val WEB_THANKS_COLUMN_COUNT = 3
 private const val PHONE_THANKS_COLUMN_COUNT = 2
 private const val WEB_THANKS_ROW_COUNT = 1
 private const val PHONE_THANKS_ROW_COUNT = 2
+private const val LINK_ITEM_COUNT = 2
 
 @Composable
 fun MyPageSkeleton(modifier: Modifier = Modifier) {
@@ -101,8 +102,10 @@ fun MyPageSkeleton(modifier: Modifier = Modifier) {
         Column {
             HorizontalDivider(color = NeupTheme.colors.borderDefault)
 
-            Spacer(modifier = Modifier.height(MyPageSkeletonDimens.bookmarksItemHeight))
-            HorizontalDivider(color = NeupTheme.colors.borderDefault)
+            repeat(LINK_ITEM_COUNT) {
+                Spacer(modifier = Modifier.height(MyPageSkeletonDimens.linkItemHeight))
+                HorizontalDivider(color = NeupTheme.colors.borderDefault)
+            }
         }
     }
 }

@@ -89,6 +89,10 @@ class PostRepositoryImplTest {
             "POST /api/v1/posts" to { repository.createPost(postWrite) },
             "PUT /api/v1/posts/7" to { repository.updatePost(7L, postWrite) },
             "DELETE /api/v1/posts/7" to { repository.deletePost(7L) },
+            "GET /api/v1/users/me/comments?size=20" to { repository.getMyComments(null, 20) },
+            "GET /api/v1/users/me/comments?cursor=5&size=20" to {
+                repository.getMyComments("5", 20)
+            },
             "POST /api/v1/posts/7/comments" to { repository.createComment(7L, comment) },
             "DELETE /api/v1/posts/7/comments/9" to {
                 repository.deleteComment(postId = 7L, commentId = 9L)
@@ -234,11 +238,30 @@ class PostRepositoryImplTest {
     }
 
     @Test
-    fun `덕분에 빠진 글의 개수는 서버가 주면 읽고 주지 않으면 비워 둔다`() = runTest {
+    fun `내가 쓴 댓글은 숨겨진 것까지 읽는다`() = runTest {
+        val post = """"postId":7,"subjectName":"러닝","category":"HOBBY""""
+        val createdAt = """"createdAt":"2026-12-30T00:00:00Z""""
+        responseContent =
+            """{"items":[{"id":2,$post,"content":"첫째","isHidden":false,$createdAt},""" +
+                """{"id":1,$post,"content":"둘째","isHidden":true,$createdAt}],"nextCursor":"1"}"""
+
+        val page = createRepository().getMyComments(cursor = null, size = 20).getOrThrow()
+
+        val hiddenComment = page.items.last()
+        assertEquals("1", page.nextCursor)
+        assertEquals(listOf(2L, 1L), page.items.map { it.id })
+        assertEquals(listOf(false, true), page.items.map { it.isHidden })
+        assertEquals(7L, hiddenComment.postId)
+        assertEquals("러닝", hiddenComment.subjectName)
+        assertEquals("둘째", hiddenComment.content)
+    }
+
+    @Test
+    fun `덕분에 빠진 글과 내가 쓴 댓글의 개수는 서버가 주면 읽고 주지 않으면 비워 둔다`() = runTest {
         val repository = createRepository()
 
         responseContent = """{"postCount":1,"thanksCount":2,"thankedPostCount":3,""" +
-            """"bookmarkCount":4,"topHooks":[]}"""
+            """"bookmarkCount":4,"commentCount":5,"topHooks":[]}"""
         val stats = repository.getMyStats().getOrThrow()
         responseContent =
             """{"postCount":1,"thanksCount":2,"bookmarkCount":4,"topHooks":[]}"""
@@ -246,6 +269,8 @@ class PostRepositoryImplTest {
 
         assertEquals(3, stats.thankedPostCount)
         assertNull(oldStats.thankedPostCount)
+        assertEquals(5, stats.commentCount)
+        assertNull(oldStats.commentCount)
     }
 
     @Test

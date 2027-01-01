@@ -12,6 +12,7 @@ import com.neup.presentation.ui.feed.relatedposts.RelatedPostsScreen
 import com.neup.presentation.ui.login.nickname.NicknameScreen
 import com.neup.presentation.ui.login.nickname.model.NicknameMode
 import com.neup.presentation.ui.mypage.mybookmarks.MyBookmarksScreen
+import com.neup.presentation.ui.mypage.mycomments.MyCommentsScreen
 import com.neup.presentation.ui.mypage.myposts.MyPostsScreen
 import com.neup.presentation.ui.mypage.mythanks.MyThanksScreen
 import com.neup.presentation.ui.mypage.settings.SettingsScreen
@@ -20,6 +21,7 @@ import com.neup.presentation.ui.postwrite.model.PostWriteMode
 import com.neup.resources.Res
 import com.neup.resources.menu_my_page
 import com.neup.resources.my_page_bookmarks_title
+import com.neup.resources.my_page_comments_title
 import com.neup.resources.my_page_login_guide
 import com.neup.resources.my_page_posts_title
 import com.neup.resources.my_page_thanks_title
@@ -37,6 +39,7 @@ fun NavGraphBuilder.myPageGraph(
     onNavigateToMyThanks: () -> Unit,
     onNavigateToMyPosts: () -> Unit,
     onNavigateToMyBookmarks: () -> Unit,
+    onNavigateToMyComments: () -> Unit,
     onNavigateBack: () -> Unit,
     onNavigateBackToSettings: () -> Unit,
     onNavigateToPostEdit: (Long) -> Unit,
@@ -58,7 +61,8 @@ fun NavGraphBuilder.myPageGraph(
                 onNavigateToSettings = dropUnlessResumed { onNavigateToSettings() },
                 onNavigateToMyThanks = dropUnlessResumed { onNavigateToMyThanks() },
                 onNavigateToMyPosts = dropUnlessResumed { onNavigateToMyPosts() },
-                onNavigateToMyBookmarks = dropUnlessResumed { onNavigateToMyBookmarks() }
+                onNavigateToMyBookmarks = dropUnlessResumed { onNavigateToMyBookmarks() },
+                onNavigateToMyComments = dropUnlessResumed { onNavigateToMyComments() }
             )
         }
     }
@@ -106,6 +110,23 @@ fun NavGraphBuilder.myPageGraph(
             onBackClick = dropUnlessResumed { onNavigateBack() }
         ) {
             MyBookmarksScreen(
+                onNavigateBack = dropUnlessResumed { onNavigateBack() },
+                onNavigateToPostDetail = dropUnlessResumedWith { postId ->
+                    onNavigateToPostDetail(postId)
+                }
+            )
+        }
+    }
+
+    composable<AppRoute.MyComments> {
+        NeupLoginRequired(
+            loginState = loginState(),
+            title = stringResource(Res.string.my_page_comments_title),
+            guideMessage = stringResource(Res.string.my_page_login_guide),
+            onLoginClick = dropUnlessResumed { onNavigateToLogin() },
+            onBackClick = dropUnlessResumed { onNavigateBack() }
+        ) {
+            MyCommentsScreen(
                 onNavigateBack = dropUnlessResumed { onNavigateBack() },
                 onNavigateToPostDetail = dropUnlessResumedWith { postId ->
                     onNavigateToPostDetail(postId)

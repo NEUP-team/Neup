@@ -5,6 +5,7 @@ import com.neup.data.feature.post.model.BookmarkResponse
 import com.neup.data.feature.post.model.CommentCreateRequest
 import com.neup.data.feature.post.model.CommentListResponse
 import com.neup.data.feature.post.model.CommentResponse
+import com.neup.data.feature.post.model.MyCommentListResponse
 import com.neup.data.feature.post.model.PostDetailResponse
 import com.neup.data.feature.post.model.PostListResponse
 import com.neup.data.feature.post.model.PostPageResponse
@@ -108,6 +109,17 @@ class PostApi(private val httpClient: NeupHttpClient) {
     ): CommentListResponse =
         httpClient.client.get("/api/v1/posts/$postId/comments") {
             accessToken?.let { bearerAuth(it) }
+            parameter("cursor", cursor)
+            parameter("size", size)
+        }.body()
+
+    internal suspend fun getMyComments(
+        accessToken: String,
+        cursor: String?,
+        size: Int
+    ): MyCommentListResponse =
+        httpClient.client.get("/api/v1/users/me/comments") {
+            bearerAuth(accessToken)
             parameter("cursor", cursor)
             parameter("size", size)
         }.body()

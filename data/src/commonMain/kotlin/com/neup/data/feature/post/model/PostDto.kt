@@ -67,6 +67,7 @@ internal data class PostStatsResponse(
     val thanksCount: Long,
     val thankedPostCount: Long?,
     val bookmarkCount: Long,
+    val commentCount: Long?,
     val topHooks: List<String>
 )
 
@@ -158,6 +159,7 @@ internal fun PostStatsResponse.toDomainModel(): PostStatsBoard =
         thanksCount = thanksCount.toInt(),
         thankedPostCount = thankedPostCount?.toInt(),
         bookmarkCount = bookmarkCount.toInt(),
+        commentCount = commentCount?.toInt(),
         topHooks = topHooks
     )
 

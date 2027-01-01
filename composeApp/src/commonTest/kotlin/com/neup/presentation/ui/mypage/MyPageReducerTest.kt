@@ -22,7 +22,8 @@ class MyPageReducerTest {
         postCount = 4,
         thanksCount = 20,
         thankedPostCount = 2,
-        bookmarkCount = 1
+        bookmarkCount = 1,
+        commentCount = 3
     )
     private val data = MyPageData(
         stats = stats,

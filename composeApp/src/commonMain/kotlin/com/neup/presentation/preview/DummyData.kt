@@ -11,6 +11,7 @@ import com.neup.presentation.ui.mypage.model.MyBookmarkUiModel
 import com.neup.presentation.ui.mypage.model.MyPageData
 import com.neup.presentation.ui.mypage.model.MyPageStatsUiModel
 import com.neup.presentation.ui.mypage.model.MyPostUiModel
+import com.neup.presentation.ui.mypage.mycomments.model.MyCommentUiModel
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostGuideFormat
@@ -265,12 +266,43 @@ object DummyData {
         )
     )
 
+    val dummyMyComments: CursorPageUiModel<MyCommentUiModel> = CursorPageUiModel(
+        items = listOf(
+            MyCommentUiModel(
+                id = 9L,
+                postId = 1L,
+                subjectName = "코바늘 뜨개질",
+                content = "저도 오늘 첫 코를 떴어요!",
+                isHidden = false,
+                createdAt = Instant.parse("2026-12-21T08:40:00+09:00")
+            ),
+            MyCommentUiModel(
+                id = 8L,
+                postId = 7L,
+                subjectName = "필름 카메라",
+                content = "필름은 어디서 사요? 동네 사진관에도 파는지 궁금해요. 첫 롤은 감도 200으로 시작하면 될까요?",
+                isHidden = false,
+                createdAt = Instant.parse("2026-12-20T21:10:00+09:00")
+            ),
+            MyCommentUiModel(
+                id = 5L,
+                postId = 6L,
+                subjectName = "최애 캐릭터 미루",
+                content = "이 캐릭터 때문에 저도 하나 샀어요.",
+                isHidden = true,
+                createdAt = Instant.parse("2026-12-19T22:40:00+09:00")
+            )
+        ),
+        nextCursor = null
+    )
+
     val dummyMyPage: MyPageData = MyPageData(
         stats = MyPageStatsUiModel(
             postCount = 1,
             thanksCount = 5,
             thankedPostCount = 14,
-            bookmarkCount = 2
+            bookmarkCount = 2,
+            commentCount = 3
         ),
         thankedPosts = CursorPageUiModel(items = dummyPosts.take(4), nextCursor = "4"),
         posts = CursorPageUiModel(items = dummyMyPosts, nextCursor = "13")

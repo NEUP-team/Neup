@@ -1,6 +1,7 @@
 package com.neup.domain.feature.post.repository
 
 import com.neup.domain.common.model.CursorPageBoard
+import com.neup.domain.feature.post.model.MyCommentBoard
 import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostBookmarkBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
@@ -48,6 +49,11 @@ interface PostRepository {
         cursor: String?,
         size: Int
     ): Result<CursorPageBoard<PostCommentBoard>>
+
+    suspend fun getMyComments(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<MyCommentBoard>>
 
     suspend fun createComment(
         postId: Long,

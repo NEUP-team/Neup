@@ -6,6 +6,7 @@ import com.neup.data.feature.post.api.PostApi
 import com.neup.data.feature.post.model.toDataModel
 import com.neup.data.feature.post.model.toDomainModel
 import com.neup.domain.common.model.CursorPageBoard
+import com.neup.domain.feature.post.model.MyCommentBoard
 import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostBookmarkBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
@@ -122,6 +123,20 @@ class PostRepositoryImpl(
                 postApi.getComments(
                     accessToken = accessToken,
                     postId = postId,
+                    cursor = cursor,
+                    size = size
+                ).toDomainModel()
+            }
+        }
+
+    override suspend fun getMyComments(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<MyCommentBoard>> =
+        apiCall("내가 쓴 댓글을 불러오지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.getMyComments(
+                    accessToken = accessToken,
                     cursor = cursor,
                     size = size
                 ).toDomainModel()
