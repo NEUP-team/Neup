@@ -201,6 +201,7 @@
     <string name="my_page_comments_empty">소개 글에 댓글을 남기면 여기에 모여요.</string>
     <string name="my_page_comment_time">· %1$s</string>
     <string name="my_page_comment_hidden_badge">숨겨진 댓글</string>
+    <string name="my_page_comment_not_deletable">지금은 지울 수 없는 댓글이에요.</string>
     <string name="my_page_comments_load_failed">댓글을 불러오지 못했어요. 다시 시도해 주세요.</string>
     <string name="my_page_login_guide">로그인하면 내가 소개한 최애와 담아 둔 최애를 볼 수 있어요.</string>
     <string name="my_page_load_failed">소개 글을 불러오지 못했어요. 다시 시도해 주세요.</string>

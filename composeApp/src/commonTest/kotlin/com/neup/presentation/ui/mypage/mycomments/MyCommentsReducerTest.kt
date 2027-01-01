@@ -137,4 +137,79 @@ class MyCommentsReducerTest {
             assertEquals(MyCommentsUiState(), reduce(MyCommentsUiState(), mutation))
         }
     }
+
+    @Test
+    fun `지우기를 누르면 확인 창을 띄우고 취소하면 아무것도 지우지 않는다`() {
+        val dialogState = reduce(loadedState, MyCommentsUiAction.CommentDeleteClick(comment))
+
+        assertTrue(dialogState.isCommentDeleteDialogVisible)
+        assertEquals(comment, dialogState.deleteTargetComment)
+        assertFalse(dialogState.isRequesting)
+        assertEquals(loadedState, reduce(dialogState, MyCommentsUiAction.CommentDeleteDismiss))
+    }
+
+    @Test
+    fun `지우기를 확인하면 창을 닫고 끝날 때까지 줄을 남긴다`() {
+        val dialogState = reduce(loadedState, MyCommentsUiAction.CommentDeleteClick(comment))
+
+        val requestingState = reduce(dialogState, MyCommentsUiAction.CommentDeleteConfirm)
+
+        assertEquals(loadedState.copy(isRequesting = true), requestingState)
+    }
+
+    @Test
+    fun `지울 댓글이 없거나 지우는 중이면 확인해도 바뀌지 않는다`() {
+        val requestingState = reduce(
+            loadedState.copy(isRequesting = true),
+            MyCommentsUiAction.CommentDeleteClick(otherComment)
+        )
+        val states = listOf(loadedState, requestingState)
+
+        states.forEach { state ->
+            assertFalse(state.isCommentDeleteRequestEnabled)
+            assertEquals(state, reduce(state, MyCommentsUiAction.CommentDeleteConfirm))
+        }
+    }
+
+    @Test
+    fun `지우면 그 줄만 빼고 지우지 못하면 줄을 남긴 채 다시 지울 수 있다`() {
+        val requestingState = loadedState.copy(isRequesting = true)
+
+        val deletedState = reduce(
+            requestingState,
+            MyCommentsMutation.CommentDeleted(comment.id)
+        )
+        val failedState = reduce(requestingState, MyCommentsMutation.RequestFailed)
+        val retryState = reduce(failedState, MyCommentsUiAction.CommentDeleteClick(comment))
+
+        assertEquals(listOf(otherComment), deletedState.loadState.loadedValue?.items)
+        assertFalse(deletedState.isRequesting)
+        assertEquals(loadedState, failedState)
+        assertTrue(retryState.isCommentDeleteRequestEnabled)
+    }
+
+    @Test
+    fun `지우는 중에 온 다른 변화는 요청이 끝난 것으로 보지 않는다`() {
+        val requestingState = loadedState.copy(isRequesting = true)
+        val mutations = listOf(
+            MyCommentsMutation.NextMyCommentsLoaded(firstPage),
+            MyCommentsMutation.NextMyCommentsLoadFailed,
+            MyCommentsMutation.MyCommentCreated(comment.copy(id = 9L)),
+            MyCommentsMutation.MyCommentDeleted(otherComment.id)
+        )
+
+        mutations.forEach { mutation ->
+            assertTrue(reduce(requestingState, mutation).isRequesting)
+        }
+    }
+
+    @Test
+    fun `마지막 댓글을 지우면 빈 목록이 된다`() {
+        val page = CursorPageUiModel(items = listOf(comment), nextCursor = null)
+        val state = MyCommentsUiState(loadState = LoadState.Loaded(page), isRequesting = true)
+
+        val deletedState = reduce(state, MyCommentsMutation.CommentDeleted(comment.id))
+
+        assertEquals(LoadState.Loaded(page.copy(items = emptyList())), deletedState.loadState)
+    }
 }
