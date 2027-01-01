@@ -278,6 +278,7 @@ private fun PostDetailContent(
                     reportedCommentIds = uiState.reportedCommentIds,
                     expandedGuideOrders = uiState.expandedGuideOrders,
                     isDialogVisible = uiState.isAnyDialogVisible,
+                    submittingComment = uiState.submittingComment,
                     commentFieldState = commentFieldState,
                     isThanksRequestEnabled = uiState.isThanksRequestEnabled,
                     isBookmarkRequestEnabled = uiState.isBookmarkRequestEnabled,
@@ -391,6 +392,7 @@ private fun PostDetailBody(
     reportedCommentIds: Set<Long>,
     expandedGuideOrders: Set<Int>,
     isDialogVisible: Boolean,
+    submittingComment: PostCommentUiModel?,
     commentFieldState: TextFieldState,
     isThanksRequestEnabled: Boolean,
     isBookmarkRequestEnabled: Boolean,
@@ -498,6 +500,7 @@ private fun PostDetailBody(
                 post = post,
                 comments = comments,
                 reportedCommentIds = reportedCommentIds,
+                submittingComment = submittingComment,
                 commentFieldState = commentFieldState,
                 isInputEnabled = isCommentInputEnabled,
                 isSubmitEnabled = isCommentSubmitEnabled,
@@ -566,6 +569,7 @@ private fun PostDetailBody(
                         post = post,
                         comments = comments,
                         reportedCommentIds = reportedCommentIds,
+                        submittingComment = submittingComment,
                         commentFieldState = commentFieldState,
                         isInputEnabled = isCommentInputEnabled,
                         isSubmitEnabled = isCommentSubmitEnabled,
@@ -725,6 +729,7 @@ private fun PostCommentsSection(
     post: PostDetailUiModel,
     comments: CursorPageUiModel<PostCommentUiModel>,
     reportedCommentIds: Set<Long>,
+    submittingComment: PostCommentUiModel?,
     commentFieldState: TextFieldState,
     isInputEnabled: Boolean,
     isSubmitEnabled: Boolean,
@@ -762,7 +767,7 @@ private fun PostCommentsSection(
                 )
             }
 
-            if (comments.items.isEmpty() && !comments.hasNext) {
+            if (comments.items.isEmpty() && !comments.hasNext && submittingComment == null) {
                 PostEmptyText(text = stringResource(emptyTextRes))
             } else {
                 comments.items.forEach { comment ->
@@ -775,6 +780,18 @@ private fun PostCommentsSection(
                         onReportClick = { onReportClick(comment.id) }
                     )
                 }
+            }
+
+            submittingComment?.let { comment ->
+                PostCommentItem(
+                    comment = comment,
+                    isReported = false,
+                    isDeletable = false,
+                    isReportable = false,
+                    onDeleteClick = {},
+                    onReportClick = {},
+                    isSubmitting = true
+                )
             }
 
             if (comments.hasNext) {

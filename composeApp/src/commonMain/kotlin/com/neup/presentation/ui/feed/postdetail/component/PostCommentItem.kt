@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.preview.DummyData
@@ -24,6 +25,7 @@ import com.neup.presentation.util.formatRelativeTime
 import com.neup.resources.Res
 import com.neup.resources.post_detail_comment_author_badge
 import com.neup.resources.post_detail_comment_delete
+import com.neup.resources.post_detail_comment_submitting
 import com.neup.resources.post_detail_comment_thanks_badge
 import com.neup.resources.post_detail_report_button
 import com.neup.resources.post_detail_report_done
@@ -36,6 +38,8 @@ private object PostCommentItemDimens {
     val avatarSpacing = 12.dp
 }
 
+private const val SUBMITTING_ALPHA = 0.5f
+
 @Composable
 fun PostCommentItem(
     comment: PostCommentUiModel,
@@ -44,8 +48,16 @@ fun PostCommentItem(
     isReportable: Boolean,
     onDeleteClick: () -> Unit,
     onReportClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isSubmitting: Boolean = false
 ) {
+    val timeText = if (isSubmitting) {
+        stringResource(Res.string.post_detail_comment_submitting)
+    } else {
+        formatRelativeTime(comment.createdAt)
+    }
+
+    val alpha = if (isSubmitting) SUBMITTING_ALPHA else 1f
     val reportTextRes = if (isReported) {
         Res.string.post_detail_report_done
     } else {
@@ -53,7 +65,7 @@ fun PostCommentItem(
     }
 
     Row(
-        modifier = modifier,
+        modifier = modifier.alpha(alpha),
         horizontalArrangement = Arrangement.spacedBy(PostCommentItemDimens.avatarSpacing)
     ) {
         NeupAvatar(
@@ -98,7 +110,7 @@ fun PostCommentItem(
                     }
 
                     Text(
-                        text = formatRelativeTime(comment.createdAt),
+                        text = timeText,
                         color = NeupTheme.colors.textMuted,
                         style = NeupTheme.typography.captionLgRegular
                     )
@@ -243,6 +255,27 @@ private fun PostCommentItemActionHiddenPreview() {
             isReportable = false,
             onDeleteClick = {},
             onReportClick = {}
+        )
+    }
+}
+
+@Preview(name = "올리는 중")
+@Composable
+private fun PostCommentItemSubmittingPreview() {
+    val comment = DummyData.dummyPostComments.items.first().copy(
+        authorNickname = "나",
+        isMine = true
+    )
+
+    NeupTheme {
+        PostCommentItem(
+            comment = comment,
+            isReported = false,
+            isDeletable = false,
+            isReportable = false,
+            onDeleteClick = {},
+            onReportClick = {},
+            isSubmitting = true
         )
     }
 }

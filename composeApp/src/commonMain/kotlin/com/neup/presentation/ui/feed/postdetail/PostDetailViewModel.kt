@@ -2,6 +2,7 @@ package com.neup.presentation.ui.feed.postdetail
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -31,6 +32,7 @@ import com.neup.presentation.analytics.trackEvent
 import com.neup.presentation.link.Contact
 import com.neup.presentation.link.LinkOpener
 import com.neup.presentation.link.TextCopier
+import com.neup.presentation.model.LoginState
 import com.neup.presentation.model.RestrictionNotice
 import com.neup.presentation.model.RestrictionType
 import com.neup.presentation.navigation.AppRoute
@@ -40,6 +42,7 @@ import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.feed.model.PostErrorCode
 import com.neup.presentation.ui.feed.model.PostShareResult
 import com.neup.presentation.ui.feed.model.toUiModel
+import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailData
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
@@ -61,6 +64,9 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
+
+private const val SUBMITTING_COMMENT_ID = 0L
 
 class PostDetailViewModel(
     savedStateHandle: SavedStateHandle,
@@ -510,17 +516,30 @@ class PostDetailViewModel(
         if (showLoginGuideIfLoggedOut(state)) return
         if (!state.isCommentSubmitEnabled) return
 
+        val post = state.loadState.loadedValue?.post ?: return
+        val loggedInState = state.loginState as? LoginState.LoggedIn
         val content = commentFieldState.text.toString().trim()
         val comment = PostCommentCreateBoard(content = content)
+        val submittingComment = PostCommentUiModel(
+            id = SUBMITTING_COMMENT_ID,
+            authorNickname = loggedInState?.nickname ?: "",
+            content = content,
+            isPostAuthor = post.isMine,
+            hasSentThanks = post.isThanked,
+            isMine = true,
+            createdAt = Clock.System.now()
+        )
+        _uiState.update { reduce(it, PostDetailMutation.CommentSubmitStarted(submittingComment)) }
+        commentFieldState.clearText()
 
         viewModelScope.launch {
             createCommentUseCase(postId, comment)
                 .onSuccess { createdComment ->
                     val mutation = PostDetailMutation.CommentCreated(createdComment.toUiModel())
-                    commentFieldState.clearText()
                     _uiState.update { reduce(it, mutation) }
                 }
                 .onFailure { exception ->
+                    restoreComment(content)
                     handleRequestFailure(
                         exception = exception,
                         failedEvent = PostDetailUiEvent.ShowCommentSubmitFailedSnackbar
@@ -528,6 +547,21 @@ class PostDetailViewModel(
                 }
         }
     }
+
+    private fun restoreComment(content: String) {
+        val restoredText = restoreCommentInput(
+            submittedText = content,
+            currentText = commentFieldState.text.toString()
+        )
+        commentFieldState.setTextAndPlaceCursorAtEnd(restoredText)
+    }
+
+    private fun restoreCommentInput(submittedText: String, currentText: String): String =
+        if (currentText.isBlank()) {
+            submittedText
+        } else {
+            "$submittedText\n$currentText".take(PostDetailUiState.COMMENT_MAX_LENGTH)
+        }
 
     private fun reportPost(state: PostDetailUiState) {
         if (!state.isReportSubmitEnabled) return
