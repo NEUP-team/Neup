@@ -57,13 +57,38 @@ val viewModelModule = module {
     }
     viewModel { FeedViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { SearchViewModel(get(), get()) }
-    viewModel { PostDetailViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { params ->
+        PostDetailViewModel(
+            highlightedCommentId = params[0],
+            savedStateHandle = get(),
+            getPostDetailUseCase = get(),
+            getRelatedPostsUseCase = get(),
+            getCommentsUseCase = get(),
+            getCommentUseCase = get(),
+            sendThanksUseCase = get(),
+            cancelThanksUseCase = get(),
+            addBookmarkUseCase = get(),
+            removeBookmarkUseCase = get(),
+            createCommentUseCase = get(),
+            deleteCommentUseCase = get(),
+            deletePostUseCase = get(),
+            reportPostUseCase = get(),
+            reportCommentUseCase = get(),
+            loginSession = get(),
+            loginGuide = get(),
+            restrictionGuide = get(),
+            postChangeBus = get(),
+            linkOpener = get(),
+            postSharer = get(),
+            textCopier = get()
+        )
+    }
     viewModel { RelatedPostsViewModel(get(), get(), get()) }
     viewModel { MyPageViewModel(get(), get(), get(), get(), get()) }
     viewModel { MyPostsViewModel(get(), get()) }
     viewModel { MyThanksViewModel(get(), get()) }
     viewModel { MyBookmarksViewModel(get(), get()) }
-    viewModel { MyCommentsViewModel(get(), get()) }
+    viewModel { MyCommentsViewModel(get(), get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
     viewModel { params ->
         PostWriteViewModel(

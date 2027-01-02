@@ -1,5 +1,6 @@
 package com.neup.presentation.ui.feed.postdetail
 
+import com.neup.presentation.ui.feed.postdetail.model.PostCommentUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailDialog
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
@@ -165,7 +166,11 @@ internal fun reduce(state: PostDetailUiState, mutation: PostDetailMutation): Pos
         is PostDetailMutation.NextCommentsLoaded -> {
             val loadState = state.loadState.mapLoaded { data ->
                 val comments = data.comments.append(mutation.comments) { comment -> comment.id }
-                val sortedComments = comments.items.sortedBy { comment -> comment.createdAt }
+                val sortedComments = comments.items.sortedWith(
+                    compareByDescending<PostCommentUiModel> { comment ->
+                        comment.id == data.highlightedCommentId
+                    }.thenBy { comment -> comment.createdAt }
+                )
                 data.copy(comments = comments.copy(items = sortedComments))
             }
             state.copy(loadState = loadState, isCommentListLoading = false)

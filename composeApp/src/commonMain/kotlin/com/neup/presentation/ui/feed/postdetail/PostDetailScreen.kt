@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -19,8 +21,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -82,6 +89,7 @@ import com.neup.resources.post_detail_comment_delete_message
 import com.neup.resources.post_detail_comment_delete_title
 import com.neup.resources.post_detail_comment_not_found
 import com.neup.resources.post_detail_comment_report_title
+import com.neup.resources.post_detail_comment_unavailable
 import com.neup.resources.post_detail_comments_empty
 import com.neup.resources.post_detail_comments_empty_hidden
 import com.neup.resources.post_detail_comments_title
@@ -115,6 +123,7 @@ import com.neup.resources.too_many_requests
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 private object PostDetailScreenDimens {
     val webContentPadding = PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 64.dp)
@@ -133,6 +142,7 @@ private object PostDetailScreenDimens {
     val thanksSpacing = 12.dp
     val thanksButtonSpacing = 8.dp
     val notFoundSpacing = 24.dp
+    val commentScrollPadding = PaddingValues(top = 12.dp, bottom = 24.dp)
 }
 
 private const val INTRO_COLUMN_WEIGHT = 2f
@@ -146,7 +156,10 @@ fun PostDetailScreen(
     onNavigateToRelatedPosts: (Long) -> Unit,
     onNavigateToFeed: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: PostDetailViewModel = koinViewModel()
+    highlightedCommentId: Long? = null,
+    viewModel: PostDetailViewModel = koinViewModel(
+        parameters = { parametersOf(highlightedCommentId) }
+    )
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -169,6 +182,10 @@ fun PostDetailScreen(
 
                 PostDetailUiEvent.ShowLoadFailedSnackbar -> {
                     snackbar.show(getString(Res.string.post_detail_load_failed))
+                }
+
+                PostDetailUiEvent.ShowHighlightedCommentUnavailableSnackbar -> {
+                    snackbar.show(getString(Res.string.post_detail_comment_unavailable))
                 }
 
                 PostDetailUiEvent.ShowTooManyRequestsSnackbar -> {
@@ -429,7 +446,6 @@ private fun PostDetailBody(
         PostDetailScreenDimens.webIntroSpacing
     }
     val post = data.post
-    val comments = data.comments
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -497,8 +513,7 @@ private fun PostDetailBody(
             )
 
             PostCommentsSection(
-                post = post,
-                comments = comments,
+                data = data,
                 reportedCommentIds = reportedCommentIds,
                 submittingComment = submittingComment,
                 commentFieldState = commentFieldState,
@@ -566,8 +581,7 @@ private fun PostDetailBody(
                     )
 
                     PostCommentsSection(
-                        post = post,
-                        comments = comments,
+                        data = data,
                         reportedCommentIds = reportedCommentIds,
                         submittingComment = submittingComment,
                         commentFieldState = commentFieldState,
@@ -726,8 +740,7 @@ private fun PostRelatedPostsSection(
 
 @Composable
 private fun PostCommentsSection(
-    post: PostDetailUiModel,
-    comments: CursorPageUiModel<PostCommentUiModel>,
+    data: PostDetailData,
     reportedCommentIds: Set<Long>,
     submittingComment: PostCommentUiModel?,
     commentFieldState: TextFieldState,
@@ -742,6 +755,11 @@ private fun PostCommentsSection(
     onLoadMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    var isScrolledToComment by rememberSaveable { mutableStateOf(false) }
+
+    val post = data.post
+    val comments = data.comments
     val commentCountText = formatCount(post.commentCount)
     val emptyTextRes = if (post.isHidden) {
         Res.string.post_detail_comments_empty_hidden
@@ -749,7 +767,19 @@ private fun PostCommentsSection(
         Res.string.post_detail_comments_empty
     }
 
-    Column(modifier = modifier) {
+    LaunchedEffect(bringIntoViewRequester) {
+        if (data.highlightedCommentId == null || isScrolledToComment) return@LaunchedEffect
+
+        isScrolledToComment = true
+        bringIntoViewRequester.bringIntoView()
+    }
+
+    Column(
+        modifier = modifier
+            .outsetVertical(PostDetailScreenDimens.commentScrollPadding)
+            .bringIntoViewRequester(bringIntoViewRequester)
+            .padding(PostDetailScreenDimens.commentScrollPadding)
+    ) {
         PostSectionTitle(
             text = stringResource(Res.string.post_detail_comments_title, commentCountText)
         )
@@ -777,7 +807,8 @@ private fun PostCommentsSection(
                         isDeletable = !post.isHidden && (post.isMine || comment.isMine),
                         isReportable = !post.isHidden && !comment.isMine,
                         onDeleteClick = { onDeleteClick(comment.id) },
-                        onReportClick = { onReportClick(comment.id) }
+                        onReportClick = { onReportClick(comment.id) },
+                        isHighlighted = comment.id == data.highlightedCommentId
                     )
                 }
             }
@@ -808,6 +839,18 @@ private fun PostCommentsSection(
         }
     }
 }
+
+private fun Modifier.outsetVertical(outset: PaddingValues): Modifier =
+    layout { measurable, constraints ->
+        val top = outset.calculateTopPadding().roundToPx()
+        val bottom = outset.calculateBottomPadding().roundToPx()
+        val placeable = measurable.measure(constraints)
+        val height = placeable.height - top - bottom
+
+        layout(width = placeable.width, height = height) {
+            placeable.place(x = 0, y = -top)
+        }
+    }
 
 @Composable
 private fun PostThanksSection(
@@ -1020,6 +1063,29 @@ private fun PostDetailContentBookmarkedPreview() {
         post = post,
         relatedPosts = DummyData.dummyRelatedPosts,
         comments = DummyData.dummyPostComments
+    )
+
+    NeupTheme {
+        PostDetailContent(
+            uiState = PostDetailUiState(loadState = LoadState.Loaded(data)),
+            commentFieldState = commentFieldState,
+            reportDetailFieldState = reportDetailFieldState,
+            onAction = {}
+        )
+    }
+}
+
+@Preview(name = "눌러서 온 댓글")
+@Composable
+private fun PostDetailContentHighlightedPreview() {
+    val commentFieldState = rememberTextFieldState()
+    val reportDetailFieldState = rememberTextFieldState()
+
+    val data = PostDetailData(
+        post = DummyData.dummyPostDetail,
+        relatedPosts = DummyData.dummyRelatedPosts,
+        comments = DummyData.dummyPostComments,
+        highlightedCommentId = DummyData.dummyPostComments.items.last().id
     )
 
     NeupTheme {

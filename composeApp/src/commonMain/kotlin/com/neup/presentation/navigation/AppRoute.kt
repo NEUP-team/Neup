@@ -65,6 +65,10 @@ sealed interface AppRoute {
     data class MyPagePostDetail(val postId: Long) : AppRoute
 
     @Serializable
+    @SerialName("my-page/comments/post")
+    data class MyPageCommentPostDetail(val postId: Long, val commentId: Long) : AppRoute
+
+    @Serializable
     @SerialName("reaction/post")
     data class ReactionPostDetail(val postId: Long) : AppRoute
 

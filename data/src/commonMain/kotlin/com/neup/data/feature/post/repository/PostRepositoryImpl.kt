@@ -143,6 +143,17 @@ class PostRepositoryImpl(
             }
         }
 
+    override suspend fun getComment(postId: Long, commentId: Long): Result<PostCommentBoard> =
+        apiCall("댓글을 불러오지 못했습니다.") {
+            accessTokenManager.withAccessTokenIfLoggedIn { accessToken ->
+                postApi.getComment(
+                    accessToken = accessToken,
+                    postId = postId,
+                    commentId = commentId
+                ).toDomainModel()
+            }
+        }
+
     override suspend fun createComment(
         postId: Long,
         comment: PostCommentCreateBoard

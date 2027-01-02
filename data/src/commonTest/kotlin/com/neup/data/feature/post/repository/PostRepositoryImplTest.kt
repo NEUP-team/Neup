@@ -15,6 +15,7 @@ import com.neup.domain.feature.post.model.PostReportCreateBoard
 import com.neup.domain.feature.post.model.PostWriteBoard
 import com.neup.domain.feature.post.usecase.DeleteCommentUseCase
 import com.neup.domain.feature.post.usecase.DeletePostUseCase
+import com.neup.domain.feature.post.usecase.GetCommentUseCase
 import com.neup.domain.feature.post.usecase.GetCommentsUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.GetRelatedPostsUseCase
@@ -137,9 +138,10 @@ class PostRepositoryImplTest {
         loggedInRepository.getPostDetail(7L)
         loggedInRepository.getRelatedPosts(postId = 7L, cursor = "5", size = 24)
         loggedInRepository.getComments(postId = 7L, cursor = null, size = 20)
+        loggedInRepository.getComment(postId = 7L, commentId = 9L)
 
         assertEquals(
-            listOf(null, "Bearer token", "Bearer token", "Bearer token"),
+            listOf(null) + List(4) { "Bearer token" },
             authorizations.toList()
         )
         assertEquals(
@@ -147,7 +149,8 @@ class PostRepositoryImplTest {
                 "GET /api/v1/posts/7",
                 "GET /api/v1/posts/7",
                 "GET /api/v1/posts/7/related-posts?cursor=5&size=24",
-                "GET /api/v1/posts/7/comments?size=20"
+                "GET /api/v1/posts/7/comments?size=20",
+                "GET /api/v1/posts/7/comments/9"
             ),
             requests
         )
@@ -311,6 +314,44 @@ class PostRepositoryImplTest {
         assertEquals(Result.success(null), GetPostDetailUseCase(repository)(7L))
         assertEquals(Result.success(null), GetCommentsUseCase(repository)(7L))
         assertEquals(Result.success(null), GetRelatedPostsUseCase(repository)(7L))
+        assertEquals(
+            Result.success(null),
+            GetCommentUseCase(repository)(postId = 7L, commentId = 9L)
+        )
+    }
+
+    @Test
+    fun `볼 수 없는 댓글을 열면 실패가 아니라 없음으로 돌려준다`() = runTest {
+        val repository = createRepository()
+        respondError(code = "COMMENT_NOT_FOUND")
+
+        assertEquals(
+            Result.success(null),
+            GetCommentUseCase(repository)(postId = 7L, commentId = 9L)
+        )
+    }
+
+    @Test
+    fun `댓글 하나를 읽는다`() = runTest {
+        responseContent = """
+            {
+                "id": 9,
+                "author": {"id": 2, "nickname": "모카"},
+                "content": "저도 빠졌어요.",
+                "isPostAuthor": false,
+                "hasSentThanks": true,
+                "isMine": true,
+                "createdAt": "2026-12-29T00:00:00Z"
+            }
+        """
+
+        val comment = createRepository().getComment(postId = 7L, commentId = 9L).getOrThrow()
+
+        assertEquals(9L, comment.id)
+        assertEquals("모카", comment.author.nickname)
+        assertEquals("저도 빠졌어요.", comment.content)
+        assertTrue(comment.hasSentThanks)
+        assertTrue(comment.isMine)
     }
 
     @Test
@@ -321,6 +362,7 @@ class PostRepositoryImplTest {
         val results = listOf(
             GetPostDetailUseCase(repository)(7L),
             GetCommentsUseCase(repository)(7L),
+            GetCommentUseCase(repository)(postId = 7L, commentId = 9L),
             GetRelatedPostsUseCase(repository)(7L),
             DeletePostUseCase(repository)(7L)
         )

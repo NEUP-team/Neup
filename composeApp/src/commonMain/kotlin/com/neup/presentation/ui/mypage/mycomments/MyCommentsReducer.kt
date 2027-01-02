@@ -11,6 +11,10 @@ internal fun reduce(state: MyCommentsUiState, action: MyCommentsUiAction): MyCom
     when (action) {
         is MyCommentsUiAction.SideEffectOnly -> state
 
+        is MyCommentsUiAction.CommentDeleteClick -> {
+            state.copy(isCommentDeleteDialogVisible = true, deleteTargetComment = action.comment)
+        }
+
         MyCommentsUiAction.EndReach -> {
             if (state.isEndReachEnabled) state.copy(isListLoading = true) else state
         }
@@ -22,10 +26,28 @@ internal fun reduce(state: MyCommentsUiState, action: MyCommentsUiAction): MyCom
                 state
             }
         }
+
+        MyCommentsUiAction.CommentDeleteConfirm -> {
+            if (state.isCommentDeleteRequestEnabled) {
+                state.copy(
+                    isCommentDeleteDialogVisible = false,
+                    deleteTargetComment = null,
+                    isRequesting = true
+                )
+            } else {
+                state
+            }
+        }
+
+        MyCommentsUiAction.CommentDeleteDismiss -> {
+            state.copy(isCommentDeleteDialogVisible = false, deleteTargetComment = null)
+        }
     }
 
-internal fun reduce(state: MyCommentsUiState, mutation: MyCommentsMutation): MyCommentsUiState =
-    when (mutation) {
+internal fun reduce(state: MyCommentsUiState, mutation: MyCommentsMutation): MyCommentsUiState {
+    val reduced = when (mutation) {
+        MyCommentsMutation.RequestFailed -> state
+
         is MyCommentsMutation.MyCommentsLoaded -> {
             state.copy(loadState = LoadState.Loaded(mutation.comments))
         }
@@ -41,6 +63,14 @@ internal fun reduce(state: MyCommentsUiState, mutation: MyCommentsMutation): MyC
 
         MyCommentsMutation.NextMyCommentsLoadFailed -> {
             state.copy(isListLoading = false, isListLoadFailed = true)
+        }
+
+        is MyCommentsMutation.CommentDeleted -> {
+            val loadState = state.loadState.mapLoaded { comments ->
+                val items = comments.items.filter { comment -> comment.id != mutation.commentId }
+                comments.copy(items = items)
+            }
+            state.copy(loadState = loadState)
         }
 
         is MyCommentsMutation.PostUpdated -> {
@@ -81,3 +111,10 @@ internal fun reduce(state: MyCommentsUiState, mutation: MyCommentsMutation): MyC
             state.copy(loadState = loadState)
         }
     }
+
+    return if (mutation is MyCommentsMutation.RequestFinished) {
+        reduced.copy(isRequesting = false)
+    } else {
+        reduced
+    }
+}

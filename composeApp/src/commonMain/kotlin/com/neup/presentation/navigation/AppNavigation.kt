@@ -214,6 +214,9 @@ fun AppNavigation(
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.MyPagePostDetail(postId))
                     },
+                    onNavigateToCommentPostDetail = { postId, commentId ->
+                        navigateTo(AppRoute.MyPageCommentPostDetail(postId, commentId))
+                    },
                     onNavigateToSettings = { navigateTo(AppRoute.Settings) },
                     onNavigateToNicknameEdit = { navigateTo(AppRoute.NicknameEdit) },
                     onNavigateToLogin = navigateToLogin,

@@ -5,6 +5,10 @@ import com.neup.presentation.ui.model.CursorPageUiModel
 
 internal sealed interface MyCommentsMutation {
 
+    sealed interface RequestFinished : MyCommentsMutation
+
+    data object RequestFailed : RequestFinished
+
     data class MyCommentsLoaded(
         val comments: CursorPageUiModel<MyCommentUiModel>
     ) : MyCommentsMutation
@@ -16,6 +20,8 @@ internal sealed interface MyCommentsMutation {
     ) : MyCommentsMutation
 
     data object NextMyCommentsLoadFailed : MyCommentsMutation
+
+    data class CommentDeleted(val commentId: Long) : RequestFinished
 
     data class PostUpdated(val post: PostDetailUiModel) : MyCommentsMutation
 

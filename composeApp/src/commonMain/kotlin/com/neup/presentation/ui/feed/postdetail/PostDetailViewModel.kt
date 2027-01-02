@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.neup.domain.common.exception.ApiErrorException
+import com.neup.domain.feature.post.model.PostCommentBoard
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostReportCreateBoard
 import com.neup.domain.feature.post.usecase.AddBookmarkUseCase
@@ -16,6 +17,7 @@ import com.neup.domain.feature.post.usecase.CancelThanksUseCase
 import com.neup.domain.feature.post.usecase.CreateCommentUseCase
 import com.neup.domain.feature.post.usecase.DeleteCommentUseCase
 import com.neup.domain.feature.post.usecase.DeletePostUseCase
+import com.neup.domain.feature.post.usecase.GetCommentUseCase
 import com.neup.domain.feature.post.usecase.GetCommentsUseCase
 import com.neup.domain.feature.post.usecase.GetPostDetailUseCase
 import com.neup.domain.feature.post.usecase.GetRelatedPostsUseCase
@@ -50,6 +52,7 @@ import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiEvent
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiModel
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
 import com.neup.presentation.ui.feed.postdetail.model.toUiModel
+import com.neup.presentation.ui.feed.postdetail.model.withHighlightedComment
 import com.neup.presentation.ui.model.loadedValue
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
@@ -69,10 +72,12 @@ import kotlin.time.Clock
 private const val SUBMITTING_COMMENT_ID = 0L
 
 class PostDetailViewModel(
+    private val highlightedCommentId: Long?,
     savedStateHandle: SavedStateHandle,
     private val getPostDetailUseCase: GetPostDetailUseCase,
     private val getRelatedPostsUseCase: GetRelatedPostsUseCase,
     private val getCommentsUseCase: GetCommentsUseCase,
+    private val getCommentUseCase: GetCommentUseCase,
     private val sendThanksUseCase: SendThanksUseCase,
     private val cancelThanksUseCase: CancelThanksUseCase,
     private val addBookmarkUseCase: AddBookmarkUseCase,
@@ -276,14 +281,17 @@ class PostDetailViewModel(
                 getRelatedPostsUseCase(postId = postId, size = PostDetailUiState.RELATED_POST_COUNT)
             }
             val commentsDeferred = async { getCommentsUseCase(postId) }
+            val highlightedCommentDeferred = async { loadHighlightedComment() }
             val postDetailResult = postDetailDeferred.await()
             val relatedPostsResult = relatedPostsDeferred.await()
             val commentsResult = commentsDeferred.await()
+            val highlightedCommentResult = highlightedCommentDeferred.await()
 
             if (
                 postDetailResult.isFailure ||
                 relatedPostsResult.isFailure ||
-                commentsResult.isFailure
+                commentsResult.isFailure ||
+                highlightedCommentResult.isFailure
             ) {
                 _uiState.update { reduce(it, PostDetailMutation.PostDetailLoadFailed) }
                 sendEvent(PostDetailUiEvent.ShowLoadFailedSnackbar)
@@ -293,20 +301,36 @@ class PostDetailViewModel(
             val postDetail = postDetailResult.getOrNull()
             val relatedPosts = relatedPostsResult.getOrNull()
             val comments = commentsResult.getOrNull()
-            val mutation = if (postDetail == null || relatedPosts == null || comments == null) {
-                PostDetailMutation.PostDetailNotFound
-            } else {
-                val data = PostDetailData(
-                    post = postDetail.toUiModel(),
-                    relatedPosts = relatedPosts.toUiModel(),
-                    comments = comments.toUiModel()
-                )
-                trackPostOpen(data.post)
-                PostDetailMutation.PostDetailLoaded(data)
+            if (postDetail == null || relatedPosts == null || comments == null) {
+                _uiState.update { reduce(it, PostDetailMutation.PostDetailNotFound) }
+                return@launch
             }
-            _uiState.update { reduce(it, mutation) }
+
+            val highlightedComment = highlightedCommentResult.getOrNull()?.toUiModel()
+            val loadedData = PostDetailData(
+                post = postDetail.toUiModel(),
+                relatedPosts = relatedPosts.toUiModel(),
+                comments = comments.toUiModel()
+            )
+            val data = if (highlightedComment == null) {
+                loadedData
+            } else {
+                loadedData.withHighlightedComment(highlightedComment)
+            }
+            trackPostOpen(data.post)
+            _uiState.update { reduce(it, PostDetailMutation.PostDetailLoaded(data)) }
+            if (highlightedCommentId != null && highlightedComment == null) {
+                sendEvent(PostDetailUiEvent.ShowHighlightedCommentUnavailableSnackbar)
+            }
         }
     }
+
+    private suspend fun loadHighlightedComment(): Result<PostCommentBoard?> =
+        if (highlightedCommentId == null) {
+            Result.success(null)
+        } else {
+            getCommentUseCase(postId = postId, commentId = highlightedCommentId)
+        }
 
     private fun fetchRelatedPosts() {
         viewModelScope.launch {

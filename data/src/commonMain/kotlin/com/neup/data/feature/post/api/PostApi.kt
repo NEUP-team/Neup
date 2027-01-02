@@ -124,6 +124,15 @@ class PostApi(private val httpClient: NeupHttpClient) {
             parameter("size", size)
         }.body()
 
+    internal suspend fun getComment(
+        accessToken: String?,
+        postId: Long,
+        commentId: Long
+    ): CommentResponse =
+        httpClient.client.get("/api/v1/posts/$postId/comments/$commentId") {
+            accessToken?.let { bearerAuth(it) }
+        }.body()
+
     internal suspend fun createComment(
         accessToken: String,
         postId: Long,

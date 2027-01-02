@@ -3,9 +3,10 @@ package com.neup.presentation.ui.mypage
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import com.neup.presentation.model.LoginState
 import com.neup.presentation.navigation.AppRoute
-import com.neup.presentation.navigation.dropUnlessResumedWith
+import com.neup.presentation.navigation.runIfResumed
 import com.neup.presentation.ui.component.NeupLoginRequired
 import com.neup.presentation.ui.feed.postdetail.PostDetailScreen
 import com.neup.presentation.ui.feed.relatedposts.RelatedPostsScreen
@@ -33,6 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 fun NavGraphBuilder.myPageGraph(
     loginState: () -> LoginState,
     onNavigateToPostDetail: (Long) -> Unit,
+    onNavigateToCommentPostDetail: (Long, Long) -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToNicknameEdit: () -> Unit,
     onNavigateToLogin: () -> Unit,
@@ -47,7 +49,7 @@ fun NavGraphBuilder.myPageGraph(
     onNavigateToFeed: () -> Unit,
     onNavigateBackToPostDetail: (Long) -> Unit
 ) {
-    composable<AppRoute.MyPage> {
+    composable<AppRoute.MyPage> { entry ->
         NeupLoginRequired(
             loginState = loginState(),
             title = stringResource(Res.string.menu_my_page),
@@ -55,8 +57,8 @@ fun NavGraphBuilder.myPageGraph(
             onLoginClick = dropUnlessResumed { onNavigateToLogin() }
         ) {
             MyPageScreen(
-                onNavigateToPostDetail = dropUnlessResumedWith { postId ->
-                    onNavigateToPostDetail(postId)
+                onNavigateToPostDetail = { postId ->
+                    entry.runIfResumed { onNavigateToPostDetail(postId) }
                 },
                 onNavigateToSettings = dropUnlessResumed { onNavigateToSettings() },
                 onNavigateToMyThanks = dropUnlessResumed { onNavigateToMyThanks() },
@@ -67,7 +69,7 @@ fun NavGraphBuilder.myPageGraph(
         }
     }
 
-    composable<AppRoute.MyThanks> {
+    composable<AppRoute.MyThanks> { entry ->
         NeupLoginRequired(
             loginState = loginState(),
             title = stringResource(Res.string.my_page_thanks_title),
@@ -77,14 +79,14 @@ fun NavGraphBuilder.myPageGraph(
         ) {
             MyThanksScreen(
                 onNavigateBack = dropUnlessResumed { onNavigateBack() },
-                onNavigateToPostDetail = dropUnlessResumedWith { postId ->
-                    onNavigateToPostDetail(postId)
+                onNavigateToPostDetail = { postId ->
+                    entry.runIfResumed { onNavigateToPostDetail(postId) }
                 }
             )
         }
     }
 
-    composable<AppRoute.MyPosts> {
+    composable<AppRoute.MyPosts> { entry ->
         NeupLoginRequired(
             loginState = loginState(),
             title = stringResource(Res.string.my_page_posts_title),
@@ -94,14 +96,14 @@ fun NavGraphBuilder.myPageGraph(
         ) {
             MyPostsScreen(
                 onNavigateBack = dropUnlessResumed { onNavigateBack() },
-                onNavigateToPostDetail = dropUnlessResumedWith { postId ->
-                    onNavigateToPostDetail(postId)
+                onNavigateToPostDetail = { postId ->
+                    entry.runIfResumed { onNavigateToPostDetail(postId) }
                 }
             )
         }
     }
 
-    composable<AppRoute.MyBookmarks> {
+    composable<AppRoute.MyBookmarks> { entry ->
         NeupLoginRequired(
             loginState = loginState(),
             title = stringResource(Res.string.my_page_bookmarks_title),
@@ -111,14 +113,14 @@ fun NavGraphBuilder.myPageGraph(
         ) {
             MyBookmarksScreen(
                 onNavigateBack = dropUnlessResumed { onNavigateBack() },
-                onNavigateToPostDetail = dropUnlessResumedWith { postId ->
-                    onNavigateToPostDetail(postId)
+                onNavigateToPostDetail = { postId ->
+                    entry.runIfResumed { onNavigateToPostDetail(postId) }
                 }
             )
         }
     }
 
-    composable<AppRoute.MyComments> {
+    composable<AppRoute.MyComments> { entry ->
         NeupLoginRequired(
             loginState = loginState(),
             title = stringResource(Res.string.my_page_comments_title),
@@ -128,8 +130,11 @@ fun NavGraphBuilder.myPageGraph(
         ) {
             MyCommentsScreen(
                 onNavigateBack = dropUnlessResumed { onNavigateBack() },
-                onNavigateToPostDetail = dropUnlessResumedWith { postId ->
-                    onNavigateToPostDetail(postId)
+                onNavigateToPostDetail = { postId ->
+                    entry.runIfResumed { onNavigateToPostDetail(postId) }
+                },
+                onNavigateToCommentPostDetail = { postId, commentId ->
+                    entry.runIfResumed { onNavigateToCommentPostDetail(postId, commentId) }
                 }
             )
         }
@@ -166,17 +171,36 @@ fun NavGraphBuilder.myPageGraph(
         }
     }
 
-    composable<AppRoute.MyPagePostDetail> {
+    composable<AppRoute.MyPagePostDetail> { entry ->
         PostDetailScreen(
             onNavigateBack = dropUnlessResumed { onNavigateBack() },
-            onNavigateToPostEdit = dropUnlessResumedWith { postId -> onNavigateToPostEdit(postId) },
-            onNavigateToPostDetail = dropUnlessResumedWith { postId ->
-                onNavigateToPostDetail(postId)
+            onNavigateToPostEdit = { postId ->
+                entry.runIfResumed { onNavigateToPostEdit(postId) }
             },
-            onNavigateToRelatedPosts = dropUnlessResumedWith { postId ->
-                onNavigateToRelatedPosts(postId)
+            onNavigateToPostDetail = { postId ->
+                entry.runIfResumed { onNavigateToPostDetail(postId) }
+            },
+            onNavigateToRelatedPosts = { postId ->
+                entry.runIfResumed { onNavigateToRelatedPosts(postId) }
             },
             onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
+        )
+    }
+
+    composable<AppRoute.MyPageCommentPostDetail> { entry ->
+        PostDetailScreen(
+            onNavigateBack = dropUnlessResumed { onNavigateBack() },
+            onNavigateToPostEdit = { postId ->
+                entry.runIfResumed { onNavigateToPostEdit(postId) }
+            },
+            onNavigateToPostDetail = { postId ->
+                entry.runIfResumed { onNavigateToPostDetail(postId) }
+            },
+            onNavigateToRelatedPosts = { postId ->
+                entry.runIfResumed { onNavigateToRelatedPosts(postId) }
+            },
+            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() },
+            highlightedCommentId = entry.toRoute<AppRoute.MyPageCommentPostDetail>().commentId
         )
     }
 
@@ -188,13 +212,13 @@ fun NavGraphBuilder.myPageGraph(
         )
     }
 
-    composable<AppRoute.MyPageRelatedPosts> {
+    composable<AppRoute.MyPageRelatedPosts> { entry ->
         RelatedPostsScreen(
-            onNavigateBackToPostDetail = dropUnlessResumedWith { postId ->
-                onNavigateBackToPostDetail(postId)
+            onNavigateBackToPostDetail = { postId ->
+                entry.runIfResumed { onNavigateBackToPostDetail(postId) }
             },
-            onNavigateToPostDetail = dropUnlessResumedWith { postId ->
-                onNavigateToPostDetail(postId)
+            onNavigateToPostDetail = { postId ->
+                entry.runIfResumed { onNavigateToPostDetail(postId) }
             },
             onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
         )
