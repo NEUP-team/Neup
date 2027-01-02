@@ -33,9 +33,13 @@ import com.neup.resources.Res
 import com.neup.resources.ic_menu_reaction
 import com.neup.resources.reaction_comment
 import com.neup.resources.reaction_comment_hidden
+import com.neup.resources.reaction_comment_report_kept
+import com.neup.resources.reaction_comment_report_removed
 import com.neup.resources.reaction_comment_restored
 import com.neup.resources.reaction_comment_warned
 import com.neup.resources.reaction_post_hidden
+import com.neup.resources.reaction_post_report_kept
+import com.neup.resources.reaction_post_report_removed
 import com.neup.resources.reaction_post_restored
 import com.neup.resources.reaction_post_warned
 import com.neup.resources.reaction_reason
@@ -88,7 +92,11 @@ fun ReactionItem(
             is ReactionKind.CommentHidden,
             is ReactionKind.CommentRestored,
             is ReactionKind.Warned,
-            is ReactionKind.WriteSuspended -> ReactionNoticeIcon()
+            is ReactionKind.WriteSuspended,
+            ReactionKind.PostReportRemoved,
+            ReactionKind.PostReportKept,
+            ReactionKind.CommentReportRemoved,
+            ReactionKind.CommentReportKept -> ReactionNoticeIcon()
         }
 
         Column(modifier = Modifier.weight(1f)) {
@@ -166,12 +174,24 @@ private fun ReactionUiModel.titleText(): String = when (kind) {
     }
 
     is ReactionKind.WriteSuspended -> stringResource(Res.string.reaction_write_suspended)
+
+    ReactionKind.PostReportRemoved -> stringResource(Res.string.reaction_post_report_removed)
+
+    ReactionKind.PostReportKept -> stringResource(Res.string.reaction_post_report_kept)
+
+    ReactionKind.CommentReportRemoved -> stringResource(Res.string.reaction_comment_report_removed)
+
+    ReactionKind.CommentReportKept -> stringResource(Res.string.reaction_comment_report_kept)
 }
 
 private fun ReactionUiModel.contentText(): String = when (kind) {
     ReactionKind.Thanks,
     ReactionKind.PostHidden,
-    ReactionKind.PostRestored -> subjectName
+    ReactionKind.PostRestored,
+    ReactionKind.PostReportRemoved,
+    ReactionKind.PostReportKept,
+    ReactionKind.CommentReportRemoved,
+    ReactionKind.CommentReportKept -> subjectName
 
     is ReactionKind.Comment -> kind.content
 
@@ -310,6 +330,21 @@ private fun ReactionItemWriteSuspendedPreview() {
     val reaction = DummyData.dummyReactions.items.first().copy(
         kind = ReactionKind.WriteSuspended(commentContent = "저 배우는 연기를 왜 하는지 모르겠다"),
         violatedRule = ViolatedRule.SUBJECT_BASHING
+    )
+
+    NeupTheme {
+        ReactionItem(
+            reaction = reaction,
+            onClick = {}
+        )
+    }
+}
+
+@Preview(name = "신고 결과")
+@Composable
+private fun ReactionItemPostReportRemovedPreview() {
+    val reaction = DummyData.dummyReactions.items.first().copy(
+        kind = ReactionKind.PostReportRemoved
     )
 
     NeupTheme {

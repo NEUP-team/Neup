@@ -181,6 +181,11 @@ class ReactionViewModel(
             is ReactionKind.WriteSuspended -> {
                 restrictionGuide.requestWriteSuspension(reaction.violatedRule)
             }
+
+            ReactionKind.PostReportRemoved,
+            ReactionKind.PostReportKept,
+            ReactionKind.CommentReportRemoved,
+            ReactionKind.CommentReportKept -> sendEvent(ReactionUiEvent.NavigateToMyReports)
         }
     }
 

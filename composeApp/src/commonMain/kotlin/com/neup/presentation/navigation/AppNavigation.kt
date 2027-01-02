@@ -219,6 +219,7 @@ fun AppNavigation(
                     },
                     onNavigateToSettings = { navigateTo(AppRoute.Settings) },
                     onNavigateToNicknameEdit = { navigateTo(AppRoute.NicknameEdit) },
+                    onNavigateToMyReports = { navigateTo(AppRoute.MyReports) },
                     onNavigateToLogin = navigateToLogin,
                     onNavigateToMyThanks = { navigateTo(AppRoute.MyThanks) },
                     onNavigateToMyPosts = { navigateTo(AppRoute.MyPosts) },
@@ -249,6 +250,7 @@ fun AppNavigation(
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.ReactionPostDetail(postId))
                     },
+                    onNavigateToMyReports = { navigateTo(AppRoute.MyReports) },
                     onNavigateBack = { navigateBackOrTo(MenuItem.REACTION.route) },
                     onNavigateToPostEdit = { postId ->
                         navigateTo(AppRoute.ReactionPostEdit(postId))

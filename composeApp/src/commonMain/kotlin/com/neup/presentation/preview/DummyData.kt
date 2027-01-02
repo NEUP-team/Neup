@@ -12,6 +12,10 @@ import com.neup.presentation.ui.mypage.model.MyPageData
 import com.neup.presentation.ui.mypage.model.MyPageStatsUiModel
 import com.neup.presentation.ui.mypage.model.MyPostUiModel
 import com.neup.presentation.ui.mypage.mycomments.model.MyCommentUiModel
+import com.neup.presentation.ui.mypage.myreports.model.MyReportReason
+import com.neup.presentation.ui.mypage.myreports.model.MyReportStatus
+import com.neup.presentation.ui.mypage.myreports.model.MyReportTarget
+import com.neup.presentation.ui.mypage.myreports.model.MyReportUiModel
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.PostCategory
 import com.neup.presentation.ui.model.PostGuideFormat
@@ -291,6 +295,56 @@ object DummyData {
                 content = "이 캐릭터 때문에 저도 하나 샀어요.",
                 isHidden = true,
                 createdAt = Instant.parse("2026-12-19T22:40:00+09:00")
+            )
+        ),
+        nextCursor = null
+    )
+
+    val dummyMyReports: CursorPageUiModel<MyReportUiModel> = CursorPageUiModel(
+        items = listOf(
+            MyReportUiModel(
+                id = 4L,
+                postId = 7L,
+                target = MyReportTarget.Comment(
+                    commentId = 12L,
+                    subjectName = "필름 카메라",
+                    content = "이런 걸 왜 좋아하는지 모르겠네요."
+                ),
+                reason = MyReportReason.SUBJECT_BASHING,
+                status = MyReportStatus.WAITING,
+                isTargetVisible = true,
+                createdAt = Instant.parse("2026-12-21T08:40:00+09:00")
+            ),
+            MyReportUiModel(
+                id = 3L,
+                postId = 21L,
+                target = MyReportTarget.Post(subjectName = "무료 굿즈 나눔"),
+                reason = MyReportReason.SPAM,
+                status = MyReportStatus.REMOVED,
+                isTargetVisible = false,
+                createdAt = Instant.parse("2026-12-20T15:30:00+09:00")
+            ),
+            MyReportUiModel(
+                id = 2L,
+                postId = 6L,
+                target = MyReportTarget.Comment(
+                    commentId = 8L,
+                    subjectName = "최애 캐릭터 미루",
+                    content = null
+                ),
+                reason = MyReportReason.ABUSE,
+                status = MyReportStatus.REMOVED,
+                isTargetVisible = false,
+                createdAt = Instant.parse("2026-12-18T20:10:00+09:00")
+            ),
+            MyReportUiModel(
+                id = 1L,
+                postId = 2L,
+                target = MyReportTarget.Post(subjectName = "최애 캐릭터 카이"),
+                reason = MyReportReason.OTHER,
+                status = MyReportStatus.KEPT,
+                isTargetVisible = true,
+                createdAt = Instant.parse("2026-12-16T19:20:00+09:00")
             )
         ),
         nextCursor = null

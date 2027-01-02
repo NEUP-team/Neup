@@ -2,6 +2,7 @@ package com.neup.domain.feature.post.repository
 
 import com.neup.domain.common.model.CursorPageBoard
 import com.neup.domain.feature.post.model.MyCommentBoard
+import com.neup.domain.feature.post.model.MyReportBoard
 import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostBookmarkBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
@@ -92,6 +93,11 @@ interface PostRepository {
     suspend fun readReaction(reactionId: Long): Result<Unit>
 
     suspend fun markReactionsSeen(): Result<Unit>
+
+    suspend fun getMyReports(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<MyReportBoard>>
 
     suspend fun reportPost(postId: Long, report: PostReportCreateBoard): Result<Unit>
 

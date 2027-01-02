@@ -6,6 +6,7 @@ import com.neup.data.feature.post.model.CommentCreateRequest
 import com.neup.data.feature.post.model.CommentListResponse
 import com.neup.data.feature.post.model.CommentResponse
 import com.neup.data.feature.post.model.MyCommentListResponse
+import com.neup.data.feature.post.model.MyReportListResponse
 import com.neup.data.feature.post.model.PostDetailResponse
 import com.neup.data.feature.post.model.PostListResponse
 import com.neup.data.feature.post.model.PostPageResponse
@@ -223,6 +224,17 @@ class PostApi(private val httpClient: NeupHttpClient) {
             bearerAuth(accessToken)
         }
     }
+
+    internal suspend fun getMyReports(
+        accessToken: String,
+        cursor: String?,
+        size: Int
+    ): MyReportListResponse =
+        httpClient.client.get("/api/v1/users/me/reports") {
+            bearerAuth(accessToken)
+            parameter("cursor", cursor)
+            parameter("size", size)
+        }.body()
 
     internal suspend fun reportPost(
         accessToken: String,

@@ -30,6 +30,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun ReactionScreen(
     onNavigateToPostDetail: (Long) -> Unit,
+    onNavigateToMyReports: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ReactionViewModel = koinViewModel()
 ) {
@@ -41,6 +42,8 @@ fun ReactionScreen(
         viewModel.uiEvent.collect { event ->
             when (event) {
                 is ReactionUiEvent.NavigateToPostDetail -> onNavigateToPostDetail(event.postId)
+
+                ReactionUiEvent.NavigateToMyReports -> onNavigateToMyReports()
 
                 ReactionUiEvent.ShowLoadFailedSnackbar -> {
                     snackbar.show(getString(Res.string.reaction_load_failed))

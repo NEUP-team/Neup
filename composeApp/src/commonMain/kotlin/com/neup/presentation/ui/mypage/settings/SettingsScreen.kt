@@ -27,6 +27,7 @@ import com.neup.presentation.ui.theme.NeupTheme
 import com.neup.resources.Res
 import com.neup.resources.legal_privacy_policy
 import com.neup.resources.legal_terms
+import com.neup.resources.my_reports_title
 import com.neup.resources.settings_analytics_confirm
 import com.neup.resources.settings_analytics_description
 import com.neup.resources.settings_analytics_dismiss
@@ -64,6 +65,7 @@ private object SettingsScreenDimens {
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
     onNavigateToNicknameEdit: () -> Unit,
+    onNavigateToMyReports: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = koinViewModel()
 ) {
@@ -77,6 +79,8 @@ fun SettingsScreen(
                 SettingsUiEvent.NavigateBack -> onNavigateBack()
 
                 SettingsUiEvent.NavigateToNicknameEdit -> onNavigateToNicknameEdit()
+
+                SettingsUiEvent.NavigateToMyReports -> onNavigateToMyReports()
 
                 SettingsUiEvent.ShowAnalyticsFailedSnackbar -> {
                     snackbar.show(getString(Res.string.settings_analytics_failed))
@@ -168,6 +172,14 @@ private fun SettingsContent(
             value = stringResource(Res.string.settings_analytics_description),
             checked = uiState.isAnalyticsAgreed,
             enabled = !uiState.isRequesting
+        )
+
+        HorizontalDivider(color = NeupTheme.colors.borderDefault)
+
+        SettingsItem(
+            title = stringResource(Res.string.my_reports_title),
+            onClick = { onAction(SettingsUiAction.ReportsClick) },
+            isArrowVisible = true
         )
 
         HorizontalDivider(color = NeupTheme.colors.borderDefault)

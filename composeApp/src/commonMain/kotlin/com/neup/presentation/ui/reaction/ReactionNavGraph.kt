@@ -20,6 +20,7 @@ fun NavGraphBuilder.reactionGraph(
     loginState: () -> LoginState,
     onNavigateToLogin: () -> Unit,
     onNavigateToPostDetail: (Long) -> Unit,
+    onNavigateToMyReports: () -> Unit,
     onNavigateBack: () -> Unit,
     onNavigateToPostEdit: (Long) -> Unit,
     onNavigateToRelatedPosts: (Long) -> Unit,
@@ -36,7 +37,8 @@ fun NavGraphBuilder.reactionGraph(
             ReactionScreen(
                 onNavigateToPostDetail = { postId ->
                     entry.runIfResumed { onNavigateToPostDetail(postId) }
-                }
+                },
+                onNavigateToMyReports = dropUnlessResumed { onNavigateToMyReports() }
             )
         }
     }

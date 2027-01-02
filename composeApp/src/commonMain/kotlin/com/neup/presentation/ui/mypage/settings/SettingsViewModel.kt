@@ -63,6 +63,8 @@ class SettingsViewModel(
                 updateAnalyticsConsent(state = state, isAgreed = true)
             }
 
+            SettingsUiAction.ReportsClick -> sendEvent(SettingsUiEvent.NavigateToMyReports)
+
             SettingsUiAction.TermsClick -> linkOpener.open(LegalUrls.TERMS)
 
             SettingsUiAction.PrivacyPolicyClick -> {
