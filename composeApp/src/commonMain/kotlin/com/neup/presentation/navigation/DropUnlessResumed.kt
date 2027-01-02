@@ -14,3 +14,14 @@ fun <T> dropUnlessResumedWith(block: (T) -> Unit): (T) -> Unit {
         }
     }
 }
+
+@Composable
+fun <T, U> dropUnlessResumedWith(block: (T, U) -> Unit): (T, U) -> Unit {
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    return { first, second ->
+        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            block(first, second)
+        }
+    }
+}

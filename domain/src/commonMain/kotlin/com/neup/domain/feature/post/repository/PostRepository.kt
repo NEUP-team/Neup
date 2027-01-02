@@ -55,6 +55,8 @@ interface PostRepository {
         size: Int
     ): Result<CursorPageBoard<MyCommentBoard>>
 
+    suspend fun getComment(postId: Long, commentId: Long): Result<PostCommentBoard>
+
     suspend fun createComment(
         postId: Long,
         comment: PostCommentCreateBoard

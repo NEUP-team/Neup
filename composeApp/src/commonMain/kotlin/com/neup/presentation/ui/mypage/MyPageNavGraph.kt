@@ -3,6 +3,7 @@ package com.neup.presentation.ui.mypage
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import com.neup.presentation.model.LoginState
 import com.neup.presentation.navigation.AppRoute
 import com.neup.presentation.navigation.dropUnlessResumedWith
@@ -33,6 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 fun NavGraphBuilder.myPageGraph(
     loginState: () -> LoginState,
     onNavigateToPostDetail: (Long) -> Unit,
+    onNavigateToCommentPostDetail: (Long, Long) -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToNicknameEdit: () -> Unit,
     onNavigateToLogin: () -> Unit,
@@ -130,6 +132,9 @@ fun NavGraphBuilder.myPageGraph(
                 onNavigateBack = dropUnlessResumed { onNavigateBack() },
                 onNavigateToPostDetail = dropUnlessResumedWith { postId ->
                     onNavigateToPostDetail(postId)
+                },
+                onNavigateToCommentPostDetail = dropUnlessResumedWith { postId, commentId ->
+                    onNavigateToCommentPostDetail(postId, commentId)
                 }
             )
         }
@@ -177,6 +182,21 @@ fun NavGraphBuilder.myPageGraph(
                 onNavigateToRelatedPosts(postId)
             },
             onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
+        )
+    }
+
+    composable<AppRoute.MyPageCommentPostDetail> { entry ->
+        PostDetailScreen(
+            onNavigateBack = dropUnlessResumed { onNavigateBack() },
+            onNavigateToPostEdit = dropUnlessResumedWith { postId -> onNavigateToPostEdit(postId) },
+            onNavigateToPostDetail = dropUnlessResumedWith { postId ->
+                onNavigateToPostDetail(postId)
+            },
+            onNavigateToRelatedPosts = dropUnlessResumedWith { postId ->
+                onNavigateToRelatedPosts(postId)
+            },
+            onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() },
+            highlightedCommentId = entry.toRoute<AppRoute.MyPageCommentPostDetail>().commentId
         )
     }
 

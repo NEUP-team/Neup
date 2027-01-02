@@ -10,6 +10,7 @@ import com.neup.presentation.ui.feed.PostChangeBus
 import com.neup.presentation.ui.feed.model.PostChange
 import com.neup.presentation.ui.feed.model.PostErrorCode
 import com.neup.presentation.ui.model.loadedValue
+import com.neup.presentation.ui.mypage.mycomments.model.MyCommentUiModel
 import com.neup.presentation.ui.mypage.mycomments.model.MyCommentsMutation
 import com.neup.presentation.ui.mypage.mycomments.model.MyCommentsUiAction
 import com.neup.presentation.ui.mypage.mycomments.model.MyCommentsUiEvent
@@ -54,9 +55,7 @@ class MyCommentsViewModel(
 
             MyCommentsUiAction.BackClick -> sendEvent(MyCommentsUiEvent.NavigateBack)
 
-            is MyCommentsUiAction.CommentClick -> {
-                sendEvent(MyCommentsUiEvent.NavigateToPostDetail(action.postId))
-            }
+            is MyCommentsUiAction.CommentClick -> sendEvent(postDetailEvent(action.comment))
 
             MyCommentsUiAction.EndReach -> fetchNextMyCommentsAtEnd(state)
 
@@ -119,6 +118,16 @@ class MyCommentsViewModel(
                 }
         }
     }
+
+    private fun postDetailEvent(comment: MyCommentUiModel): MyCommentsUiEvent =
+        if (comment.isHidden) {
+            MyCommentsUiEvent.NavigateToPostDetail(comment.postId)
+        } else {
+            MyCommentsUiEvent.NavigateToCommentPostDetail(
+                postId = comment.postId,
+                commentId = comment.id
+            )
+        }
 
     private fun fetchNextMyCommentsAtEnd(state: MyCommentsUiState) {
         if (!state.isEndReachEnabled) return

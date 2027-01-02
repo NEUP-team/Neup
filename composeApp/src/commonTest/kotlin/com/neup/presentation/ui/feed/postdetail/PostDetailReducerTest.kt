@@ -9,6 +9,7 @@ import com.neup.presentation.ui.feed.postdetail.model.PostDetailMutation
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiAction
 import com.neup.presentation.ui.feed.postdetail.model.PostDetailUiState
 import com.neup.presentation.ui.feed.postdetail.model.PostReportReason
+import com.neup.presentation.ui.feed.postdetail.model.withHighlightedComment
 import com.neup.presentation.ui.model.CursorPageUiModel
 import com.neup.presentation.ui.model.LoadState
 import com.neup.presentation.ui.model.PostHook
@@ -481,6 +482,66 @@ class PostDetailReducerTest {
         val mutation = PostDetailMutation.PostUpdated(post.copy(id = 99L))
 
         assertEquals(loadedState, reduce(loadedState, mutation))
+    }
+
+    @Test
+    fun `눌러서 온 댓글은 맨 위에 한 번만 보이고 나머지는 원래 순서다`() {
+        val farComment = comment(id = 30L, isMine = true)
+
+        val farData = data.withHighlightedComment(farComment)
+        val nearData = data.withHighlightedComment(otherComment)
+
+        assertEquals(listOf(farComment, myComment, otherComment), farData.comments.items)
+        assertEquals(listOf(otherComment, myComment), nearData.comments.items)
+        assertEquals(data.comments.nextCursor, farData.comments.nextCursor)
+        assertEquals(post, farData.post)
+    }
+
+    @Test
+    fun `이어서 불러온 목록에 눌러서 온 댓글이 있어도 맨 위에 한 번만 보인다`() {
+        val farComment = comment(id = 30L, isMine = true)
+        val nextComment = comment(id = 12L, isMine = false)
+        val lastComment = comment(id = 31L, isMine = false)
+        val nextComments = CursorPageUiModel(
+            items = listOf(nextComment, farComment, lastComment),
+            nextCursor = null
+        )
+
+        val nextState = reduce(
+            loadedState(data.withHighlightedComment(farComment)),
+            PostDetailMutation.NextCommentsLoaded(nextComments)
+        )
+
+        assertEquals(
+            listOf(farComment, myComment, otherComment, nextComment, lastComment),
+            nextState.loadState.loadedValue?.comments?.items
+        )
+    }
+
+    @Test
+    fun `눌러서 온 댓글을 지우면 댓글 수가 하나만 줄고 나머지는 남는다`() {
+        val farComment = comment(id = 30L, isMine = true)
+        val state = loadedState(data.withHighlightedComment(farComment))
+
+        val deletedState = reduce(state, PostDetailMutation.CommentDeleted(farComment.id))
+
+        val deletedData = deletedState.loadState.loadedValue
+        assertEquals(listOf(myComment, otherComment), deletedData?.comments?.items)
+        assertEquals(1, deletedData?.post?.commentCount)
+    }
+
+    @Test
+    fun `덕분에 빠졌어요를 누르면 눌러서 온 내 댓글에도 표시가 붙는다`() {
+        val farComment = comment(id = 30L, isMine = true)
+        val state = loadedState(data.withHighlightedComment(farComment))
+        val mutation = PostDetailMutation.ThanksChanged(thanksCount = 13, isThanked = true)
+
+        val changedData = reduce(state, mutation).loadState.loadedValue
+
+        assertEquals(
+            farComment.copy(hasSentThanks = true),
+            changedData?.comments?.items?.first()
+        )
     }
 
     private fun loadedState(data: PostDetailData): PostDetailUiState =

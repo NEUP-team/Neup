@@ -8,7 +8,7 @@ sealed interface MyCommentsUiAction {
 
     data object BackClick : SideEffectOnly
 
-    data class CommentClick(val postId: Long) : SideEffectOnly
+    data class CommentClick(val comment: MyCommentUiModel) : SideEffectOnly
 
     data class CommentDeleteClick(val comment: MyCommentUiModel) : StateOnly
 

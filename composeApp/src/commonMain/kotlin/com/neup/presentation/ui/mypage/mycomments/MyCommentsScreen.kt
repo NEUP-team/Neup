@@ -40,6 +40,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun MyCommentsScreen(
     onNavigateBack: () -> Unit,
     onNavigateToPostDetail: (Long) -> Unit,
+    onNavigateToCommentPostDetail: (Long, Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MyCommentsViewModel = koinViewModel()
 ) {
@@ -53,6 +54,10 @@ fun MyCommentsScreen(
                 MyCommentsUiEvent.NavigateBack -> onNavigateBack()
 
                 is MyCommentsUiEvent.NavigateToPostDetail -> onNavigateToPostDetail(event.postId)
+
+                is MyCommentsUiEvent.NavigateToCommentPostDetail -> {
+                    onNavigateToCommentPostDetail(event.postId, event.commentId)
+                }
 
                 MyCommentsUiEvent.ShowLoadFailedSnackbar -> {
                     snackbar.show(getString(Res.string.my_page_comments_load_failed))
@@ -105,7 +110,7 @@ private fun MyCommentsContent(
     ) { comment ->
         MyCommentItem(
             comment = comment,
-            onClick = { onAction(MyCommentsUiAction.CommentClick(comment.postId)) },
+            onClick = { onAction(MyCommentsUiAction.CommentClick(comment)) },
             onDeleteClick = { onAction(MyCommentsUiAction.CommentDeleteClick(comment)) }
         )
     }

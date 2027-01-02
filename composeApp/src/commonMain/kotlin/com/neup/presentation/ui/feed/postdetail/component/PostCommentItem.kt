@@ -4,12 +4,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.neup.presentation.preview.DummyData
@@ -36,6 +42,8 @@ private object PostCommentItemDimens {
     val headerSpacing = 6.dp
     val actionSpacing = 12.dp
     val avatarSpacing = 12.dp
+    val highlightOutset = 12.dp
+    val highlightRadius = 14.dp
 }
 
 private const val SUBMITTING_ALPHA = 0.5f
@@ -49,8 +57,11 @@ fun PostCommentItem(
     onDeleteClick: () -> Unit,
     onReportClick: () -> Unit,
     modifier: Modifier = Modifier,
-    isSubmitting: Boolean = false
+    isSubmitting: Boolean = false,
+    isHighlighted: Boolean = false
 ) {
+    val highlightColor = NeupTheme.colors.surfaceSubtle
+
     val timeText = if (isSubmitting) {
         stringResource(Res.string.post_detail_comment_submitting)
     } else {
@@ -65,7 +76,9 @@ fun PostCommentItem(
     }
 
     Row(
-        modifier = modifier.alpha(alpha),
+        modifier = modifier
+            .then(if (isHighlighted) Modifier.highlight(highlightColor) else Modifier)
+            .alpha(alpha),
         horizontalArrangement = Arrangement.spacedBy(PostCommentItemDimens.avatarSpacing)
     ) {
         NeupAvatar(
@@ -143,6 +156,20 @@ fun PostCommentItem(
         }
     }
 }
+
+private fun Modifier.highlight(color: Color): Modifier = this
+    .drawBehind {
+        val outset = PostCommentItemDimens.highlightOutset.toPx()
+        val highlightWidth = size.width + outset * 2
+
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(x = -outset, y = 0f),
+            size = Size(width = highlightWidth, height = size.height),
+            cornerRadius = CornerRadius(PostCommentItemDimens.highlightRadius.toPx())
+        )
+    }
+    .padding(vertical = PostCommentItemDimens.highlightOutset)
 
 @Preview(name = "웹사이트")
 @Composable
@@ -256,6 +283,22 @@ private fun PostCommentItemSubmittingPreview() {
             onDeleteClick = {},
             onReportClick = {},
             isSubmitting = true
+        )
+    }
+}
+
+@Preview(name = "눌러서 온 댓글")
+@Composable
+private fun PostCommentItemHighlightedPreview() {
+    NeupTheme {
+        PostCommentItem(
+            comment = DummyData.dummyPostComments.items.first(),
+            isReported = false,
+            isDeletable = true,
+            isReportable = false,
+            onDeleteClick = {},
+            onReportClick = {},
+            isHighlighted = true
         )
     }
 }
