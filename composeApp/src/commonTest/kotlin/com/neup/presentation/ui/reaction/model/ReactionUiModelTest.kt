@@ -70,6 +70,20 @@ class ReactionUiModelTest {
     }
 
     @Test
+    fun `신고 결과는 내용이 없어도 글과 댓글을 나눠 보여 준다`() {
+        val kinds = mapOf(
+            "POST_REPORT_REMOVED" to ReactionKind.PostReportRemoved,
+            "POST_REPORT_KEPT" to ReactionKind.PostReportKept,
+            "COMMENT_REPORT_REMOVED" to ReactionKind.CommentReportRemoved,
+            "COMMENT_REPORT_KEPT" to ReactionKind.CommentReportKept
+        )
+
+        kinds.forEach { (type, kind) ->
+            assertEquals(kind, reaction.copy(type = type).toUiModel()?.kind)
+        }
+    }
+
+    @Test
     fun `어긴 규칙을 읽고 없거나 모르는 값이면 알 수 없음으로 둔다`() {
         val rules = mapOf(
             "SPAM" to ViolatedRule.SPAM,

@@ -250,6 +250,7 @@ fun AppNavigation(
                     onNavigateToPostDetail = { postId ->
                         navigateTo(AppRoute.ReactionPostDetail(postId))
                     },
+                    onNavigateToMyReports = { navigateTo(AppRoute.MyReports) },
                     onNavigateBack = { navigateBackOrTo(MenuItem.REACTION.route) },
                     onNavigateToPostEdit = { postId ->
                         navigateTo(AppRoute.ReactionPostEdit(postId))

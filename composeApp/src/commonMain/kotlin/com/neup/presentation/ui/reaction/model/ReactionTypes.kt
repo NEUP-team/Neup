@@ -9,6 +9,10 @@ enum class ReactionType {
     COMMENT_RESTORED,
     WARNED,
     WRITE_SUSPENDED,
+    POST_REPORT_REMOVED,
+    POST_REPORT_KEPT,
+    COMMENT_REPORT_REMOVED,
+    COMMENT_REPORT_KEPT,
     UNKNOWN;
 
     companion object {
@@ -33,4 +37,12 @@ sealed interface ReactionKind {
     data class Warned(val commentContent: String?) : ReactionKind
 
     data class WriteSuspended(val commentContent: String?) : ReactionKind
+
+    data object PostReportRemoved : ReactionKind
+
+    data object PostReportKept : ReactionKind
+
+    data object CommentReportRemoved : ReactionKind
+
+    data object CommentReportKept : ReactionKind
 }

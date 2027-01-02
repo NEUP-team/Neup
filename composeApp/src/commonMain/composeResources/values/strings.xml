@@ -252,6 +252,10 @@
     <string name="reaction_post_warned">이용 규칙에 어긋난 글이 있었어요</string>
     <string name="reaction_comment_warned">이용 규칙에 어긋난 댓글이 있었어요</string>
     <string name="reaction_write_suspended">7일 동안 글과 댓글을 쓸 수 없어요</string>
+    <string name="reaction_post_report_removed">신고한 글을 조치했어요</string>
+    <string name="reaction_post_report_kept">신고한 글은 문제가 없었어요</string>
+    <string name="reaction_comment_report_removed">신고한 댓글을 조치했어요</string>
+    <string name="reaction_comment_report_kept">신고한 댓글은 문제가 없었어요</string>
     <string name="reaction_reason">이유: %1$s</string>
     <string name="reaction_empty">아직 새 소식이 없어요</string>
     <string name="reaction_login_guide">로그인하면 내 소개에 온 새 소식을 볼 수 있어요.</string>

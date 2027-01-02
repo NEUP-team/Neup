@@ -27,6 +27,10 @@ fun PostReactionBoard.toUiModel(): ReactionUiModel? {
         ReactionType.COMMENT_RESTORED -> ReactionKind.CommentRestored(content ?: return null)
         ReactionType.WARNED -> ReactionKind.Warned(content)
         ReactionType.WRITE_SUSPENDED -> ReactionKind.WriteSuspended(content)
+        ReactionType.POST_REPORT_REMOVED -> ReactionKind.PostReportRemoved
+        ReactionType.POST_REPORT_KEPT -> ReactionKind.PostReportKept
+        ReactionType.COMMENT_REPORT_REMOVED -> ReactionKind.CommentReportRemoved
+        ReactionType.COMMENT_REPORT_KEPT -> ReactionKind.CommentReportKept
         ReactionType.UNKNOWN -> return null
     }
 
