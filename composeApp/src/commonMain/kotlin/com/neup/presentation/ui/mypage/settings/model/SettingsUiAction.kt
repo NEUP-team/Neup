@@ -18,6 +18,8 @@ sealed interface SettingsUiAction {
 
     data object AnalyticsDismiss : StateOnly
 
+    data object ReportsClick : SideEffectOnly
+
     data object TermsClick : SideEffectOnly
 
     data object PrivacyPolicyClick : SideEffectOnly

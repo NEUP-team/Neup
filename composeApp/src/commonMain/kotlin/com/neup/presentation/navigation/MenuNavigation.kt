@@ -66,6 +66,7 @@ fun NavDestination.menuItem(): MenuItem? = when {
     hasRoute(AppRoute.MyComments::class) -> MenuItem.MY_PAGE
     hasRoute(AppRoute.Settings::class) -> MenuItem.MY_PAGE
     hasRoute(AppRoute.NicknameEdit::class) -> MenuItem.MY_PAGE
+    hasRoute(AppRoute.MyReports::class) -> MenuItem.MY_PAGE
     hasRoute(AppRoute.PostDetail::class) -> MenuItem.FEED
     hasRoute(AppRoute.SearchPostDetail::class) -> MenuItem.SEARCH
     hasRoute(AppRoute.MyPagePostDetail::class) -> MenuItem.MY_PAGE

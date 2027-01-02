@@ -45,6 +45,10 @@ sealed interface AppRoute {
     data object NicknameEdit : AppRoute
 
     @Serializable
+    @SerialName("my-page/settings/reports")
+    data object MyReports : AppRoute
+
+    @Serializable
     @SerialName("post-write")
     data object PostWrite : AppRoute
 

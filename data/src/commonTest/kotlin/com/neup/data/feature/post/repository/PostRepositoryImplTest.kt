@@ -8,6 +8,7 @@ import com.neup.data.feature.auth.local.clearLoginRecord
 import com.neup.data.feature.auth.local.saveLoginRecord
 import com.neup.data.feature.post.api.PostApi
 import com.neup.domain.common.exception.ApiErrorException
+import com.neup.domain.feature.post.model.MyReportBoard
 import com.neup.domain.feature.post.model.PostCommentCreateBoard
 import com.neup.domain.feature.post.model.PostGuideBoard
 import com.neup.domain.feature.post.model.PostPageBoard
@@ -116,6 +117,10 @@ class PostRepositoryImplTest {
             },
             "POST /api/v1/users/me/reactions/9/read" to { repository.readReaction(9L) },
             "POST /api/v1/users/me/reactions/seen" to { repository.markReactionsSeen() },
+            "GET /api/v1/users/me/reports?size=20" to { repository.getMyReports(null, 20) },
+            "GET /api/v1/users/me/reports?cursor=5&size=20" to {
+                repository.getMyReports("5", 20)
+            },
             "POST /api/v1/posts/7/reports" to { repository.reportPost(7L, report) },
             "POST /api/v1/posts/7/comments/9/reports" to {
                 repository.reportComment(postId = 7L, commentId = 9L, report = report)
@@ -257,6 +262,53 @@ class PostRepositoryImplTest {
         assertEquals(7L, hiddenComment.postId)
         assertEquals("러닝", hiddenComment.subjectName)
         assertEquals("둘째", hiddenComment.content)
+    }
+
+    @Test
+    fun `내가 한 신고는 처리 결과와 볼 수 없어 비어 있는 값까지 읽는다`() = runTest {
+        val createdAt = """"createdAt":"2027-01-02T04:00:00Z""""
+        val decidedAt = """"decidedAt":"2027-01-02T05:00:00Z""""
+        responseContent =
+            """{"items":[{"id":2,"targetType":"COMMENT","postId":7,"commentId":9,""" +
+                """"subjectName":"러닝","content":"왜 해요?","reason":"ABUSE","detail":"자세히",""" +
+                """"status":"KEPT","isPostVisible":true,$createdAt,$decidedAt},""" +
+                """{"id":1,"targetType":"POST","postId":6,"commentId":null,""" +
+                """"subjectName":null,"content":null,"reason":"SPAM","detail":null,""" +
+                """"status":"WAITING","isPostVisible":false,$createdAt,"decidedAt":null}],""" +
+                """"nextCursor":"1"}"""
+
+        val page = createRepository().getMyReports(cursor = null, size = 20).getOrThrow()
+
+        val commentReport = MyReportBoard(
+            id = 2L,
+            targetType = "COMMENT",
+            postId = 7L,
+            commentId = 9L,
+            subjectName = "러닝",
+            content = "왜 해요?",
+            reason = "ABUSE",
+            detail = "자세히",
+            status = "KEPT",
+            isPostVisible = true,
+            createdAt = "2027-01-02T04:00:00Z",
+            decidedAt = "2027-01-02T05:00:00Z"
+        )
+        val postReport = MyReportBoard(
+            id = 1L,
+            targetType = "POST",
+            postId = 6L,
+            commentId = null,
+            subjectName = null,
+            content = null,
+            reason = "SPAM",
+            detail = null,
+            status = "WAITING",
+            isPostVisible = false,
+            createdAt = "2027-01-02T04:00:00Z",
+            decidedAt = null
+        )
+        assertEquals(listOf(commentReport, postReport), page.items)
+        assertEquals("1", page.nextCursor)
     }
 
     @Test

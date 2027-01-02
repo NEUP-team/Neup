@@ -15,6 +15,7 @@ import com.neup.presentation.ui.login.nickname.model.NicknameMode
 import com.neup.presentation.ui.mypage.mybookmarks.MyBookmarksScreen
 import com.neup.presentation.ui.mypage.mycomments.MyCommentsScreen
 import com.neup.presentation.ui.mypage.myposts.MyPostsScreen
+import com.neup.presentation.ui.mypage.myreports.MyReportsScreen
 import com.neup.presentation.ui.mypage.mythanks.MyThanksScreen
 import com.neup.presentation.ui.mypage.settings.SettingsScreen
 import com.neup.presentation.ui.postwrite.PostWriteScreen
@@ -26,6 +27,7 @@ import com.neup.resources.my_page_comments_title
 import com.neup.resources.my_page_login_guide
 import com.neup.resources.my_page_posts_title
 import com.neup.resources.my_page_thanks_title
+import com.neup.resources.my_reports_title
 import com.neup.resources.nickname_edit_title
 import com.neup.resources.settings_login_guide
 import com.neup.resources.settings_title
@@ -37,6 +39,7 @@ fun NavGraphBuilder.myPageGraph(
     onNavigateToCommentPostDetail: (Long, Long) -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToNicknameEdit: () -> Unit,
+    onNavigateToMyReports: () -> Unit,
     onNavigateToLogin: () -> Unit,
     onNavigateToMyThanks: () -> Unit,
     onNavigateToMyPosts: () -> Unit,
@@ -150,7 +153,8 @@ fun NavGraphBuilder.myPageGraph(
         ) {
             SettingsScreen(
                 onNavigateBack = dropUnlessResumed { onNavigateBack() },
-                onNavigateToNicknameEdit = dropUnlessResumed { onNavigateToNicknameEdit() }
+                onNavigateToNicknameEdit = dropUnlessResumed { onNavigateToNicknameEdit() },
+                onNavigateToMyReports = dropUnlessResumed { onNavigateToMyReports() }
             )
         }
     }
@@ -167,6 +171,26 @@ fun NavGraphBuilder.myPageGraph(
                 mode = NicknameMode.EDIT,
                 onNavigateBack = onNavigateBackToSettings,
                 onNavigateToLogin = onNavigateToLogin
+            )
+        }
+    }
+
+    composable<AppRoute.MyReports> { entry ->
+        NeupLoginRequired(
+            loginState = loginState(),
+            title = stringResource(Res.string.my_reports_title),
+            guideMessage = stringResource(Res.string.settings_login_guide),
+            onLoginClick = dropUnlessResumed { onNavigateToLogin() },
+            onBackClick = dropUnlessResumed { onNavigateBackToSettings() }
+        ) {
+            MyReportsScreen(
+                onNavigateBack = dropUnlessResumed { onNavigateBackToSettings() },
+                onNavigateToPostDetail = { postId ->
+                    entry.runIfResumed { onNavigateToPostDetail(postId) }
+                },
+                onNavigateToCommentPostDetail = { postId, commentId ->
+                    entry.runIfResumed { onNavigateToCommentPostDetail(postId, commentId) }
+                }
             )
         }
     }

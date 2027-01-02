@@ -6,6 +6,8 @@ sealed interface SettingsUiEvent {
 
     data object NavigateToNicknameEdit : SettingsUiEvent
 
+    data object NavigateToMyReports : SettingsUiEvent
+
     data object ShowAnalyticsFailedSnackbar : SettingsUiEvent
 
     data object ShowLogoutFailedSnackbar : SettingsUiEvent

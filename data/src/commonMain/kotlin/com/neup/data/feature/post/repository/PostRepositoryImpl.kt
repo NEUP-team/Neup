@@ -7,6 +7,7 @@ import com.neup.data.feature.post.model.toDataModel
 import com.neup.data.feature.post.model.toDomainModel
 import com.neup.domain.common.model.CursorPageBoard
 import com.neup.domain.feature.post.model.MyCommentBoard
+import com.neup.domain.feature.post.model.MyReportBoard
 import com.neup.domain.feature.post.model.PostBoard
 import com.neup.domain.feature.post.model.PostBookmarkBoard
 import com.neup.domain.feature.post.model.PostCommentBoard
@@ -267,6 +268,20 @@ class PostRepositoryImpl(
         apiCall("새 소식을 확인으로 바꾸지 못했습니다.") {
             accessTokenManager.withAccessToken { accessToken ->
                 postApi.markReactionsSeen(accessToken)
+            }
+        }
+
+    override suspend fun getMyReports(
+        cursor: String?,
+        size: Int
+    ): Result<CursorPageBoard<MyReportBoard>> =
+        apiCall("내가 신고한 것을 불러오지 못했습니다.") {
+            accessTokenManager.withAccessToken { accessToken ->
+                postApi.getMyReports(
+                    accessToken = accessToken,
+                    cursor = cursor,
+                    size = size
+                ).toDomainModel()
             }
         }
 

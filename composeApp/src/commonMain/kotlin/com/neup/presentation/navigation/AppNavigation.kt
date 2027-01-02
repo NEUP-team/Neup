@@ -219,6 +219,7 @@ fun AppNavigation(
                     },
                     onNavigateToSettings = { navigateTo(AppRoute.Settings) },
                     onNavigateToNicknameEdit = { navigateTo(AppRoute.NicknameEdit) },
+                    onNavigateToMyReports = { navigateTo(AppRoute.MyReports) },
                     onNavigateToLogin = navigateToLogin,
                     onNavigateToMyThanks = { navigateTo(AppRoute.MyThanks) },
                     onNavigateToMyPosts = { navigateTo(AppRoute.MyPosts) },
