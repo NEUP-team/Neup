@@ -5,7 +5,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.neup.presentation.model.LoginState
 import com.neup.presentation.navigation.AppRoute
-import com.neup.presentation.navigation.dropUnlessResumedWith
+import com.neup.presentation.navigation.runIfResumed
 import com.neup.presentation.ui.component.NeupLoginRequired
 import com.neup.presentation.ui.feed.postdetail.PostDetailScreen
 import com.neup.presentation.ui.feed.relatedposts.RelatedPostsScreen
@@ -26,7 +26,7 @@ fun NavGraphBuilder.reactionGraph(
     onNavigateToFeed: () -> Unit,
     onNavigateBackToPostDetail: (Long) -> Unit
 ) {
-    composable<AppRoute.Reaction> {
+    composable<AppRoute.Reaction> { entry ->
         NeupLoginRequired(
             loginState = loginState(),
             title = stringResource(Res.string.menu_reaction),
@@ -34,22 +34,24 @@ fun NavGraphBuilder.reactionGraph(
             onLoginClick = dropUnlessResumed { onNavigateToLogin() }
         ) {
             ReactionScreen(
-                onNavigateToPostDetail = dropUnlessResumedWith { postId ->
-                    onNavigateToPostDetail(postId)
+                onNavigateToPostDetail = { postId ->
+                    entry.runIfResumed { onNavigateToPostDetail(postId) }
                 }
             )
         }
     }
 
-    composable<AppRoute.ReactionPostDetail> {
+    composable<AppRoute.ReactionPostDetail> { entry ->
         PostDetailScreen(
             onNavigateBack = dropUnlessResumed { onNavigateBack() },
-            onNavigateToPostEdit = dropUnlessResumedWith { postId -> onNavigateToPostEdit(postId) },
-            onNavigateToPostDetail = dropUnlessResumedWith { postId ->
-                onNavigateToPostDetail(postId)
+            onNavigateToPostEdit = { postId ->
+                entry.runIfResumed { onNavigateToPostEdit(postId) }
             },
-            onNavigateToRelatedPosts = dropUnlessResumedWith { postId ->
-                onNavigateToRelatedPosts(postId)
+            onNavigateToPostDetail = { postId ->
+                entry.runIfResumed { onNavigateToPostDetail(postId) }
+            },
+            onNavigateToRelatedPosts = { postId ->
+                entry.runIfResumed { onNavigateToRelatedPosts(postId) }
             },
             onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
         )
@@ -63,13 +65,13 @@ fun NavGraphBuilder.reactionGraph(
         )
     }
 
-    composable<AppRoute.ReactionRelatedPosts> {
+    composable<AppRoute.ReactionRelatedPosts> { entry ->
         RelatedPostsScreen(
-            onNavigateBackToPostDetail = dropUnlessResumedWith { postId ->
-                onNavigateBackToPostDetail(postId)
+            onNavigateBackToPostDetail = { postId ->
+                entry.runIfResumed { onNavigateBackToPostDetail(postId) }
             },
-            onNavigateToPostDetail = dropUnlessResumedWith { postId ->
-                onNavigateToPostDetail(postId)
+            onNavigateToPostDetail = { postId ->
+                entry.runIfResumed { onNavigateToPostDetail(postId) }
             },
             onNavigateToFeed = dropUnlessResumed { onNavigateToFeed() }
         )
